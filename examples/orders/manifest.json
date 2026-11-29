@@ -1,0 +1,10 @@
+{
+  "id": "orders",
+  "name": "Sell Orders",
+  "description": "Track how close your stocks are to their sell-at prices.",
+  "version": "1.2.0",
+  "category": "Finance",
+  "palette": "clementine",
+  "entry": "index.html",
+  "icon": "icon.png"
+}

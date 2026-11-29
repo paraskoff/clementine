@@ -1,0 +1,40 @@
+<!-- Toolbar and table are rendered regions; the add/edit form lives in a static modal. -->
+<div class="cl-stack">
+  <div data-region="toolbar"></div>
+  <section>
+    <div class="cl-row cl-between orders-head">
+      <h2 class="cl-section-title">Sell Orders</h2>
+      <small class="cl-muted">Sorted by closest target · 24h cache</small>
+    </div>
+    <div data-region="list"></div>
+  </section>
+</div>
+
+<input type="file" id="import-file" class="cl-sr-only" accept=".json,application/json" tabindex="-1" aria-label="Import JSON file" data-action="orders.import">
+
+<div class="cl-backdrop" id="order-modal" aria-hidden="true">
+  <section class="cl-modal" role="dialog" aria-modal="true" aria-labelledby="order-modal-title">
+    <form id="order-form" data-action="order.save" novalidate>
+      <header class="cl-modal-head">
+        <h2 id="order-modal-title">Add Sell Order</h2>
+        <button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="modal.close" aria-label="Close">×</button>
+      </header>
+      <div class="cl-modal-body">
+        <input type="hidden" name="id">
+        <div class="cl-field">
+          <label for="order-symbol">Ticker symbol <span aria-hidden="true">*</span></label>
+          <input id="order-symbol" name="symbol" type="text" required maxlength="12" pattern="[A-Za-z0-9.\-^=]{1,12}"
+            autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. MSFT">
+        </div>
+        <div class="cl-field">
+          <label for="order-sell">Sell at price ($) <span aria-hidden="true">*</span></label>
+          <input id="order-sell" name="sellPrice" type="number" required min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 600.00">
+        </div>
+      </div>
+      <footer class="cl-modal-foot">
+        <button type="button" class="cl-btn" data-action="modal.close">Cancel</button>
+        <button type="submit" class="cl-btn cl-btn-primary">Save</button>
+      </footer>
+    </form>
+  </section>
+</div>
