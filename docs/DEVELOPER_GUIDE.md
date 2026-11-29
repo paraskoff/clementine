@@ -461,7 +461,7 @@ them. They matter if you write your own CSS or JS.
 | Rule | Why |
 |---|---|
 | No `<dialog>` / `showModal()` | Unreliable top-layer behaviour in some WebViews. Use `cl-backdrop` + `cl-modal`. |
-| The modal backdrop scrolls itself; header and footer are pinned; use `100dvh` with a `100vh` fallback | Mobile address bars and keyboards change the viewport height. |
+| Modals have no `max-height` and no `100vh`/`100dvh`: the dialog takes its natural height and the backdrop scrolls | A WebView can report a wrong viewport height; height-based clipping then hides the dialog or its buttons. |
 | One delegated listener (`data-action`), no inline handlers | Survives re-rendering and works for dynamically created buttons. |
 | `viewport-fit=cover` plus safe-area padding | Notches and gesture bars. |
 | `touch-action: manipulation` on buttons | Removes the double-tap-zoom delay. |

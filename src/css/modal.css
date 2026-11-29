@@ -1,9 +1,12 @@
 /* Clementine modal: a bottom sheet on phones, a centred dialog from 640px up.
-   Built for Android WebView: no <dialog>, the backdrop itself scrolls, and the body scrolls
-   independently of the pinned header/footer (100dvh with a 100vh fallback). */
+   Built for Android WebView, which can report an unreliable viewport height: the modal does NOT depend on
+   100vh/100dvh. It has no max-height and no inner scroll area: it takes its natural height, and the backdrop
+   (a fixed full-screen layer) scrolls when the dialog is taller than the screen. Header, fields and buttons
+   all stay in the normal flow, so nothing can be clipped away. Auto margins place the dialog (bottom on
+   phones, centre on wide screens) without ever making its top unreachable. */
 .cl-backdrop {
   position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: var(--z-backdrop);
-  display: none; align-items: flex-end; justify-content: center;
+  display: none; flex-direction: column; align-items: center;
   padding: var(--safe-t) var(--safe-r) 0 var(--safe-l);
   background: var(--backdrop); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -11,27 +14,24 @@
 .cl-backdrop.open { display: flex; }
 
 .cl-modal {
-  position: relative; z-index: var(--z-modal); width: 100%; max-width: 560px; margin: 0;
-  max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); min-height: 0;
-  display: flex; flex-direction: column; overflow: hidden;
-  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  position: relative; z-index: var(--z-modal); width: 100%; max-width: 560px; margin: auto 0 0; flex: none;
+  display: block; background: var(--surface); color: var(--text); border: 1px solid var(--border);
   border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: var(--shadow-lg);
   padding-bottom: var(--safe-b);
   animation: cl-sheet-in 0.2s ease-out;
 }
 .cl-modal-lg { max-width: 720px; }
-/* A <form> directly inside the modal must be shrinkable so its body can scroll. */
-.cl-modal > form { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; overflow: hidden; }
 
-.cl-modal-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.cl-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
 .cl-modal-head h2 { font-size: 1.1rem; overflow-wrap: anywhere; }
-.cl-modal-body { flex: 1 1 auto; min-height: 0; padding: 16px; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 14px; }
-.cl-modal-foot { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--surface-2); }
+.cl-modal-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.cl-modal-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--surface-2); }
 .cl-modal-foot .cl-btn { flex: 1 1 auto; }
 
 @media (min-width: 640px) {
-  .cl-backdrop { align-items: center; padding: 16px; }
-  .cl-modal { border-radius: var(--r-lg); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding-bottom: 0; animation-name: cl-pop-in; }
+  .cl-backdrop { padding: 16px; }
+  .cl-modal { margin: auto; border-radius: var(--r-lg); padding-bottom: 0; animation-name: cl-pop-in; }
+  .cl-modal-foot { border-radius: 0 0 var(--r-lg) var(--r-lg); }
   .cl-modal-foot .cl-btn { flex: 0 0 auto; }
 }
 @keyframes cl-sheet-in { from { transform: translateY(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
