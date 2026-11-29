@@ -31,8 +31,26 @@ Clementine.createApp({
 Open `out/hello.html` in a browser, or send it to your phone and import it. **Keep the file name stable** (it becomes the
 app id, which decides where the data lives).
 
+New here (or teaching someone)? Start with the illustrated guides for kids: [docs/kids-home.html](docs/kids-home.html).
 Next: [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md). A live gallery of every component in every palette and mode is in
 `docs/kitchen-sink.html`. A complete example app is in `examples/showcase/`.
+
+## Guides for kids
+
+Open [docs/kids-home.html](docs/kids-home.html) in a browser: a learning path, progress tracker and glossary that link the guides below.
+
+| Level | Guide | What it teaches |
+|---|---|---|
+| 1 | [Clementine for Kids](docs/clementine-for-kids.html) | The big idea (state, render, actions), building Snack Votes, many frames and pop-up forms |
+| 2 | [Styles for Kids](docs/clementine-styles-for-kids.html) | Classes, colour variables and palettes, a live tour of every component, layout helpers |
+| 3 | [Testing for Kids](docs/clementine-testing-for-kids.html) | Testing with Sour, fakes, test-first, and a playground that runs real tests |
+| 4 | [Pro Tips for Kids](docs/clementine-pro-tips-for-kids.html) | Custom components, cloud sync (Gist, GitHub file, Google Sheets), 23 tips |
+
+The first guide is a hand-written page. The others are Clementine apps whose source is in `examples/` (`kids-home`, `styles-for-kids`,
+`testing-for-kids`, `pro-tips-for-kids`); the files in `docs/` are generated copies. Regenerate one with
+`./build.sh examples/<name>` and copy `out/<name>.html` to `docs/`. The testing guide ships as a test build
+(`./build.sh examples/testing-for-kids --tests`, copy `out/testing-for-kids.test.html`) because it has Sour on the page; run its own
+tests with `./sour/sour.sh --headless --grep guide out/testing-for-kids.test.html`.
 
 ## Commands
 
@@ -60,8 +78,8 @@ src/        order.txt (load order), core/, ui/, data/, css/, themes/, assets/
 dist/       clementine.css, clementine.js (generated; committed for pasting into any page)
 sour/       the test framework (sour.js, sour.sh, runner page, docs, self-tests)
 test/       Clementine's own tests
-examples/   showcase: the Reading List app and its tests
-docs/       developer guide, kitchen sink, Apps Script for Google Sheets sync
+examples/   showcase (Reading List app) and its tests, plus the kids guides (kids-home, styles-for-kids, testing-for-kids, pro-tips-for-kids)
+docs/       developer guide, kitchen sink, guides for kids, Apps Script for Google Sheets sync
 apps/       your apps (any folder works: build.sh takes a path)
 out/        build output (git-ignored)
 ```

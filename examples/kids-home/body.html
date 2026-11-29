@@ -1,0 +1,89 @@
+<!-- Home page of the Clementine for Kids guides. The search box is static (outside every region) so typing is never interrupted. -->
+<div data-region="themebar" class="kid-bar"></div>
+
+<div class="cl-stack cl-stack-lg">
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <div style="text-align:center">
+      <div style="font-size:4rem; line-height:1.1">🍊</div>
+      <h1 style="font-size:2.2rem">Clementine for Kids</h1>
+      <p class="cl-muted" style="font-size:1.1rem">Learn to build your own apps, one small step at a time.<br>No scary words. (And the scary ones come with a translation.)</p>
+    </div>
+    <div class="cl-notice"><b>What is Clementine?</b> A kit for building small apps that live in <b>one file</b>, work <b>without internet</b>, save your data, switch between light and dark colours, and run on a phone. You write what the app remembers, what it looks like and what the buttons do. Clementine does the rest.</div>
+  </div></section>
+
+  <!-- ============================================================ progress -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🗺️ Your journey</h2>
+    <div data-region="progress"></div>
+  </div></section>
+
+  <!-- ============================================================ goal -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🧭 Where should I go?</h2>
+    <p>Tell us what you want to do, and we will point at the right guide.</p>
+    <div data-region="goals"></div>
+  </div></section>
+
+  <!-- ============================================================ path -->
+  <div class="kid-prose"><h2 class="kid-h2">🛤️ The learning path</h2>
+    <p>Go in order the first time. Each guide builds on the one before. Tick <b>"I finished this"</b> to colour in your journey.</p></div>
+  <div data-region="path"></div>
+
+  <!-- ============================================================ quick start -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">⚡ Quick start: your first app in 5 steps</h2>
+    <p>Open a terminal (the window where you type commands) inside the <code>clementine</code> folder:</p>
+    <ol class="journey">
+      <li><b>Make it.</b> <code>./new.sh my-app</code> creates <code>apps/my-app</code> with a working little to-do app inside.</li>
+      <li><b>Change it.</b> Edit <code>app.js</code> (state, render, actions) and <code>body.html</code> (the form). Style it in <code>app.css</code>.</li>
+      <li><b>Build it.</b> <code>./build.sh apps/my-app</code> packs everything into one file: <code>out/my-app.html</code>.</li>
+      <li><b>Open it.</b> Double-click <code>out/my-app.html</code>. Your app runs in the browser. Close the tab and open it again: your data is still there.</li>
+      <li><b>Test it.</b> <code>./build.sh apps/my-app --tests</code> then <code>./sour/sour.sh --headless out/my-app.test.html</code>.</li>
+    </ol>
+  </div></section>
+
+  <!-- ============================================================ glossary -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">📚 The A-to-Z of Clementine words</h2>
+    <p>Forgot what a word means? Search it. Each answer points to the guide that teaches it.</p>
+    <div class="cl-field">
+      <label for="gloss-q">Search a word</label>
+      <input id="gloss-q" type="search" placeholder="try: sticker, palette, tick, gist..." autocomplete="off" data-action="kid.search">
+    </div>
+    <div data-region="glossary"></div>
+  </div></section>
+
+  <!-- ============================================================ stuck -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🆘 I'm stuck!</h2>
+    <div class="kid-table"><table>
+      <thead><tr><th>What is happening</th><th>Try this</th></tr></thead>
+      <tbody>
+        <tr><td>A red message says <code>Unknown action</code></td><td>A typo in <code>data-action</code>. It must match a name in <code>actions</code> exactly. (Basics)</td></tr>
+        <tr><td>Nothing shows on the screen</td><td>Is there an element with <code>data-region="main"</code> in <code>body.html</code>? Open the console with F12. (Basics)</td></tr>
+        <tr><td>Text I typed vanished</td><td>The text box is inside a frame that repaints. Move the form out of it. (Basics, chapter 6)</td></tr>
+        <tr><td>The colours look wrong in dark mode</td><td>You used a fixed colour. Use a paint pot like <code>var(--primary)</code>. (Styles)</td></tr>
+        <tr><td>It worked yesterday, now it is broken</td><td>Write a test so the robot catches it next time. (Testing)</td></tr>
+        <tr><td>My phone and laptop show different data</td><td>Set up sync, and read "When it goes wrong". (Pro Tips, Part 2)</td></tr>
+        <tr><td>My test says <code>element not found</code></td><td>Probably a typo in the selector, or a missing <code>await tick()</code>. (Testing)</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <!-- ============================================================ grown-ups -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🧑‍🏫 Grown-ups' corner</h2>
+    <p>When you are ready for the full details:</p>
+    <ul>
+      <li><a href="DEVELOPER_GUIDE.md">Developer guide</a>: every option, helper and recipe (<code>docs/DEVELOPER_GUIDE.md</code>).</li>
+      <li><a href="kitchen-sink.html">Kitchen sink</a>: every component in every palette (<code>docs/kitchen-sink.html</code>).</li>
+      <li><a href="../sour/docs/SOUR.md">Sour reference</a>: the test framework (<code>sour/docs/SOUR.md</code>).</li>
+      <li><a href="../README.md">README</a>: commands and layout.</li>
+      <li>Examples to read: <code>examples/showcase</code> (a small app using every feature), <code>examples/deadlines</code> (many frames and modals), <code>examples/orders</code> (custom components).</li>
+    </ul>
+    <p class="cl-muted">These guides are themselves Clementine apps (apart from the first one). Their source is in <code>examples/</code>, so you can read how they are made.</p>
+  </div></section>
+
+  <p class="cl-center cl-muted">🍊 Made with Clementine</p>
+</div>
