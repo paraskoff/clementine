@@ -1,0 +1,10 @@
+{
+  "id": "deadlines",
+  "name": "Deadlines",
+  "description": "Projects, recurring tasks and an overview of approaching deadlines.",
+  "version": "1.3.0",
+  "category": "Productivity",
+  "palette": "clementine",
+  "entry": "index.html",
+  "icon": "icon.png"
+}

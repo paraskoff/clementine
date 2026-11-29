@@ -1,0 +1,143 @@
+<!-- Overview, toolbar and projects are rendered regions. The forms people type into live in static modals.
+     Sync, backup and theme are Clementine's built-in Settings. -->
+<div class="cl-stack cl-stack-lg">
+  <div data-region="summary"></div>
+  <div data-region="controls"></div>
+  <div data-region="projects"></div>
+</div>
+
+<!-- Add / edit a task -->
+<div class="cl-backdrop" id="task-modal" aria-hidden="true">
+  <section class="cl-modal" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+    <form id="task-form" data-action="task.save" novalidate>
+      <header class="cl-modal-head">
+        <h2 id="task-modal-title">New Task</h2>
+        <button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="modal.close" aria-label="Close">×</button>
+      </header>
+      <div class="cl-modal-body">
+        <input type="hidden" name="id">
+        <div class="cl-field">
+          <label for="t-proj">Project</label>
+          <select id="t-proj" name="projectId" required></select>
+        </div>
+        <div class="cl-field">
+          <label for="t-name">Task name <span aria-hidden="true">*</span></label>
+          <input id="t-name" name="name" type="text" required maxlength="140" autocomplete="off" placeholder="e.g., Renew car insurance">
+        </div>
+        <div class="cl-field">
+          <label for="t-desc">Description</label>
+          <textarea id="t-desc" name="description" placeholder="Optional details, policy number, links..."></textarea>
+        </div>
+        <div class="cl-grid dl-two">
+          <div class="cl-field">
+            <label for="t-due">Deadline <span aria-hidden="true">*</span></label>
+            <input id="t-due" name="deadline" type="date" required>
+          </div>
+          <div class="cl-field">
+            <label for="t-rec">Repeat</label>
+            <select id="t-rec" name="recType" data-action="rec.change">
+              <option value="none">Does not repeat</option>
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="yearly">Yearly</option>
+              <option value="custom">Custom interval…</option>
+            </select>
+          </div>
+        </div>
+        <div class="dl-recbox" id="rec-opts" hidden>
+          <div class="cl-grid dl-two" id="rec-custom-row" hidden>
+            <div class="cl-field">
+              <label for="t-rec-int">Every</label>
+              <input id="t-rec-int" name="interval" type="number" min="1" max="365" value="1" inputmode="numeric">
+            </div>
+            <div class="cl-field">
+              <label for="t-rec-unit">Unit</label>
+              <select id="t-rec-unit" name="unit">
+                <option value="days">Day(s)</option>
+                <option value="weeks">Week(s)</option>
+                <option value="months">Month(s)</option>
+                <option value="years">Year(s)</option>
+              </select>
+            </div>
+          </div>
+          <div class="cl-field">
+            <label for="t-rec-anchor">Next occurrence based on</label>
+            <select id="t-rec-anchor" name="anchor">
+              <option value="deadline">Original deadline (fixed date, e.g. birthday)</option>
+              <option value="completion">Completion date (shifts if done early or late)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <footer class="cl-modal-foot">
+        <button type="button" class="cl-btn" data-action="modal.close">Cancel</button>
+        <button type="submit" class="cl-btn cl-btn-primary">Save task</button>
+      </footer>
+    </form>
+  </section>
+</div>
+
+<!-- New / rename a project -->
+<div class="cl-backdrop" id="proj-modal" aria-hidden="true">
+  <section class="cl-modal" role="dialog" aria-modal="true" aria-labelledby="proj-modal-title">
+    <form id="proj-form" data-action="proj.save" novalidate>
+      <header class="cl-modal-head">
+        <h2 id="proj-modal-title">New Project</h2>
+        <button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="modal.close" aria-label="Close">×</button>
+      </header>
+      <div class="cl-modal-body">
+        <input type="hidden" name="id">
+        <div class="cl-field">
+          <label for="p-name">Project name <span aria-hidden="true">*</span></label>
+          <input id="p-name" name="name" type="text" required maxlength="80" autocomplete="off" placeholder="e.g., Personal, Car, Home">
+        </div>
+      </div>
+      <footer class="cl-modal-foot">
+        <button type="button" class="cl-btn" data-action="modal.close">Cancel</button>
+        <button type="submit" class="cl-btn cl-btn-primary">Save project</button>
+      </footer>
+    </form>
+  </section>
+</div>
+
+<!-- Import tasks from pasted text -->
+<div class="cl-backdrop" id="import-modal" aria-hidden="true">
+  <section class="cl-modal cl-modal-lg" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <form id="import-form" data-action="import.save" novalidate>
+      <header class="cl-modal-head">
+        <h2 id="import-title">Import Tasks from Text</h2>
+        <button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="modal.close" aria-label="Close">×</button>
+      </header>
+      <div class="cl-modal-body">
+        <div class="cl-grid dl-two">
+          <div class="cl-field">
+            <label for="imp-proj">Target project</label>
+            <select id="imp-proj" name="project" data-action="import.change"></select>
+          </div>
+          <div class="cl-field">
+            <label for="imp-due">Default deadline</label>
+            <input id="imp-due" name="due" type="date" data-action="import.change">
+          </div>
+        </div>
+        <div class="cl-field" id="imp-new-wrap" hidden>
+          <label for="imp-new">New project name</label>
+          <input id="imp-new" name="newProject" type="text" autocomplete="off" placeholder="Enter new project name">
+        </div>
+        <div class="cl-field">
+          <label for="imp-text">Paste tasks (one per line)</label>
+          <textarea id="imp-text" name="text" data-action="import.change" placeholder="Pay electricity bill | Auto-debit check | 2026-11-25&#10;Call dentist (due: 2026-11-20) - Routine checkup&#10;Buy winter tires"></textarea>
+          <div class="cl-field-hint">Supports <code>Name | Description | YYYY-MM-DD</code>, <code>Name (due: YYYY-MM-DD) - Description</code>, or plain lines.</div>
+        </div>
+        <div class="cl-field">
+          <label>Preview (<span id="imp-count">0</span> valid tasks)</label>
+          <ul class="dl-preview" id="imp-preview"></ul>
+        </div>
+      </div>
+      <footer class="cl-modal-foot">
+        <button type="button" class="cl-btn" data-action="modal.close">Cancel</button>
+        <button type="submit" class="cl-btn cl-btn-primary">Import tasks</button>
+      </footer>
+    </form>
+  </section>
+</div>

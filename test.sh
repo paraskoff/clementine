@@ -14,4 +14,11 @@ if [ -d examples/showcase/tests ]; then
   sh ./build.sh examples/showcase --tests >/dev/null
   sh ./sour/sour.sh --headless "$@" out/showcase.test.html || fail=1
 fi
+if [ -d examples/deadlines/tests ]; then
+  echo "== examples/deadlines"
+  sh build.sh examples/deadlines --tests --min --shake >/dev/null
+  sh ./sour/sour.sh --headless "$@" out/deadlines.test.html || fail=1
+  echo "== examples/deadlines (minified)"
+  sh ./sour/sour.sh --headless "$@" out/deadlines.min.test.html || fail=1
+fi
 exit "$fail"
