@@ -117,6 +117,7 @@
     <li>The four building blocks: <b>state, render, html and actions</b>.</li>
     <li>How a click turns into a change on the screen, step by step.</li>
     <li>How to build a real app called <b>Snack Votes</b>, where friends vote for their favourite snack.</li>
+    <li>How bigger apps use <b>many frames</b> and <b>pop-up forms</b> (a peek at the Deadlines app).</li>
   </ol>
 </div>
 
@@ -342,7 +343,7 @@
   &lt;button class="cl-btn cl-btn-primary" type="submit"&gt;Add&lt;/button&gt;
 &lt;/form&gt;
 &lt;div data-region="main" class="cl-mt"&gt;&lt;/div&gt;</code></pre>
-<p>Three things to notice:</p>
+<p>Four things to notice:</p>
 <ul>
   <li><code>data-action="snack.add"</code> connects the form to an action we will write soon.</li>
   <li><code>name="name"</code> is why we will later be able to say <code>form.name</code>.</li>
@@ -493,18 +494,136 @@ describe("Snack Votes", () =&gt; {
 <p>If all is well, you will see <code>RESULT passed=2 failed=0</code>. (That is exactly what this exact app printed when it was written for this guide.)</p>
 
 <!-- ============================================================ 6 -->
-<h2><span class="num">6</span>When something goes wrong</h2>
+<h2><span class="num">6</span>Bigger apps: many frames, forms in pop-ups</h2>
+<p>Snack Votes has <b>one</b> frame. Real apps are bigger. Let's peek at <b>Deadlines</b>, an app in the <code>examples/</code> folder that tracks tasks with due dates, grouped into projects. It has <b>3 frames and 3 forms</b>.</p>
+
+<h3>Many frames: many small artists</h3>
+<p>You can hang as many frames on the wall as you like. Give each one a name with <code>data-region</code>, and give <code>render</code> one artist <b>per frame</b> instead of a single function:</p>
+<span class="file">body.html</span>
+<pre><code>&lt;div data-region="summary"&gt;&lt;/div&gt;    <span class="c">&lt;!-- what is due soon --&gt;</span>
+&lt;div data-region="controls"&gt;&lt;/div&gt;   <span class="c">&lt;!-- + Task, + Project buttons --&gt;</span>
+&lt;div data-region="projects"&gt;&lt;/div&gt;   <span class="c">&lt;!-- the projects and their tasks --&gt;</span></code></pre>
+<span class="file">app.js</span>
+<pre><code>render: {
+  summary({ state, html })  { return html`...`; },
+  controls({ state, html }) { return html`...`; },
+  projects({ state, html }) { return html`...`; }
+}</code></pre>
+<p>Remember: in Snack Votes <code>render</code> was one function. A function means "one frame called <code>main</code>". An object like the one above means "one artist for every frame name".</p>
+
+<figure class="figure">
+<svg viewBox="0 0 760 330" role="img" aria-label="One notebook feeds three artists, each paints its own frame; static pop-up forms sit outside the frames">
+  <defs><marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f58a1f"/></marker></defs>
+  <!-- notebook -->
+  <rect x="10" y="95" width="170" height="120" rx="18" fill="#dff4e5" stroke="#4caf6a" stroke-width="3"/>
+  <text x="95" y="130" font-size="30" text-anchor="middle">📓</text>
+  <text x="95" y="158" font-size="18" font-weight="700" text-anchor="middle" style="fill:#1d4d2c">state</text>
+  <text x="95" y="180" font-size="13" text-anchor="middle" style="fill:#1d4d2c">projects, tasks</text>
+  <text x="95" y="198" font-size="13" text-anchor="middle" style="fill:#1d4d2c">+ ui (this device)</text>
+  <!-- artists -->
+  <rect x="270" y="10" width="170" height="52" rx="14" fill="#def0ff" stroke="#3d8bd9" stroke-width="3"/>
+  <text x="355" y="43" font-size="16" font-weight="700" text-anchor="middle" style="fill:#12365a">🎨 summary</text>
+  <rect x="270" y="95" width="170" height="52" rx="14" fill="#def0ff" stroke="#3d8bd9" stroke-width="3"/>
+  <text x="355" y="128" font-size="16" font-weight="700" text-anchor="middle" style="fill:#12365a">🎨 controls</text>
+  <rect x="270" y="180" width="170" height="52" rx="14" fill="#def0ff" stroke="#3d8bd9" stroke-width="3"/>
+  <text x="355" y="213" font-size="16" font-weight="700" text-anchor="middle" style="fill:#12365a">🎨 projects</text>
+  <path d="M185 130 L262 40" stroke="#f58a1f" stroke-width="3" fill="none" marker-end="url(#ar3)"/>
+  <path d="M185 155 H262" stroke="#f58a1f" stroke-width="3" fill="none" marker-end="url(#ar3)"/>
+  <path d="M185 180 L262 205" stroke="#f58a1f" stroke-width="3" fill="none" marker-end="url(#ar3)"/>
+  <!-- page -->
+  <rect x="520" y="10" width="230" height="222" rx="18" fill="#ffe7cc" stroke="#f58a1f" stroke-width="3"/>
+  <text x="635" y="34" font-size="14" font-weight="700" text-anchor="middle" style="fill:#5a3108">the page</text>
+  <rect x="534" y="44" width="202" height="34" rx="8" fill="#fff" stroke="#f58a1f"/>
+  <text x="635" y="66" font-size="13" text-anchor="middle" style="fill:#5a3108">frame: summary</text>
+  <rect x="534" y="88" width="202" height="34" rx="8" fill="#fff" stroke="#f58a1f"/>
+  <text x="635" y="110" font-size="13" text-anchor="middle" style="fill:#5a3108">frame: controls</text>
+  <rect x="534" y="132" width="202" height="86" rx="8" fill="#fff" stroke="#f58a1f"/>
+  <text x="635" y="180" font-size="13" text-anchor="middle" style="fill:#5a3108">frame: projects</text>
+  <path d="M445 36 L528 60" stroke="#f58a1f" stroke-width="3" fill="none" marker-end="url(#ar3)"/>
+  <path d="M445 121 L528 105" stroke="#f58a1f" stroke-width="3" fill="none" marker-end="url(#ar3)"/>
+  <path d="M445 206 L528 180" stroke="#f58a1f" stroke-width="3" fill="none" marker-end="url(#ar3)"/>
+  <!-- static modals -->
+  <rect x="270" y="262" width="480" height="58" rx="14" fill="#ffe0e8" stroke="#d9486b" stroke-width="3" stroke-dasharray="8 5"/>
+  <text x="510" y="288" font-size="14" font-weight="700" text-anchor="middle" style="fill:#5a1427">📝 task form · 📝 project form · 📝 import form</text>
+  <text x="510" y="307" font-size="12" text-anchor="middle" style="fill:#5a1427">hidden pop-ups in body.html: no artist ever repaints them</text>
+</svg>
+<figcaption>One notebook, three artists, three frames. The forms live somewhere safe.</figcaption>
+</figure>
+
+<p>Why more than one frame? Each frame is checked on its own. When only the list of tasks changes, the artist for the <code>controls</code> frame draws the same picture as before, so Clementine <b>doesn't touch it at all</b>. (A frame is only repainted when its picture is different.)</p>
+
+<h3>Forms in pop-ups (modals)</h3>
+<p>Remember the rule: <i>a form you type into must not live in a frame.</i> Deadlines needs three forms (new task, new project, import tasks). Where do they go? Into <b>pop-up windows</b>, called <b>modals</b>, written in <code>body.html</code> next to the frames but hidden until needed:</p>
+<pre><code>&lt;div class="cl-backdrop" id="task-modal" aria-hidden="true"&gt;
+  &lt;section class="cl-modal" role="dialog" aria-modal="true"&gt;
+    &lt;form id="task-form" data-action="task.save"&gt;
+      ... name, deadline, repeat ...
+      &lt;button type="button" data-action="modal.close"&gt;Cancel&lt;/button&gt;
+      &lt;button type="submit"&gt;Save task&lt;/button&gt;
+    &lt;/form&gt;
+  &lt;/section&gt;
+&lt;/div&gt;</code></pre>
+<p>The pop-up is not a frame, so no artist ever repaints it. Typing in it is safe. (<code>modal.close</code> is an action Clementine gives you for free.)</p>
+
+<p>How does a pop-up get its words? Two small actions work together. This is the same idea as Snack Votes, just with one extra hop:</p>
+<ol class="journey">
+  <li>You tap <b>Edit</b> on a task (a button inside a frame, <code>data-action="task.edit"</code>).</li>
+  <li>The action finds the task in the notebook, <b>copies its details into the form</b> with <code>Clementine.forms.fill(...)</code>, and opens the pop-up with <code>app.modal.open("task-modal")</code>. The notebook is <b>not</b> changed yet.</li>
+  <li>You change things and press <b>Save task</b> (<code>data-action="task.save"</code>).</li>
+  <li>Only now does <code>task.save</code> write in the notebook, close the pop-up and show a little message.</li>
+  <li>The notebook changed, so the artists repaint the frames, just like always. 🎉</li>
+</ol>
+
+<h3>Notebook pages that stay on this device</h3>
+<p>Deadlines has a notebook with two kinds of pages:</p>
+<ul>
+  <li>📗 <b>projects</b> and <b>tasks</b>: the real data. It is saved, backed up and can be synced to other devices.</li>
+  <li>📝 <b>ui</b>: little notes like "is this project folded up?" or "show finished tasks?". These matter only on <b>this</b> device.</li>
+</ul>
+<p>You tell Clementine about the second kind with one line, and it keeps them out of backups and syncing:</p>
+<pre><code>persist: { ephemeral: ["ui"] }</code></pre>
+
+<div class="box warn">
+  <b>But wait: some inputs ARE inside Deadlines' frames!</b> For example the "Show completed" tick-box. That is allowed, <b>if the input's value comes from the notebook</b>:
+  <pre style="margin-bottom:0"><code>&lt;input type="checkbox" data-action="completed.toggle"
+       ${state.ui.showCompleted ? "checked" : ""}&gt;</code></pre>
+  The tick is drawn from <code>state.ui.showCompleted</code>, and tapping it writes back to that same page of the notebook. When the artist repaints, it draws the tick-box exactly as you left it. So the safe rules are:
+  <ul style="margin-bottom:0">
+    <li>Typed text that is <b>not</b> in the notebook: put the form <b>outside</b> the frames (static, or in a modal).</li>
+    <li>An input whose value <b>is</b> in the notebook: fine inside a frame.</li>
+  </ul>
+</div>
+
+<h3>The whole Deadlines app on one page</h3>
+<table>
+  <tr><th>Part</th><th>What it is in Deadlines</th></tr>
+  <tr><td>📓 state</td><td><code>projects</code>, <code>tasks</code> (saved and synced) and <code>ui</code> (this device only)</td></tr>
+  <tr><td>🖼️ frames</td><td><code>summary</code>, <code>controls</code>, <code>projects</code></td></tr>
+  <tr><td>🎨 artists</td><td>one function for each frame, inside <code>render: { ... }</code></td></tr>
+  <tr><td>📝 forms</td><td>task, project and import. All in hidden modals in <code>body.html</code></td></tr>
+  <tr><td>👆 actions</td><td>about twenty: <code>task.save</code>, <code>task.toggle</code>, <code>proj.delete</code>, <code>overdue.move</code>, …</td></tr>
+  <tr><td>🎁 free from Clementine</td><td>saving, themes, the Settings screen, sync, backup, toasts and "are you sure?" boxes</td></tr>
+</table>
+<p>Different size, same idea: <b>notebook → artists → frames → buttons → notebook</b>. Take a look at <code>examples/deadlines/app.js</code> when you are ready. You now know enough to read it!</p>
+
+<div class="box tip">
+  <b>Ask before deleting!</b> Deadlines' Delete project button has <code>data-confirm="Delete “Work” and all its tasks?"</code> (with the project's real name filled in). Clementine pops up an "are you sure?" box and only runs the action if you say yes. You wrote no code for that.
+</div>
+
+<!-- ============================================================ 7 -->
+<h2><span class="num">7</span>When something goes wrong</h2>
 <table>
   <tr><th>What you see</th><th>Probably…</th></tr>
   <tr><td>A red message: <code>Unknown action "snack.vot"</code></td><td>A typo. The name in <code>data-action</code> must match a name in <code>actions</code> <b>exactly</b>. Clementine shouts on purpose so you notice.</td></tr>
   <tr><td>Nothing appears on the screen</td><td>Is there an element with <code>data-region="main"</code> in <code>body.html</code>? Open the browser's console (press F12) for a hint.</td></tr>
   <tr><td>A warning: "state was modified during render"</td><td>Your artist wrote in the notebook. Move that line into an action.</td></tr>
   <tr><td>I typed a word and it vanished</td><td>The text box is inside the rendered area. Move the form into <code>body.html</code>.</td></tr>
+  <tr><td>A console warning: "render: no element with data-region=…"</td><td>You gave <code>render</code> a frame name (like <code>summary</code>) that is missing from <code>body.html</code>. Add <code>&lt;div data-region="summary"&gt;&lt;/div&gt;</code>.</td></tr>
   <tr><td>The build says the id is wrong</td><td>Ids may only use <code>a-z</code>, <code>0-9</code> and <code>-</code>, and must match in <code>manifest.json</code> and <code>createApp</code>.</td></tr>
 </table>
 
-<!-- ============================================================ 7 -->
-<h2><span class="num">7</span>Cheat sheet</h2>
+<!-- ============================================================ 8 -->
+<h2><span class="num">8</span>Cheat sheet</h2>
 <table>
   <tr><th>Word</th><th>Kid meaning</th><th>In the code</th></tr>
   <tr><td>state</td><td>the notebook</td><td><code>state: { snacks: [] }</code></td></tr>
@@ -514,7 +633,10 @@ describe("Snack Votes", () =&gt; {
   <tr><td>data-action</td><td>wires a button to an action</td><td><code>&lt;button data-action="snack.vote"&gt;</code></td></tr>
   <tr><td>data-id</td><td>tells the action <i>which</i> thing</td><td><code>data-id="${s.id}"</code> then <code>({ id })</code></td></tr>
   <tr><td>data-region</td><td>the frame the artist hangs pictures in</td><td><code>&lt;div data-region="main"&gt;</code></td></tr>
-  <tr><td>build</td><td>pack everything into one file</td><td><code>./build.sh apps/snack-votes</code></td></tr>
+  <tr><td>render: { a, b }</td><td>one artist per frame</td><td><code>render: { summary(...) {...}, projects(...) {...} }</code></td></tr>
+  <tr><td>modal</td><td>a hidden pop-up window, a safe home for forms</td><td><code>app.modal.open("task-modal")</code></td></tr>
+  <tr><td>ephemeral</td><td>notebook pages that stay on this device</td><td><code>persist: { ephemeral: ["ui"] }</code></td></tr>
+  <tr><td>build</td><td>pack everything into one file<td><code>./build.sh apps/snack-votes</code></td></tr>
 </table>
 
 <h3>🏆 Challenges</h3>

@@ -1,0 +1,150 @@
+<!-- Static pages of the guide. The interactive parts are rendered regions (data-region); the demo pop-up lives here
+     too, outside every region, because regions are repainted. -->
+<div data-region="themebar" class="kid-bar"></div>
+
+<div class="cl-stack cl-stack-lg">
+
+  <!-- ============================================================ 0 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">👋 Welcome!</h2>
+    <p>Clementine comes with a big box of <b>ready-made looks</b> for buttons, cards, lists, forms and pop-ups. You do not have to paint anything yourself. You just <b>pick the look you want</b>.</p>
+    <p>This guide shows you every look, and how the colours work.</p>
+    <div class="cl-notice"><b>Secret:</b> this page is built with Clementine's own styles. The cards, buttons, notices and chips you see are the real thing. Use the <b>palette chips</b> at the top and watch the whole page change colour!</div>
+  </div></section>
+
+  <!-- ============================================================ 1 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">1. HTML is the skeleton, CSS is the paint</h2>
+    <p>Think of a web page like a person:</p>
+    <div class="cl-grid">
+      <div class="kid-box-note"><span class="kid-em">🦴</span><b>HTML</b><br>The bones. It says <i>what</i> is on the page: a button, a list, a box.</div>
+      <div class="kid-box-note"><span class="kid-em">👕</span><b>CSS</b><br>The clothes and paint. It says <i>how it looks</i>: colour, size, round corners.</div>
+      <div class="kid-box-note"><span class="kid-em">🧠</span><b>JavaScript</b><br>The brain. It decides what happens when you tap.</div>
+    </div>
+    <p>Clementine already wrote the CSS for you. It is a <b>wardrobe full of outfits</b>. You pick an outfit by name.</p>
+  </div></section>
+
+  <!-- ============================================================ 2 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">2. Stickers: how you pick an outfit</h2>
+    <p>The name of an outfit is called a <b>class</b>. Think of it as a <b>sticker</b> that you put on a piece of HTML:</p>
+    <pre class="kid-code">&lt;button class="cl-btn"&gt;Tap me&lt;/button&gt;</pre>
+    <p>Every Clementine sticker starts with <code>cl-</code>. That is a name tag, so they never get mixed up with stickers you make yourself.</p>
+    <p>You can put <b>more than one sticker</b> on the same thing. The first says <i>what it is</i>, the next ones change <i>how</i>:</p>
+    <h3>🧪 The Sticker Lab</h3>
+    <p class="cl-muted">Tick the stickers and watch the button change.</p>
+    <div data-region="lab"></div>
+  </div></section>
+
+  <!-- ============================================================ 3 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">3. Paint pots: how the colours work</h2>
+    <p>Here is a puzzle. Clementine has <b>8 colour palettes</b>, plus <b>light</b> and <b>dark</b> mode. That is 16 different looks! How can one button be right in all of them?</p>
+    <p>Easy: the button is <b>never painted orange</b>. It is painted with <b>"the star colour"</b>, a paint pot named <code>--primary</code>:</p>
+    <pre class="kid-code">.cl-btn-primary { background: var(--primary); }</pre>
+    <p><code>var(--primary)</code> means <i>"dip into the --primary pot"</i>. Each palette fills the pots with its own colours. Swap the palette and <b>every</b> thing painted from that pot changes together.</p>
+    <p class="cl-muted">Below are the pots, filled with the colours of the palette you picked at the top. Switch palette or dark mode and watch them change!</p>
+    <div data-region="tokens"></div>
+  </div></section>
+
+  <!-- ============================================================ 4 -->
+  <div class="kid-prose">
+    <h2 class="kid-h2">4. The tour of components</h2>
+    <p>Each card below is one component. Top: what it looks like (it is live, so tap it!). Under it: the exact HTML you would write.</p>
+  </div>
+  <div data-region="tour" class="cl-stack"></div>
+
+  <!-- ============================================================ 5 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">5. Layout helpers: where things go</h2>
+    <p>Some stickers do not change how a thing <i>looks</i>. They change <b>where its children sit</b>. Pick one and watch the four boxes move:</p>
+    <div data-region="layout"></div>
+  </div></section>
+
+  <!-- ============================================================ 6 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">6. Make Snack Votes prettier</h2>
+    <p>Remember the Snack Votes app from the first guide? Let's dress it up with <b>three small changes</b>:</p>
+    <ol>
+      <li>A <b>notice</b> that shows the total votes (<code>cl-notice</code>).</li>
+      <li>The <b>leader</b> gets a glowing row (<code>is-flash</code>) and a badge (<code>cl-badge-warn</code>).</li>
+      <li>A <b>vote bar</b> under every name. That one does not exist in Clementine, so <b>we paint it ourselves</b>, using the paint pots.</li>
+    </ol>
+    <div data-region="snackdemo"></div>
+  </div></section>
+
+  <!-- ============================================================ 7 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">7. Golden rules of colour</h2>
+    <h3>Rule 1: always dip into a pot. Never mix your own orange.</h3>
+    <div class="cl-grid">
+      <div class="kid-bad"><b>❌ Fixed colour</b><br><code>background: #ffe7cc;</code><br>Always the same, whatever the palette.</div>
+      <div class="kid-good"><b>✅ Paint pot</b><br><code>background: var(--primary-soft);</code><br>Follows the palette.</div>
+    </div>
+    <p class="cl-muted">Switch to <b>Dark</b> at the top. The fixed box stays bright and glaring. The pot box turns calm and dark with everything else.</p>
+
+    <h3>Rule 2: use the right pot for the right job</h3>
+    <ul>
+      <li><code>--text</code> for words you want people to read. <code>--text-2</code> for quieter words that are still readable.</li>
+      <li><code>--text-3</code> is very faint. Use it <b>only</b> for placeholder text inside empty boxes.</li>
+      <li><code>--danger</code>, <code>--warn</code> and <code>--ok</code> are traffic lights: red, amber, green. Use them for what they mean.</li>
+    </ul>
+
+    <h3>Rule 3: make it easy to tap</h3>
+    <p>Fingers are fat! The variable <code>--tap</code> is <b>44px</b>, a finger-sized target. Buttons and inputs are at least that tall, so please do not squash them.</p>
+
+    <h3>Rule 4: do not worry about readability, it is checked</h3>
+    <p>Pastel colours can be too pale to read. Clementine runs a <b>test</b> on every palette in light <i>and</i> dark mode. Text must be easy to read on every surface, or the palette is not allowed in.</p>
+
+    <details class="cl-notice">
+      <summary><b>🧑‍🏫 Grown-up note: how a palette is defined</b></summary>
+      <p>Each palette is a CSS file that sets the same list of variables under <code>[data-palette="mint"][data-theme="dark"]</code>-style selectors. The page's <code>&lt;html&gt;</code> element carries <code>data-palette</code> and <code>data-theme</code>, and the theme code sets them (before first paint, so there is no flash). To add one, copy <code>src/themes/mint.css</code> and see chapter 5 of the developer guide.</p>
+    </details>
+  </div></section>
+
+  <!-- ============================================================ 8 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">8. Cheat sheet</h2>
+    <div class="kid-table"><table>
+      <thead><tr><th>Group</th><th>Stickers (classes)</th></tr></thead>
+      <tbody>
+        <tr><td><b>Layout</b></td><td><code>cl-stack</code> <code>cl-stack-lg</code> <code>cl-row</code> <code>cl-between</code> <code>cl-grow</code> <code>cl-grid</code> <code>cl-mt</code> <code>cl-mb</code></td></tr>
+        <tr><td><b>Buttons</b></td><td><code>cl-btn</code> + <code>cl-btn-primary</code> <code>cl-btn-danger</code> <code>cl-btn-ghost</code> <code>cl-btn-sm</code> <code>cl-btn-icon</code> <code>cl-btn-block</code></td></tr>
+        <tr><td><b>Content</b></td><td><code>cl-card</code> (<code>cl-card-head</code>, <code>cl-card-body</code>, <code>is-alert</code>) <code>cl-list</code> <code>cl-item</code> (<code>cl-item-main</code>, <code>cl-item-title</code>, <code>cl-item-meta</code>, <code>is-done</code>, <code>is-flash</code>) <code>cl-empty</code> <code>cl-section-title</code></td></tr>
+        <tr><td><b>Forms</b></td><td><code>cl-field</code> (<code>has-error</code>) <code>cl-field-hint</code> <code>cl-field-error</code> <code>cl-input</code> <code>cl-check</code> <code>cl-seg</code> <code>cl-chips</code> <code>cl-chip</code></td></tr>
+        <tr><td><b>Status</b></td><td><code>cl-badge</code> (<code>-primary</code> <code>-ok</code> <code>-warn</code> <code>-danger</code>) <code>cl-dot</code> (<code>is-ok</code> <code>is-busy</code> <code>is-error</code>) <code>cl-notice</code> (<code>is-ok</code> <code>is-warn</code> <code>is-danger</code>) <code>cl-muted</code></td></tr>
+        <tr><td><b>Pop-ups</b></td><td><code>cl-backdrop</code> <code>cl-modal</code> (<code>cl-modal-head</code>, <code>cl-modal-body</code>, <code>cl-modal-foot</code>, <code>cl-modal-lg</code>) <code>cl-toast</code></td></tr>
+        <tr><td><b>Small helpers</b></td><td><code>cl-icon</code> <code>cl-sr-only</code> <code>cl-truncate</code> <code>cl-wrap</code> <code>cl-center</code> <code>cl-hide-sm</code></td></tr>
+      </tbody>
+    </table></div>
+    <p><code>cl-sr-only</code> is a <b>whisper</b>: the thing is invisible to eyes but read aloud by screen readers. Great for labels on icon-only buttons and text boxes.</p>
+
+    <h3>🏆 Challenges</h3>
+    <ol>
+      <li><b>Easy:</b> in the Sticker Lab, turn on <i>all</i> the stickers. Which one wins, and why?</li>
+      <li><b>Easy:</b> open <code>manifest.json</code> of your app and set <code>"palette": "mint"</code>. Build again!</li>
+      <li><b>Medium:</b> make the Snack Votes list show a <code>cl-badge-ok</code> "new!" badge for snacks that have 0 votes.</li>
+      <li><b>Medium:</b> write your own <code>.my-banner</code> in <code>app.css</code> using <code>var(--primary-soft)</code>, <code>var(--primary)</code> and <code>var(--primary-soft-b)</code>. Check it in dark mode!</li>
+      <li><b>Boss level:</b> copy <code>src/themes/mint.css</code> to <code>plum.css</code> and invent your own palette (see chapter 5 of the developer guide).</li>
+    </ol>
+  </div></section>
+
+</div>
+
+<!-- The demo pop-up for the tour. Not inside any region, so nothing repaints it. -->
+<div class="cl-backdrop" id="demo-modal" aria-hidden="true">
+  <section class="cl-modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-t">
+    <header class="cl-modal-head">
+      <h2 id="demo-modal-t">A modal</h2>
+      <button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="modal.close" aria-label="Close">×</button>
+    </header>
+    <div class="cl-modal-body">
+      <p>On a phone this slides up from the bottom (a <b>sheet</b>). On a wide screen it floats in the middle.</p>
+      <div class="cl-field"><label for="demo-modal-in">A field inside</label><input id="demo-modal-in" placeholder="Type here"></div>
+    </div>
+    <footer class="cl-modal-foot">
+      <button type="button" class="cl-btn" data-action="modal.close">Cancel</button>
+      <button type="button" class="cl-btn cl-btn-primary" data-action="modal.close">OK</button>
+    </footer>
+  </section>
+</div>
