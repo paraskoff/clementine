@@ -470,6 +470,7 @@ them. They matter if you write your own CSS or JS.
 | Prefer plain hex colours; avoid very new CSS (`oklch`, `color-mix`, and the `inset` shorthand: write `top/right/bottom/left`) | Older System WebViews. A fixed overlay whose `inset` is ignored ends up off-screen. |
 | No `?.` / `??` in framework code; the framework sticks to ES2017 | Android System WebView versions vary. (Your own app code can use modern syntax if your phone's WebView is current.) |
 | Do not rely on `requestAnimationFrame` for correctness | It does not run in hidden tabs. Clementine renders on a microtask. |
+| An edge-to-edge host (`setDecorFitsSystemWindows(false)`) must apply `imePadding()` to the WebView | `adjustResize` does nothing in edge-to-edge mode, so otherwise the keyboard covers the page and the bottom of dialogs. Crate does this; the template viewport also sets `interactive-widget=resizes-content` for phone browsers. |
 
 ## 9. Using it with Crate
 

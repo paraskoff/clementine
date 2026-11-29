@@ -1,4 +1,4 @@
-/* Clementine 0.1.0 (build 3328782392) */
+/* Clementine 0.1.0 (build 1015911664) */
 /* Clementine core: namespace + small utilities shared by every module. */
 (function (global) {
   "use strict";
@@ -632,6 +632,15 @@
     document.addEventListener("click", function (e) {
       var top = stack[stack.length - 1];
       if (top && e.target === top.el && !top.el.hasAttribute("data-static")) C.modal.close(top.el);
+    });
+    // The on-screen keyboard animates in and the page is resized a moment later. Once it has settled, make sure the
+    // field being typed in is visible (the backdrop scrolls, so this works for tall dialogs too).
+    document.addEventListener("focusin", function (e) {
+      var top = stack[stack.length - 1], t = e.target;
+      if (!top || !t || !top.el.contains(t) || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      setTimeout(function () {
+        if (document.activeElement === t && t.scrollIntoView) { try { t.scrollIntoView({ block: "center" }); } catch (err) { t.scrollIntoView(); } }
+      }, 250);
     });
   }
 

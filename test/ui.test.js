@@ -52,6 +52,29 @@ describe("modal", function () {
     expect(document.activeElement).toBe(opener);
   });
 
+  it("scrolls a focused field into view after the keyboard has had time to appear", async function () {
+    var m = setup(), calls = [], input = m.querySelector("#name");
+    input.scrollIntoView = function (opts) { calls.push(opts && opts.block); };
+    C.modal.open("m1");
+    await tick();                                          // the open() itself focuses the field once
+    calls.length = 0;
+    input.focus();                                         // a tap on the field (focusin is dispatched by hand: a headless page may lack window focus)
+    input.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    expect(calls.length).toBe(0);                          // not immediately: the keyboard is still animating
+    await sleep(320);
+    expect(calls.length > 0).toBe(true);                   // (more than one if the real focusin also fired)
+    expect(calls.every(function (b) { return b === "center"; })).toBe(true);
+  });
+
+  it("does not scroll for focus outside an open modal", async function () {
+    var m = setup(), calls = [], opener = m.querySelector("#opener");
+    opener.scrollIntoView = function () { calls.push(1); };
+    opener.focus();
+    opener.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    await sleep(320);
+    expect(calls.length).toBe(0);
+  });
+
   it("closes on Escape and on a tap on the backdrop, but not on a tap inside", function () {
     var m = setup();
     C.modal.open("m1"); press(document.activeElement, "Escape");
