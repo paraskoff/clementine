@@ -17,6 +17,7 @@ core/html.js
 core/patch.js
 core/storage.js
 core/dates.js
+core/merge.js
 core/actions.js
 ui/toast.js
 ui/modal.js

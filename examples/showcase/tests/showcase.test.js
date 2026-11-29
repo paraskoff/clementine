@@ -159,7 +159,7 @@ describe("showcase: data", function () {
     expect(app.updatedAt).toBe(stamp);
   });
 
-  it("downloads a backup through the Atelier bridge and restores it", async function () {
+  it("downloads a backup through the Crate bridge and restores it", async function () {
     var app = startShowcase(), hub = fakeHub();
     click(app.$('[data-action="settings.open"]'));
     click(document.querySelector('[data-action="backup.download"]'));

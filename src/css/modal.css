@@ -2,7 +2,7 @@
    Built for Android WebView: no <dialog>, the backdrop itself scrolls, and the body scrolls
    independently of the pinned header/footer (100dvh with a 100vh fallback). */
 .cl-backdrop {
-  position: fixed; inset: 0; z-index: var(--z-backdrop);
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: var(--z-backdrop);
   display: none; align-items: flex-end; justify-content: center;
   padding: var(--safe-t) var(--safe-r) 0 var(--safe-l);
   background: var(--backdrop); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;

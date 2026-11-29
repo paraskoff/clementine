@@ -255,7 +255,7 @@ describe("theme", function () {
     expect(seen).toEqual(["sky"]);
   });
 
-  it("tells the Atelier hub about the system bar colours when the bridge supports it", function () {
+  it("tells the Crate hub about the system bar colours when the bridge supports it", function () {
     var hub = fakeHub({ setSystemBars: spy() });
     var th = make({ mode: "dark" });
     expect(hub.setSystemBars).toHaveBeenCalled();

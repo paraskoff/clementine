@@ -274,7 +274,7 @@ describe("backup", function () {
     expect(JSON.stringify(snap)).not.toContain("TOPSECRET");
   });
 
-  it("download() uses the Atelier save dialog when the hub bridge exists", function () {
+  it("download() uses the Crate save dialog when the hub bridge exists", function () {
     var hub = fakeHub();
     var r = C.backup.download(app);
     expect(r.via).toBe("hub");

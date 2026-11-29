@@ -1,6 +1,6 @@
 # Clementine
 
-A small framework for **single-file web apps** that you build on a laptop and run on a phone (for example inside the Atelier
+A small framework for **single-file web apps** that you build on a laptop and run on a phone (for example inside the Crate
 hub app). You write the data, markup and actions; Clementine provides saving, light/dark themes with pastel palettes, modals,
 toasts, backup and restore, optional cloud sync (Google Sheets, GitHub file, GitHub Gist), a settings screen, and a test
 framework called **Sour**.
@@ -24,7 +24,7 @@ Clementine.createApp({
 ```sh
 ./new.sh hello                  # apps/hello: a working to-do app and a test
 ./build.sh apps/hello           # out/hello.html  (one standalone file)
-./build.sh apps/hello --zip     # also out/hello.zip (Atelier import: index.html + manifest.json + icon)
+./build.sh apps/hello --zip     # also out/hello.zip (Crate import: minified index.html + manifest.json + icon; implies --min)
 ./test.sh                       # all tests, headless
 ```
 
@@ -40,7 +40,9 @@ Next: [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md). A live gallery of ever
 |---|---|
 | `./new.sh <id> [--dir apps] [--name "Title"]` | Scaffold an app |
 | `./build.sh <app-dir>` | Build `out/<id>.html` |
-| `./build.sh <app-dir> --zip --tests` | Also `out/<id>.zip` and `out/<id>.test.html` |
+| `./build.sh <app-dir> --zip --tests` | Also `out/<id>.zip` (minified) and `out/<id>.test.html` |
+| `./build.sh <app-dir> --min` | Also `out/<id>.min.html`: comments, blank lines and indentation removed (add `--tests` for `out/<id>.min.test.html`) |
+| `./build.sh <app-dir> --shake` | Leave out framework modules the app does not use (dates; sync and forms when the app sets `sync: false`) and print what was dropped |
 | `./build.sh <app-dir> --palette mint --palettes mint,sky --only-sync github,gist` | Default palette, bundle fewer palettes or sync providers (smaller file) |
 | `./build.sh --lib` | Regenerate `dist/clementine.css` and `dist/clementine.js` (for pasting into a hand-written page) |
 | `./build.sh --kitchen-sink` | Regenerate `docs/kitchen-sink.html` |

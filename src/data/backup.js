@@ -35,7 +35,7 @@
     },
     filename: function (app) { return app.id + "-backup-" + stamp() + ".json"; },
 
-    // Save the backup. Inside Atelier this goes through the native "save file" picker;
+    // Save the backup. Inside Crate this goes through the native "save file" picker;
     // in a normal browser it is a regular download.
     download: function (app) {
       var text = JSON.stringify(backup.snapshot(app), null, 2), name = backup.filename(app);
@@ -81,7 +81,7 @@
     restore: function (app, text, mode) {
       var incoming = backup.parse(text, app);
       if (mode === "merge") {
-        var merge = typeof app.def.merge === "function" ? app.def.merge : C.sync.mergeById;
+        var merge = typeof app.def.merge === "function" ? app.def.merge : C.mergeById;
         app.applyLocal(merge(app.snapshot(), incoming, { remoteNewer: true }));
       } else app.applyLocal(incoming);
       return incoming;

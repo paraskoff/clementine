@@ -21,7 +21,7 @@ Contents
 6. [Sync](#6-sync)
 7. [Mobile-first and offline-first rules](#7-mobile-first-and-offline-first-rules)
 8. [WebView compatibility checklist](#8-webview-compatibility-checklist)
-9. [Using it with Atelier](#9-using-it-with-atelier)
+9. [Using it with Crate](#9-using-it-with-crate)
 10. [Recipes](#10-recipes)
 11. [Troubleshooting](#11-troubleshooting)
 12. [Testing with Sour](#12-testing-with-sour)
@@ -37,10 +37,10 @@ You need a POSIX shell (Linux or macOS). Nothing else for building. Tests need C
 ./new.sh hello                  # creates apps/hello with a working to-do app and a test
 ./build.sh apps/hello           # writes out/hello.html  (one standalone file)
 xdg-open out/hello.html         # try it in a browser
-./build.sh apps/hello --zip     # also writes out/hello.zip for Atelier
+./build.sh apps/hello --zip     # also writes out/hello.zip for Crate (carries the minified build; implies --min)
 ```
 
-Send `out/hello.html` (or `hello.zip`) to your phone and import it into Atelier. The app id comes from the file
+Send `out/hello.html` (or `hello.zip`) to your phone and import it into Crate. The app id comes from the file
 name, so **keep the file name stable**: same name means same storage, so updates keep your data.
 
 A fast edit loop: edit `apps/hello/app.js`, run `./build.sh apps/hello`, reload the browser tab.
@@ -96,7 +96,7 @@ apps/my-app/
 
 `id` may only contain `a-z`, `0-9` and `-`, and must equal the `id` in `createApp`. `palette` is the default
 palette (see [Themes](#5-themes)). Keep each value on one line with plain quotes (the build script reads them
-with `sed`). Atelier reads `name`, `description`, `version`, `category` and `icon` when you import a zip.
+with `sed`). Crate reads `name`, `description`, `version`, `category` and `icon` when you import a zip.
 
 ### body.html
 
@@ -314,6 +314,7 @@ dark variants are deeper and calmer, with the same hue.
 - Set the default palette in `manifest.json` (`"palette"`), with `createApp({ theme: "mint" })`, or when building:
   `./build.sh apps/x --palette lavender`.
 - Bundle only some palettes to save space: `./build.sh apps/x --palettes clementine,mint`.
+- Smaller files: `--shake` leaves out framework modules the app does not use (`dates`; `sync` and `forms` when the app sets `sync: false` and never calls the sync API) and prints what it dropped. `--min` also writes `<id>.min.html`, with comments, blank lines and indentation removed (it never renames or rewrites code, so it is safe; `--tests` adds `<id>.min.test.html` so you can run the same tests against the minified code). Palettes and sync adapters are never dropped automatically: use `--palettes` and `--only-sync`.
 - From code: `app.theme.get()`, `app.theme.set({ mode: "dark", palette: "sky" })`, `app.theme.toggle()`.
 
 ### Using colours in your CSS
@@ -465,21 +466,21 @@ them. They matter if you write your own CSS or JS.
 | `viewport-fit=cover` plus safe-area padding | Notches and gesture bars. |
 | `touch-action: manipulation` on buttons | Removes the double-tap-zoom delay. |
 | Guard `localStorage` (try/catch) | Blocked or full storage must not crash the app. |
-| Downloads via `Blob` + `<a download>`, revoke the URL after about 1.5 s; inside Atelier use the bridge | WebViews read blob URLs lazily. |
-| Prefer plain hex colours; avoid very new CSS (`oklch`, `color-mix`) | Older System WebViews. |
+| Downloads via `Blob` + `<a download>`, revoke the URL after about 1.5 s; inside Crate use the bridge | WebViews read blob URLs lazily. |
+| Prefer plain hex colours; avoid very new CSS (`oklch`, `color-mix`, and the `inset` shorthand: write `top/right/bottom/left`) | Older System WebViews. A fixed overlay whose `inset` is ignored ends up off-screen. |
 | No `?.` / `??` in framework code; the framework sticks to ES2017 | Android System WebView versions vary. (Your own app code can use modern syntax if your phone's WebView is current.) |
 | Do not rely on `requestAnimationFrame` for correctness | It does not run in hidden tabs. Clementine renders on a microtask. |
 
-## 9. Using it with Atelier
+## 9. Using it with Crate
 
-- Import `out/<id>.html` (or `.zip`) from the Atelier dashboard. The app id is derived from the **file name**. Re-importing
+- Import `out/<id>.html` (or `.zip`) from the Crate dashboard. The app id is derived from the **file name**. Re-importing
   the same name with "Update" keeps the app's storage.
-- A zip contains `index.html`, `manifest.json` and `icon.png`. Atelier reads `name`, `description`, `version`, `category`, `icon`.
-- Inside Atelier, backups use the native "save file" dialog (`AndroidHub.saveFile`). In a browser they are normal downloads.
-- When Atelier offers it, the theme code calls `AndroidHub.setSystemBars(bgColor, isDark)` so the status and navigation bars match
+- A zip contains `index.html`, `manifest.json` and `icon.png`. Crate reads `name`, `description`, `version`, `category`, `icon`.
+- Inside Crate, backups use the native "save file" dialog (`AndroidHub.saveFile`). In a browser they are normal downloads.
+- When Crate offers it, the theme code calls `AndroidHub.setSystemBars(bgColor, isDark)` so the status and navigation bars match
   the palette. On older builds the call is skipped silently.
-- `Clementine.env.isHub` tells you whether you run inside Atelier; `Clementine.hub.call("method", ...)` calls a bridge method if it exists.
-- Debugging: connect the phone and use `adb logcat` (Atelier logs console output under the tag `Atelier.WebView`), or for debug
+- `Clementine.env.isHub` tells you whether you run inside Crate; `Clementine.hub.call("method", ...)` calls a bridge method if it exists.
+- Debugging: connect the phone and use `adb logcat` (Crate logs console output under the tag `Crate.WebView`), or for debug
   builds open `chrome://inspect` on the laptop.
 
 ## 10. Recipes
@@ -515,7 +516,7 @@ The input re-renders on each keystroke and Clementine restores focus and caret. 
 | Text typed in a field vanishes | The field is inside a rendered region and not bound to state. Move the form out (static markup or modal) or bind `value`. |
 | Warning "state was modified during render" | `render` must not write state. Move the write into an action. |
 | `aria-pressed=""` or other empty attributes | Booleans interpolate as nothing. Use `String(flag)`. |
-| Data gone after updating the app in Atelier | The id (file name) changed, so it is a different app with different storage. Import with the same name, or restore a backup. |
+| Data gone after updating the app in Crate | The id (file name) changed, so it is a different app with different storage. Import with the same name, or restore a backup. |
 | "Could not save on this device" in Settings | Storage is full or blocked. Download a backup. |
 | Sync shows "Apps Script returned a web page" | Deploy the script as a Web app with access *Anyone* and paste the `/exec` URL. |
 | GitHub says "refused access" | The token lacks permission on that repository or gist, or it expired. Use *Test connection*. |
@@ -526,7 +527,7 @@ The input re-renders on each keystroke and Clementine restores focus and caret. 
 ## 12. Testing with Sour
 
 Sour is the test framework in `sour/`. It needs no installation: a test run is one HTML page, which runs in any browser,
-headless on the laptop, and inside Atelier on the phone.
+headless on the laptop, and inside Crate on the phone.
 
 ```js
 describe("my app", () => {
@@ -553,7 +554,7 @@ Run it:
 ```
 
 The page shows a live report with a "re-run failed" button and a `?grep=text` filter. To run the tests **on the phone**, import
-`out/my-app.test.html` into Atelier like any app: that tests the real WebView, which is where compatibility bugs appear.
+`out/my-app.test.html` into Crate like any app: that tests the real WebView, which is where compatibility bugs appear.
 
 Helpers worth knowing (full list in `sour/docs/SOUR.md`): `fakeStorage()`, `fakeFetch(routes)`, `fakeTimers()`, `fakeHub()`, `mount(html)`,
 `click`, `type`, `change`, `submit`, `press`, `tick`, `waitFor`, `snapshotHTML`, `expectContrast`.

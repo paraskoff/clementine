@@ -34,7 +34,7 @@
       var bg = global.getComputedStyle(d).getPropertyValue("--bg").trim();
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta && bg) meta.setAttribute("content", bg);
-      // Atelier (the hub app) can tint the system bars; a no-op anywhere else.
+      // Crate (the hub app) can tint the system bars; a no-op anywhere else.
       if (bg) C.hub.call("setSystemBars", bg, r === "dark");
       listeners.slice().forEach(function (fn) { try { fn(api.get()); } catch (e) { C.warn(e); } });
     }

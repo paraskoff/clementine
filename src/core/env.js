@@ -1,4 +1,4 @@
-/* Clementine core: build info and the (optional) Atelier hub bridge. */
+/* Clementine core: build info and the (optional) Crate hub bridge. */
 (function (global) {
   "use strict";
   var C = global.Clementine;
@@ -14,7 +14,7 @@
     get: function () { return !!(global.AndroidHub && typeof global.AndroidHub.saveFile === "function"); }
   });
 
-  // Calls a method on the Atelier bridge if it exists; returns undefined otherwise.
+  // Calls a method on the Crate bridge if it exists; returns undefined otherwise.
   C.hub = {
     has: function (method) { return !!(global.AndroidHub && typeof global.AndroidHub[method] === "function"); },
     call: function (method) {

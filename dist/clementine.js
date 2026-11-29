@@ -1,4 +1,4 @@
-/* Clementine 0.1.0 (build 3975804835) */
+/* Clementine 0.1.0 (build 2948094684) */
 /* Clementine core: namespace + small utilities shared by every module. */
 (function (global) {
   "use strict";
@@ -35,7 +35,7 @@
   };
 })(window);
 
-/* Clementine core: build info and the (optional) Atelier hub bridge. */
+/* Clementine core: build info and the (optional) Crate hub bridge. */
 (function (global) {
   "use strict";
   var C = global.Clementine;
@@ -51,7 +51,7 @@
     get: function () { return !!(global.AndroidHub && typeof global.AndroidHub.saveFile === "function"); }
   });
 
-  // Calls a method on the Atelier bridge if it exists; returns undefined otherwise.
+  // Calls a method on the Crate bridge if it exists; returns undefined otherwise.
   C.hub = {
     has: function (method) { return !!(global.AndroidHub && typeof global.AndroidHub[method] === "function"); },
     call: function (method) {
@@ -436,6 +436,40 @@
   C.dates = { fmt: fmt, today: today, parse: parse, addDays: addDays, addMonths: addMonths, add: add, diffDays: diffDays, relative: relative, human: human };
 })(window);
 
+/* Clementine core: mergeById, the default way to merge two states (used by backup "Merge" and, optionally, sync). */
+(function (global) {
+  "use strict";
+  var C = global.Clementine;
+
+
+  // Merge two states: arrays of {id} objects are united by id (newer updatedAt wins, otherwise the
+  // remote copy wins when remoteNewer). Other keys come from the newer side. Deletions do not propagate.
+  function time(v) { return typeof v === "number" ? v : v ? Date.parse(v) || 0 : 0; }
+  function mergeById(local, remote, opts) {
+    var remoteNewer = !opts || opts.remoteNewer !== false, out = {};
+    var keys = Object.keys(local || {});
+    Object.keys(remote || {}).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
+    keys.forEach(function (k) {
+      var a = local && local[k], b = remote && remote[k];
+      if (a === undefined) { out[k] = b; return; }
+      if (b === undefined) { out[k] = a; return; }
+      var idArrays = Array.isArray(a) && Array.isArray(b) && a.concat(b).every(function (x) { return C.isPlainObject(x) && x.id !== undefined; });
+      if (!idArrays) { out[k] = remoteNewer ? b : a; return; }
+      var byId = {}, order = [];
+      a.forEach(function (x) { byId[x.id] = x; order.push(x.id); });
+      b.forEach(function (x) {
+        if (!Object.prototype.hasOwnProperty.call(byId, x.id)) { byId[x.id] = x; order.push(x.id); return; }
+        var la = time(byId[x.id].updatedAt), lb = time(x.updatedAt);
+        if (lb > la || (lb === la && remoteNewer)) byId[x.id] = x;
+      });
+      out[k] = order.map(function (id) { return byId[id]; });
+    });
+    return out;
+  }
+
+  C.mergeById = mergeById;
+})(window);
+
 /* Clementine core: declarative events.
      <button data-action="task.toggle" data-id="42">      handler: actions["task.toggle"](ctx)
    One delegated listener per event type is attached to the app root, so markup that is re-rendered
@@ -811,7 +845,7 @@
       var bg = global.getComputedStyle(d).getPropertyValue("--bg").trim();
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta && bg) meta.setAttribute("content", bg);
-      // Atelier (the hub app) can tint the system bars; a no-op anywhere else.
+      // Crate (the hub app) can tint the system bars; a no-op anywhere else.
       if (bg) C.hub.call("setSystemBars", bg, r === "dark");
       listeners.slice().forEach(function (fn) { try { fn(api.get()); } catch (e) { C.warn(e); } });
     }
@@ -920,7 +954,7 @@
     },
     filename: function (app) { return app.id + "-backup-" + stamp() + ".json"; },
 
-    // Save the backup. Inside Atelier this goes through the native "save file" picker;
+    // Save the backup. Inside Crate this goes through the native "save file" picker;
     // in a normal browser it is a regular download.
     download: function (app) {
       var text = JSON.stringify(backup.snapshot(app), null, 2), name = backup.filename(app);
@@ -966,7 +1000,7 @@
     restore: function (app, text, mode) {
       var incoming = backup.parse(text, app);
       if (mode === "merge") {
-        var merge = typeof app.def.merge === "function" ? app.def.merge : C.sync.mergeById;
+        var merge = typeof app.def.merge === "function" ? app.def.merge : C.mergeById;
         app.applyLocal(merge(app.snapshot(), incoming, { remoteNewer: true }));
       } else app.applyLocal(incoming);
       return incoming;
@@ -1016,38 +1050,12 @@
       throw syncError(code, msg || "The server answered with HTTP " + res.status + ".");
     });
   }
-
-  // Merge two states: arrays of {id} objects are united by id (newer updatedAt wins, otherwise the
-  // remote copy wins when remoteNewer). Other keys come from the newer side. Deletions do not propagate.
-  function time(v) { return typeof v === "number" ? v : v ? Date.parse(v) || 0 : 0; }
-  function mergeById(local, remote, opts) {
-    var remoteNewer = !opts || opts.remoteNewer !== false, out = {};
-    var keys = Object.keys(local || {});
-    Object.keys(remote || {}).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
-    keys.forEach(function (k) {
-      var a = local && local[k], b = remote && remote[k];
-      if (a === undefined) { out[k] = b; return; }
-      if (b === undefined) { out[k] = a; return; }
-      var idArrays = Array.isArray(a) && Array.isArray(b) && a.concat(b).every(function (x) { return C.isPlainObject(x) && x.id !== undefined; });
-      if (!idArrays) { out[k] = remoteNewer ? b : a; return; }
-      var byId = {}, order = [];
-      a.forEach(function (x) { byId[x.id] = x; order.push(x.id); });
-      b.forEach(function (x) {
-        if (!Object.prototype.hasOwnProperty.call(byId, x.id)) { byId[x.id] = x; order.push(x.id); return; }
-        var la = time(byId[x.id].updatedAt), lb = time(x.updatedAt);
-        if (lb > la || (lb === la && remoteNewer)) byId[x.id] = x;
-      });
-      out[k] = order.map(function (id) { return byId[id]; });
-    });
-    return out;
-  }
-
   C.sync = {
     register: function (name, factory, meta) { registry[name] = { factory: factory, meta: meta || {} }; },
     providers: function () { return Object.keys(registry); },
     meta: function (name) { return registry[name] ? registry[name].meta : null; },
     _registry: function () { return registry; }, // for tests
-    mergeById: mergeById,
+    mergeById: C.mergeById,
     error: syncError,
     http: http,
 
