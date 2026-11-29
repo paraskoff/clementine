@@ -1,0 +1,250 @@
+<!-- Static text, plus the sliders (inputs you drag must live OUTSIDE rendered regions). Live parts are data-region. -->
+<div data-region="themebar" class="kid-bar"></div>
+
+<div class="cl-stack cl-stack-lg">
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🧙 Welcome, pro!</h2>
+    <p>You know the basics: <b>state, render, actions</b> and <b>styles</b>. This guide has three parts:</p>
+    <div class="cl-grid">
+      <div class="kid-box-note"><span class="kid-em">🧩</span><b>Part 1: Build your own components</b><br>Like the little price meter in the Orders app.</div>
+      <div class="kid-box-note"><span class="kid-em">☁️</span><b>Part 2: Cloud sync</b><br>Share your data between a phone and a laptop with a GitHub Gist, a GitHub file or Google Sheets.</div>
+      <div class="kid-box-note"><span class="kid-em">💡</span><b>Part 3: Clever tips</b><br>Little tricks that save you hours.</div>
+    </div>
+    <div class="cl-notice">Everything marked <b>live</b> really works. Drag, tap and break things. You cannot hurt anything!</div>
+  </div></section>
+
+  <!-- ================================================================ PART 1 -->
+  <div class="kid-prose"><h2 class="kid-h2">🧩 Part 1: Build your own components</h2></div>
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">What is a "component"?</h2>
+    <p>Clementine gives you buttons, cards and lists. But sometimes you need something <b>nobody has made yet</b>. Look at the Orders app. It tracks stock prices, and next to every price it shows a tiny meter:</p>
+    <div class="kid-demo"><div class="kid-zoom" style="max-width:420px" data-region="orders-peek"></div></div>
+    <p>The dot shows where today's price sits between the <b>lowest</b> and the <b>highest</b> price of the last year. Clementine has no "range meter" sticker. So the Orders app <b>built its own</b>.</p>
+    <div class="cl-notice"><b>The big secret:</b> in Clementine, a component is just <b>a function that turns data into HTML</b>, plus a little CSS. Nothing to install, nothing to register.</div>
+    <pre class="kid-code">data  ──▶  function  ──▶  html`...`  ──▶  looks nice on screen
+(price, low, high)   (rangeMeter)</pre>
+  </div></section>
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">Recipe: the range meter, step by step</h2>
+    <h3>Step 1: Draw it with plain HTML</h3>
+    <p>First forget about data. Make the picture, with the dot stuck at 50%:</p>
+    <pre class="kid-code">&lt;div class="range-row"&gt;
+  &lt;span&gt;80&lt;/span&gt;                                 <span class="c">&lt;!-- lowest --&gt;</span>
+  &lt;div class="range-track"&gt;                       <span class="c">&lt;!-- the line --&gt;</span>
+    &lt;div class="range-marker" style="left: 50%"&gt;&lt;/div&gt;   <span class="c">&lt;!-- the dot --&gt;</span>
+  &lt;/div&gt;
+  &lt;span&gt;160&lt;/span&gt;                                <span class="c">&lt;!-- highest --&gt;</span>
+&lt;/div&gt;</pre>
+
+    <h3>Step 2: Paint it with paint pots</h3>
+    <p>The trick is two layers: the <b>track</b> is a position <i>anchor</i> (<code>position: relative</code>), and the <b>marker</b> floats on top of it (<code>position: absolute</code>) and slides with <code>left</code>.</p>
+    <pre class="kid-code">.range-track  { position: relative; height: 4px; background: var(--border-strong); border-radius: 2px; flex: 1; }
+.range-marker { position: absolute; top: 50%; width: 8px; height: 8px;
+                background: var(--primary); border-radius: 50%;
+                transform: translate(-50%, -50%);          <span class="c">/* centre the dot ON its spot */</span>
+                box-shadow: 0 0 0 1.5px var(--surface); }  <span class="c">/* a little ring so it pops */</span></pre>
+    <p><code>translate(-50%, -50%)</code> is the clever bit: without it the dot's <i>corner</i> sits on the spot, not its <i>middle</i>. And look: every colour is a paint pot, so it works in every palette and in dark mode. 🎨</p>
+
+    <h3>Step 3: Do the maths</h3>
+    <p>Where does the dot go? Ask: <i>how far along the road from low to high are we?</i></p>
+    <pre class="kid-code">percent = (price − low) ÷ (high − low) × 100</pre>
+    <p>Example: low 80, high 160, price 120 → (120−80) ÷ 80 × 100 = <b>50%</b>. ✅ And two <b>safety belts</b>:</p>
+    <ul>
+      <li><b>Clamp</b> it between 0 and 100, in case today's price broke the yearly record.</li>
+      <li><b>Guard</b>: if high is not bigger than low, there is no road. Divide by zero is a disaster, so draw nothing.</li>
+    </ul>
+
+    <h3>Step 4: Wrap it in a function</h3>
+    <p>Now the component itself. This is the <b>real code running on this page</b> (printed straight from the function):</p>
+    <div data-region="meter-code"></div>
+
+    <h3>Step 5: Make it speak 🗣️</h3>
+    <p>A meter made of <code>&lt;div&gt;</code>s is <b>invisible to a screen reader</b>: it is just empty boxes. So we tell it what the picture <i>means</i>: <code>role="img"</code> says "treat this as one picture", and <code>aria-label</code> / <code>title</code> says what it shows. Hover over the meter below to see the tooltip!</p>
+
+    <h3>🧪 Try it: the meter lab</h3>
+    <p class="cl-muted">Drag the sliders. The first meter is the real size (as in the Orders table). The second is zoomed.</p>
+    <div class="cl-stack">
+      <div class="cl-field"><label for="s-low">Lowest price: <b id="o-low">80</b></label><input id="s-low" type="range" min="0" max="200" value="80" data-action="kid.slide" data-key="low" data-on="input"></div>
+      <div class="cl-field"><label for="s-high">Highest price: <b id="o-high">160</b></label><input id="s-high" type="range" min="0" max="200" value="160" data-action="kid.slide" data-key="high" data-on="input"></div>
+      <div class="cl-field"><label for="s-price">Today's price: <b id="o-price">120</b></label><input id="s-price" type="range" min="0" max="220" value="120" data-action="kid.slide" data-key="price" data-on="input"></div>
+    </div>
+    <div data-region="meter"></div>
+    <p class="cl-muted">Try: drag <i>Today's price</i> past the highest price (the dot stops at the end: that is the clamp). Then drag <i>Lowest</i> above <i>Highest</i> (the meter disappears: that is the guard).</p>
+  </div></section>
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">Component 2: a smart arrow (data → icon + colour)</h2>
+    <p>Next to each ticker, Orders shows an arrow: ↑ green when the price is climbing, ↓ red when it is falling, and a double arrow when it moves fast. The component is again <b>a function</b>. This one answers "what should I show for this number?", and returns <b>a label, a colour class and an icon name</b>:</p>
+    <div data-region="trend-code"></div>
+    <p>The icons are tiny SVG drawings made of <b>one line of path data</b>, and they use <code>stroke: currentColor</code>, so they automatically take the colour of the text around them (green, red, or grey) and follow the palette. 🎨</p>
+    <div class="cl-field"><label for="s-dp">Change today: <b id="o-dp">+0.0</b>%</label><input id="s-dp" type="range" min="-50" max="50" value="8" data-action="kid.slide" data-key="dp" data-on="input"></div>
+    <div data-region="trend"></div>
+  </div></section>
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">Component 3: a control you can tap (star rating)</h2>
+    <p>The meter and the arrow only <i>show</i> things. A <b>control</b> also <i>reacts</i>. The recipe is our old friend:</p>
+    <div class="cl-grid">
+      <div class="kid-box-note"><span class="kid-em">📓</span><b>State</b><br>A number: <code>rating: 3</code></div>
+      <div class="kid-box-note"><span class="kid-em">🎨</span><b>Render</b><br>Five buttons. Button 1 to 3 are "on".</div>
+      <div class="kid-box-note"><span class="kid-em">👆</span><b>Action</b><br>Tapping star n sets <code>rating = n</code>.</div>
+    </div>
+    <p>Build it from real <code>&lt;button&gt;</code>s, not clickable <code>&lt;div&gt;</code>s. Buttons give you <b>keyboard and screen reader support for free</b>.</p>
+    <div data-region="rating"></div>
+  </div></section>
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">✅ The component checklist</h2>
+    <ol>
+      <li><b>Draw it in plain HTML first.</b> Data comes later.</li>
+      <li><b>Paint with pots</b> (<code>var(--...)</code>), never fixed colours.</li>
+      <li><b>Make it a function</b> of its data. Same data in, same picture out.</li>
+      <li><b>Add safety belts</b> for weird data: missing, zero, huge, negative.</li>
+      <li><b>Say what it means</b> (<code>role</code>, <code>aria-label</code>, <code>title</code>) when it is a picture.</li>
+      <li><b>Make taps big enough</b>: at least <code>var(--tap)</code> (44px) for anything you press.</li>
+      <li><b>Name your CSS</b> so it cannot clash: Clementine uses <code>cl-</code>, your app can use its own prefix (Orders uses <code>range-</code>, <code>trend-</code>).</li>
+      <li><b>Test the function.</b> It takes plain data and gives HTML, so it is the easiest thing in your app to test.</li>
+    </ol>
+    <details class="cl-notice">
+      <summary><b>🧑‍🏫 Grown-up note: where does the CSS live?</b></summary>
+      <p>In the app's own <code>app.css</code>. Clementine inlines it after its own styles, so you can reuse every variable (<code>--primary</code>, <code>--r-pill</code>, <code>--tap</code>...). Orders keeps the meter markup inline inside its <code>list</code> render function; pulling it out into a named function like <code>rangeMeter</code> is what we recommend once you use something twice. <code>html.raw</code> is needed only for markup you wrote yourself, like the SVG helper (never for user text).</p>
+    </details>
+  </div></section>
+
+  <!-- ================================================================ PART 2 -->
+  <div class="kid-prose"><h2 class="kid-h2">☁️ Part 2: Cloud sync</h2></div>
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">The idea: a shared locker in the sky</h2>
+    <p>Your data normally lives in <b>one place</b>: the phone's own storage. But what if you also use a laptop? <b>Sync</b> adds a shared locker in the cloud. Both devices keep a copy there.</p>
+    <figure class="kid-fig">
+      <svg viewBox="0 0 720 230" role="img" aria-label="A phone and a laptop each keep their own copy and both talk to a cloud copy">
+        <defs><marker id="sa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--primary)"/></marker></defs>
+        <rect x="10" y="60" width="190" height="110" rx="16" style="fill:var(--surface-2);stroke:var(--border-strong);stroke-width:3"/>
+        <text x="105" y="100" font-size="34" text-anchor="middle">📱</text>
+        <text x="105" y="128" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--text)">phone</text>
+        <text x="105" y="150" font-size="12" text-anchor="middle" style="fill:var(--text-2)">own copy: the truth</text>
+        <rect x="520" y="60" width="190" height="110" rx="16" style="fill:var(--surface-2);stroke:var(--border-strong);stroke-width:3"/>
+        <text x="615" y="100" font-size="34" text-anchor="middle">💻</text>
+        <text x="615" y="128" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--text)">laptop</text>
+        <text x="615" y="150" font-size="12" text-anchor="middle" style="fill:var(--text-2)">own copy: the truth</text>
+        <rect x="265" y="10" width="190" height="90" rx="16" style="fill:var(--primary-soft);stroke:var(--primary);stroke-width:3;stroke-dasharray:8 5"/>
+        <text x="360" y="45" font-size="30" text-anchor="middle">☁️</text>
+        <text x="360" y="72" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--text)">cloud copy</text>
+        <text x="360" y="90" font-size="12" text-anchor="middle" style="fill:var(--text-2)">Gist / GitHub file / Sheet</text>
+        <path d="M205 90 L262 62" stroke-width="3" fill="none" style="stroke:var(--primary)" marker-end="url(#sa)" marker-start="url(#sa)"/>
+        <path d="M515 90 L458 62" stroke-width="3" fill="none" style="stroke:var(--primary)" marker-end="url(#sa)" marker-start="url(#sa)"/>
+        <text x="360" y="150" font-size="14" text-anchor="middle" style="fill:var(--text)">Each device works on its own copy, even with no internet.</text>
+        <text x="360" y="172" font-size="14" text-anchor="middle" style="fill:var(--text)">Syncing happens quietly in the background.</text>
+        <text x="360" y="212" font-size="13" text-anchor="middle" style="fill:var(--text-2)">The app never waits for the network. You are never blocked.</text>
+      </svg>
+    </figure>
+    <p>Sync in Clementine is <b>optional, automatic and in the background</b>. You do not write sync code. The user sets it up once in <b>Settings → Sync</b>, and Clementine does the rest.</p>
+  </div></section>
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">Who is right? The timestamp rule</h2>
+    <p>Whenever you change real data, Clementine stamps the copy with a time called <code>updatedAt</code>. When a device syncs, it compares its stamp with the cloud's. <b>The newer copy wins.</b> (Clever people call this <i>"last write wins"</i>.)</p>
+    <div class="kid-table"><table>
+      <thead><tr><th>Cloud vs. this device</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td>Cloud is <b>newer</b></td><td>⬇️ The device takes the cloud copy. (It first keeps its old data aside, see "Restore previous data".)</td></tr>
+        <tr><td>Device is <b>newer</b></td><td>⬆️ The device uploads its copy.</td></tr>
+        <tr><td><b>Same</b> time</td><td>😴 Nothing to do.</td></tr>
+        <tr><td>Device is a <b>brand-new install</b> (<code>updatedAt = 0</code>, only sample data)</td><td>⬇️ It always takes the cloud copy, so sample data never wipes your real data.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>🧪 Live: the sync simulator</h3>
+    <p>Two devices and a cloud. Each edit gets the next number on a pretend clock (<code>t=1, 2, 3...</code>), and the newest copy wins. Here is a classic problem. Both devices are <b>offline</b> and edit at the same time:</p>
+    <ol>
+      <li>Tap <b>laptop: +1 Cookie</b>, then <b>phone: +1 Apple</b>. (Nobody has synced yet!)</li>
+      <li>Tap <b>Sync</b> on the <b>phone</b> first, then <b>Sync</b> on the <b>laptop</b>. Where did the Cookie vote go? 😢</li>
+      <li>Hit <b>Reset</b>, tick <b>"merge instead of replace"</b> and repeat the same steps. 🎉</li>
+      <li>Now try syncing in the <b>other order</b> (laptop first). Is the problem fixed? Read the red and green lines to find out why.</li>
+    </ol>
+    <div data-region="sim"></div>
+    <details class="cl-notice">
+      <summary><b>🧑‍🏫 Grown-up note: what "merge" really does</b></summary>
+      <p>With <code>sync: { merge: Clementine.sync.mergeById }</code>, when the cloud is newer, Clementine does not throw the local copy away. It joins the two lists by each item's <code>id</code> and, for an item that exists on both sides, keeps the one with the newer <code>updatedAt</code>. <b>Merging only happens when the cloud copy is newer than yours.</b> If your copy is the newer one, the engine just uploads it, so a concurrent edit that reached the cloud first can still be overwritten. That is why the order matters in the simulator. The simulator above calls the <b>real</b> <code>Clementine.mergeById</code>. Limit: <b>deletions do not travel</b> (an item deleted on one device comes back from the other). Mark items <code>deleted: true</code> and hide them if that matters. Also remember to set <code>item.updatedAt = Date.now()</code> whenever you change an item.</p>
+    </details>
+  </div></section>
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">When it goes wrong (it is built to cope)</h2>
+    <p>Sync never blocks you. If something fails, the app keeps working, and a little <b>status dot</b> in the header tells you the story:</p>
+    <div class="cl-stack">
+      <div class="cl-row"><span class="cl-dot is-ok"></span> <b>green:</b> synced, all up to date</div>
+      <div class="cl-row"><span class="cl-dot is-busy"></span> <b>pulsing amber:</b> syncing right now</div>
+      <div class="cl-row"><span class="cl-dot is-error"></span> <b>red:</b> offline or an error (open Settings to read why)</div>
+    </div>
+    <h3>Timing</h3>
+    <ul>
+      <li>About <b>1.2 seconds after your last edit</b>, the change goes up. (Edit a lot quickly? Still just one upload.)</li>
+      <li>When you come back to the app and the last sync is over <b>a minute</b> old, it checks the cloud.</li>
+      <li>When the internet comes back, it syncs.</li>
+    </ul>
+    <h3>If the network or server fails: try again, patiently</h3>
+    <p>It waits longer each time, so it does not nag a broken server:</p>
+    <div class="kid-steps" aria-label="Retry waits: 5 seconds, 15 seconds, 1 minute, 5 minutes">
+      <div style="height:20%">5 s</div><div style="height:40%">15 s</div><div style="height:65%">1 min</div><div style="height:100%">5 min</div>
+    </div>
+    <p class="cl-muted">After that it keeps trying every 5 minutes. A wrong token or wrong settings does <b>not</b> retry (it will not help). It tells you what to fix instead.</p>
+    <div class="kid-table"><table>
+      <thead><tr><th>Error type</th><th>What it means</th><th>Retries?</th></tr></thead>
+      <tbody>
+        <tr><td><code>network</code></td><td>No internet</td><td>✅ yes</td></tr>
+        <tr><td><code>server</code></td><td>The cloud service hiccupped (HTTP 5xx)</td><td>✅ yes</td></tr>
+        <tr><td><code>auth</code></td><td>The token is wrong, expired or has too few permissions</td><td>❌ fix the token</td></tr>
+        <tr><td><code>config</code></td><td>A wrong name, repository or URL</td><td>❌ fix the settings</td></tr>
+        <tr><td><code>conflict</code></td><td>The cloud copy changed while we were uploading</td><td>🔁 re-reads once and reconciles</td></tr>
+      </tbody>
+    </table></div>
+    <div class="cl-notice is-ok"><b>Safety net:</b> before the cloud copy replaces your local data, Clementine keeps the old data aside. In <b>Settings</b> you will see <b>"Restore previous data"</b>. One tap and it is back.</div>
+  </div></section>
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">Pick your locker: Gist, GitHub file or Google Sheets</h2>
+    <p>Clementine has three built-in lockers. Choose one to see how to set it up:</p>
+    <div data-region="providers"></div>
+  </div></section>
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🔐 Keeping secrets safe</h2>
+    <ul>
+      <li><b>What is never uploaded:</b> your <code>ephemeral</code> keys (screen-only things like filters) and the <b>sync token itself</b>. Orders keeps its stock-API key in an ephemeral key, so the key never goes to the cloud or into backups.</li>
+      <li><b>Your token lives only on this device</b> (in the app's own storage). It is also hidden (<code>***</code>) if it would ever appear in an error message.</li>
+      <li><b>Make tokens small.</b> A GitHub fine-grained token that can <i>only</i> read and write Gists (or only <i>one</i> repository) can do very little damage if lost. If a phone is lost, delete the token on GitHub.</li>
+      <li><b>A "secret" Gist is not encrypted.</b> It is just unlisted, like a video with a link nobody knows. Do not store anything you would not put behind a hidden link.</li>
+      <li><b>Press "Test connection"</b> first. It checks your token without changing any data.</li>
+    </ul>
+    <details class="cl-notice">
+      <summary><b>🧑‍🏫 Grown-up note: write your own locker</b></summary>
+      <p>A provider is a small adapter with four functions: <code>validate</code>, <code>test</code>, <code>pull</code> and <code>push</code>.</p>
+      <pre class="kid-code">Clementine.sync.register("my-backend", (config, ctx) =&gt; ({
+  validate: () =&gt; (config.url ? null : "Enter a URL"),   <span class="c">// a message, or null</span>
+  test: async () =&gt; "Connected",                          <span class="c">// throw if it fails</span>
+  pull: async () =&gt; null,                                 <span class="c">// or { state, updatedAt, rev }</span>
+  push: async ({ state, updatedAt }, rev) =&gt; ({ rev })    <span class="c">// throw Clementine.sync.error("conflict", ...) if rev is stale</span>
+}), { label: "My backend", fields: [{ name: "url", label: "URL", type: "url", required: true }] });</pre>
+      <p>Use <code>Clementine.sync.http(url, init, explain)</code> for requests: it turns failures into the right error type. You can drop unused providers from the build with <code>--only-sync github,gist</code> (or <code>none</code>).</p>
+    </details>
+  </div></section>
+
+  <!-- ================================================================ PART 3 -->
+  <div class="kid-prose"><h2 class="kid-h2">💡 Part 3: Clever tips and tricks</h2><p>Filter by topic. Each tip shows what <b>not</b> to do next to what to do instead, where that helps.</p></div>
+  <div data-region="tips" class="cl-stack"></div>
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🏆 Pro challenges</h2>
+    <ol>
+      <li><b>Medium:</b> make the range meter marker turn <code>var(--ok)</code> green when the price is in the top 10% of the range. (Use a class, not a fixed colour.)</li>
+      <li><b>Medium:</b> make the star rating control remember its value: put <code>rating</code> in a real (non-ephemeral) state key and reload the page.</li>
+      <li><b>Medium:</b> in the simulator idea, give <i>every</i> item an <code>updatedAt</code> in your own app and turn on <code>sync: { merge: Clementine.sync.mergeById }</code>.</li>
+      <li><b>Hard:</b> set up a real <b>Gist</b> sync between your phone and your laptop. Edit on one, and watch the other.</li>
+      <li><b>Boss level:</b> build a <code>progressRing</code> component (a circle that fills up) from an SVG circle with <code>stroke-dasharray</code>, using <code>var(--primary)</code>.</li>
+    </ol>
+  </div></section>
+</div>

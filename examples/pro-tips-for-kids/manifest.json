@@ -1,0 +1,10 @@
+{
+  "id": "pro-tips-for-kids",
+  "name": "Clementine Pro Tips for Kids",
+  "description": "Kids guide to custom components, cloud sync (Gist, GitHub file, Google Sheets) and clever tips.",
+  "version": "1.0.0",
+  "category": "Demo",
+  "palette": "clementine",
+  "entry": "index.html",
+  "icon": "icon.png"
+}
