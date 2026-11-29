@@ -479,7 +479,7 @@ them. They matter if you write your own CSS or JS.
 - When Atelier offers it, the theme code calls `AndroidHub.setSystemBars(bgColor, isDark)` so the status and navigation bars match
   the palette. On older builds the call is skipped silently.
 - `Clementine.env.isHub` tells you whether you run inside Atelier; `Clementine.hub.call("method", ...)` calls a bridge method if it exists.
-- Debugging: connect the phone and use `adb logcat` (Atelier logs console output under the tag `HTMLAppHub.WebView`), or for debug
+- Debugging: connect the phone and use `adb logcat` (Atelier logs console output under the tag `Atelier.WebView`), or for debug
   builds open `chrome://inspect` on the laptop.
 
 ## 10. Recipes
