@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Clementine for Kids</title>
+<style>
+  :root {
+    --bg: #fff8ef; --card: #ffffff; --ink: #3b2a1e; --ink2: #7a6453; --line: #f1d9c0;
+    --orange: #f58a1f; --orange-soft: #ffe7cc; --leaf: #4caf6a; --leaf-soft: #dff4e5;
+    --sky: #3d8bd9; --sky-soft: #def0ff; --berry: #d9486b; --berry-soft: #ffe0e8;
+    --code-bg: #2b2118; --code-ink: #ffe9d2; --code-dim: #b79c85;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1711; --card: #2a2018; --ink: #fbeadb; --ink2: #c3a993; --line: #4a3727;
+      --orange-soft: #4a2f14; --leaf-soft: #1d3a27; --sky-soft: #1b3550; --berry-soft: #4a1f2c;
+      --code-bg: #14100c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.65 "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 18px 80px; }
+  h1, h2, h3 { line-height: 1.2; }
+  h1 { font-size: 2.6rem; margin: 0 0 6px; }
+  h2 { font-size: 1.8rem; margin: 56px 0 8px; }
+  h2 .num { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+    background: var(--orange); color: #fff; font-size: 1.15rem; margin-right: 10px; vertical-align: 3px; }
+  h3 { font-size: 1.2rem; margin: 28px 0 6px; }
+  p { margin: 10px 0; }
+  a { color: var(--sky); }
+  code { font-family: "SFMono-Regular", Consolas, monospace; font-size: 0.88em; background: var(--orange-soft); padding: 1px 6px; border-radius: 6px; }
+  pre { background: var(--code-bg); color: var(--code-ink); border-radius: 14px; padding: 16px 18px; overflow-x: auto; font-size: 0.82rem; line-height: 1.55; margin: 12px 0; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  pre .c { color: var(--code-dim); }
+  pre .k { color: #ffb35c; }
+  .file { display: inline-block; background: var(--code-bg); color: #ffb35c; font: 0.78rem monospace; padding: 4px 12px; border-radius: 10px 10px 0 0; margin-bottom: -12px; position: relative; }
+  .hero { text-align: center; padding: 30px 10px 6px; }
+  .hero .fruit { font-size: 4.5rem; }
+  .hero p { color: var(--ink2); font-size: 1.15rem; }
+  .box { border-radius: 16px; padding: 14px 18px; margin: 16px 0; border: 2px solid; }
+  .box > :first-child { margin-top: 0; } .box > :last-child { margin-bottom: 0; }
+  .tip { background: var(--leaf-soft); border-color: var(--leaf); }
+  .warn { background: var(--berry-soft); border-color: var(--berry); }
+  .big { background: var(--orange-soft); border-color: var(--orange); }
+  .grown { background: var(--sky-soft); border-color: var(--sky); }
+  .grown summary { cursor: pointer; font-weight: 700; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 16px 0; }
+  .card { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+  .card .em { font-size: 2.2rem; display: block; }
+  .card > b { display: block; font-size: 1.1rem; }
+  .card small { color: var(--ink2); display: block; line-height: 1.45; }
+  svg { max-width: 100%; height: auto; display: block; margin: 14px auto; }
+  svg text { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; fill: var(--ink); }
+  .figure { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 10px; margin: 18px 0; }
+  .figure figcaption, figcaption { color: var(--ink2); font-size: 0.9rem; text-align: center; }
+
+  /* little phone mock-ups of the app */
+  .phone { width: 300px; max-width: 100%; background: var(--card); border: 3px solid var(--ink2); border-radius: 22px; padding: 10px; margin: 8px auto; font-size: 14px; line-height: 1.4; }
+  .phone .bar { background: var(--orange); color: #fff; font-weight: 700; border-radius: 12px; padding: 7px 12px; margin-bottom: 8px; }
+  .phone .row { display: flex; gap: 6px; margin-bottom: 8px; }
+  .phone .inp { flex: 1; border: 2px solid var(--line); border-radius: 10px; padding: 5px 9px; color: var(--ink2); }
+  .phone .btn { border: 2px solid var(--line); border-radius: 10px; padding: 5px 10px; font-weight: 700; background: var(--card); }
+  .phone .btn.p { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .phone .btn.d { color: var(--berry); border-color: var(--berry); }
+  .phone .item { display: flex; align-items: center; gap: 6px; border: 2px solid var(--line); border-radius: 12px; padding: 6px 8px; margin-bottom: 6px; }
+  .phone .item .t { flex: 1; font-weight: 700; }
+  .phone .badge { background: var(--orange-soft); color: var(--orange); font-weight: 700; font-size: 12px; border-radius: 6px; padding: 1px 7px; }
+  .phone .empty { text-align: center; color: var(--ink2); padding: 16px 0; border: 2px dashed var(--line); border-radius: 12px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 700px) { .pair { grid-template-columns: 1fr; } }
+
+  /* the click journey */
+  ol.journey { list-style: none; padding: 0; counter-reset: j; }
+  ol.journey li { counter-increment: j; position: relative; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 10px 14px 10px 62px; margin: 0 0 22px; }
+  ol.journey li::before { content: counter(j); position: absolute; left: 14px; top: 10px; width: 36px; height: 36px; border-radius: 50%; background: var(--orange); color: #fff; display: grid; place-items: center; font-weight: 800; }
+  ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left: 22px; bottom: -22px; color: var(--orange); font-size: 18px; }
+
+  /* the pretend-Clementine playground */
+  .play { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+  @media (max-width: 700px) { .play { grid-template-columns: 1fr; } }
+  .play h4 { margin: 0 0 6px; font-size: 1rem; }
+  .play .panel { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 12px; min-width: 0; }
+  #p-state { background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 10px; font: 0.8rem/1.5 monospace; min-height: 130px; white-space: pre-wrap; margin: 0; transition: background .3s; }
+  #p-state.flash { background: #6b3d12; }
+  #p-log { font-size: 0.9rem; color: var(--ink2); margin: 8px 0 0; padding-left: 20px; min-height: 5.5em; }
+  #p-log li.now { color: var(--orange); font-weight: 700; }
+  .play button { font: inherit; font-weight: 700; cursor: pointer; border: 2px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 3px 10px; }
+  .play button.p { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .play button.d { color: var(--berry); border-color: var(--berry); }
+  .play input { font: inherit; border: 2px solid var(--line); border-radius: 10px; padding: 4px 9px; background: var(--card); color: var(--ink); flex: 1; min-width: 0; }
+  .play .row { display: flex; gap: 6px; margin-bottom: 8px; }
+  .play .it { display: flex; align-items: center; gap: 6px; border: 2px solid var(--line); border-radius: 12px; padding: 5px 8px; margin-bottom: 6px; }
+  .play .it .t { flex: 1; font-weight: 700; overflow-wrap: anywhere; }
+  .play .it .b { background: var(--orange-soft); color: var(--orange); font-weight: 700; font-size: 0.8rem; border-radius: 6px; padding: 1px 7px; }
+  table { border-collapse: collapse; width: 100%; background: var(--card); border-radius: 14px; overflow: hidden; font-size: 0.95rem; }
+  td, th { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--orange-soft); }
+  footer { text-align: center; color: var(--ink2); margin-top: 60px; }
+</style>
+</head>
+<body>
+<main>
+
+<!-- ============================================================ HERO -->
+<div class="hero">
+  <div class="fruit">🍊</div>
+  <h1>Clementine for Kids</h1>
+  <p>Build your very own app, one small piece at a time.<br>No scary words. Promise. (And the scary ones come with a translation.)</p>
+</div>
+
+<div class="box big">
+  <b>What you will learn</b>
+  <ol>
+    <li>What Clementine is and the <b>one big idea</b> behind it.</li>
+    <li>The four building blocks: <b>state, render, html and actions</b>.</li>
+    <li>How a click turns into a change on the screen, step by step.</li>
+    <li>How to build a real app called <b>Snack Votes</b>, where friends vote for their favourite snack.</li>
+  </ol>
+</div>
+
+<!-- ============================================================ 1 -->
+<h2><span class="num">1</span>What is Clementine?</h2>
+<p>Imagine a <b>lunch box with every tool already packed inside</b>. You only have to add your own sandwich.</p>
+<p>Clementine is a lunch box for apps. It already has the boring-but-important parts packed:</p>
+
+<div class="cards">
+  <div class="card"><span class="em">💾</span><b>Saving</b><small>Close the page, open it again, and your stuff is still there.</small></div>
+  <div class="card"><span class="em">🎨</span><b>Colours</b><small>Light mode, dark mode and eight pastel colour palettes.</small></div>
+  <div class="card"><span class="em">🗄️</span><b>Backup</b><small>Save your data to a file, and load it back later.</small></div>
+  <div class="card"><span class="em">⚙️</span><b>Settings screen</b><small>Already built. You do not have to make one.</small></div>
+  <div class="card"><span class="em">💬</span><b>Pop-ups</b><small>Little messages (toasts) and question boxes (modals).</small></div>
+  <div class="card"><span class="em">📦</span><b>One file</b><small>Your whole app ends up in a <b>single</b> HTML file.</small></div>
+</div>
+
+<p>You only write the interesting part: <b>what your app remembers</b>, <b>what it looks like</b>, and <b>what happens when someone taps a button</b>.</p>
+
+<!-- ============================================================ 2 -->
+<h2><span class="num">2</span>The one big idea</h2>
+
+<div class="box big">
+  <p><b>An app is a notebook, an artist, and a few buttons.</b></p>
+  <ul>
+    <li>📓 The <b>notebook</b> holds the facts. In Clementine it is called <b>state</b>.</li>
+    <li>🎨 The <b>artist</b> looks at the notebook and draws the screen. It is called <b>render</b>.</li>
+    <li>👆 The <b>buttons</b> are the only way to change the notebook. They are called <b>actions</b>.</li>
+  </ul>
+</div>
+
+<figure class="figure">
+<svg viewBox="0 0 760 380" role="img" aria-label="A loop: state is drawn by render onto the screen, you tap a button, an action changes the state">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#f58a1f"/>
+    </marker>
+  </defs>
+  <!-- State -->
+  <rect x="40" y="40" width="230" height="110" rx="20" fill="#dff4e5" stroke="#4caf6a" stroke-width="3"/>
+  <text x="155" y="82" font-size="34" text-anchor="middle">📓</text>
+  <text x="155" y="112" font-size="22" font-weight="700" text-anchor="middle" style="fill:#1d4d2c">state</text>
+  <text x="155" y="136" font-size="14" text-anchor="middle" style="fill:#1d4d2c">what the app remembers</text>
+  <!-- Render -->
+  <rect x="490" y="40" width="230" height="110" rx="20" fill="#def0ff" stroke="#3d8bd9" stroke-width="3"/>
+  <text x="605" y="82" font-size="34" text-anchor="middle">🎨</text>
+  <text x="605" y="112" font-size="22" font-weight="700" text-anchor="middle" style="fill:#12365a">render</text>
+  <text x="605" y="136" font-size="14" text-anchor="middle" style="fill:#12365a">turns facts into a picture</text>
+  <!-- Screen -->
+  <rect x="490" y="230" width="230" height="110" rx="20" fill="#ffe7cc" stroke="#f58a1f" stroke-width="3"/>
+  <text x="605" y="272" font-size="34" text-anchor="middle">📱</text>
+  <text x="605" y="302" font-size="22" font-weight="700" text-anchor="middle" style="fill:#5a3108">the screen</text>
+  <text x="605" y="326" font-size="14" text-anchor="middle" style="fill:#5a3108">what you see</text>
+  <!-- Action -->
+  <rect x="40" y="230" width="230" height="110" rx="20" fill="#ffe0e8" stroke="#d9486b" stroke-width="3"/>
+  <text x="155" y="272" font-size="34" text-anchor="middle">👆</text>
+  <text x="155" y="302" font-size="22" font-weight="700" text-anchor="middle" style="fill:#5a1427">action</text>
+  <text x="155" y="326" font-size="14" text-anchor="middle" style="fill:#5a1427">what a button does</text>
+  <!-- arrows -->
+  <path d="M275 95 H480" stroke="#f58a1f" stroke-width="4" fill="none" marker-end="url(#ar)"/>
+  <text x="378" y="82" font-size="15" text-anchor="middle">1. read</text>
+  <path d="M605 155 V220" stroke="#f58a1f" stroke-width="4" fill="none" marker-end="url(#ar)"/>
+  <text x="620" y="193" font-size="15">2. draw</text>
+  <path d="M480 285 H280" stroke="#f58a1f" stroke-width="4" fill="none" marker-end="url(#ar)"/>
+  <text x="378" y="272" font-size="15" text-anchor="middle">3. you tap</text>
+  <path d="M155 225 V160" stroke="#f58a1f" stroke-width="4" fill="none" marker-end="url(#ar)"/>
+  <text x="143" y="197" font-size="15" text-anchor="end">4. change</text>
+  <text x="380" y="190" font-size="17" font-weight="700" text-anchor="middle" style="fill:#f58a1f">…and round and round it goes!</text>
+</svg>
+<figcaption>The whole framework in one picture.</figcaption>
+</figure>
+
+<p>Here is the secret that makes it easy: <b>the artist never fixes the old picture.</b> Whenever the notebook changes, the artist just draws a <b>brand new picture</b> from the notebook. Because the picture always comes from the notebook, the two can never disagree.</p>
+
+<div class="box tip">
+  <b>Try it yourself!</b> This little playground is a <i>pretend</i> mini-Clementine (about 30 lines, written just for this page).
+  Left: the notebook. Right: the screen. Tap <b>+1</b> or add a snack and watch the four steps light up.
+  <div class="play">
+    <div class="panel">
+      <h4>📓 state (the notebook)</h4>
+      <pre id="p-state"></pre>
+      <ol id="p-log"></ol>
+    </div>
+    <div class="panel" id="p-root">
+      <h4>📱 the screen</h4>
+      <form class="row" data-action="add">
+        <input name="name" placeholder="Add a snack..." autocomplete="off" required>
+        <button class="p" type="submit">Add</button>
+      </form>
+      <div id="p-main"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ 3 -->
+<h2><span class="num">3</span>The four building blocks</h2>
+
+<h3>📓 1. state: the notebook</h3>
+<p>State is just a plain JavaScript object with the facts your app needs to remember. For Snack Votes it is a list of snacks:</p>
+<pre><code>state: { snacks: [] }
+
+<span class="c">// later, with two snacks in it:</span>
+{ snacks: [
+    { id: "snack-1", name: "Apple",  votes: 3 },
+    { id: "snack-2", name: "Cookie", votes: 5 }
+] }</code></pre>
+<p>Clementine <b>watches</b> the notebook. The moment you write something in it, Clementine notices, saves it to your device, and asks the artist to redraw. Many writes at once only cause <b>one</b> redraw.</p>
+
+<h3>🎨 2. render: the artist</h3>
+<p>Render is a function. It gets the notebook and gives back a description of the screen:</p>
+<pre><code>render({ state, html }) {
+  return html`&lt;p&gt;We have ${state.snacks.length} snacks!&lt;/p&gt;`;
+}</code></pre>
+<div class="box warn">
+  <b>Golden rule:</b> the artist <b>only looks</b>. It must never write in the notebook. If it does, Clementine prints a warning. Changing things is the job of <b>actions</b>.
+</div>
+
+<h3>✏️ 3. html: the label maker</h3>
+<p>The funny <code>html`...`</code> thing is how you describe a screen. You write ordinary web-page words (HTML) and put <code>${...}</code> holes wherever you want to drop in a fact.</p>
+<p>Lists work too: turn each snack into a little piece of page, and <code>html</code> glues them together.</p>
+<pre><code>html`&lt;ul&gt;
+  ${state.snacks.map((s) =&gt; html`&lt;li&gt;${s.name}&lt;/li&gt;`)}
+&lt;/ul&gt;`</code></pre>
+<p><b>Safety bonus:</b> what if a sneaky friend names their snack <code>&lt;b&gt;HACKED&lt;/b&gt;</code>? <code>html</code> swaps the dangerous characters (<code>&lt;</code> becomes <code>&amp;lt;</code>), so the browser shows those letters as plain text instead of obeying them as page instructions. You get this protection for free.</p>
+
+<details class="box grown">
+  <summary>🧑‍🏫 Grown-up note: what happens to that text?</summary>
+  <p><code>html`...`</code> builds a <i>string</i> of markup (wrapped in a small <code>SafeHTML</code> object so nested templates are not escaped twice). Clementine writes it into the page with <code>innerHTML</code>, in <code>core/patch.js</code>. Before it does, it skips the write if the markup is identical to last time, and afterwards restores the focus, text cursor and scroll position, since replacing the HTML throws the old elements away. This is why you should put forms people type into in <code>body.html</code> (static), not in <code>render</code>.</p>
+</details>
+
+<h3>👆 4. actions: the buttons' jobs</h3>
+<p>An action is a small function with a name. You connect a button to it by writing the name in the HTML:</p>
+<pre><code>&lt;button data-action="snack.vote" data-id="snack-2"&gt;+1&lt;/button&gt;</code></pre>
+<pre><code>actions: {
+  "snack.vote": ({ state, id }) =&gt; {
+    const snack = state.snacks.find((s) =&gt; s.id === id);
+    snack.votes += 1;          <span class="c">// write in the notebook. That's all!</span>
+  }
+}</code></pre>
+<p>Notice what is <b>missing</b>: there is no "now update the screen" line. Writing in the notebook is enough, since the artist redraws by itself.</p>
+<p>Clementine hands the action a bag of useful things. The ones we use:</p>
+<table>
+  <tr><th>You get</th><th>What it is</th></tr>
+  <tr><td><code>state</code></td><td>the notebook, ready to write in</td></tr>
+  <tr><td><code>id</code></td><td>whatever you wrote in the button's <code>data-id="..."</code></td></tr>
+  <tr><td><code>form</code></td><td>for a <code>&lt;form&gt;</code>: everything typed in, e.g. <code>form.name</code></td></tr>
+  <tr><td><code>formEl</code></td><td>the form itself, so you can clear it with <code>formEl.reset()</code></td></tr>
+</table>
+
+<!-- ============================================================ 4 -->
+<h2><span class="num">4</span>What happens when you tap a button?</h2>
+<p>Let's follow one tap on <b>+1</b> all the way through.</p>
+
+<ol class="journey">
+  <li><b>You tap.</b> The button says <code>data-action="snack.vote"</code> and <code>data-id="snack-2"</code>.</li>
+  <li><b>Clementine hears it.</b> One "listener" watches the whole app (not one per button). It looks at what you tapped, finds the <code>data-action</code> name and looks it up in your <code>actions</code>.</li>
+  <li><b>Your action runs.</b> <code>snack.votes += 1</code>. One little line.</li>
+  <li><b>The notebook notices.</b> It was written in, so it says "something changed!" (After the current moment, so several changes in a row cause just one redraw.)</li>
+  <li><b>Clementine saves and asks for a new picture.</b> The data is saved on your device. Then your <code>render</code> runs on the new notebook.</li>
+  <li><b>The screen is updated.</b> If the new picture differs from the old one, it replaces the old picture. Your cursor and scroll position are put back.</li>
+</ol>
+
+<div class="box tip">
+  <b>Why this is nice:</b> you only ever write down "what should the screen look like for <i>this</i> notebook?" and "what does this button change?". Clementine does the remembering, saving and redrawing.
+</div>
+
+<!-- ============================================================ 5 -->
+<h2><span class="num">5</span>Let's build: Snack Votes 🍪</h2>
+<p>We will make an app where you add snacks to a list, vote with <b>+1</b>, and the most popular snack floats to the top.</p>
+
+<div class="pair">
+  <div>
+    <div class="phone">
+      <div class="bar">Snack Votes</div>
+      <div class="row"><div class="inp">Add a snack...</div><div class="btn p">Add</div></div>
+      <div class="item"><span class="t">Cookie</span><span class="badge">5 votes</span><span class="btn">+1</span><span class="btn d">Remove</span></div>
+      <div class="item"><span class="t">Apple</span><span class="badge">3 votes</span><span class="btn">+1</span><span class="btn d">Remove</span></div>
+    </div>
+    <figcaption>What we are building</figcaption>
+  </div>
+  <div class="box tip">
+    <b>What you need</b>
+    <ul>
+      <li>The <code>clementine</code> folder.</li>
+      <li>A terminal (the black window where you type commands).</li>
+      <li>A text editor and a web browser.</li>
+    </ul>
+    <p>That's all. There is nothing to install.</p>
+  </div>
+</div>
+
+<h3>Step 1: Make the app's folder</h3>
+<p>In the terminal, inside the <code>clementine</code> folder, type:</p>
+<pre><code>./new.sh snack-votes --name "Snack Votes"</code></pre>
+<p>This makes a folder <code>apps/snack-votes</code> with a small working to-do app inside. We will change it into Snack Votes.</p>
+
+<figure class="figure">
+<svg viewBox="0 0 700 150" role="img" aria-label="The app folder has four files that are combined into one HTML file">
+  <defs><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f58a1f"/></marker></defs>
+  <rect x="10" y="10" width="300" height="130" rx="16" fill="#ffe7cc" stroke="#f58a1f" stroke-width="3"/>
+  <text x="160" y="36" font-size="16" font-weight="700" text-anchor="middle" style="fill:#5a3108">apps/snack-votes/</text>
+  <text x="30" y="64" font-size="15" style="fill:#5a3108">📄 manifest.json  (name and id)</text>
+  <text x="30" y="88" font-size="15" style="fill:#5a3108">📄 body.html  (the static page parts)</text>
+  <text x="30" y="112" font-size="15" style="fill:#5a3108">📄 app.js  (state, render, actions)</text>
+  <text x="30" y="132" font-size="15" style="fill:#5a3108">📄 app.css  (your extra styling)</text>
+  <path d="M320 75 H400" stroke="#f58a1f" stroke-width="4" marker-end="url(#ar2)"/>
+  <text x="360" y="62" font-size="13" text-anchor="middle">build.sh</text>
+  <rect x="410" y="25" width="280" height="100" rx="16" fill="#dff4e5" stroke="#4caf6a" stroke-width="3"/>
+  <text x="550" y="68" font-size="18" font-weight="700" text-anchor="middle" style="fill:#1d4d2c">out/snack-votes.html</text>
+  <text x="550" y="94" font-size="14" text-anchor="middle" style="fill:#1d4d2c">one file + Clementine inside 🍊</text>
+</svg>
+<figcaption>You write small files. The build step packs them, with Clementine itself, into one HTML file.</figcaption>
+</figure>
+
+<h3>Step 2: The parts that never change (<code>body.html</code>)</h3>
+<p>Open <code>apps/snack-votes/body.html</code> and replace everything with:</p>
+<span class="file">apps/snack-votes/body.html</span>
+<pre><code>&lt;form class="cl-row" data-action="snack.add"&gt;
+  &lt;div class="cl-field cl-grow"&gt;
+    &lt;label class="cl-sr-only" for="snack-name"&gt;Snack&lt;/label&gt;
+    &lt;input id="snack-name" name="name" placeholder="Add a snack..." required autocomplete="off"&gt;
+  &lt;/div&gt;
+  &lt;button class="cl-btn cl-btn-primary" type="submit"&gt;Add&lt;/button&gt;
+&lt;/form&gt;
+&lt;div data-region="main" class="cl-mt"&gt;&lt;/div&gt;</code></pre>
+<p>Three things to notice:</p>
+<ul>
+  <li><code>data-action="snack.add"</code> connects the form to an action we will write soon.</li>
+  <li><code>name="name"</code> is why we will later be able to say <code>form.name</code>.</li>
+  <li><code>data-region="main"</code> is the <b>empty frame</b> on the wall where the artist hangs the picture.</li>
+  <li>Names like <code>cl-btn</code> and <code>cl-item</code> are ready-made styles from Clementine, so we do not write any CSS.</li>
+</ul>
+<div class="box warn">
+  <b>Why is the form here and not in <code>render</code>?</b> The artist replaces the picture in its frame. If you were halfway through typing a snack name and the picture was replaced, your half-typed word could vanish! The form lives <i>outside</i> the frame, so nobody redraws it.
+</div>
+
+<h3>Step 3: The notebook (<code>app.js</code>, part 1)</h3>
+<p>Replace everything in <code>apps/snack-votes/app.js</code> with this starting point:</p>
+<span class="file">apps/snack-votes/app.js</span>
+<pre><code>Clementine.createApp({
+  id: "snack-votes",       <span class="c">// same as in manifest.json</span>
+  name: "Snack Votes",
+  state: { snacks: [] },   <span class="c">// the notebook starts with an empty list</span>
+
+  render({ state, html }) { <span class="c">/* step 4 */</span> },
+  actions: { <span class="c">/* step 5 */</span> }
+});</code></pre>
+<p><code>createApp</code> is the one function that starts everything. You give it your notebook, your artist and your actions.</p>
+
+<h3>Step 4: The artist (<code>render</code>)</h3>
+<p>Fill in <code>render</code>:</p>
+<pre><code>render({ state, html }) {
+  <span class="c">// nothing in the list? show a friendly message</span>
+  if (!state.snacks.length) {
+    return html`&lt;div class="cl-empty"&gt;No snacks yet. Add one!&lt;/div&gt;`;
+  }
+
+  <span class="c">// most votes first. [...x] makes a COPY, so we do not</span>
+  <span class="c">// reorder the notebook itself (the artist only looks!)</span>
+  const sorted = [...state.snacks].sort((a, b) =&gt; b.votes - a.votes);
+
+  return html`&lt;ul class="cl-list"&gt;
+    ${sorted.map((s) =&gt; html`
+      &lt;li class="cl-item"&gt;
+        &lt;span class="cl-item-title cl-grow"&gt;${s.name}&lt;/span&gt;
+        &lt;span class="cl-badge cl-badge-primary"&gt;${s.votes} votes&lt;/span&gt;
+        &lt;button type="button" class="cl-btn cl-btn-sm"
+                data-action="snack.vote" data-id="${s.id}"&gt;+1&lt;/button&gt;
+        &lt;button type="button" class="cl-btn cl-btn-sm cl-btn-danger"
+                data-action="snack.remove" data-id="${s.id}"
+                aria-label="Remove ${s.name}"&gt;Remove&lt;/button&gt;
+      &lt;/li&gt;`)}
+  &lt;/ul&gt;`;
+},</code></pre>
+
+<div class="pair">
+  <div>
+    <div class="phone">
+      <div class="bar">Snack Votes</div>
+      <div class="row"><div class="inp">Add a snack...</div><div class="btn p">Add</div></div>
+      <div class="empty">No snacks yet. Add one!</div>
+    </div>
+    <figcaption>Notebook: <code>snacks: []</code></figcaption>
+  </div>
+  <div>
+    <div class="phone">
+      <div class="bar">Snack Votes</div>
+      <div class="row"><div class="inp">Add a snack...</div><div class="btn p">Add</div></div>
+      <div class="item"><span class="t">Cookie</span><span class="badge">5 votes</span><span class="btn">+1</span><span class="btn d">Remove</span></div>
+      <div class="item"><span class="t">Apple</span><span class="badge">3 votes</span><span class="btn">+1</span><span class="btn d">Remove</span></div>
+    </div>
+    <figcaption>Notebook: two snacks. Same artist, different picture!</figcaption>
+  </div>
+</div>
+<p>This is the heart of the idea. The <b>same</b> <code>render</code> gives a different picture for a different notebook.</p>
+
+<h3>Step 5: The buttons' jobs (<code>actions</code>)</h3>
+<p>Now fill in <code>actions</code>. We need three: add, vote and remove.</p>
+<pre><code>actions: {
+  <span class="c">// the form was submitted</span>
+  "snack.add": ({ state, form, formEl }) =&gt; {
+    const name = form.name.trim();     <span class="c">// trim() chops off extra spaces</span>
+    if (!name) return;                 <span class="c">// only spaces? do nothing</span>
+    state.snacks.push({
+      id: Clementine.uid("snack"),     <span class="c">// a brand-new unique id</span>
+      name,
+      votes: 0
+    });
+    formEl.reset();                    <span class="c">// empty the text box</span>
+  },
+
+  <span class="c">// the +1 button. "id" is the data-id we wrote on it</span>
+  "snack.vote": ({ state, id }) =&gt; {
+    const snack = state.snacks.find((s) =&gt; s.id === id);
+    if (snack) snack.votes += 1;
+  },
+
+  <span class="c">// the Remove button: keep every snack EXCEPT this one</span>
+  "snack.remove": ({ state, id }) =&gt; {
+    state.snacks = state.snacks.filter((s) =&gt; s.id !== id);
+  }
+}</code></pre>
+
+<div class="box grown">
+  <b>🧑‍🏫 Why the ids?</b> Names can repeat, but an <code>id</code> never does. After sorting, the 2nd row on screen is not the 2nd snack in the notebook, so every button carries its snack's <code>id</code> to say exactly which one it means.
+</div>
+
+<h3>Step 6: Build it and open it 🎉</h3>
+<pre><code>./build.sh apps/snack-votes</code></pre>
+<p>This creates <code>out/snack-votes.html</code>. Open that file in your browser (double-click it). Add a few snacks, vote, and remove one. Then <b>close the tab and open the file again</b>. Your snacks are still there, because Clementine saved the notebook for you.</p>
+<p>Try the <b>⚙️ settings</b> too: you did not build that, but it is there. Pick a different colour palette or dark mode!</p>
+
+<div class="box warn">
+  <b>Keep the file name.</b> <code>snack-votes.html</code> is what the saved data is filed under. Rename it and the app will think it is brand new.
+</div>
+
+<h3>Step 7 (bonus): Teach the computer to check your work</h3>
+<p>A <b>test</b> is a little robot that taps your buttons and checks the results. If you change something later and break it, the robot tells you straight away. Put this in <code>apps/snack-votes/tests/app.test.js</code>:</p>
+<span class="file">apps/snack-votes/tests/app.test.js</span>
+<pre><code>function start() {
+  fakeStorage();                        <span class="c">// don't touch the real saved data</span>
+  const app = Clementine.lastApp;
+  app.start(mount(""));                 <span class="c">// run the app in a safe sandbox</span>
+  Sour.cleanup(app.destroy);
+  return app;
+}
+
+describe("Snack Votes", () =&gt; {
+  it("starts empty", () =&gt; {
+    expect(start().$(".cl-empty").textContent).toContain("No snacks yet");
+  });
+
+  it("adds, votes, sorts and removes", async () =&gt; {
+    const app = start();
+    for (const n of ["Apple", "Cookie"]) {
+      type(app.$("#snack-name"), n);    <span class="c">// pretend to type</span>
+      submit(app.$("form"));            <span class="c">// pretend to press Add</span>
+      await tick();                     <span class="c">// wait for the redraw</span>
+    }
+    expect(app.$$(".cl-item-title").map((x) =&gt; x.textContent)).toEqual(["Apple", "Cookie"]);
+
+    click(app.$$('[data-action="snack.vote"]')[1]); await tick();   <span class="c">// vote Cookie</span>
+    click(app.$$('[data-action="snack.vote"]')[0]); await tick();   <span class="c">// vote Cookie again (it moved up!)</span>
+    expect(app.$$(".cl-item-title").map((x) =&gt; x.textContent)).toEqual(["Cookie", "Apple"]);
+    expect(app.$(".cl-badge").textContent).toContain("2 votes");
+
+    click(app.$('[data-action="snack.remove"]')); await tick();
+    expect(app.state.snacks).toHaveLength(1);
+  });
+});</code></pre>
+<p>Run the robot:</p>
+<pre><code>./build.sh apps/snack-votes --tests
+./sour/sour.sh --headless out/snack-votes.test.html</code></pre>
+<p>If all is well, you will see <code>RESULT passed=2 failed=0</code>. (That is exactly what this exact app printed when it was written for this guide.)</p>
+
+<!-- ============================================================ 6 -->
+<h2><span class="num">6</span>When something goes wrong</h2>
+<table>
+  <tr><th>What you see</th><th>Probably…</th></tr>
+  <tr><td>A red message: <code>Unknown action "snack.vot"</code></td><td>A typo. The name in <code>data-action</code> must match a name in <code>actions</code> <b>exactly</b>. Clementine shouts on purpose so you notice.</td></tr>
+  <tr><td>Nothing appears on the screen</td><td>Is there an element with <code>data-region="main"</code> in <code>body.html</code>? Open the browser's console (press F12) for a hint.</td></tr>
+  <tr><td>A warning: "state was modified during render"</td><td>Your artist wrote in the notebook. Move that line into an action.</td></tr>
+  <tr><td>I typed a word and it vanished</td><td>The text box is inside the rendered area. Move the form into <code>body.html</code>.</td></tr>
+  <tr><td>The build says the id is wrong</td><td>Ids may only use <code>a-z</code>, <code>0-9</code> and <code>-</code>, and must match in <code>manifest.json</code> and <code>createApp</code>.</td></tr>
+</table>
+
+<!-- ============================================================ 7 -->
+<h2><span class="num">7</span>Cheat sheet</h2>
+<table>
+  <tr><th>Word</th><th>Kid meaning</th><th>In the code</th></tr>
+  <tr><td>state</td><td>the notebook</td><td><code>state: { snacks: [] }</code></td></tr>
+  <tr><td>render</td><td>the artist</td><td><code>render({ state, html }) { return html`...`; }</code></td></tr>
+  <tr><td>html</td><td>label maker (and a safety guard)</td><td><code>html`&lt;li&gt;${s.name}&lt;/li&gt;`</code></td></tr>
+  <tr><td>action</td><td>a button's job</td><td><code>actions: { "snack.vote": ({ state, id }) =&gt; {...} }</code></td></tr>
+  <tr><td>data-action</td><td>wires a button to an action</td><td><code>&lt;button data-action="snack.vote"&gt;</code></td></tr>
+  <tr><td>data-id</td><td>tells the action <i>which</i> thing</td><td><code>data-id="${s.id}"</code> then <code>({ id })</code></td></tr>
+  <tr><td>data-region</td><td>the frame the artist hangs pictures in</td><td><code>&lt;div data-region="main"&gt;</code></td></tr>
+  <tr><td>build</td><td>pack everything into one file</td><td><code>./build.sh apps/snack-votes</code></td></tr>
+</table>
+
+<h3>🏆 Challenges</h3>
+<ol>
+  <li><b>Easy:</b> change the "Add a snack..." words, and the badge to say "yum!" instead of "votes".</li>
+  <li><b>Medium:</b> add a <b>−1</b> button (a new action, <code>snack.unvote</code>). Stop it going below 0.</li>
+  <li><b>Medium:</b> show a total at the top: <code>${state.snacks.reduce((n, s) =&gt; n + s.votes, 0)}</code> votes altogether.</li>
+  <li><b>Hard:</b> add an emoji field to the form, so each snack shows 🍪 or 🍎 next to its name.</li>
+  <li><b>Boss level:</b> add a <b>Reset all votes</b> button with <code>data-confirm="Reset every vote?"</code> so Clementine asks "are you sure?" first.</li>
+</ol>
+
+<p>Want the grown-up details (themes, sync to the cloud, modals, saving old data)? Read the <b>Developer Guide</b> (<code>docs/DEVELOPER_GUIDE.md</code>) and look at the example apps in <code>examples/</code>.</p>
+
+<footer>🍊 Made with Clementine</footer>
+</main>
+
+<!-- ============================================================
+     The playground: a PRETEND mini-Clementine, same shape as the real one:
+     state -> render -> screen, and data-action buttons that change state.
+     ============================================================ -->
+<script>
+(function () {
+  var state = { snacks: [{ id: "snack-1", name: "Apple", votes: 3 }, { id: "snack-2", name: "Cookie", votes: 5 }] };
+  var nextId = 3;
+  var stateEl = document.getElementById("p-state");
+  var mainEl = document.getElementById("p-main");
+  var logEl = document.getElementById("p-log");
+  var rootEl = document.getElementById("p-root");
+  var timers = [];
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  // the "artist": a pure function of state
+  function render(st) {
+    if (!st.snacks.length) return '<div class="it"><span class="t">No snacks yet. Add one!</span></div>';
+    return st.snacks.slice().sort(function (a, b) { return b.votes - a.votes; }).map(function (s) {
+      return '<div class="it"><span class="t">' + esc(s.name) + '</span><span class="b">' + s.votes + ' votes</span>' +
+        '<button data-action="vote" data-id="' + esc(s.id) + '">+1</button>' +
+        '<button class="d" data-action="remove" data-id="' + esc(s.id) + '">Remove</button></div>';
+    }).join("");
+  }
+
+  var actions = {
+    add: function (ctx) {
+      var name = ctx.form.name.value.trim();
+      if (!name) return;
+      state.snacks.push({ id: "snack-" + nextId++, name: name, votes: 0 });
+      ctx.form.reset();
+    },
+    vote: function (ctx) { state.snacks.forEach(function (s) { if (s.id === ctx.id) s.votes += 1; }); },
+    remove: function (ctx) { state.snacks = state.snacks.filter(function (s) { return s.id !== ctx.id; }); }
+  };
+
+  function show(step, text) {
+    var li = document.createElement("li");
+    li.textContent = text; logEl.appendChild(li);
+    var lis = logEl.children; for (var i = 0; i < lis.length; i++) lis[i].className = "";
+    li.className = "now";
+  }
+
+  function draw() {
+    stateEl.textContent = JSON.stringify(state, null, 1);
+    mainEl.innerHTML = render(state);
+  }
+
+  // ONE listener for the whole app, like the real thing
+  rootEl.addEventListener("click", function (e) { handle(e, "click"); });
+  rootEl.addEventListener("submit", function (e) { handle(e, "submit"); });
+  function handle(e, type) {
+    var node = e.target.closest("[data-action]");
+    if (!node) return;
+    var isForm = node.tagName === "FORM";
+    if ((type === "submit") !== isForm) return;
+    e.preventDefault();
+    var name = node.getAttribute("data-action");
+    timers.forEach(clearTimeout); timers = []; logEl.innerHTML = "";
+    show(1, "1. You tapped: data-action=\"" + name + "\"");
+    timers.push(setTimeout(function () {
+      show(2, "2. Action \"" + name + "\" writes in the notebook");
+      actions[name]({ id: node.getAttribute("data-id"), form: node });
+      stateEl.classList.add("flash"); stateEl.textContent = JSON.stringify(state, null, 1);
+    }, 350));
+    timers.push(setTimeout(function () {
+      show(3, "3. The artist (render) draws a new picture");
+      draw();
+    }, 900));
+    timers.push(setTimeout(function () {
+      stateEl.classList.remove("flash");
+      show(4, "4. Done! Tap again…");
+    }, 1400));
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
