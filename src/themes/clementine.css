@@ -1,0 +1,68 @@
+/* Clementine palette "clementine": light and dark variants over the same token set. Opaque hex only. */
+
+/* The default palette also answers when no data-palette / data-theme attribute is set. */
+
+:root,
+html[data-palette="clementine"][data-theme="light"] {
+  color-scheme: light;
+  --bg: #fcf2ee;
+  --surface: #fefcfb;
+  --surface-2: #f8ebe5;
+  --surface-hover: #f4e2d9;
+  --border: #ead6cc;
+  --border-strong: #d2b6a7;
+  --control: #a48170;
+  --text: #2a1b13;
+  --text-2: #62493c;
+  --text-3: #826a5e;
+  --primary: #ae4713;
+  --primary-hover: #8e3a0f;
+  --primary-contrast: #ffffff;
+  --primary-soft: #fde4d8;
+  --primary-soft-b: #f1c0a7;
+  --danger: #bf2c22;
+  --danger-soft: #fde9e7;
+  --danger-b: #f1bfbc;
+  --warn: #93531a;
+  --warn-soft: #fdf2e7;
+  --warn-b: #f1d4bc;
+  --ok: #147142;
+  --ok-soft: #e7fdf2;
+  --ok-b: #bcf1d6;
+  --shadow-sm: 0 1px 2px rgba(74, 43, 28, 0.07);
+  --shadow-md: 0 6px 16px -4px rgba(74, 43, 28, 0.13);
+  --shadow-lg: 0 20px 32px -8px rgba(74, 43, 28, 0.24);
+  --backdrop: rgba(74, 43, 28, 0.52);
+}
+
+[data-palette="clementine"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #17120f;
+  --surface: #201915;
+  --surface-2: #2b211d;
+  --surface-hover: #372b25;
+  --border: #453730;
+  --border-strong: #625047;
+  --control: #806b60;
+  --text: #f4eeeb;
+  --text-2: #c9b9b1;
+  --text-3: #a19087;
+  --primary: #f7a982;
+  --primary-hover: #f9bd9f;
+  --primary-contrast: #1c120d;
+  --primary-soft: #452a1c;
+  --primary-soft-b: #6f452f;
+  --danger: #ee7168;
+  --danger-soft: #44201d;
+  --danger-b: #713733;
+  --warn: #ec9e51;
+  --warn-soft: #44301d;
+  --warn-b: #715233;
+  --ok: #51ec9e;
+  --ok-soft: #1d4430;
+  --ok-b: #337152;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 16px -4px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 20px 32px -8px rgba(0, 0, 0, 0.7);
+  --backdrop: rgba(0, 0, 0, 0.62);
+}

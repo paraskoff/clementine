@@ -1,0 +1,55 @@
+<!-- The page body of the app. The framework adds the header (shell) above and the footer below.
+     data-region="..." marks the parts that render() fills; everything else is static markup. -->
+<div class="cl-stack">
+  <div data-region="controls"></div>
+  <div data-region="list"></div>
+</div>
+
+<!-- A static modal: a bottom sheet on phones, a centred dialog on wide screens. -->
+<div class="cl-backdrop" id="book-modal" aria-hidden="true">
+  <section class="cl-modal" role="dialog" aria-modal="true" aria-labelledby="book-modal-title">
+    <form id="book-form" data-action="book.save" novalidate>
+      <header class="cl-modal-head">
+        <h2 id="book-modal-title">Add book</h2>
+        <button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="modal.close" aria-label="Close">×</button>
+      </header>
+      <div class="cl-modal-body">
+        <input type="hidden" name="id">
+        <div class="cl-field">
+          <label for="book-title">Title <span aria-hidden="true">*</span></label>
+          <input id="book-title" name="title" type="text" required maxlength="120" autocomplete="off" placeholder="e.g. The Left Hand of Darkness">
+        </div>
+        <div class="cl-field">
+          <label for="book-author">Author</label>
+          <input id="book-author" name="author" type="text" maxlength="80" autocomplete="off">
+        </div>
+        <div class="cl-grid" style="grid-template-columns: 1fr 1fr">
+          <div class="cl-field">
+            <label for="book-status">Status</label>
+            <select id="book-status" name="status">
+              <option value="want">Want to read</option>
+              <option value="reading">Reading</option>
+              <option value="done">Finished</option>
+            </select>
+          </div>
+          <div class="cl-field">
+            <label for="book-rating">Rating</label>
+            <select id="book-rating" name="rating">
+              <option value="0">No rating</option>
+              <option value="1">1 star</option><option value="2">2 stars</option><option value="3">3 stars</option>
+              <option value="4">4 stars</option><option value="5">5 stars</option>
+            </select>
+          </div>
+        </div>
+        <div class="cl-field">
+          <label for="book-notes">Notes</label>
+          <textarea id="book-notes" name="notes" maxlength="1000"></textarea>
+        </div>
+      </div>
+      <footer class="cl-modal-foot">
+        <button type="button" class="cl-btn" data-action="modal.close">Cancel</button>
+        <button type="submit" class="cl-btn cl-btn-primary">Save book</button>
+      </footer>
+    </form>
+  </section>
+</div>

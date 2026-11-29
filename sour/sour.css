@@ -1,0 +1,40 @@
+/* Sour report styles. Everything is prefixed .sour-; safe to include next to any app CSS. */
+.sour-report {
+  --sour-bg: #fffaf5; --sour-fg: #2b1c14; --sour-muted: #7a665a; --sour-line: #ead9cb;
+  --sour-ok: #1d7a46; --sour-bad: #b3261e; --sour-skip: #8a7a70;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--sour-bg); color: var(--sour-fg);
+  border: 1px solid var(--sour-line); border-top: 6px solid var(--sour-skip);
+  border-radius: 12px; margin: 12px; padding: 12px 14px; max-width: 900px;
+  position: relative; z-index: 2147483000;
+}
+@media (prefers-color-scheme: dark) {
+  .sour-report {
+    --sour-bg: #1b1613; --sour-fg: #f4e9e1; --sour-muted: #b3a095; --sour-line: #3b2f28;
+    --sour-ok: #5fd397; --sour-bad: #ff8a80; --sour-skip: #9a8b81;
+  }
+}
+.sour-report.sour-good { border-top-color: var(--sour-ok); }
+.sour-report.sour-bad { border-top-color: var(--sour-bad); }
+.sour-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 8px; }
+.sour-title { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+.sour-sum { flex: 1 1 200px; color: var(--sour-muted); font-weight: 600; }
+.sour-bad .sour-sum { color: var(--sour-bad); }
+.sour-good .sour-sum { color: var(--sour-ok); }
+.sour-btn {
+  font: inherit; font-size: 13px; padding: 6px 10px; min-height: 32px; border-radius: 8px;
+  border: 1px solid var(--sour-line); background: transparent; color: var(--sour-fg); cursor: pointer;
+}
+.sour-actions { display: flex; gap: 6px; }
+.sour-suite { margin: 10px 0 2px; font-weight: 700; color: var(--sour-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.sour-row { display: flex; gap: 8px; padding: 1px 0; align-items: baseline; }
+.sour-mark { width: 1.2em; text-align: center; font-weight: 700; }
+.sour-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sour-ms { color: var(--sour-muted); font-size: 12px; }
+.sour-pass .sour-mark { color: var(--sour-ok); }
+.sour-fail .sour-mark, .sour-fail .sour-name { color: var(--sour-bad); }
+.sour-skip .sour-mark, .sour-skip .sour-name { color: var(--sour-skip); }
+.sour-err {
+  margin: 4px 0 8px 1.6em; padding: 8px 10px; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere;
+  background: rgba(179, 38, 30, 0.08); border: 1px solid rgba(179, 38, 30, 0.3); font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace;
+}

@@ -1,0 +1,6 @@
+/* App-specific styles only. Layout, buttons, cards, forms, modal and colours come from Clementine. */
+.book-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.book-stat { text-align: center; padding: 10px 6px; }
+.book-stat strong { display: block; font-size: 1.5rem; line-height: 1.1; }
+.book-stars { color: var(--warn); letter-spacing: 1px; white-space: nowrap; }
+.book-status { min-width: 44px; }

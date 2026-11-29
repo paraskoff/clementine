@@ -1,0 +1,10 @@
+{
+  "id": "showcase",
+  "name": "Reading List",
+  "description": "Clementine showcase: a small reading list that uses every framework feature.",
+  "version": "1.0.0",
+  "category": "Demo",
+  "palette": "clementine",
+  "entry": "index.html",
+  "icon": "icon.png"
+}

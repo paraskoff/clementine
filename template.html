@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fdf3ea">
+<!--CLEMENTINE:TITLE-->
+<!--CLEMENTINE:STAMP-->
+<script>
+<!--CLEMENTINE:BUILD-->
+</script>
+<script>
+/* Theme boot: set data-theme / data-palette before first paint (no flash). Mirrors theme.js. */
+(function () {
+  var b = window.__CLEMENTINE_BUILD__, d = document.documentElement, mode = "auto", palette = b.palette;
+  try {
+    var s = JSON.parse(localStorage.getItem(b.id + ":clementine:theme") || "null");
+    if (s) { mode = s.mode || mode; palette = s.palette || palette; }
+  } catch (e) { /* storage unavailable: use defaults */ }
+  if (mode === "auto") mode = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  d.setAttribute("data-theme", mode);
+  d.setAttribute("data-palette", palette);
+})();
+</script>
+<style>
+<!--CLEMENTINE:CSS-->
+</style>
+<style>
+<!--CLEMENTINE:APPCSS-->
+</style>
+</head>
+<body>
+<div id="clementine-root"></div>
+<template id="clementine-body">
+<!--CLEMENTINE:BODY-->
+</template>
+<script>
+<!--CLEMENTINE:JS-->
+</script>
+<script>
+<!--CLEMENTINE:APPJS-->
+</script>
+<!--CLEMENTINE:TESTS-->
+</body>
+</html>

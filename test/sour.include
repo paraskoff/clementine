@@ -1,0 +1,4 @@
+# Files bundled before the tests (paths relative to the repo root; run ./build.sh --lib first).
+dist/clementine.css
+dist/clementine.js
+test/helpers.js

@@ -1,0 +1,64 @@
+/* Clementine base: non-palette tokens, reset, typography, app layout. Mobile-first.
+   Colours come from the palette files in src/themes/ (they define --bg, --text, --primary, ...). */
+:root {
+  --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --r-sm: 8px; --r-md: 12px; --r-lg: 18px; --r-pill: 999px;
+  --tap: 44px;                 /* minimum touch target */
+  --gap: 12px;
+  --maxw: 960px;
+  --z-sticky: 100; --z-backdrop: 900; --z-modal: 1000; --z-toast: 1100;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  background: var(--bg); color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+/* A themed box: lets any element carry its own palette/mode (data-palette + data-theme). */
+.cl-scope { background: var(--bg); color: var(--text); }
+html.cl-lock, html.cl-lock body { overflow: hidden; }   /* set while a modal is open */
+
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh;
+  font-family: var(--font); font-size: 16px; line-height: 1.5;
+  background: var(--bg); color: var(--text);
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+h1, h2, h3, h4 { margin: 0; line-height: 1.25; letter-spacing: -0.015em; }
+h1 { font-size: 1.45rem; font-weight: 800; }
+h2 { font-size: 1.15rem; font-weight: 750; }
+h3 { font-size: 1rem; font-weight: 700; }
+p { margin: 0; }
+a { color: var(--primary); text-underline-offset: 2px; }
+code, pre, kbd { font-family: var(--mono); font-size: 0.9em; }
+code { background: var(--surface-2); padding: 0.08em 0.35em; border-radius: 6px; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
+img, svg { max-width: 100%; }
+::selection { background: var(--primary-soft-b); color: var(--text); }
+
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--primary-soft-b); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+
+/* App container: one column on phones, centred and capped on wide screens. */
+.cl-app {
+  width: 100%; max-width: var(--maxw); margin: 0 auto;
+  padding: max(12px, var(--safe-t)) max(12px, var(--safe-r)) max(88px, calc(var(--safe-b) + 40px)) max(12px, var(--safe-l));
+}
+@media (min-width: 640px) {
+  .cl-app { padding-left: max(20px, var(--safe-l)); padding-right: max(20px, var(--safe-r)); padding-top: max(20px, var(--safe-t)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}

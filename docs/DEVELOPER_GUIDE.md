@@ -1,0 +1,592 @@
+# Clementine developer guide
+
+Clementine is a small framework for **single-file web apps** that you build on a laptop and run on a phone.
+You write the app's data, markup and actions. Clementine provides everything around them: saving, light and
+dark themes, pastel palettes, modals, toasts, backup and restore, cloud sync, a settings screen, and a test
+framework (Sour).
+
+It is built for two constraints:
+
+- **Mobile-first.** Phone layout first, comfortable touch targets, bottom-sheet dialogs, safe-area padding.
+- **Offline-first.** Local state is the source of truth. The app never waits for the network, and the output is one
+  HTML file with no external requests.
+
+Contents
+
+1. [Quick start](#1-quick-start)
+2. [Concepts](#2-concepts)
+3. [Anatomy of an app](#3-anatomy-of-an-app)
+4. [Reference](#4-reference)
+5. [Themes](#5-themes)
+6. [Sync](#6-sync)
+7. [Mobile-first and offline-first rules](#7-mobile-first-and-offline-first-rules)
+8. [WebView compatibility checklist](#8-webview-compatibility-checklist)
+9. [Using it with Atelier](#9-using-it-with-atelier)
+10. [Recipes](#10-recipes)
+11. [Troubleshooting](#11-troubleshooting)
+12. [Testing with Sour](#12-testing-with-sour)
+13. [Contributing to Clementine](#13-contributing-to-clementine)
+
+---
+
+## 1. Quick start
+
+You need a POSIX shell (Linux or macOS). Nothing else for building. Tests need Chromium or Chrome.
+
+```sh
+./new.sh hello                  # creates apps/hello with a working to-do app and a test
+./build.sh apps/hello           # writes out/hello.html  (one standalone file)
+xdg-open out/hello.html         # try it in a browser
+./build.sh apps/hello --zip     # also writes out/hello.zip for Atelier
+```
+
+Send `out/hello.html` (or `hello.zip`) to your phone and import it into Atelier. The app id comes from the file
+name, so **keep the file name stable**: same name means same storage, so updates keep your data.
+
+A fast edit loop: edit `apps/hello/app.js`, run `./build.sh apps/hello`, reload the browser tab.
+
+Run the tests of your app:
+
+```sh
+./build.sh apps/hello --tests && ./sour/sour.sh --headless out/hello.test.html
+```
+
+Run everything in this repository: `./test.sh`.
+
+## 2. Concepts
+
+```
+            actions (data-action="...")
+   user ───────────────────────────────► handler changes state
+    ▲                                           │
+    │                                           ▼
+   DOM ◄────── render(state) ◄──────────── state (reactive)
+                                                │
+                                   saved to localStorage, queued for sync
+```
+
+- **State** is a plain JSON-like object. Any write to it (`state.items.push(x)`) is noticed.
+- **render** is a pure function from state to HTML. It runs again after changes (once per burst of writes).
+- **Actions** are named functions wired from markup with `data-action`. They are the only place state changes.
+- Clementine only rewrites the DOM when the HTML changed, and it keeps focus, caret and scroll position when it does.
+
+You never touch the DOM to show data, and you never write `addEventListener` for buttons that live in rendered
+markup.
+
+## 3. Anatomy of an app
+
+An app is a folder:
+
+```
+apps/my-app/
+  manifest.json     id, name, description, version, category, palette, icon
+  body.html         static markup (forms, modals) and data-region placeholders
+  app.js            Clementine.createApp({ ... })
+  app.css           optional, app-specific styles
+  icon.png          optional (192x192 is plenty)
+  tests/*.test.js   optional Sour tests
+```
+
+### manifest.json
+
+```json
+{ "id": "my-app", "name": "My App", "description": "", "version": "1.0.0",
+  "category": "Other", "palette": "clementine", "entry": "index.html", "icon": "icon.png" }
+```
+
+`id` may only contain `a-z`, `0-9` and `-`, and must equal the `id` in `createApp`. `palette` is the default
+palette (see [Themes](#5-themes)). Keep each value on one line with plain quotes (the build script reads them
+with `sed`). Atelier reads `name`, `description`, `version`, `category` and `icon` when you import a zip.
+
+### body.html
+
+Plain HTML. Mark the parts that `render()` fills with `data-region`:
+
+```html
+<form class="cl-row" data-action="todo.add"> ... </form>   <!-- static: typing here is never disturbed -->
+<div data-region="main"></div>                              <!-- filled by render() -->
+```
+
+If `render` is a function and no `data-region="main"` exists, Clementine adds a `<main>` for you.
+
+**Rule:** put forms people type into in static markup or in a modal, not inside a rendered region. A region is
+rewritten when its HTML changes, so text typed into a control that is not bound to state would be lost.
+(Focus and caret survive; typed text that is not in `state` does not.)
+
+### app.js
+
+```js
+Clementine.createApp({
+  id: "my-app",
+  name: "My App",
+  state: { todos: [] },
+
+  render({ state, html }) {
+    return html`<ul class="cl-list">${state.todos.map((t) => html`
+      <li class="cl-item">${t.text}
+        <button data-action="todo.remove" data-id="${t.id}">Remove</button>
+      </li>`)}</ul>`;
+  },
+
+  actions: {
+    "todo.add": ({ state, form, formEl }) => {
+      state.todos.unshift({ id: Clementine.uid("todo"), text: form.text.trim() });
+      formEl.reset();
+    },
+    "todo.remove": ({ state, id }) => { state.todos = state.todos.filter((t) => t.id !== id); }
+  }
+});
+```
+
+That is a complete app. Data is saved, there is a settings screen with backup, sync and themes, and the page
+works offline.
+
+## 4. Reference
+
+All of it lives on the global `Clementine` object.
+
+### createApp(options)
+
+| Option | Meaning |
+|---|---|
+| `id` | Required. `a-z 0-9 -`. Namespaces all storage keys. |
+| `name` | Title in the header. Defaults to the manifest name. |
+| `state` | Default state. Saved data is merged over it, so adding a key later is safe. |
+| `seed()` | Returns first-run data (instead of `state`). Seed data has `updatedAt = 0`, so it never overwrites cloud data. |
+| `persist` | `{ key, version, migrate, ephemeral, adapter }`, see [Saving](#saving-and-migrations). |
+| `render` | `fn(ctx)` returning `html`...``, or `{ regionName: fn }` for several regions. Returning `undefined` leaves the DOM alone. |
+| `actions` | `{ "name": fn(ctx) }`. Names with a built-in prefix (`modal.`, `theme.`, `backup.`, `sync.`, `settings.`) are reserved. |
+| `settings` | `fn({ app, state, html })` returning an extra block at the top of Settings. |
+| `sync` | `false` to disable, or `{ auto, merge }`, see [Sync](#6-sync). |
+| `merge` | `fn(local, incoming)` used when restoring a backup with "Merge". Default: `Clementine.sync.mergeById`. |
+| `shell` | `false`, or `{ title, logo, version, actions, footer }`. |
+| `theme` | Default palette name, or `{ palette, mode }`. |
+| `body` | Markup string to use instead of `body.html` (handy in tests). |
+| `autoStart` | `false` to start manually with `app.start(root)`. |
+| `onStart(app)` | Called once after the first render. |
+
+`render` context: `{ state, html, esc, app, $ }`. Never write to `state` inside `render` (Clementine warns).
+
+**Action context:**
+
+| Field | Value |
+|---|---|
+| `state`, `app` | The reactive state and the app object. |
+| `el`, `event` | The element with `data-action`, and the DOM event. |
+| `data` | `el.dataset` copy (`data-foo-bar` becomes `data.fooBar`). |
+| `id` | Shortcut for `data.id`. |
+| `value` | The control's value (`checked` for checkboxes). |
+| `form`, `formEl` | For `<form data-action>`: the values as an object, and the form element. |
+| `html`, `$`, `toast`, `confirm` | Helpers. |
+
+An action may be `async`. Errors (thrown or rejected) are shown as a toast and logged.
+
+**Which event triggers an action** (override with `data-on="click|change|input|submit|keydown"`):
+`<form>` submits, selects/checkboxes/radios/date inputs fire on change, text inputs and textareas fire on input,
+everything else on click. `data-confirm="Question?"` asks first (add `data-danger` for a red button). An unknown
+action name is a bug and fails loudly: console, toast, and an exception.
+
+**The app object:** `app.state`, `app.$(sel)`, `app.$$(sel)`, `app.toast`, `app.confirm`, `app.dialog`,
+`app.modal.open(id)` / `.close(id)`, `app.theme`, `app.sync`, `app.snapshot()`, `app.render()`, `app.flush()`,
+`app.updatedAt`, `app.start(root)`, `app.destroy()`.
+
+### html``
+
+Tagged template that **escapes everything you interpolate**. Nested `html` and arrays are inserted as markup.
+
+```js
+html`<p>${user.name}</p>`                       // name is escaped
+html`<ul>${items.map((i) => html`<li>${i}</li>`)}</ul>`
+html`${cond && html`<b>yes</b>`}`               // false, null, undefined and true print nothing
+html.raw("<b>trusted</b>")                      // opt out: only for markup you wrote
+```
+
+Gotcha: booleans print nothing, so write `aria-pressed="${String(on)}"`, not `aria-pressed="${on}"`.
+
+### Saving and migrations
+
+State is saved to one localStorage key, wrapped as `{ __clementine: 1, version, updatedAt, state }`.
+
+```js
+persist: {
+  key: "my-app:data",            // default: "<id>:clementine:data"
+  version: 2,
+  migrate(old, fromVersion) { /* return the new state shape */ },
+  ephemeral: ["ui"]              // device-local keys
+}
+```
+
+- **migrate** runs when the saved `version` differs, and also for data without the envelope (an older app that
+  saved raw state: `fromVersion` is `0`). That is how you adopt an existing app's data.
+- **ephemeral** top-level keys are UI state for this device (filters, open panels). They are saved locally, but they
+  are not data edits, never sync and never appear in backups.
+- Corrupt data is kept under `<key>:corrupt` and the app starts from seed data, with a warning in Settings.
+- If saving fails (storage full or blocked) the app keeps working and Settings shows a warning with a hint to export a backup.
+
+### Dialogs, toasts, modals
+
+```js
+Clementine.toast("Saved");                                  // { tone: "danger", ms }
+if (await Clementine.confirm("Delete it?", { danger: true })) { ... }
+await Clementine.alert("Something happened");
+const choice = await Clementine.dialog({
+  title: "Pick", body: html`<p>Which one?</p>`,
+  buttons: [{ label: "A", value: "a" }, { label: "B", value: "b", variant: "primary" }]
+});                                                          // value of the button, or undefined if dismissed
+```
+
+Use these instead of `alert/confirm/prompt`: native dialogs are unreliable in embedded WebViews.
+
+A **static modal** lives in `body.html`:
+
+```html
+<div class="cl-backdrop" id="edit-modal" aria-hidden="true">
+  <section class="cl-modal" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+    <form data-action="item.save">
+      <header class="cl-modal-head"><h2 id="edit-title">Edit</h2>
+        <button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="modal.close" aria-label="Close">×</button></header>
+      <div class="cl-modal-body"> ...fields... </div>
+      <footer class="cl-modal-foot">
+        <button type="button" class="cl-btn" data-action="modal.close">Cancel</button>
+        <button type="submit" class="cl-btn cl-btn-primary">Save</button></footer>
+    </form>
+  </section>
+</div>
+```
+
+Open it with `app.modal.open("edit-modal")` or `<button data-action="modal.open" data-modal="edit-modal">`. It is a
+bottom sheet below 640px and a centred dialog above. Escape and a tap on the backdrop close it, focus moves in and is
+restored, Tab stays inside, and forms reset on close (add `data-keep-form` to keep values). Add `data-static` to ignore
+Escape and backdrop taps.
+
+### Forms
+
+```js
+Clementine.forms.field({ label: "Title", name: "title", required: true, hint: "Shown in the list" })
+// types: text (default), textarea, select (options), checkbox, and any <input type>
+Clementine.forms.fill(formEl, { title: "x", done: true })   // set controls by name
+Clementine.forms.validate(formEl)                           // -> { ok, errors }; shows messages, focuses the first bad field
+Clementine.formData(formEl)                                 // plain object (repeated names become arrays, checkboxes true/false)
+```
+
+Validation uses the browser's own rules (`required`, `pattern`, `min`, `type="email"`...). Add `novalidate` to the form
+and call `validate` yourself so messages look the same everywhere.
+
+### Dates
+
+`Clementine.dates` works on `"YYYY-MM-DD"` strings in local time: `today()`, `fmt(date)`, `parse(iso)` (strict, `null` when
+invalid), `addDays`, `addMonths` (clamps month ends), `add(iso, n, "days|weeks|months|years")`, `diffDays(a, b)`,
+`relative(iso)` ("Today", "In 3 days"), `human(iso)` (locale text).
+
+### Other helpers
+
+`Clementine.uid(prefix)`, `clone(value)`, `debounce(fn, ms)`, `esc(text)`, `icon(name)` (inline SVG: `theme`, `settings`, `close`,
+`plus`, `check`, `circle`, `circle-half`, `circle-full`), `patch(el, html)` (the render writer), `store(initial)` (the reactive store
+on its own), `base64.encode/decode` (UTF-8 safe), `version`, `build`.
+
+### CSS building blocks
+
+Prefix `cl-`. Colours always come from variables, so every palette works.
+
+| Group | Classes |
+|---|---|
+| Layout | `cl-app`, `cl-stack` (`-lg`), `cl-row`, `cl-between`, `cl-grow`, `cl-grid`, `cl-mt`, `cl-mb`, `cl-hide-sm` |
+| Header | `cl-topbar`, `cl-brand`, `cl-logo`, `cl-title`, `cl-ver`, `cl-actions`, `cl-footer` |
+| Buttons | `cl-btn` + `-primary`, `-danger`, `-ghost`, `-sm`, `-icon`, `-block` |
+| Content | `cl-card` (`-head`, `-body`), `cl-section-title`, `cl-list`, `cl-item` (`-main`, `-title`, `-meta`, `is-done`, `is-flash`), `cl-empty`, `cl-notice` (`is-ok/warn/danger`) |
+| Forms | `cl-field` (`has-error`), `cl-field-hint`, `cl-field-error`, `cl-input`, `cl-check`, `cl-seg`, `cl-chips`, `cl-chip`, `cl-swatch` |
+| Status | `cl-badge` (`-primary/-ok/-warn/-danger`), `cl-dot` (`is-ok/busy/error`), `cl-muted` |
+| Overlays | `cl-backdrop`, `cl-modal` (`-head/-body/-foot`, `-lg`), `cl-toasts`, `cl-toast` |
+| Misc | `cl-icon`, `cl-sr-only`, `cl-truncate`, `cl-wrap`, `cl-center`, `cl-scope` |
+
+Open `docs/kitchen-sink.html` in a browser to see them all, in every palette and mode. Regenerate it with
+`./build.sh --kitchen-sink`.
+
+## 5. Themes
+
+Every app has a **light** and a **dark** theme, and a colour **palette**. Eight pastel palettes are included:
+`clementine` (default), `peach`, `butter`, `sage`, `mint`, `sky`, `lavender`, `rose`. Light variants are pastel;
+dark variants are deeper and calmer, with the same hue.
+
+- The mode is `auto` (follow the phone), `light` or `dark`. Users change mode and palette in Settings, or flip
+  light/dark with the header button. The choice is saved per app.
+- A tiny script in the page head applies the saved choice before the first paint, so there is no flash.
+- Set the default palette in `manifest.json` (`"palette"`), with `createApp({ theme: "mint" })`, or when building:
+  `./build.sh apps/x --palette lavender`.
+- Bundle only some palettes to save space: `./build.sh apps/x --palettes clementine,mint`.
+- From code: `app.theme.get()`, `app.theme.set({ mode: "dark", palette: "sky" })`, `app.theme.toggle()`.
+
+### Using colours in your CSS
+
+Use the variables, never fixed colours:
+
+```css
+.my-banner { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-soft-b); }
+```
+
+| Token | Use |
+|---|---|
+| `--bg`, `--surface`, `--surface-2`, `--surface-hover` | Page, cards, inset areas, hover |
+| `--border`, `--border-strong`, `--control` | Decorative borders, stronger borders, borders of inputs and buttons (3:1) |
+| `--text`, `--text-2`, `--text-3` | Body, secondary (still readable), placeholders only |
+| `--primary`, `--primary-hover`, `--primary-contrast` | Accent, its hover, text on top of it |
+| `--primary-soft`, `--primary-soft-b` | Tinted background and its border |
+| `--danger`, `--warn`, `--ok` (+ `-soft`, `-b`) | Status colours, tinted backgrounds, borders |
+| `--shadow-sm/md/lg`, `--backdrop` | Elevation and modal scrim |
+
+Also available: `--font`, `--r-sm/md/lg/pill`, `--tap` (44px), `--gap`, `--z-*`, `--safe-t/r/b/l`.
+
+### Adding your own palette
+
+Copy `src/themes/mint.css` to `src/themes/plum.css`, rename the selectors to `[data-palette="plum"]`, set the
+colours (opaque `#rrggbb` only), and add `themes/plum.css` to `src/order.txt`. Then run `./test.sh`: the theme audit
+checks every palette in both modes: all tokens present, text at least 4.5:1 on every surface, primary readable as text
+and as a button fill, status colours readable, form borders at least 3:1. A palette that fails the audit does not ship.
+
+For a palette used by one app only, define the same token set in that app's `app.css` under your own
+`[data-palette="..."][data-theme="light|dark"]` selectors and pass its name as the default.
+
+## 6. Sync
+
+Sync keeps one copy of an app's data in the cloud so a phone and a laptop share it. It is **optional, automatic and
+in the background**: you work offline, changes upload shortly after, and the app pulls when you come back to it.
+
+Users set it up in **Settings → Sync**. Three backends are built in:
+
+| Provider | What it uses | Good for |
+|---|---|---|
+| **Google Sheets** | A small Google Apps Script web app (`docs/sync-gsheets-Code.gs`) | You already have it |
+| **GitHub repository file** | One JSON file in a repo you own (Contents API) | Versioned history for free |
+| **GitHub Gist** | One file in a secret gist | Simplest: just a token |
+
+### How it behaves
+
+- Each data edit sets `updatedAt`. **Last write wins** by timestamp: newer cloud data replaces local data, newer local
+  data is uploaded, equal means nothing to do.
+- A fresh install uses seed data with `updatedAt = 0`, so it takes the cloud copy instead of overwriting it.
+- Uploads are debounced (about 1.2 s after the last edit). The app also syncs when it returns to the foreground (if the last
+  sync is over a minute old) and when the connection comes back.
+- **Failures never block you.** Offline or server errors show a status in the header dot and Settings, and retry with
+  growing delays (5 s, 15 s, 1 min, 5 min). Auth or configuration errors do not retry; they explain what to fix.
+- GitHub and Gist detect concurrent edits (file sha / gist version). On a conflict the engine re-reads the cloud copy once and
+  reconciles. Google Sheets has no conflict detection, so last write wins.
+- Before the cloud replaces local data, the previous local data is kept. Settings then shows **Restore previous data**.
+- **Device-local state (`ephemeral` keys) and the sync credentials are never uploaded.**
+
+### Keeping both sides' edits
+
+Last write wins can drop edits made on two devices at the same time. If your data is lists of items with an `id`
+(and ideally an `updatedAt` per item), merge instead:
+
+```js
+Clementine.createApp({
+  ...,
+  sync: { merge: Clementine.sync.mergeById }       // or your own (local, remote) => merged
+});
+```
+
+`mergeById` unites arrays by `id`, takes the item with the newer `updatedAt` (ISO string or number), and keeps items that
+exist on one side only. Know the limit: **deletions do not propagate** (an item deleted on one device comes back from the
+other). If that matters, mark items `deleted: true` and hide them instead of removing them.
+
+### Setting up each provider
+
+**GitHub Gist** (easiest). github.com → Settings → Developer settings → Fine-grained tokens → Generate. Give it the
+account permission **Gists: Read and write**. In the app choose *GitHub Gist*, paste the token, tap *Connect and sync*; a
+secret gist is created and its id is remembered. On your other devices paste the same token and the gist id. A secret gist
+is unlisted, not encrypted, so do not store things you would not put behind an unlisted link.
+
+**GitHub repository file.** Create a (preferably private) repository. Create a fine-grained token limited to that
+repository with **Contents: Read and write**. In the app choose *GitHub repository file*, enter owner, repository, an
+optional path (default `clementine-<app>.json`) and branch, and the token.
+
+**Google Sheets.** Create a Google Sheet, open Extensions → Apps Script, paste `docs/sync-gsheets-Code.gs`, set a secret under
+Project Settings → Script properties (`TOKEN`), and deploy as a Web app (execute as you, access *Anyone*). Paste the `/exec`
+URL and your token into the app. Use one script (or at least one sheet) per app.
+
+Tokens are stored in the app's localStorage on that device only. Use narrowly scoped tokens, and revoke them on GitHub if a
+phone is lost. "Test connection" checks a token without changing any data.
+
+### Writing your own adapter
+
+An adapter is a factory returning four functions. This is the whole contract (the showcase app has a working example):
+
+```js
+Clementine.sync.register("my-backend", (config, ctx) => ({
+  validate: () => (config.url ? null : "Enter a URL"),         // message or null
+  test: async () => "Connected",                                // throw on failure
+  pull: async () => null,                                       // or { state, updatedAt, rev }
+  push: async ({ state, updatedAt }, rev) => ({ rev: newRev })  // throw Clementine.sync.error("conflict", "...") if rev is stale
+}), {
+  label: "My backend",
+  help: "Shown above the form.",
+  fields: [{ name: "url", label: "URL", type: "url", required: true }]
+});
+```
+
+`ctx.appId` and `ctx.saveConfig(patch)` are available. Errors should carry a code: `network`, `auth`, `conflict`, `config` or
+`server` (`Clementine.sync.error(code, message)`; `Clementine.sync.http(url, init, explain)` does the mapping for `fetch`).
+Never put secrets into error messages.
+
+Drop providers you do not use to save space: `./build.sh apps/x --only-sync github,gist` (or `none`).
+
+## 7. Mobile-first and offline-first rules
+
+Do:
+
+- Design for 360 to 400 px wide first. Use `cl-stack`, `cl-row` and `cl-grid` and let things wrap.
+- Keep touch targets at least 44 px (`cl-btn` already is; `cl-btn-sm` is 38 px, use it for secondary list actions only).
+- Use `font-size: 16px` or more in inputs (smaller text makes some phones zoom on focus). `cl-field` does this.
+- Put primary actions where a thumb reaches them, and use modals (bottom sheets) for editing.
+- Treat state as the truth. Render from it, save it, and let sync catch up later.
+- Handle empty states (`cl-empty`) and long text (`cl-wrap`, `overflow-wrap: anywhere`).
+- Bundle everything: no CDN scripts, web fonts or remote images. The build does not need the network and neither does the app.
+- Use `var(--safe-b)` etc. (or the provided classes) near screen edges.
+
+Do not:
+
+- Hover-only features. Use buttons.
+- `alert()`, `confirm()`, `prompt()`: use `Clementine.confirm/alert/dialog`.
+- `onclick="..."` attributes: use `data-action`.
+- Fixed colours: use palette variables so dark mode and palettes keep working.
+- Block the UI on a network call. Update state first; sync runs by itself.
+- Put forms people type into inside a rendered region.
+
+## 8. WebView compatibility checklist
+
+These are the things that work in a desktop browser but broke in embedded Android WebViews. Clementine already handles
+them. They matter if you write your own CSS or JS.
+
+| Rule | Why |
+|---|---|
+| No `<dialog>` / `showModal()` | Unreliable top-layer behaviour in some WebViews. Use `cl-backdrop` + `cl-modal`. |
+| The modal backdrop scrolls itself; header and footer are pinned; use `100dvh` with a `100vh` fallback | Mobile address bars and keyboards change the viewport height. |
+| One delegated listener (`data-action`), no inline handlers | Survives re-rendering and works for dynamically created buttons. |
+| `viewport-fit=cover` plus safe-area padding | Notches and gesture bars. |
+| `touch-action: manipulation` on buttons | Removes the double-tap-zoom delay. |
+| Guard `localStorage` (try/catch) | Blocked or full storage must not crash the app. |
+| Downloads via `Blob` + `<a download>`, revoke the URL after about 1.5 s; inside Atelier use the bridge | WebViews read blob URLs lazily. |
+| Prefer plain hex colours; avoid very new CSS (`oklch`, `color-mix`) | Older System WebViews. |
+| No `?.` / `??` in framework code; the framework sticks to ES2017 | Android System WebView versions vary. (Your own app code can use modern syntax if your phone's WebView is current.) |
+| Do not rely on `requestAnimationFrame` for correctness | It does not run in hidden tabs. Clementine renders on a microtask. |
+
+## 9. Using it with Atelier
+
+- Import `out/<id>.html` (or `.zip`) from the Atelier dashboard. The app id is derived from the **file name**. Re-importing
+  the same name with "Update" keeps the app's storage.
+- A zip contains `index.html`, `manifest.json` and `icon.png`. Atelier reads `name`, `description`, `version`, `category`, `icon`.
+- Inside Atelier, backups use the native "save file" dialog (`AndroidHub.saveFile`). In a browser they are normal downloads.
+- When Atelier offers it, the theme code calls `AndroidHub.setSystemBars(bgColor, isDark)` so the status and navigation bars match
+  the palette. On older builds the call is skipped silently.
+- `Clementine.env.isHub` tells you whether you run inside Atelier; `Clementine.hub.call("method", ...)` calls a bridge method if it exists.
+- Debugging: connect the phone and use `adb logcat` (Atelier logs console output under the tag `HTMLAppHub.WebView`), or for debug
+  builds open `chrome://inspect` on the laptop.
+
+## 10. Recipes
+
+**A list with a filter and search that does not lose focus.** Keep `filter` and `query` under an `ephemeral` key, render the
+search `<input value="${state.ui.query}" data-action="search">` in a region, and set `state.ui.query = value` in the action.
+The input re-renders on each keystroke and Clementine restores focus and caret. See `examples/showcase/app.js`.
+
+**Add/edit in a bottom sheet.** One static modal with a form. `book.new` calls `forms.fill(form, defaults)` and opens it;
+`book.edit` fills it from the item; `book.save` validates, then updates or adds and closes. See the showcase.
+
+**Confirm before deleting.** `<button data-action="item.delete" data-id="${i.id}" data-confirm="Delete it?" data-danger>`.
+
+**Import from pasted text.** A modal with a textarea and a preview region bound to `state.ui.draft`; parse in `render`, commit in an action.
+
+**Recurring or dated items.** Use `Clementine.dates.add(iso, n, "months")` (month-end safe) and `dates.relative(iso)` for labels.
+
+**Per-item timestamps for merge-friendly sync.** Set `item.updatedAt = Date.now()` whenever you change an item and use
+`sync: { merge: Clementine.sync.mergeById }`.
+
+**Adopting an app that already saved data.** Pass its old storage key and a `migrate` that returns the new shape:
+`persist: { key: "old_key_v1", migrate: (old) => ({ items: old.items }) }`. Old data without the Clementine envelope is passed to
+`migrate(old, 0)`, and `old.updatedAt` is honoured if present.
+
+**A custom section in Settings.** `settings({ html, state }) { return html`...`; }` plus actions for its buttons.
+
+## 11. Troubleshooting
+
+| Symptom | Likely cause |
+|---|---|
+| `Unknown action "x"` toast and console error | A typo in `data-action`, or the action is not in `actions`. |
+| `action name "x" is reserved` | Do not name actions `modal.*`, `theme.*`, `backup.*`, `sync.*`, `settings.*`. |
+| Text typed in a field vanishes | The field is inside a rendered region and not bound to state. Move the form out (static markup or modal) or bind `value`. |
+| Warning "state was modified during render" | `render` must not write state. Move the write into an action. |
+| `aria-pressed=""` or other empty attributes | Booleans interpolate as nothing. Use `String(flag)`. |
+| Data gone after updating the app in Atelier | The id (file name) changed, so it is a different app with different storage. Import with the same name, or restore a backup. |
+| "Could not save on this device" in Settings | Storage is full or blocked. Download a backup. |
+| Sync shows "Apps Script returned a web page" | Deploy the script as a Web app with access *Anyone* and paste the `/exec` URL. |
+| GitHub says "refused access" | The token lacks permission on that repository or gist, or it expired. Use *Test connection*. |
+| The page is blank | Open the console (`adb logcat` or browser dev tools). A syntax error in `app.js` or an `id` mismatch with `manifest.json`. |
+| Build says "contains a literal </script" | Write `<\/script>` inside inline JavaScript strings. |
+| Tests report "no result from the page" | A script error before the tests ran: open `out/sour-*.html` in a browser to see it. |
+
+## 12. Testing with Sour
+
+Sour is the test framework in `sour/`. It needs no installation: a test run is one HTML page, which runs in any browser,
+headless on the laptop, and inside Atelier on the phone.
+
+```js
+describe("my app", () => {
+  it("adds a to-do", async () => {
+    fakeStorage();                          // isolate from the real localStorage
+    const app = Clementine.lastApp;         // the app defined by app.js (test builds do not auto-start it)
+    app.start(mount(""));                   // render it into a sandbox
+    Sour.cleanup(app.destroy);
+
+    type(app.$("#todo-text"), "Buy milk");
+    submit(app.$("form"));
+    await tick();                           // let the render happen
+    expect(app.$$(".cl-item-title").map((n) => n.textContent)).toEqual(["Buy milk"]);
+  });
+});
+```
+
+Run it:
+
+```sh
+./build.sh apps/my-app --tests                         # writes out/my-app.test.html
+./sour/sour.sh --headless out/my-app.test.html         # prints failures, exits 0/1
+./sour/sour.sh out/my-app.test.html                    # (no --headless) just prints the page path to open in a browser
+```
+
+The page shows a live report with a "re-run failed" button and a `?grep=text` filter. To run the tests **on the phone**, import
+`out/my-app.test.html` into Atelier like any app: that tests the real WebView, which is where compatibility bugs appear.
+
+Helpers worth knowing (full list in `sour/docs/SOUR.md`): `fakeStorage()`, `fakeFetch(routes)`, `fakeTimers()`, `fakeHub()`, `mount(html)`,
+`click`, `type`, `change`, `submit`, `press`, `tick`, `waitFor`, `snapshotHTML`, `expectContrast`.
+
+What to test in an app: the actions (state after a click or submit), what is rendered for key states (empty, long text, many items),
+persistence across `destroy()` + `start()`, and, if you use sync, a custom adapter against `fakeFetch`. Use `Clementine.lastApp.destroy()`
+(through `Sour.cleanup`) so each test starts clean.
+
+## 13. Contributing to Clementine
+
+Layout of the framework (source of truth is `src/`; `dist/` is generated):
+
+```
+src/order.txt          the load order: every framework file is listed here
+src/core/              util, env, store, html, patch, storage, dates, actions, app
+src/ui/                toast, modal, confirm, forms, theme, icons, settings, shell
+src/data/              backup, sync (+ gsheets, github, gist adapters)
+src/css/               base, components, modal
+src/themes/            one file per palette (light + dark)
+build.sh  new.sh  test.sh  template.html
+sour/                  the test framework
+test/                  Clementine's own tests
+examples/showcase/     the example app and its tests
+docs/                  this guide, kitchen sink, Apps Script
+```
+
+Rules: framework files are classic scripts (an IIFE that attaches to `window.Clementine`), not ES modules, so building is just
+concatenation. Stay with ES2017 syntax. No literal `</script` in any source. Scripts must be strictly POSIX `sh`.
+
+Adding a component: write the CSS in `src/css/components.css` using only palette variables, add it to `docs/kitchen-sink.src.html`,
+add behaviour (if any) as a file under `src/ui/` listed in `order.txt`, and write Sour tests in `test/`.
+
+Adding a palette: see [Themes](#adding-your-own-palette).
+
+Before committing: `./test.sh` (builds `dist/`, then runs Sour's, Clementine's and the showcase's suites headless). Regenerate the
+gallery with `./build.sh --kitchen-sink`. Bump `src/VERSION` for a release; it is stamped into every built file.
