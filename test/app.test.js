@@ -354,6 +354,14 @@ describe("settings dialog", function () {
     expect(d.textContent).toContain("Clementine " + C.version);
   });
 
+  it("About shows the build id, and its tooltip says what the number is", function () {
+    var d = open();
+    var span = Array.prototype.filter.call(d.querySelectorAll("span[title]"), function (s) { return s.textContent.indexOf("build") >= 0; })[0];
+    expect(span.textContent).toBe("(build " + C.build + ")");
+    expect(span.getAttribute("title")).toContain("checksum");
+    expect(span.getAttribute("title")).toContain("not when your app does");
+  });
+
   it("changes mode and palette, reflecting the choice in the dialog", async function () {
     var d = open();
     click(d.querySelector('[data-mode="dark"]'));

@@ -26,12 +26,14 @@ Contents
 11. [Troubleshooting](#11-troubleshooting)
 12. [Testing with Sour](#12-testing-with-sour)
 13. [Contributing to Clementine](#13-contributing-to-clementine)
+14. [Versioning and stability](#14-versioning-and-stability)
 
 ---
 
 ## 1. Quick start
 
-You need a POSIX shell (Linux or macOS). Nothing else for building. Tests need Chromium or Chrome.
+You need a POSIX shell (Linux or macOS) and Python 3.7 or newer (standard library only, no packages to install; the tools are developed
+and tested with Python 3.13). Tests also need Chromium or Chrome. Windows is not supported (use WSL).
 
 ```sh
 ./new.sh hello                  # creates apps/hello with a working to-do app and a test
@@ -95,8 +97,29 @@ apps/my-app/
 ```
 
 `id` may only contain `a-z`, `0-9` and `-`, and must equal the `id` in `createApp`. `palette` is the default
-palette (see [Themes](#5-themes)). Keep each value on one line with plain quotes (the build script reads them
-with `sed`). Crate reads `name`, `description`, `version`, `category` and `icon` when you import a zip.
+palette (see [Themes](#5-themes)). The file is ordinary JSON. Crate reads `name`, `description`, `version`,
+`category` and `icon` when you import a zip.
+
+### Splitting an app into several files
+
+By default an app is `app.js`, `app.css` and `body.html`. When one `app.js` gets long, list the files the app is
+made of, in order, in `manifest.json`. Each list is optional; the build joins the files in exactly the order you
+write them:
+
+```json
+{ "id": "my-app", "name": "My App",
+  "scripts": ["js/helpers.js", "js/components.js", "js/actions.js", "app.js"],
+  "styles":  ["css/layout.css", "app.css"],
+  "body":    ["html/forms.html", "body.html"] }
+```
+
+- Paths are relative to the app folder. They may point outside it (`"../shared/shared.js"`), so several apps can share a file.
+- The files are joined into the one page, as if you had written one long file. There are no modules: a `const` or
+  `function` in one file is visible in the files after it, so put helpers first and `createApp` last.
+- A missing file, a file listed twice, or an empty list stops the build with a message that names it.
+- `--min` minifies each file separately, `--shake` looks at all of them, and the Crate `.zip` leaves these three lists
+  out of the `manifest.json` it ships.
+- Tests are not listed: every `tests/*.test.js` is still picked up.
 
 ### body.html
 
@@ -140,6 +163,29 @@ Clementine.createApp({
 
 That is a complete app. Data is saved, there is a settings screen with backup, sync and themes, and the page
 works offline.
+
+### Version and build id
+
+Every built file says which Clementine is inside it, with two numbers:
+
+- **Version**, such as `1.0.0`. It comes from `src/VERSION`, and a person changes it for a release.
+- **Build id**, a long number such as `1015911664`. The build works it out; it is not random and not a secret. It is a
+  checksum (the number the POSIX `cksum` command prints) of the framework's CSS and JavaScript, exactly as they are bundled
+  into your file. The same framework code always gives the same number, so builds are reproducible.
+
+What changes the build id:
+
+- any edit to the framework in `src/` (code, styles, a palette, `order.txt`);
+- a different choice of bundled parts: `--palettes`, `--only-sync` and `--shake` put a different framework in the file.
+
+What does not: your app's own code, CSS, body or manifest, the version number, or the date (a build has no date).
+So two different apps built with the same options show the same build id. It tells you **which framework a file contains**,
+not which app it is.
+
+You can see both numbers in Settings, under About (`Clementine 1.0.0 (build 1015911664)`), in the comment near the top of
+the built HTML file, in `window.__CLEMENTINE_BUILD__` (`version` and `build`), on the first line of `dist/clementine.js` and
+`dist/clementine.css`, and in the last line `./build.sh` prints. Use them to tell builds apart. For example, after changing the
+framework, check that Settings on your phone shows the same build id that `./build.sh` printed.
 
 ## 4. Reference
 
@@ -522,6 +568,7 @@ The input re-renders on each keystroke and Clementine restores focus and caret. 
 | Sync shows "Apps Script returned a web page" | Deploy the script as a Web app with access *Anyone* and paste the `/exec` URL. |
 | GitHub says "refused access" | The token lacks permission on that repository or gist, or it expired. Use *Test connection*. |
 | The page is blank | Open the console (`adb logcat` or browser dev tools). A syntax error in `app.js` or an `id` mismatch with `manifest.json`. |
+| The phone still behaves like the old build | Compare the build id in Settings, under About, with the one `./build.sh` printed. If they differ, the old file is still installed (and remember that an app's own changes do not change the build id). |
 | Build says "contains a literal </script" | Write `<\/script>` inside inline JavaScript strings. |
 | Tests report "no result from the page" | A script error before the tests ran: open `out/sour-*.html` in a browser to see it. |
 
@@ -575,15 +622,15 @@ src/ui/                toast, modal, confirm, forms, theme, icons, settings, she
 src/data/              backup, sync (+ gsheets, github, gist adapters)
 src/css/               base, components, modal
 src/themes/            one file per palette (light + dark)
-build.sh  new.sh  test.sh  template.html
+build.sh  build.py  new.sh  test.sh  template.html     (build.sh is a thin wrapper around build.py)
 sour/                  the test framework
-test/                  Clementine's own tests
+test/                  Clementine's own tests (Sour), and Python tests for the build, the runner and the guides' code samples
 examples/showcase/     the example app and its tests
 docs/                  this guide, kitchen sink, Apps Script
 ```
 
 Rules: framework files are classic scripts (an IIFE that attaches to `window.Clementine`), not ES modules, so building is just
-concatenation. Stay with ES2017 syntax. No literal `</script` in any source. Scripts must be strictly POSIX `sh`.
+concatenation. Stay with ES2017 syntax. No literal `</script` in any source. The build and the test runner are Python 3 with the standard library only (`build.py`, `sour/sour.py`); the other scripts must be strictly POSIX `sh`.
 
 Adding a component: write the CSS in `src/css/components.css` using only palette variables, add it to `docs/kitchen-sink.src.html`,
 add behaviour (if any) as a file under `src/ui/` listed in `order.txt`, and write Sour tests in `test/`.
@@ -591,4 +638,37 @@ add behaviour (if any) as a file under `src/ui/` listed in `order.txt`, and writ
 Adding a palette: see [Themes](#adding-your-own-palette).
 
 Before committing: `./test.sh` (builds `dist/`, then runs Sour's, Clementine's and the showcase's suites headless). Regenerate the
-gallery with `./build.sh --kitchen-sink`. Bump `src/VERSION` for a release; it is stamped into every built file.
+gallery with `./build.sh --kitchen-sink`. Bump `src/VERSION` for a release; it is stamped into every built file together with the build id (see [Version and build id](#version-and-build-id)).
+
+## 14. Versioning and stability
+
+Clementine uses [semantic versioning](https://semver.org): `MAJOR.MINOR.PATCH`, starting at 1.0.0. The
+[changelog](../CHANGELOG.md) lists every release.
+
+- **Patch** (1.0.1): bug fixes. Nothing to change in your app.
+- **Minor** (1.1.0): new features that are backwards compatible. Your app and its saved data keep working.
+- **Major** (2.0.0): may break things. The changelog says what and how to move over.
+
+**What the promise covers (the public API).** Everything this guide documents:
+
+- `Clementine.createApp` and its options, and the contexts passed to `render`, `actions`, `settings` and `migrate`;
+- the `Clementine.*` helpers described in [Reference](#4-reference) (`html`, forms, dates, toasts, dialogs, modals,
+  themes, icons) and the [sync adapter contract](#writing-your-own-adapter);
+- the `data-*` attributes this guide documents (such as `data-action`, `data-region` and `data-confirm`);
+- the `cl-*` classes and palette variables listed in [Themes](#5-themes) and *CSS building blocks*;
+- the app folder, the keys of `manifest.json` (including `scripts`, `styles` and `body`) and the options of `build.sh`;
+- the data formats: saved data (the envelope with its `version`), backup files and sync files. A later 1.x release reads
+  what an earlier 1.x release wrote.
+
+**What it does not cover.**
+
+- Anything this guide does not document, and anything whose name starts with an underscore (such as `app._ui`).
+- Where things live inside `src/`, the exact HTML and CSS a build produces, and the value of the build id.
+- Small visual refinements: spacing, shadows and the exact colours of a palette may change in a minor release.
+- Sour, the test framework, has its own version (still 0.x) and its helpers may change. Examples and the Clementine Grove
+  guides are not part of the API either.
+
+**Removing something.** A documented feature is not removed in 1.x. If it has to go, it is marked deprecated in a minor release
+(in the changelog, and with a console warning where that is practical) and removed in the next major release.
+
+The same promise applies to the tools: `build.sh` and `sour.sh` need Python 3.7 or newer (see [Quick start](#1-quick-start)).

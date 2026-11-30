@@ -1,4 +1,4 @@
-/* Clementine 0.1.0 (build 1015911664) */
+/* Clementine 1.0.0 (build 3707175150) */
 /* Clementine core: namespace + small utilities shared by every module. */
 (function (global) {
   "use strict";
@@ -1525,7 +1525,7 @@
       </section>
       ${app.def.sync === false ? "" : html`<section><h3 class="cl-section-title">Sync</h3>${syncSection(app)}</section>`}
       <section><h3 class="cl-section-title">About</h3>
-        <p class="cl-muted cl-wrap">${app.title} · Clementine ${C.version} <span title="build ${C.build}">(build ${C.build})</span><br>Works offline. Data is kept in this app's local storage.</p>
+        <p class="cl-muted cl-wrap">${app.title} · Clementine ${C.version} <span title="Build id: a checksum of the Clementine code inside this file. It changes when the framework changes, not when your app does.">(build ${C.build})</span><br>Works offline. Data is kept in this app's local storage.</p>
       </section>
     </div>`;
   }

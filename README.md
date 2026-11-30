@@ -7,7 +7,7 @@ framework called **Sour**.
 
 - **Mobile-first, offline-first.** Phone layout first; local state is the source of truth; the output is one HTML file with
   no external requests.
-- **No Node.js.** Building is a POSIX shell script. Nothing to install. Tests need Chromium or Chrome.
+- **No Node.js.** Building needs only Python 3.7 or newer (standard library, nothing to install). Tests need Chromium or Chrome.
 - **Plain JavaScript.** State in, HTML out, actions change state. No virtual DOM, no web components, no bundler.
 
 ```js
@@ -31,26 +31,35 @@ Clementine.createApp({
 Open `out/hello.html` in a browser, or send it to your phone and import it. **Keep the file name stable** (it becomes the
 app id, which decides where the data lives).
 
-New here (or teaching someone)? Start with the illustrated guides for kids: [docs/kids-home.html](docs/kids-home.html).
-Next: [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md). A live gallery of every component in every palette and mode is in
+New here (or teaching someone)? Start with Clementine Grove, the illustrated guides: [docs/grove/grove-0-home.html](docs/grove/grove-0-home.html).
+Next: [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) (it also says what [1.x promises](docs/DEVELOPER_GUIDE.md#14-versioning-and-stability); releases are listed in the [changelog](CHANGELOG.md)). A live gallery of every component in every palette and mode is in
 `docs/kitchen-sink.html`. A complete example app is in `examples/showcase/`.
 
-## Guides for kids
+## Clementine Grove (the guides)
 
-Open [docs/kids-home.html](docs/kids-home.html) in a browser: a learning path, progress tracker and glossary that link the guides below.
+Open [docs/grove/grove-0-home.html](docs/grove/grove-0-home.html) in a browser: a learning path, progress tracker and glossary that link the guides below.
+Written so that a curious beginner can follow, and a grown-up can too.
 
-| Level | Guide | What it teaches |
-|---|---|---|
-| 1 | [Clementine for Kids](docs/clementine-for-kids.html) | The big idea (state, render, actions), building Snack Votes, many frames and pop-up forms |
-| 2 | [Styles for Kids](docs/clementine-styles-for-kids.html) | Classes, colour variables and palettes, a live tour of every component, layout helpers |
-| 3 | [Testing for Kids](docs/clementine-testing-for-kids.html) | Testing with Sour, fakes, test-first, and a playground that runs real tests |
-| 4 | [Pro Tips for Kids](docs/clementine-pro-tips-for-kids.html) | Custom components, cloud sync (Gist, GitHub file, Google Sheets), 23 tips |
+| Guide | What it teaches |
+|---|---|
+| 1 [Basics](docs/grove/grove-1-basics.html) | The big idea (notebook, artist, buttons), a live playground, building and testing Snack Votes |
+| 2 [Looks](docs/grove/grove-2-looks.html) | Stickers (classes), paint pots (colour variables), palettes and dark mode, layout helpers |
+| 3 [Bigger apps](docs/grove/grove-3-bigger-apps.html) | Many frames, forms in pop-ups, toasts and questions, data that stays on one device |
+| 4 [Tests](docs/grove/grove-4-tests.html) | Testing with Sour, fakes, test-first, a playground that runs real tests, running tests like a pro |
+| 5 [Components](docs/grove/grove-5-components.html) | Build your own components: a range meter, a smart arrow, a star rating |
+| 6 [Sync](docs/grove/grove-6-sync.html) | Cloud sync with a Gist, a GitHub file or Google Sheets, and who wins when devices disagree |
+| 7 [Tips](docs/grove/grove-7-tips.html) | A cookbook of tips, filtered by topic |
 
-The first guide is a hand-written page. The others are Clementine apps whose source is in `examples/` (`kids-home`, `styles-for-kids`,
-`testing-for-kids`, `pro-tips-for-kids`); the files in `docs/` are generated copies. Regenerate one with
-`./build.sh examples/<name>` and copy `out/<name>.html` to `docs/`. The testing guide ships as a test build
-(`./build.sh examples/testing-for-kids --tests`, copy `out/testing-for-kids.test.html`) because it has Sour on the page; run its own
-tests with `./sour/sour.sh --headless --grep guide out/testing-for-kids.test.html`.
+The guides are Clementine apps. Their source is in `examples/grove-<n>-<topic>/` (and the Snack Votes app they build is
+`examples/snack-votes/`). The files in `docs/grove/` are generated.
+
+- Shared code, styles and the list of guides live in `examples/grove-shared/`. Each guide's `manifest.json` lists the shared
+  files it includes before its own `app.js`, `app.css` and `body.html` (see "Splitting an app into several files" in the
+  developer guide), so nothing is generated or copied: edit a file once and every guide follows.
+- `./grove-publish.sh` builds every guide and copies the pages to `docs/grove/`. The tests guide is published as a test build,
+  because it has Sour on the page.
+- Run a guide's tests with `./build.sh examples/grove-2-looks --tests` and `./sour/sour.sh --headless out/grove-2-looks.test.html`.
+  The tests guide needs `--grep guide`: `./sour/sour.sh --headless --grep guide out/grove-4-tests.test.html`.
 
 ## Commands
 
@@ -66,9 +75,13 @@ tests with `./sour/sour.sh --headless --grep guide out/testing-for-kids.test.htm
 | `./build.sh --kitchen-sink` | Regenerate `docs/kitchen-sink.html` |
 | `./sour/sour.sh [--headless] <test-dir or page.html>` | Run tests ([sour/docs/SOUR.md](sour/docs/SOUR.md)) |
 | `./test.sh` | Rebuild `dist/` and run every suite headless |
+| `./grove-publish.sh` | Build every Clementine Grove guide and copy the pages to `docs/grove/` |
 
-All scripts are strictly POSIX `sh` (they run under `dash`) and need only `cat`, `awk`, `sed` and `cksum` (plus `zip` for `--zip`).
+`build.sh` and `sour/sour.sh` are thin wrappers: the work is done by `build.py` and `sour/sour.py` (Python 3.7 or newer, standard library only;
+no `zip` command needed either). `new.sh`, `test.sh` and `grove-publish.sh` are POSIX `sh` (they run under `dash`).
 Build output is deterministic: the same sources give the same bytes.
+An app can list several JS, CSS and body files in `manifest.json`: see "Splitting an app into several files" in the
+[developer guide](docs/DEVELOPER_GUIDE.md).
 
 ## Layout
 
@@ -76,10 +89,10 @@ Build output is deterministic: the same sources give the same bytes.
 build.sh new.sh test.sh template.html     tooling
 src/        order.txt (load order), core/, ui/, data/, css/, themes/, assets/
 dist/       clementine.css, clementine.js (generated; committed for pasting into any page)
-sour/       the test framework (sour.js, sour.sh, runner page, docs, self-tests)
+sour/       the test framework (sour.js, sour.py and its sour.sh wrapper, runner page, docs, self-tests)
 test/       Clementine's own tests
-examples/   showcase (Reading List app) and its tests, plus the kids guides (kids-home, styles-for-kids, testing-for-kids, pro-tips-for-kids)
-docs/       developer guide, kitchen sink, guides for kids, Apps Script for Google Sheets sync
+examples/   showcase (Reading List app) and its tests, the Clementine Grove guides (grove-*, grove-shared) and snack-votes
+docs/       developer guide, kitchen sink, docs/grove (the guides), Apps Script for Google Sheets sync
 apps/       your apps (any folder works: build.sh takes a path)
 out/        build output (git-ignored)
 ```
@@ -101,8 +114,12 @@ out/        build output (git-ignored)
 Everything here is self-contained. Copy or move the folder, then:
 
 ```sh
-cd clementine && git init && git add -A && git commit -m "Clementine 0.1.0"
+cd clementine && git init && git add -A && git commit -m "Clementine 1.0.0"
 ```
 
 `out/` is ignored; `dist/` is meant to be committed. Put your own apps in `apps/` (or keep them in a separate repository and call
 `./build.sh /path/to/app`).
+
+## Licence
+
+MIT. See [LICENSE](LICENSE). Release notes are in the [changelog](CHANGELOG.md).
