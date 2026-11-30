@@ -1,7 +1,7 @@
 # Sour
 
 A small test framework that runs in a browser page: no Node, no install, no build step. Write tests, bundle them with
-`sour.sh`, and look at the result in a browser, headless on a laptop, or on a phone inside a WebView.
+`sour.sh` (a thin wrapper around `sour.py`: Python 3, standard library only), and look at the result in a browser, headless on a laptop, or on a phone inside a WebView.
 
 Sour is independent of Clementine. `sour/sour.js` is one classic script with no dependencies; Clementine's tests simply use it.
 
