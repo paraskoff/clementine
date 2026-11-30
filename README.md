@@ -8,8 +8,8 @@
   <a href="https://github.com/paraskoff/clementine/actions/workflows/ci.yml"><img src="https://github.com/paraskoff/clementine/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
-A small framework for **single-file web apps** that you build on a laptop and run on a phone (for example inside the Crate
-hub app). You write the data, markup and actions; Clementine provides saving, light/dark themes with pastel palettes, modals,
+A small framework for **single-file web apps** that you build on a laptop and run on a phone (for example inside
+[Crate](https://github.com/paraskoff/crate), the Android app that hosts them). You write the data, markup and actions; Clementine provides saving, light/dark themes with pastel palettes, modals,
 toasts, backup and restore, optional cloud sync (Google Sheets, GitHub file, GitHub Gist), a settings screen, and a test
 framework called **Sour**.
 
@@ -32,11 +32,11 @@ Clementine.createApp({
 ```sh
 ./new.sh hello                  # apps/hello: a working to-do app and a test
 ./build.sh apps/hello           # out/hello.html  (one standalone file)
-./build.sh apps/hello --zip     # also out/hello.zip (Crate import: minified index.html + manifest.json + icon; implies --min)
+./build.sh apps/hello --zip     # also out/hello.zip (for Crate: minified index.html + manifest.json + icon; implies --min)
 ./test.sh                       # all tests, headless
 ```
 
-Open `out/hello.html` in a browser, or send it to your phone and import it. **Keep the file name stable** (it becomes the
+Open `out/hello.html` in a browser, or send the ZIP to your phone and import it in [Crate](https://github.com/paraskoff/crate). **Keep the file name stable** (it becomes the
 app id, which decides where the data lives).
 
 New here (or teaching someone)? Start with Clementine Grove, the illustrated guides: [docs/grove/grove-0-home.html](docs/grove/grove-0-home.html).
