@@ -15,7 +15,7 @@ sour/sour.sh --headless --verbose --grep "store" test
 ```
 
 Exit codes with `--headless`: `0` all passed, `1` failures, `2` no result (the page crashed, timed out, or a script error happened
-before the tests ran), `3` no Chromium/Chrome found (set `SOUR_BROWSER=/path/to/chrome`). Without `--headless` the script prints the
+before the tests ran), `3` no Chromium/Chrome found (set `SOUR_BROWSER=/path/to/chrome`; `SOUR_BROWSER_ARGS="--no-sandbox"` adds browser flags, which Chrome needs when it runs as root or in a container). Without `--headless` the script prints the
 path of the runner page (and opens it if you are in a terminal with `xdg-open`).
 
 Extra files can be bundled before the tests: put a `sour.include` next to your tests, listing paths relative to the repo root, one per

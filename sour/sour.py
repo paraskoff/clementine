@@ -12,7 +12,8 @@
 --out DIR    where the bundled runner page is written (default: out/ in the repo root).
 
 (sour.sh is a thin wrapper around this file. Python 3, standard library only.)
-Environment: SOUR_BROWSER (path of Chromium/Chrome), SOUR_BUDGET (virtual time budget in ms, default 30000).
+Environment: SOUR_BROWSER (path of Chromium/Chrome), SOUR_BROWSER_ARGS (extra browser flags, for example --no-sandbox
+when running as root or in a container), SOUR_BUDGET (virtual time budget in ms, default 30000).
 """
 import sys
 
@@ -20,6 +21,7 @@ if sys.version_info < (3, 7):   # say it plainly instead of failing with a trace
     sys.exit("sour: Python 3.7 or newer is needed (this is %d.%d)" % sys.version_info[:2])
 
 import os
+import shlex
 import shutil
 import subprocess
 import tempfile
@@ -175,7 +177,8 @@ def run_headless(browser, page, query):
     with tempfile.TemporaryDirectory(prefix="sour.") as tmp:
         cmd = [browser, "--headless=new", "--disable-gpu", "--no-first-run", "--disable-extensions",
                "--disable-background-networking", "--user-data-dir=" + os.path.join(tmp, "profile"),
-               "--virtual-time-budget=" + budget, "--dump-dom", "file://" + page + query]
+               "--virtual-time-budget=" + budget] + shlex.split(os.environ.get("SOUR_BROWSER_ARGS", "")) + [
+               "--dump-dom", "file://" + page + query]
         try:
             r = subprocess.run(cmd, capture_output=True, timeout=RUN_TIMEOUT)
             out, err = r.stdout, r.stderr

@@ -133,6 +133,13 @@ class RunnerTests(unittest.TestCase):
         self.assertIn("--virtual-time-budget=30000", args)
         self.assertIn("file://" + self.page + "?grep=a%20b%26c", args)
 
+    def test_extra_browser_flags_come_from_the_environment(self):
+        self.run_sour("--headless", self.page, dom=self.GREEN, env={"SOUR_BROWSER_ARGS": "--no-sandbox --user-agent='a b'"})
+        args = read(self.args).split("\n")
+        self.assertIn("--no-sandbox", args)
+        self.assertIn("--user-agent=a b", args)        # quoting works like in a shell
+        self.assertLess(args.index("--no-sandbox"), args.index("--dump-dom"))
+
     def test_the_time_budget_can_be_changed(self):
         self.run_sour("--headless", self.page, dom=self.GREEN, env={"SOUR_BUDGET": "5000"})
         self.assertIn("--virtual-time-budget=5000", read(self.args).split("\n"))

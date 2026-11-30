@@ -1,5 +1,7 @@
 # Clementine
 
+[![CI](https://github.com/paraskoff/clementine/actions/workflows/ci.yml/badge.svg)](https://github.com/paraskoff/clementine/actions/workflows/ci.yml)
+
 A small framework for **single-file web apps** that you build on a laptop and run on a phone (for example inside the Crate
 hub app). You write the data, markup and actions; Clementine provides saving, light/dark themes with pastel palettes, modals,
 toasts, backup and restore, optional cloud sync (Google Sheets, GitHub file, GitHub Gist), a settings screen, and a test
@@ -7,7 +9,7 @@ framework called **Sour**.
 
 - **Mobile-first, offline-first.** Phone layout first; local state is the source of truth; the output is one HTML file with
   no external requests.
-- **No Node.js.** Building needs only Python 3.7 or newer (standard library, nothing to install). Tests need Chromium or Chrome.
+- **No Node.js.** Building needs only Python 3.7 or newer (standard library, nothing to install). Tests need Chromium or Chrome (GitHub Actions runs them on every push and pull request: see `.github/workflows/ci.yml`).
 - **Plain JavaScript.** State in, HTML out, actions change state. No virtual DOM, no web components, no bundler.
 
 ```js

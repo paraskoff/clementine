@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # build.py, sour.py and the guides' code samples. No browser needed, so this also proves the oldest Python we claim.
+  python:
+    name: Python tools (${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, python: "3.7" }
+          - { os: ubuntu-latest, python: "3.10" }
+          - { os: ubuntu-latest, python: "3.13" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python3 --version
+      - name: Run the Python tests
+        run: python3 -m unittest discover -s test -p '*_test.py' -v
+
+  # Sour, the test framework: its own tests, in a real headless browser.
+  sour:
+    name: Sour
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SOUR_BROWSER: google-chrome
+      SOUR_BROWSER_ARGS: --no-sandbox
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: google-chrome --version
+      - name: Sour's own tests
+        run: ./sour/sour.sh --headless sour/test
+
+  # Clementine: the framework suites, every example app (also minified) and every Clementine Grove guide.
+  clementine:
+    name: Clementine
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SOUR_BROWSER: google-chrome
+      SOUR_BROWSER_ARGS: --no-sandbox
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: google-chrome --version
+      - name: Run all the tests
+        run: ./test.sh
+      - name: Generated files are up to date
+        run: |
+          # ./test.sh rebuilt dist/. The kitchen sink is rebuilt here. Both are committed, so they must not change.
+          ./build.sh --kitchen-sink
+          if ! git diff --exit-code -- dist docs/kitchen-sink.html; then
+            echo "::error::dist/ or docs/kitchen-sink.html is out of date. Run ./test.sh and ./build.sh --kitchen-sink, then commit the result."
+            exit 1
+          fi

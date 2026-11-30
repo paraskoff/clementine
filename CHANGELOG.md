@@ -3,6 +3,16 @@
 All notable changes to Clementine. Versions follow [semantic versioning](https://semver.org); what the promise covers is
 described in the [Developer Guide](docs/DEVELOPER_GUIDE.md#14-versioning-and-stability).
 
+## Unreleased
+
+### Added
+
+- **GitHub Actions** (`.github/workflows/ci.yml`), on every push to `main` and every pull request: the Python tests on Python 3.7,
+  3.10 and 3.13; Sour's own tests; and the whole of `./test.sh` (framework, examples, guides), followed by a check that the
+  committed `dist/` and kitchen sink are up to date.
+- `sour.sh` reads extra browser flags from `SOUR_BROWSER_ARGS` (for example `--no-sandbox`, which Chrome needs when it runs as
+  root or in a container).
+
 ## 1.0.0 - 2026-11-30
 
 The first stable release.
