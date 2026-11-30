@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="clementine-logo-title">
+  <title id="clementine-logo-title">Clementine: a clementine with a leaf</title>
+  <defs>
+    <radialGradient id="peel" cx="36%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#ffc277"/>
+      <stop offset="0.5" stop-color="#f58a1f"/>
+      <stop offset="1" stop-color="#d1560d"/>
+    </radialGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#74c75f"/>
+      <stop offset="1" stop-color="#379038"/>
+    </linearGradient>
+  </defs>
+  <!-- soft shadow: works on light and dark pages -->
+  <ellipse cx="128" cy="232" rx="72" ry="9" fill="#000" opacity="0.14"/>
+  <!-- the fruit: slightly squashed, like a clementine -->
+  <ellipse cx="128" cy="143" rx="94" ry="86" fill="url(#peel)"/>
+  <!-- a few pores in the peel -->
+  <g fill="#b9480b" opacity="0.28">
+    <circle cx="170" cy="118" r="2.2"/><circle cx="186" cy="146" r="2"/><circle cx="160" cy="176" r="2.2"/>
+    <circle cx="124" cy="196" r="2"/><circle cx="92" cy="178" r="2.2"/><circle cx="70" cy="152" r="2"/>
+    <circle cx="140" cy="132" r="1.8"/><circle cx="108" cy="150" r="1.8"/><circle cx="150" cy="158" r="1.8"/>
+  </g>
+  <!-- the dimple where the stem was -->
+  <ellipse cx="128" cy="62" rx="22" ry="7" fill="#b9480b" opacity="0.45"/>
+  <!-- stem -->
+  <rect x="124.5" y="38" width="7" height="26" rx="3.5" fill="#7a4a1e"/>
+  <!-- leaf with a vein -->
+  <path d="M131 50 C 140 18, 182 12, 204 26 C 194 58, 156 68, 131 50 Z" fill="url(#leaf)"/>
+  <path d="M136 48 C 156 40, 176 34, 196 30" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- highlight -->
+  <ellipse cx="86" cy="104" rx="30" ry="15" transform="rotate(-32 86 104)" fill="#ffffff" opacity="0.3"/>
+</svg>

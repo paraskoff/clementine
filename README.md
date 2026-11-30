@@ -1,6 +1,12 @@
-# Clementine
+<p align="center">
+  <img src="docs/logo.svg" alt="Clementine logo: a clementine with a leaf" width="128" height="128">
+</p>
 
-[![CI](https://github.com/paraskoff/clementine/actions/workflows/ci.yml/badge.svg)](https://github.com/paraskoff/clementine/actions/workflows/ci.yml)
+<h1 align="center">Clementine</h1>
+
+<p align="center">
+  <a href="https://github.com/paraskoff/clementine/actions/workflows/ci.yml"><img src="https://github.com/paraskoff/clementine/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+</p>
 
 A small framework for **single-file web apps** that you build on a laptop and run on a phone (for example inside the Crate
 hub app). You write the data, markup and actions; Clementine provides saving, light/dark themes with pastel palettes, modals,
@@ -76,11 +82,12 @@ The guides are Clementine apps. Their source is in `examples/grove-<n>-<topic>/`
 | `./build.sh --lib` | Regenerate `dist/clementine.css` and `dist/clementine.js` (for pasting into a hand-written page) |
 | `./build.sh --kitchen-sink` | Regenerate `docs/kitchen-sink.html` |
 | `./sour/sour.sh [--headless] <test-dir or page.html>` | Run tests ([sour/docs/SOUR.md](sour/docs/SOUR.md)) |
-| `./test.sh` | Rebuild `dist/` and run every suite headless |
+| `./test.sh [--verbose] [--grep TEXT]` | Rebuild `dist/`, then run every suite headless: the Python tests, Sour's and Clementine's own tests, every example app that has a `tests/` folder, every guide, and a freshly scaffolded app |
 | `./grove-publish.sh` | Build every Clementine Grove guide and copy the pages to `docs/grove/` |
 
-`build.sh` and `sour/sour.sh` are thin wrappers: the work is done by `build.py` and `sour/sour.py` (Python 3.7 or newer, standard library only;
-no `zip` command needed either). `new.sh`, `test.sh` and `grove-publish.sh` are POSIX `sh` (they run under `dash`).
+`build.sh`, `sour/sour.sh`, `new.sh` and `test.sh` are thin wrappers: the work is done by `build.py`, `sour/sour.py`, `new.py` and
+`test.py` (Python 3.7 or newer, standard library only; no `zip` command needed either). Only `grove-publish.sh` is a real shell
+script (POSIX `sh`, it runs under `dash`).
 Build output is deterministic: the same sources give the same bytes.
 An app can list several JS, CSS and body files in `manifest.json`: see "Splitting an app into several files" in the
 [developer guide](docs/DEVELOPER_GUIDE.md).
@@ -88,7 +95,8 @@ An app can list several JS, CSS and body files in `manifest.json`: see "Splittin
 ## Layout
 
 ```
-build.sh new.sh test.sh template.html     tooling
+build.sh new.sh test.sh template.html     tooling (thin wrappers; the code is build.py, new.py and test.py)
+templates/  the app that new.sh copies
 src/        order.txt (load order), core/, ui/, data/, css/, themes/, assets/
 dist/       clementine.css, clementine.js (generated; committed for pasting into any page)
 sour/       the test framework (sour.js, sour.py and its sour.sh wrapper, runner page, docs, self-tests)

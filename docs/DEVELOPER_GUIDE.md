@@ -622,7 +622,8 @@ src/ui/                toast, modal, confirm, forms, theme, icons, settings, she
 src/data/              backup, sync (+ gsheets, github, gist adapters)
 src/css/               base, components, modal
 src/themes/            one file per palette (light + dark)
-build.sh  build.py  new.sh  test.sh  template.html     (build.sh is a thin wrapper around build.py)
+build.sh  new.sh  test.sh  template.html     thin wrappers; the code is build.py, new.py and test.py
+templates/app/         the app that new.sh copies (__ID__ and __NAME__ are filled in)
 sour/                  the test framework
 test/                  Clementine's own tests (Sour), and Python tests for the build, the runner and the guides' code samples
 examples/showcase/     the example app and its tests
@@ -630,14 +631,14 @@ docs/                  this guide, kitchen sink, Apps Script
 ```
 
 Rules: framework files are classic scripts (an IIFE that attaches to `window.Clementine`), not ES modules, so building is just
-concatenation. Stay with ES2017 syntax. No literal `</script` in any source. The build and the test runner are Python 3 with the standard library only (`build.py`, `sour/sour.py`); the other scripts must be strictly POSIX `sh`.
+concatenation. Stay with ES2017 syntax. No literal `</script` in any source. The tools are Python 3 with the standard library only (`build.py`, `sour/sour.py`, `new.py`, `test.py`); the `.sh` files are thin wrappers, and `grove-publish.sh` is the only real shell script (strictly POSIX `sh`).
 
 Adding a component: write the CSS in `src/css/components.css` using only palette variables, add it to `docs/kitchen-sink.src.html`,
 add behaviour (if any) as a file under `src/ui/` listed in `order.txt`, and write Sour tests in `test/`.
 
 Adding a palette: see [Themes](#adding-your-own-palette).
 
-Before committing: `./test.sh` (builds `dist/`, then runs Sour's, Clementine's and the showcase's suites headless). Regenerate the
+Before committing: `./test.sh` (builds `dist/`, then runs the Python tests and the Sour, Clementine, example and guide suites headless; any example with a `tests/` folder is picked up by itself). Regenerate the
 gallery with `./build.sh --kitchen-sink`. Bump `src/VERSION` for a release; it is stamped into every built file together with the build id (see [Version and build id](#version-and-build-id)).
 
 ## 14. Versioning and stability

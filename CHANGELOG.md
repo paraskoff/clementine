@@ -12,6 +12,24 @@ described in the [Developer Guide](docs/DEVELOPER_GUIDE.md#14-versioning-and-sta
   committed `dist/` and kitchen sink are up to date.
 - `sour.sh` reads extra browser flags from `SOUR_BROWSER_ARGS` (for example `--no-sandbox`, which Chrome needs when it runs as
   root or in a container).
+- `templates/app/`: the app that `new.sh` copies, as plain files (it used to be text inside the script).
+- `docs/logo.svg`, a clementine logo, shown at the top of the README.
+
+### Changed
+
+- **`new.sh` and `test.sh` are thin wrappers too**, around `new.py` and `test.py` (Python 3.7 or newer, standard library only).
+  `new.sh` writes exactly the same files as before. `grove-publish.sh` is now the only real shell script.
+- **`./test.sh` finds every example that has a `tests/` folder by itself.** A new example's tests can no longer be forgotten.
+  It now also runs Orders (plain, shaken and minified), which was not tested before, builds and tests a freshly scaffolded
+  app, and ends with a summary that names any failed step.
+- **Deadlines and Orders are split into several files** (`js/helpers.js`, `js/components.js`, `js/actions.js` and so on, with
+  `app.js` last), following the same recipe as the Chores example. Behaviour, ids and saved data are unchanged: the old and new
+  builds were compared (action and function source, and the HTML of every frame for many states). New tests cover their
+  helpers. The guides that teach from them (Bigger apps, Components) describe the new layout.
+
+### Fixed
+
+- `./new.sh --help` no longer prints a stray `set -eu` line at the end.
 
 ## 1.0.0 - 2026-11-30
 
