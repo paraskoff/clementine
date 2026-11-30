@@ -80,6 +80,16 @@ describe("Grove 5: Components", () => {
     expect(app.$(".grove-welcome").textContent).toContain("Putting components together");
   });
 
+  it("says where Orders keeps its own rangeMeter, and how it differs from this one", () => {
+    const app = start();
+    const text = app.root.textContent;
+    expect(text).toContain("examples/orders/js/components.js");
+    expect(text).toContain("rangeMeter(price, low52, high52, html)");
+    expect(text).toContain("52W range:");
+    expect(text).not.toContain("inline inside its");
+    expect(text).not.toContain("Orders has no rangeMeter");
+  });
+
   it("the shared welcome box replaces the guide's own welcome card", () => {
     const app = start();
     expect(app.$(".grove-welcome-wrap").textContent).toContain("Guide 5: Components");

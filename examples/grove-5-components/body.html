@@ -1,6 +1,7 @@
 <!-- Static text of guide 5 (Components), plus the sliders (inputs you drag must live OUTSIDE the redrawn frames).
      The shared welcome box comes from GROVE_GUIDES (grove-shared/grove.js). The live parts are the data-region frames.
-     Orders claims were checked against examples/orders/app.js (rangeMeter is adapted from the inline markup in its list render). -->
+     Orders claims were checked against examples/orders/js/components.js (rangeMeter, trendArrow, priceBox), js/helpers.js
+     (dailyTrend, compactPrice) and js/icons.js (svg). Orders' rangeMeter is NOT the guide's: the differences are listed in Step 4. -->
 <div class="cl-stack cl-stack-lg">
 
   <section class="cl-card"><div class="cl-card-body kid-prose">
@@ -54,11 +55,12 @@
 
     <h3>Step 4: Wrap it in a function</h3>
     <p>Now the component itself. This is the <b>code running on this page</b>, printed straight from the function.</p>
-    <p>It is <b>adapted from</b> the Orders app, which writes the same idea inline inside its list. Three things differ:</p>
+    <p>It is <b>adapted from</b> the Orders app. Orders has its own <code>rangeMeter</code> in <code>examples/orders/js/components.js</code>, but it is not the same function. Four things differ:</p>
     <ul>
       <li>Orders draws nothing when the range is missing. Here you get the "No range to show" note.</li>
       <li>Orders also checks with <code>typeof</code> that the numbers really are numbers.</li>
       <li>The Orders tooltip starts with "52W range:" instead of "Range:".</li>
+      <li>Orders takes its numbers one by one, <code>rangeMeter(price, low52, high52, html)</code>, and gets <code>html</code> handed in. Here you pass one object.</li>
     </ul>
     <div data-region="meter-code"></div>
 
@@ -125,7 +127,7 @@
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: where does the CSS live?</b></summary>
       <p>In the app's own <code>app.css</code>. Clementine inlines it after its own styles, so you can reuse every variable (<code>--primary</code>, <code>--r-pill</code>, <code>--tap</code>...).</p>
-      <p>Orders keeps the meter markup inline inside its <code>list</code> render function. Pulling it out into a named function like <code>rangeMeter</code> is a good habit once you use something twice. <code>html.raw</code> is only for markup you wrote yourself, like the SVG helper. Never use it for text a user typed.</p>
+      <p>Orders keeps its meter in a named function, <code>rangeMeter</code>, and a small component called <code>priceBox</code> puts the meter under the price. Pulling markup out into a named function is a good habit once a render function grows long. <code>html.raw</code> is only for markup you wrote yourself, like the SVG helper. Never use it for text a user typed.</p>
     </details>
   </div></section>
 

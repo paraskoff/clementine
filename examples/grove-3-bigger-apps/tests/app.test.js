@@ -43,6 +43,22 @@ describe("Grove 3: Bigger apps", () => {
     expect(app.$(".grove-welcome").textContent).toContain("splitting it into files");
   });
 
+  it("describes Deadlines as it is: several files, a file tree, a where-it-lives table", () => {
+    const app = start();
+    const text = app.root.textContent;
+    const tree = app.$("pre[data-lines-of]").textContent;
+    ["app.js", "helpers.js", "overview.js", "components.js", "modals.js", "actions.js", "batch-actions.js", "import-actions.js"]
+      .forEach((f) => expect(tree).toContain(f));
+    expect(tree).toMatch(/helpers\.js\s+\d+ lines/);
+    const place = app.$$("table").map((t) => t.textContent).find((t) => t.includes("Where it lives"));
+    expect(place).toContain("js/actions.js");
+    expect(place).toContain("js/modals.js");
+    expect(text).toContain("Deadlines has 24 actions, in three files.");
+    expect(text).not.toContain("456");
+    expect(text).not.toContain("scroll through");
+    expect(text).not.toContain("in one long file");
+  });
+
   it("the printed manifest is valid JSON and lists the scripts in order", () => {
     const app = start();
     const pre = app.$$("pre[data-file]").find((p) => p.getAttribute("data-file") === "examples/chores/manifest.json");

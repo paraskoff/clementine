@@ -6,5 +6,6 @@
   "category": "Finance",
   "palette": "clementine",
   "entry": "index.html",
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "scripts": ["js/helpers.js", "js/icons.js", "js/quotes.js", "js/components.js", "js/actions.js", "app.js"]
 }

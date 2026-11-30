@@ -217,23 +217,23 @@ if (await Clementine.confirm("Delete?")) { ... }   <span class="c">// this</span
     <h2 class="kid-h2">5. The whole Deadlines app on one page</h2>
     <p>Deadlines has 3 frames, 3 forms and 24 actions. Here is where each piece lives:</p>
     <div class="kid-table"><table>
-      <thead><tr><th>Part</th><th>What it is in Deadlines</th></tr></thead>
+      <thead><tr><th>Part</th><th>What it is in Deadlines</th><th>Where it lives</th></tr></thead>
       <tbody>
-        <tr><td>📓 state</td><td><code>projects</code> and <code>tasks</code> (saved and synced), and <code>ui</code> (this device only)</td></tr>
-        <tr><td>frames</td><td>3: <code>summary</code>, <code>controls</code> and <code>projects</code></td></tr>
-        <tr><td>🎨 artists</td><td>one function for each frame, inside <code>render: { ... }</code></td></tr>
-        <tr><td>forms</td><td>3: task, project and import. All in hidden pop-ups in <code>body.html</code></td></tr>
-        <tr><td>👆 actions</td><td>24, such as <code>task.save</code>, <code>task.toggle</code>, <code>proj.delete</code> and <code>overdue.move</code></td></tr>
-        <tr><td>free from Clementine</td><td>saving, palettes, the Settings screen, sync, backup, toasts and "are you sure?" boxes</td></tr>
+        <tr><td>📓 state</td><td><code>projects</code> and <code>tasks</code> (saved and synced), and <code>ui</code> (this device only)</td><td><code>app.js</code></td></tr>
+        <tr><td>frames</td><td>3: <code>summary</code>, <code>controls</code> and <code>projects</code></td><td><code>body.html</code></td></tr>
+        <tr><td>🎨 artists</td><td>one function for each frame, inside <code>render: { ... }</code>. Each one calls a component.</td><td><code>app.js</code>, with the components in <code>js/overview.js</code> and <code>js/components.js</code></td></tr>
+        <tr><td>forms</td><td>3: task, project and import. All in hidden pop-ups. Small helpers fill them.</td><td><code>body.html</code> and <code>js/modals.js</code></td></tr>
+        <tr><td>👆 actions</td><td>24, such as <code>task.save</code>, <code>task.toggle</code>, <code>proj.delete</code> and <code>overdue.move</code></td><td><code>js/actions.js</code>, <code>js/batch-actions.js</code> and <code>js/import-actions.js</code></td></tr>
+        <tr><td>free from Clementine</td><td>saving, palettes, the Settings screen, sync, backup, toasts and "are you sure?" boxes</td><td>Clementine itself</td></tr>
       </tbody>
     </table></div>
-    <p>It is a different size, with the same idea: <b>notebook, artists, frames, buttons, notebook</b>. When you are ready, open <code>examples/deadlines/app.js</code>. You now know enough to read it.</p>
+    <p>It is a different size, with the same idea: <b>notebook, artists, frames, buttons, notebook</b>. When you are ready, open <code>examples/deadlines/app.js</code>. It is short, and chapter 6 shows where the other files fit.</p>
   </div></section>
 
   <!-- ============================================================ 6 -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">6. Keeping a big app readable</h2>
-    <p>Deadlines has 456 lines in <code>app.js</code>. You can still find things in it, because it follows a plan. This chapter shows the plan, so your own app stays readable too.</p>
+    <p>Deadlines has about 500 lines of JavaScript. You can still find things in it, because it follows a plan. This chapter shows the plan, so your own app stays readable too.</p>
     <p>For the examples you also meet <b>Chores</b>, a small app in <code>examples/chores/</code>. It is Tiny Chores from chapter 7, grown a little and split into files.</p>
 
     <h3>The order of an app</h3>
@@ -242,23 +242,36 @@ if (await Clementine.confirm("Delete?")) { ... }   <span class="c">// this</span
       <p>Each part uses the parts above it. When you read from the top, nothing is a surprise.</p>
     </div>
     <p>A <b>helper</b> is a small plain function that does one job, like cleaning up a name. It looks at the data you give it and changes nothing else. A function like that is called <b>pure</b>.</p>
-    <p>Deadlines follows the same order in one long file:</p>
-    <div class="kid-table"><table>
-      <thead><tr><th>Where</th><th>What lives there</th></tr></thead>
-      <tbody>
-        <tr><td>the top, about 100 lines</td><td>pure helpers: <code>bucket</code>, <code>humanDate</code>, <code>recLabel</code>, <code>parseImportLines</code></td></tr>
-        <tr><td>the middle</td><td><code>createApp</code>, with <code>state</code>, <code>persist</code>, <code>render</code> and <code>actions</code></td></tr>
-        <tr><td>the bottom</td><td>helpers that touch the hidden pop-ups, like <code>openTaskModal</code></td></tr>
-      </tbody>
-    </table></div>
-    <p>Open <code>examples/deadlines/app.js</code> and scroll through it. You will see the three parts.</p>
+    <p>Deadlines follows the same plan as Chores. It is split into eight script files, so no file is long:</p>
+<pre class="kid-code" data-lines-of="examples/deadlines">examples/deadlines/
+  manifest.json
+  app.js               74 lines  <span class="c">&lt;- last: createApp, one short line for each frame</span>
+  app.css
+  body.html
+  js/
+    helpers.js        109 lines  <span class="c">&lt;- first: pure helpers, like bucket and humanDate</span>
+    overview.js        54 lines  <span class="c">&lt;- components of the summary frame</span>
+    components.js      68 lines  <span class="c">&lt;- the toolbar, a project card, a task row</span>
+    modals.js          38 lines  <span class="c">&lt;- fill and open the hidden pop-ups</span>
+    actions.js         99 lines  <span class="c">&lt;- task.* and proj.*</span>
+    batch-actions.js   27 lines  <span class="c">&lt;- overdue.* and batch.date</span>
+    import-actions.js  34 lines  <span class="c">&lt;- import.*</span>
+  tests/
+    deadlines.test.js            <span class="c">&lt;- the app, tapped by a robot</span>
+    helpers.test.js              <span class="c">&lt;- the helpers, called directly</span></pre>
+    <p>Read it from the top. <code>helpers.js</code> holds the pure helpers. For example, <code>bucket</code> sorts a date into overdue, today, this week or later.</p>
+    <p>Two files hold components, the small pieces an artist draws with. <code>overview.js</code> serves the top frame and <code>components.js</code> serves the others. <code>modals.js</code> holds the helpers that fill the pop-ups.</p>
+    <p>Three files hold the actions, grouped by thing. <code>app.js</code> comes last. It has no markup: it joins the actions with <code>Object.assign</code>, as Chores does.</p>
+    <div class="cl-notice is-ok">
+      <b>🧪 Try it.</b> Open <code>examples/deadlines/manifest.json</code> and find <code>scripts</code>. Is <code>app.js</code> the last file in the list?
+    </div>
     <details class="cl-notice">
-      <summary><b>🧑‍🏫 Grown-up note: why may the pop-up helpers sit below <code>createApp</code>?</b></summary>
-      <p>They are written with <code>function</code>, and a browser knows every <code>function</code> before it runs the file. A <code>const</code> does not work that way: it must come above the code that uses it. That is why Chores puts all its helpers first.</p>
+      <summary><b>🧑‍🏫 Grown-up note: why must helpers come before <code>createApp</code>?</b></summary>
+      <p>A <code>const</code> must exist before the code that uses it runs, and <code>createApp</code> runs while the page loads. Some helpers are written with <code>function</code>, which can be used earlier. You do not need to remember which is which. Put every helper first, as Chores and Deadlines do.</p>
     </details>
 
     <h3>Name actions thing.verb</h3>
-    <p>Deadlines has 24 actions. Their names say <b>the thing</b>, a dot, then <b>the verb</b>: <code>task.save</code>, <code>task.toggle</code>, <code>proj.delete</code>. Chores does the same: <code>chore.save</code>, <code>chore.toggle</code>.</p>
+    <p>Deadlines has 24 actions, in three files. Their names say <b>the thing</b>, a dot, then <b>the verb</b>: <code>task.save</code>, <code>task.toggle</code>, <code>proj.delete</code>. Chores does the same: <code>chore.save</code>, <code>chore.toggle</code>.</p>
     <p>Why? When you scan the list, all the <code>task.</code> actions sit together. You see at once what an app can do.</p>
     <div class="cl-notice is-warn">
       <b>⚠️ Rule.</b> Names that start with <code>modal.</code>, <code>theme.</code>, <code>backup.</code>, <code>sync.</code> or <code>settings.</code> belong to Clementine. Pick another thing.
@@ -269,6 +282,7 @@ if (await Clementine.confirm("Delete?")) { ... }   <span class="c">// this</span
     <h3>One small artist for each frame</h3>
     <p>Give each frame its own artist, and keep the artist short. An artist reads the notebook, asks a helper which things to show, and hands them to a component (guide 5).</p>
     <p>If an artist grows long, pull a piece out into a component with a name. A name is easier to read than twenty lines of markup.</p>
+    <p>Deadlines does this. Each artist in <code>app.js</code> is one line. The markup lives in <code>overview.js</code> and <code>components.js</code>.</p>
 
     <h3>Where the notebook's shape is written down</h3>
     <p>Write the shape of the notebook in one line of comment, right above <code>state</code>. A reader then knows what the app remembers before reading anything else:</p>
@@ -485,7 +499,7 @@ Clementine.createApp({
     <h2 class="kid-h2">🏆 Challenges</h2>
     <ol>
       <li><b>Easy:</b> open <code>examples/deadlines/body.html</code> and count the frames and the forms. Do you get 3 and 3?</li>
-      <li><b>Easy:</b> in <code>examples/deadlines/app.js</code>, find the line with <code>data-confirm</code> and the one with <code>ephemeral</code>.</li>
+      <li><b>Easy:</b> search the folder <code>examples/deadlines/js/</code> for <code>data-danger</code>. Then find <code>ephemeral</code> in <code>app.js</code>. Which file asks before deleting a project?</li>
       <li><b>Medium:</b> add a second frame to Snack Votes, <code>summary</code>, that shows the total votes. Turn <code>render</code> into an object with two artists, <code>main</code> and <code>summary</code>. Add the frame to <code>body.html</code>.</li>
       <li><b>Hard:</b> let Snack Votes rename a snack. You need an <b>Edit</b> button, a pop-up with one text box, <code>forms.fill</code> and a save action.</li>
       <li><b>Boss level:</b> add a "Show only snacks with votes" check box inside a frame. Keep its value in <code>state.ui</code> and make <code>ui</code> ephemeral.</li>

@@ -6,5 +6,6 @@
   "category": "Productivity",
   "palette": "clementine",
   "entry": "index.html",
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "scripts": ["js/helpers.js", "js/overview.js", "js/components.js", "js/modals.js", "js/actions.js", "js/batch-actions.js", "js/import-actions.js", "app.js"]
 }

@@ -90,5 +90,51 @@ class GuideSnippetTests(unittest.TestCase):
             self.assertLess(len(read(CHORES + name).splitlines()), 80, name)
 
 
+class DeadlinesTreeTests(unittest.TestCase):
+    """Guide 3 prints the file tree of examples/deadlines/ (<pre data-lines-of="examples/deadlines">) with line counts."""
+    GUIDE = GUIDES[0]
+
+    def tree(self):
+        m = re.search(r"<pre\b[^>]*data-lines-of=\"([^\"]*)\"[^>]*>(.*?)</pre>", read(self.GUIDE), re.S)
+        self.assertIsNotNone(m, "no data-lines-of tree in guide 3")
+        text = html.unescape(re.sub(r"</?span\b[^>]*>", "", m.group(2)))
+        return m.group(1), text.split("\n")
+
+    def counted(self):
+        """{relative path: number of lines the guide says}"""
+        root, lines = self.tree()
+        found, dirs = {}, []
+        for line in lines[1:]:
+            indent = len(line) - len(line.lstrip(" "))
+            name = line.split()[0] if line.strip() else ""
+            if not name:
+                continue
+            dirs = dirs[:max(0, indent // 2 - 1)]
+            if name.endswith("/"):
+                dirs.append(name)
+                continue
+            m = re.match(r"\S+\s+(\d+) lines", line.strip())
+            if m:
+                found["".join(dirs) + name] = int(m.group(1))
+        return root, found
+
+    def test_the_printed_line_counts_are_real(self):
+        root, found = self.counted()
+        self.assertGreater(len(found), 5)
+        for path, n in found.items():
+            self.assertEqual(n, len(read(root + "/" + path).splitlines()), path + " has a different number of lines")
+
+    def test_the_tree_lists_every_script_of_the_manifest(self):
+        root, found = self.counted()
+        scripts = json.loads(read(root + "/manifest.json"))["scripts"]
+        self.assertEqual(sorted(found), sorted(scripts))
+        self.assertEqual(scripts[-1], "app.js")
+
+    def test_each_deadlines_script_file_is_short(self):
+        root, found = self.counted()
+        for path in found:
+            self.assertLess(len(read(root + "/" + path).splitlines()), 120, path)
+
+
 if __name__ == "__main__":
     unittest.main()
