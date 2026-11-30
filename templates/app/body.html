@@ -1,0 +1,10 @@
+<!-- Static markup: it is never re-rendered, so it is the right place for forms people type into.
+     data-region="main" is filled by render() in app.js. -->
+<form class="cl-row" data-action="todo.add">
+  <div class="cl-field cl-grow">
+    <label class="cl-sr-only" for="todo-text">New to-do</label>
+    <input id="todo-text" name="text" placeholder="What needs doing?" required autocomplete="off">
+  </div>
+  <button class="cl-btn cl-btn-primary" type="submit">Add</button>
+</form>
+<div data-region="main" class="cl-mt"></div>

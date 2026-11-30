@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""test.py - run every test suite of Clementine, headless.
+
+  ./test.sh [--verbose] [--grep TEXT]
+
+Exit code 0 means everything passed. Needs Python 3.7+ and Chromium or Chrome (see sour/sour.py).
+(test.sh is a thin wrapper around this file. Python 3, standard library only.)
+
+What runs, in this order:
+  1. the framework is rebuilt (dist/)
+  2. the Python tests in test/*_test.py (build, test runner, scaffolding, guide code samples)
+  3. Sour's own tests (sour/test) and Clementine's own tests (test)
+  4. every example app that has a tests/ folder: examples/<name>/tests. Deadlines, Chores and Orders are
+     also built shaken and minified, and the tests run against both builds.
+     The scaffold of ./new.sh is built and tested too.
+--verbose and --grep are passed on to Sour.
+"""
+import sys
+
+if sys.version_info < (3, 7):   # say it plainly instead of failing with a traceback
+    sys.exit("test: Python 3.7 or newer is needed (this is %d.%d)" % sys.version_info[:2])
+
+import os
+import subprocess
+import tempfile
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+PY = sys.executable
+
+# Apps that are also built with --shake and --min, and tested in both builds.
+SHAKEN_AND_MINIFIED = ("deadlines", "chores", "orders")
+# Apps whose tests run beside the page's own content, so only the tests named like this are selected.
+GREP_FOR = {"grove-4-tests": "guide"}
+
+
+class Usage(Exception):
+    pass
+
+
+def usage():
+    return __doc__.strip()
+
+
+def parse_args(argv):
+    verbose, grep = False, ""
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a in ("--verbose", "-v"):
+            verbose = True
+        elif a == "--grep":
+            i += 1
+            if i >= len(argv):
+                raise Usage("--grep needs a value")
+            grep = argv[i]
+        elif a in ("-h", "--help"):
+            print(usage())
+            sys.exit(0)
+        else:
+            raise Usage("unknown option: %s" % a)
+        i += 1
+    return verbose, grep
+
+
+def sour_flags(verbose, grep):
+    return (["--verbose"] if verbose else []) + (["--grep", grep] if grep else [])
+
+
+def build_cmd(*args):
+    return [PY, os.path.join(ROOT, "build.py")] + list(args)
+
+
+def sour_cmd(target, verbose, grep, default_grep=""):
+    return [PY, os.path.join(ROOT, "sour", "sour.py"), "--headless"] + sour_flags(verbose, grep or default_grep) + [target]
+
+
+class Step:
+    """A heading and the commands that make it pass. A command is an argv list, or ('quiet', argv) to hide its stdout."""
+
+    def __init__(self, name, commands):
+        self.name = name
+        self.commands = commands
+
+
+def plan(root, verbose=False, grep=""):
+    """The list of steps to run for the repository at `root`."""
+    steps = [
+        Step("framework (dist/)", [("quiet", build_cmd("--lib"))]),
+        Step("python (build, test runner, scaffolding, guide code samples)",
+             [[PY, "-m", "unittest", "discover", "-s", "test", "-p", "*_test.py"]]),
+        Step("sour/test", [sour_cmd("sour/test", verbose, grep)]),
+        Step("test", [sour_cmd("test", verbose, grep)]),
+    ]
+    examples = os.path.join(root, "examples")
+    for name in sorted(os.listdir(examples)):
+        app = os.path.join("examples", name)
+        if not os.path.isdir(os.path.join(root, app, "tests")):
+            continue
+        if name in SHAKEN_AND_MINIFIED:
+            steps.append(Step(app, [("quiet", build_cmd(app, "--tests", "--min", "--shake")),
+                                    sour_cmd("out/%s.test.html" % name, verbose, grep)]))
+            steps.append(Step(app + " (minified)", [sour_cmd("out/%s.min.test.html" % name, verbose, grep)]))
+        else:
+            steps.append(Step(app, [("quiet", build_cmd(app, "--tests")),
+                                    sour_cmd("out/%s.test.html" % name, verbose, grep, GREP_FOR.get(name, ""))]))
+    steps.append(Step("new.sh (a new app builds and passes its own tests)", [("scaffold", verbose, grep)]))
+    return steps
+
+
+def run_command(cmd):
+    """Run one command of a step and return its exit code."""
+    sys.stdout.flush()
+    if cmd[0] == "scaffold":
+        return scaffold(verbose=cmd[1], grep=cmd[2])
+    if cmd[0] == "quiet":
+        return subprocess.call(cmd[1], cwd=ROOT, stdout=subprocess.DEVNULL)
+    return subprocess.call(cmd, cwd=ROOT)
+
+
+def scaffold(verbose=False, grep=""):
+    """Create an app with new.py in a temporary folder, build it with its tests and run them."""
+    with tempfile.TemporaryDirectory(prefix="clementine-new.") as tmp:
+        for cmd in ([PY, os.path.join(ROOT, "new.py"), "scaffold-check", "--dir", tmp],
+                    build_cmd(os.path.join(tmp, "scaffold-check"), "--tests", "--out", os.path.join(tmp, "out"))):
+            code = subprocess.call(cmd, cwd=ROOT, stdout=subprocess.DEVNULL)
+            if code:
+                return code
+        return subprocess.call(sour_cmd(os.path.join(tmp, "out", "scaffold-check.test.html"), verbose, grep), cwd=ROOT)
+
+
+def main(argv):
+    try:
+        verbose, grep = parse_args(argv)
+    except Usage as e:
+        print("test: %s\n%s" % (e, usage()), file=sys.stderr)
+        return 64
+    os.chdir(ROOT)
+    failed = []
+    steps = plan(ROOT, verbose, grep)
+    for step in steps:
+        print("== %s" % step.name)
+        for cmd in step.commands:
+            if run_command(cmd):
+                failed.append(step.name)
+                break
+    sys.stdout.flush()
+    if failed:
+        print("\ntest: %d of %d steps FAILED:\n  %s" % (len(failed), len(steps), "\n  ".join(failed)))
+        return 1
+    print("\ntest: all %d steps passed" % len(steps))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        sys.exit(130)
