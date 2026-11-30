@@ -1,0 +1,13 @@
+{
+  "id": "chores",
+  "name": "Chores",
+  "description": "A small chores list built from several files: helpers, components, actions and app.js.",
+  "version": "1.0.0",
+  "category": "Demo",
+  "palette": "clementine",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "scripts": ["js/helpers.js", "js/components.js", "js/actions.js", "app.js"],
+  "styles": ["app.css"],
+  "body": ["body.html"]
+}

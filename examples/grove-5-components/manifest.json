@@ -1,0 +1,23 @@
+{
+  "id": "grove-5-components",
+  "name": "Clementine Grove: Components",
+  "description": "Kids guide to building your own components: a range meter, a smart trend arrow and a star rating, with live sliders and a checklist.",
+  "version": "1.0.0",
+  "category": "Demo",
+  "palette": "clementine",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "scripts": [
+    "../grove-shared/grove.js",
+    "app.js"
+  ],
+  "styles": [
+    "../grove-shared/grove.css",
+    "app.css"
+  ],
+  "body": [
+    "../grove-shared/top.html",
+    "body.html",
+    "../grove-shared/bottom.html"
+  ]
+}

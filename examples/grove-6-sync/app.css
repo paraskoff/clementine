@@ -1,0 +1,24 @@
+/* Styles that belong to this guide only. They use Clementine's colour variables, so every palette and dark mode works. */
+
+/* the phone / laptop / cloud picture */
+.kid-fig svg { width: 100%; height: auto; }
+
+/* sync simulator */
+.sim-col { border: 2px solid var(--border); border-radius: var(--r-md); padding: 10px; background: var(--surface); min-width: 0; }
+.sim-col h4 { margin: 0 0 6px; font-size: 1rem; }
+.sim-cloud { border-style: dashed; border-color: var(--primary); background: var(--primary-soft); }
+.sim-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px solid var(--border); font-size: 0.9rem; }
+.sim-log { margin: 0; padding-left: 1.2em; font-size: 0.88rem; max-height: 14em; overflow-y: auto; }
+.sim-log li + li { margin-top: 3px; }
+.sim-log .bad { color: var(--danger); font-weight: 650; }
+.sim-log .good { color: var(--ok); font-weight: 650; }
+
+/* retry timeline (not to scale) */
+.kid-steps { display: flex; gap: 6px; align-items: flex-end; height: 90px; }
+.kid-steps div { min-height: 30px; flex: 1; background: var(--primary-soft); border: 2px solid var(--primary-soft-b); border-radius: 8px 8px 0 0; text-align: center; font-size: 0.78rem; font-weight: 700; padding-top: 4px; color: var(--primary); }
+
+/* the good / bad pair in the merge note */
+.tip-pair { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+@media (max-width: 700px) { .tip-pair { grid-template-columns: 1fr; } }
+.tip-pair > div { min-width: 0; }
+.kid-group-title { margin: 14px 0 6px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); }

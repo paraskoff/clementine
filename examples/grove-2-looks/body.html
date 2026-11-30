@@ -1,0 +1,234 @@
+<!-- Static parts of guide 2 (Looks). The shared welcome box comes from GROVE_GUIDES (grove-shared/grove.js).
+     The live parts (sticker lab, paint pots, tour, layout lab, Snack Votes makeover) are frames painted by app.js. -->
+<div class="cl-stack cl-stack-lg">
+
+  <!-- ============================================================ 1 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">1. Bones, clothes and brain</h2>
+    <p>Think of a web page like a person:</p>
+    <div class="cl-grid">
+      <div class="kid-box-note"><span class="kid-em">🦴</span><b>HTML</b><br>The bones. It says <i>what</i> is on the page: a button, a list, a box.</div>
+      <div class="kid-box-note"><span class="kid-em">👕</span><b>CSS</b><br>The clothes. It says <i>how it looks</i>: colour, size, round corners.</div>
+      <div class="kid-box-note"><span class="kid-em">🧠</span><b>JavaScript</b><br>The brain. It decides what happens when you tap.</div>
+    </div>
+    <div class="cl-notice">
+      <p><b>Clementine already wrote the clothes for you.</b></p>
+      <p>You choose a look with a <b>sticker</b>. You choose its colours from a <b>paint pot</b>. This guide shows you both.</p>
+    </div>
+    <div class="cl-notice is-ok">
+      <b>🧪 Try it.</b> This page is built with Clementine's own stickers. Tap a palette chip at the top and watch the whole page change colour.
+    </div>
+  </div></section>
+
+  <!-- ============================================================ 2 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">2. Stickers</h2>
+    <p>The name of a look is called a <b>class</b>. Think of it as a <b>sticker</b> that you put on a piece of HTML:</p>
+    <pre class="kid-code">&lt;button class="cl-btn"&gt;Tap me&lt;/button&gt;</pre>
+    <p>Every Clementine sticker starts with <code>cl-</code>. That is a name tag. It keeps them apart from stickers you make yourself.</p>
+    <p>You already used some in guide 1: <code>cl-btn</code>, <code>cl-list</code> and <code>cl-item</code>.</p>
+    <p>You can put <b>more than one sticker</b> on the same thing. The first says <i>what it is</i>. The next ones change <i>how it looks</i>.</p>
+
+    <h3>The Sticker Lab</h3>
+    <div class="cl-notice is-ok">
+      <b>🧪 Try it.</b> Check the boxes and watch the button change. The code under it changes too.
+    </div>
+    <div data-region="lab"></div>
+    <div class="cl-notice is-warn">
+      <b>⚠️ Careful.</b> A sticker with a typo does nothing, and Clementine prints no error. If a thing looks plain, check how you spelled the sticker.
+    </div>
+    <details class="cl-notice">
+      <summary><b>🧑‍🏫 Grown-up note: why does the later sticker win?</b></summary>
+      <p>Both rules have the same weight, so the one written <i>later</i> in the CSS file wins. In Clementine's CSS, <code>cl-btn-danger</code> comes after <code>cl-btn-primary</code>, and <code>cl-btn-ghost</code> comes after both. The size stickers do not clash with the colour stickers, because they change other things.</p>
+    </details>
+  </div></section>
+
+  <!-- ============================================================ 3 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">3. Paint pots</h2>
+    <p>Here is a puzzle. Clementine has <b>eight palettes</b>: clementine, peach, butter, sage, mint, sky, lavender and rose. A <b>palette</b> is a set of colours that go well together.</p>
+    <p>Each palette also has a <b>light</b> and a <b>dark</b> mode. That makes 16 looks. How can one button be right in all 16?</p>
+    <p>The button is <b>never painted orange</b>. It is painted with <b>the star colour</b>, a paint pot named <code>--primary</code>:</p>
+    <pre class="kid-code">.cl-btn-primary { background: var(--primary); }</pre>
+    <p><code>var(--primary)</code> means <i>dip into the <code>--primary</code> pot</i>. Each palette fills the pots with its own colours. Swap the palette and everything painted from that pot changes together.</p>
+    <p>Dark mode is one more set of fills. Tap <b>dark</b> at the top and the pots fill with dark colours. <b>auto</b> follows your device.</p>
+    <div class="cl-notice is-ok">
+      <b>🧪 Try it.</b> The pots below show the colours of the palette you picked. Change the palette or the mode and watch them change.
+    </div>
+    <div data-region="pots"></div>
+    <details class="cl-notice">
+      <summary><b>🧑‍🏫 Grown-up note: how a palette is defined</b></summary>
+      <p>Each palette is a CSS file that sets the same list of variables. It uses selectors like <code>[data-palette="mint"][data-theme="dark"]</code>. The theme code puts <code>data-palette</code> and <code>data-theme</code> on the <code>&lt;html&gt;</code> element before the first paint, so the page never flashes. To add a palette, see the Boss challenge at the end of this guide.</p>
+    </details>
+  </div></section>
+
+  <!-- ============================================================ 4 -->
+  <div class="kid-prose">
+    <h2 class="kid-h2">4. A tour of the ready-made looks</h2>
+    <p>Each card below shows one family of looks. At the top is the real thing, so tap it. Under it is the exact HTML you would write.</p>
+  </div>
+  <div data-region="tour" class="cl-stack"></div>
+
+  <!-- ============================================================ 5 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">5. Layout helpers</h2>
+    <p>Some stickers do not change how a thing <i>looks</i>. They change <b>where the things inside it sit</b>.</p>
+    <div class="cl-notice is-ok">
+      <b>🧪 Try it.</b> Pick a layout and watch the four boxes move.
+    </div>
+    <div data-region="layout"></div>
+  </div></section>
+
+  <!-- ============================================================ 6 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">6. Long words</h2>
+    <p>A very long snack name can push the buttons off the screen. Two helper stickers fix that:</p>
+    <ul>
+      <li><code>cl-wrap</code> lets a long word break anywhere, so it fits on the next line.</li>
+      <li><code>cl-truncate</code> cuts the text short on one line and ends it with an ellipsis (<b>…</b>).</li>
+    </ul>
+    <div class="kid-demo">
+      <div class="kid-narrow"><b>cl-wrap</b><div class="cl-wrap">Supercalifragilisticexpialidocious-cookie</div></div>
+      <div class="kid-narrow"><b>cl-truncate</b><div class="cl-truncate">A very long snack name that does not fit on one line</div></div>
+    </div>
+    <pre class="kid-code">&lt;div class="cl-wrap"&gt;${snack.name}&lt;/div&gt;
+&lt;div class="cl-truncate"&gt;${snack.name}&lt;/div&gt;</pre>
+    <div class="cl-notice is-ok">
+      <b>Good to know.</b> <code>cl-item-title</code> already breaks long words for you. Use <code>cl-wrap</code> on other things, such as a plain <code>&lt;div&gt;</code> or <code>&lt;span&gt;</code>.
+    </div>
+  </div></section>
+
+  <!-- ============================================================ 7 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">7. Labels that only screen readers hear</h2>
+    <p>A <b>screen reader</b> is a program that reads the page aloud for people who cannot see it well. It reads words. It cannot read a picture, and a lone <b>+</b> tells it nothing.</p>
+    <p><code>cl-sr-only</code> is a whisper: invisible to eyes, read aloud by screen readers. You have two ways to name a thing that has no words:</p>
+    <ul>
+      <li><code>aria-label="Add a snack"</code> is a name tag in the code. Nobody sees it on the screen.</li>
+      <li>A real <code>&lt;label&gt;</code> with the sticker <code>cl-sr-only</code>. It stays on the page, but only a screen reader reads it.</li>
+    </ul>
+    <div class="cl-notice is-warn">
+      <b>⚠️ Careful.</b> A button with only an icon or a <b>+</b> has no name:
+      <pre class="kid-code">&lt;button data-action="snack.add"&gt;+&lt;/button&gt;</pre>
+    </div>
+    <div class="cl-notice is-ok">
+      <b>Good to know.</b> Give it a name, and a screen reader can say what it does. You did both in guide 1.
+      <pre class="kid-code">&lt;button data-action="snack.add" aria-label="Add a snack"&gt;+&lt;/button&gt;
+
+&lt;label class="cl-sr-only" for="snack-name"&gt;Snack&lt;/label&gt;
+&lt;input id="snack-name" name="name"&gt;</pre>
+    </div>
+  </div></section>
+
+  <!-- ============================================================ 8 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">8. Golden rules of colour and size</h2>
+    <h3>Rule 1: always dip into a pot</h3>
+    <p>Never mix your own orange.</p>
+    <div class="cl-grid">
+      <div class="kid-bad"><b>❌ Fixed colour</b><br><code>background: #ffe7cc;</code><br>Always the same, whatever the palette.</div>
+      <div class="kid-good"><b>✅ Paint pot</b><br><code>background: var(--primary-soft);</code><br>Follows the palette.</div>
+    </div>
+    <div class="cl-notice is-ok">
+      <b>🧪 Try it.</b> Tap <b>dark</b> at the top. The fixed box stays bright and glaring. The pot box goes dark with the rest of the page.
+    </div>
+
+    <h3>Rule 2: use the right pot for the job</h3>
+    <ul>
+      <li><code>--text</code> is for words people must read. <code>--text-2</code> is for quieter words that are still easy to read.</li>
+      <li><code>--text-3</code> is very faint. Use it <b>only</b> for placeholder text in empty boxes.</li>
+      <li><code>--danger</code>, <code>--warn</code> and <code>--ok</code> are red, amber and green. Use them only for what they mean.</li>
+    </ul>
+
+    <h3>Rule 3: make it easy to tap</h3>
+    <p>Fingers are fat! <code>--tap</code> is a size variable. It is <b>44px</b>, the size of a finger-sized <b>tap target</b>.</p>
+    <p><code>cl-btn</code>, <code>cl-btn-icon</code>, <code>cl-check</code> and text boxes in a <code>cl-field</code> are at least 44px tall. Two kinds are smaller on purpose: <code>cl-btn-sm</code> and the buttons of a <code>cl-seg</code> are 38px, and a <code>cl-chip</code> is 36px.</p>
+    <div class="cl-notice is-warn">
+      <b>⚠️ Rule.</b> Use the small ones only when there is air around them. Never squash a button below 44px with your own CSS.
+    </div>
+
+    <h3>Rule 4: readability is checked for you</h3>
+    <p>Pastel colours can be too pale to read. So Clementine runs a <b>test</b> on every palette, in light <i>and</i> dark mode. A palette whose text is hard to read does not get in.</p>
+  </div></section>
+
+  <!-- ============================================================ 9 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">9. Make Snack Votes prettier</h2>
+    <p>Remember Snack Votes from guide 1? Let's dress it up with <b>three small changes</b>:</p>
+    <ol>
+      <li>A <b>notice</b> that shows the total votes (<code>cl-notice</code>).</li>
+      <li>The <b>leader</b> gets a glowing row (<code>is-flash</code>) and a badge (<code>cl-badge-warn</code>).</li>
+      <li>A <b>vote bar</b> under every name. Clementine has no vote bar, so you paint your own from the paint pots.</li>
+    </ol>
+    <div class="cl-notice is-ok">
+      <b>🧪 Try it.</b> Check <b>Dress it up</b> to compare. Then check <b>Pretend nobody has voted yet</b> and look at the bars.
+    </div>
+    <div data-region="snackdemo"></div>
+  </div></section>
+
+  <!-- ============================================================ 🆘 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🆘 When something goes wrong</h2>
+    <div class="kid-table"><table>
+      <thead><tr><th>What you see</th><th>Probably…</th></tr></thead>
+      <tbody>
+        <tr><td>My button looks plain</td><td>The sticker has a typo, or you forgot <code>cl-btn</code>. Clementine prints no error for a wrong sticker.</td></tr>
+        <tr><td>Two colour stickers, and only one shows</td><td>They fight over the background. The one written later in the CSS wins: <code>cl-btn-ghost</code> comes after <code>cl-btn-danger</code>, and that comes after <code>cl-btn-primary</code>.</td></tr>
+        <tr><td>My colour stays bright in dark mode</td><td>You used a fixed colour like <code>#ffe7cc</code>. Dip into a paint pot instead, like <code>var(--primary-soft)</code>.</td></tr>
+        <tr><td><code>cl-grow</code> does nothing</td><td>It only works inside a <code>cl-row</code>. In a <code>cl-stack</code> or a <code>cl-grid</code> there is nothing to grow into.</td></tr>
+        <tr><td>The vote bar is full at 0 votes, or the width says NaN</td><td>The total is 0, and 0 divided by 0 is not a number. Use <code>total ? ... : 0</code> as in chapter 9.</td></tr>
+        <tr><td>A long name pushes the buttons off the screen</td><td>Add <code>cl-wrap</code> or <code>cl-truncate</code> to the name (chapter 6).</td></tr>
+        <tr><td>My new palette is missing from the chips</td><td>List <code>themes/plum.css</code> (your file name) in <code>src/order.txt</code>, then run <code>./test.sh</code>.</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <!-- ============================================================ 🧠 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🧠 Remember</h2>
+    <ul>
+      <li>A <b>sticker</b> (a class) gives a thing its look. Every Clementine sticker wears the <code>cl-</code> name tag.</li>
+      <li>Always dip into a <b>paint pot</b>, like <code>var(--primary)</code>. Then every palette and dark mode works.</li>
+      <li>Fingers are fat. A <b>tap target</b> is 44px, so do not squash your buttons.</li>
+      <li>Give every thing without words a name: <code>aria-label</code> or <code>cl-sr-only</code>.</li>
+      <li>The artist still does the drawing. Stickers only tell it what each thing looks like.</li>
+    </ul>
+  </div></section>
+
+  <!-- ============================================================ 📋 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">📋 Cheat sheet</h2>
+    <div class="kid-table"><table>
+      <thead><tr><th>Word</th><th>Plain meaning</th><th>In the code</th></tr></thead>
+      <tbody>
+        <tr><td>sticker</td><td>a class that gives a look; Clementine's start with <code>cl-</code></td><td><code>class="cl-btn cl-btn-primary"</code></td></tr>
+        <tr><td>paint pot</td><td>a colour variable, filled by the palette</td><td><code>background: var(--primary);</code></td></tr>
+        <tr><td>palette and mode</td><td>eight sets of colours, each in light and dark</td><td><code>"palette": "mint"</code> in <code>manifest.json</code></td></tr>
+        <tr><td>tap target</td><td>the finger-sized size, 44px</td><td><code>var(--tap)</code></td></tr>
+        <tr><td>Layout</td><td>where things sit</td><td><code>cl-stack</code> <code>cl-stack-lg</code> <code>cl-row</code> <code>cl-between</code> <code>cl-grow</code> <code>cl-grid</code> <code>cl-mt</code> <code>cl-mb</code></td></tr>
+        <tr><td>Buttons</td><td>things you tap</td><td><code>cl-btn</code> + <code>cl-btn-primary</code> <code>cl-btn-danger</code> <code>cl-btn-ghost</code> <code>cl-btn-sm</code> <code>cl-btn-icon</code> <code>cl-btn-block</code></td></tr>
+        <tr><td>Content</td><td>cards, lists and rows</td><td><code>cl-card</code> (<code>cl-card-head</code> <code>cl-card-body</code> <code>is-alert</code>) <code>cl-list</code> <code>cl-item</code> (<code>cl-item-main</code> <code>cl-item-title</code> <code>cl-item-meta</code> <code>is-done</code> <code>is-flash</code>) <code>cl-empty</code> <code>cl-section-title</code></td></tr>
+        <tr><td>Forms</td><td>boxes you type in or pick from</td><td><code>cl-field</code> (<code>has-error</code>) <code>cl-field-hint</code> <code>cl-field-error</code> <code>cl-input</code> <code>cl-check</code> <code>cl-seg</code> <code>cl-chips</code> <code>cl-chip</code></td></tr>
+        <tr><td>Status</td><td>small signals</td><td><code>cl-badge</code> (<code>-primary</code> <code>-ok</code> <code>-warn</code> <code>-danger</code>) <code>cl-dot</code> (<code>is-ok</code> <code>is-busy</code> <code>is-error</code>) <code>cl-notice</code> (<code>is-ok</code> <code>is-warn</code> <code>is-danger</code>) <code>cl-muted</code></td></tr>
+        <tr><td>Pop-ups</td><td>windows and messages; guide 3 shows how to use them</td><td><code>cl-backdrop</code> <code>cl-modal</code> (<code>cl-modal-head</code> <code>cl-modal-body</code> <code>cl-modal-foot</code> <code>cl-modal-lg</code>) <code>cl-toast</code></td></tr>
+        <tr><td>Small helpers</td><td>icons, silent labels, long words, centring</td><td><code>cl-icon</code> <code>cl-sr-only</code> <code>cl-truncate</code> <code>cl-wrap</code> <code>cl-center</code> <code>cl-hide-sm</code></td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <!-- ============================================================ 🏆 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🏆 Challenges</h2>
+    <ol>
+      <li><b>Easy:</b> in the Sticker Lab, check <code>primary</code>, <code>danger</code> and <code>ghost</code> together. Which one wins the colour, and why?</li>
+      <li><b>Easy:</b> open <code>apps/snack-votes/manifest.json</code> and set <code>"palette": "mint"</code>. Build again!</li>
+      <li><b>Medium:</b> show a <code>cl-badge-ok</code> "new!" badge for a snack with 0 votes. Add a snack and check that its vote bar stays empty.</li>
+      <li><b>Hard:</b> write your own <code>.my-banner</code> in <code>app.css</code> with <code>var(--primary-soft)</code>, <code>var(--primary)</code> and <code>var(--primary-soft-b)</code>. Check it in dark mode.</li>
+      <li><b>Boss level:</b> invent a palette. Copy <code>src/themes/mint.css</code> to <code>src/themes/plum.css</code> and rename its selectors to <code>[data-palette="plum"]</code>. Set your colours as <code>#rrggbb</code>. Then add <code>themes/plum.css</code> to <code>src/order.txt</code> and run <code>./test.sh</code> until it passes. The test checks that people can read every colour.</li>
+    </ol>
+    <div class="cl-notice is-ok">
+      <b>Good to know.</b> Chapter 5 of the Developer Guide (<code>docs/DEVELOPER_GUIDE.md</code>) explains palettes step by step.
+    </div>
+  </div></section>
+
+</div>

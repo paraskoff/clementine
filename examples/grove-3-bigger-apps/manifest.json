@@ -1,0 +1,23 @@
+{
+  "id": "grove-3-bigger-apps",
+  "name": "Clementine Grove: Bigger apps",
+  "description": "Interactive kids guide to bigger Clementine apps: many frames, pop-up forms, notes that stay on one device and asking before deleting, with a tour of Deadlines.",
+  "version": "1.0.0",
+  "category": "Demo",
+  "palette": "clementine",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "scripts": [
+    "../grove-shared/grove.js",
+    "app.js"
+  ],
+  "styles": [
+    "../grove-shared/grove.css",
+    "app.css"
+  ],
+  "body": [
+    "../grove-shared/top.html",
+    "body.html",
+    "../grove-shared/bottom.html"
+  ]
+}

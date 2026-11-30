@@ -1,0 +1,23 @@
+{
+  "id": "grove-2-looks",
+  "name": "Clementine Grove: Looks",
+  "description": "Interactive kids guide to the Clementine CSS: classes, paint-pot colour variables, components and layout helpers.",
+  "version": "1.0.0",
+  "category": "Demo",
+  "palette": "clementine",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "scripts": [
+    "../grove-shared/grove.js",
+    "app.js"
+  ],
+  "styles": [
+    "../grove-shared/grove.css",
+    "app.css"
+  ],
+  "body": [
+    "../grove-shared/top.html",
+    "body.html",
+    "../grove-shared/bottom.html"
+  ]
+}

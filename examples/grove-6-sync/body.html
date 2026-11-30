@@ -1,0 +1,211 @@
+<!-- Static text. The shared welcome box comes from GROVE_GUIDES (grove-shared/grove.js).
+     The live parts (simulator, locker picker) are data-region, drawn by app.js. -->
+<div class="cl-stack cl-stack-lg">
+
+  <!-- ============================================================ 1 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">1. The idea: a shared locker in the sky</h2>
+    <p>Your data normally lives in <b>one place</b>: the phone's own storage. What if you also use a laptop?</p>
+    <div class="cl-notice">
+      <p><b>Sync adds a shared locker in the cloud. Every device keeps a copy there.</b></p>
+      <p>Sync means "keep the copies the same". The locker is a place on the internet that holds your data.</p>
+    </div>
+    <figure class="kid-fig">
+      <svg viewBox="0 0 720 230" role="img" aria-label="A phone and a laptop each keep their own copy and both talk to a cloud copy">
+        <defs><marker id="sa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--primary)"/></marker></defs>
+        <rect x="10" y="60" width="190" height="110" rx="16" style="fill:var(--surface-2);stroke:var(--border-strong);stroke-width:3"/>
+        <text x="105" y="100" font-size="34" text-anchor="middle">📱</text>
+        <text x="105" y="128" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--text)">phone</text>
+        <text x="105" y="150" font-size="12" text-anchor="middle" style="fill:var(--text-2)">own copy: the truth</text>
+        <rect x="520" y="60" width="190" height="110" rx="16" style="fill:var(--surface-2);stroke:var(--border-strong);stroke-width:3"/>
+        <text x="615" y="100" font-size="34" text-anchor="middle">💻</text>
+        <text x="615" y="128" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--text)">laptop</text>
+        <text x="615" y="150" font-size="12" text-anchor="middle" style="fill:var(--text-2)">own copy: the truth</text>
+        <rect x="265" y="10" width="190" height="90" rx="16" style="fill:var(--primary-soft);stroke:var(--primary);stroke-width:3;stroke-dasharray:8 5"/>
+        <text x="360" y="45" font-size="30" text-anchor="middle">☁️</text>
+        <text x="360" y="72" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--text)">the locker</text>
+        <text x="360" y="90" font-size="12" text-anchor="middle" style="fill:var(--text-2)">Gist / GitHub file / Sheet</text>
+        <path d="M205 90 L262 62" stroke-width="3" fill="none" style="stroke:var(--primary)" marker-end="url(#sa)" marker-start="url(#sa)"/>
+        <path d="M515 90 L458 62" stroke-width="3" fill="none" style="stroke:var(--primary)" marker-end="url(#sa)" marker-start="url(#sa)"/>
+        <text x="360" y="150" font-size="14" text-anchor="middle" style="fill:var(--text)">Each device works on its own copy, even with no internet.</text>
+        <text x="360" y="172" font-size="14" text-anchor="middle" style="fill:var(--text)">Syncing happens quietly in the background.</text>
+        <text x="360" y="212" font-size="13" text-anchor="middle" style="fill:var(--text-2)">The app never waits for the network. You are never blocked.</text>
+      </svg>
+    </figure>
+    <p>Sync is <b>optional, automatic and in the background</b>. You do not write sync code. The user sets it up once in <b>Settings → Sync</b>, and Clementine does the rest.</p>
+  </div></section>
+
+  <!-- ============================================================ 2 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">2. Who is right? The timestamp rule</h2>
+    <p>Whenever you change real data, Clementine stamps the copy with a time called <code>updatedAt</code>. A <b>timestamp</b> is a note of when something happened.</p>
+    <p>When a device syncs, it compares its stamp with the locker's. <b>The newer copy wins.</b> (Grown-ups call this <i>last write wins</i>.)</p>
+    <div class="kid-table"><table>
+      <thead><tr><th>Locker vs. this device</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td>Locker is <b>newer</b></td><td>⬇️ The device takes the locker's copy. It first keeps its old data aside (see "Restore previous data" below).</td></tr>
+        <tr><td>Device is <b>newer</b></td><td>⬆️ The device uploads its copy.</td></tr>
+        <tr><td><b>Same</b> time</td><td>😴 Nothing to do.</td></tr>
+        <tr><td>Device is a <b>brand-new install</b> (<code>updatedAt = 0</code>, only sample data)</td><td>⬇️ It takes the locker's copy, so sample data never wipes your real data. After its first edit it has a real timestamp and counts as a normal device.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Live: the sync simulator</h3>
+    <div class="cl-notice is-ok">
+      <b>🧪 Try it.</b> Below are two devices and a locker. Each edit gets the next number on a pretend clock (<code>t=1, 2, 3...</code>). Both devices are <b>offline</b> and edit at the same time:
+      <ol>
+        <li>Tap <b>laptop: +1 Cookie</b>, then <b>phone: +1 Apple</b>. Nobody has synced yet.</li>
+        <li>Tap <b>Sync</b> on the <b>phone</b> first, then <b>Sync</b> on the <b>laptop</b>. Where did the Cookie vote go? 😢</li>
+        <li>Tap <b>Reset</b>, check the box <b>merge instead of replace</b> and repeat the steps. 🎉</li>
+        <li>Now sync in the <b>other order</b> (laptop first). Is the problem fixed? Read the red and green lines to find out why.</li>
+      </ol>
+    </div>
+    <div data-region="sim"></div>
+
+    <details class="cl-notice">
+      <summary><b>🧑‍🏫 Grown-up note: what merge really does</b></summary>
+      <p>With <code>sync: { merge: Clementine.sync.mergeById }</code>, a newer locker copy does not throw the local copy away. Clementine joins the two lists by each item's <code>id</code>. For an item on both sides, it keeps the one with the newer <code>updatedAt</code>.</p>
+      <p><b>Merging only happens when the locker's copy is newer than yours.</b> If your copy is newer, the engine just uploads it. A concurrent edit that reached the locker first can still be overwritten. That is why the order matters in the simulator, which calls the <b>real</b> <code>Clementine.mergeById</code>.</p>
+      <h3>Stamp each item</h3>
+      <p>Give every item an <code>updatedAt</code>. Set it whenever you change the item, and switch on merging. Then two devices can keep different edits.</p>
+      <p class="kid-file">your app's app.js (replaces the action, adds <code>sync</code>)</p>
+      <pre class="kid-code">"snack.vote": ({ state, id }) =&gt; {
+  const snack = state.snacks.find((s) =&gt; s.id === id);
+  snack.votes += 1;
+  snack.updatedAt = Date.now();   <span class="c">// so a merge knows which edit is newer</span>
+}
+
+Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementine.sync.mergeById } });</pre>
+      <h3>Deleting and syncing: hide, do not remove</h3>
+      <p><code>mergeById</code> drops deletions: an item removed on one device comes back from the other. Mark it deleted and hide it instead.</p>
+      <div class="tip-pair">
+        <div><div class="kid-group-title">❌ Not this</div><pre class="kid-code">state.snacks = state.snacks.filter((s) =&gt; s.id !== id);</pre></div>
+        <div><div class="kid-group-title">✅ This</div><pre class="kid-code">snack.deleted = true;  snack.updatedAt = Date.now();
+<span class="c">// and in render: state.snacks.filter((s) =&gt; !s.deleted)</span></pre></div>
+      </div>
+    </details>
+  </div></section>
+
+  <!-- ============================================================ 3 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">3. Sync never blocks you</h2>
+    <p>If something fails, the app keeps working. A little <b>status dot</b> in the header tells you the story:</p>
+    <div class="cl-stack">
+      <div class="cl-row"><span class="cl-dot is-ok"></span> <b>green:</b> synced, all up to date</div>
+      <div class="cl-row"><span class="cl-dot is-busy"></span> <b>pulsing amber:</b> syncing right now</div>
+      <div class="cl-row"><span class="cl-dot is-error"></span> <b>red:</b> offline or an error (open Settings to read why)</div>
+    </div>
+
+    <h3>When it syncs</h3>
+    <ul>
+      <li>About <b>1.2 seconds after your last edit</b>, the change goes up. Many quick edits cause one upload.</li>
+      <li>When you come back to the app and the last sync is over <b>a minute</b> old, it checks the locker.</li>
+      <li>When the internet comes back, it syncs.</li>
+    </ul>
+
+    <h3>If the network or server fails: retry</h3>
+    <p>To <b>retry</b> is to try again. Clementine waits longer each time, so it does not nag a broken server:</p>
+    <div class="kid-steps" aria-label="Retry waits: 5 seconds, 15 seconds, 1 minute, 5 minutes">
+      <div style="height:20%">5 s</div><div style="height:40%">15 s</div><div style="height:65%">1 min</div><div style="height:100%">5 min</div>
+    </div>
+    <p class="cl-muted">The bars are not to scale. They only show that each wait is longer than the one before.</p>
+    <p>After the 5 minute wait, it keeps trying every 5 minutes. A wrong GitHub token or wrong settings does <b>not</b> retry, because trying again cannot help. Clementine tells you what to fix instead.</p>
+
+    <div class="cl-notice is-ok">
+      <b>Good to know.</b> Before the locker's copy replaces your data, Clementine keeps the old data aside. In <b>Settings</b> you will see <b>Restore previous data</b>. One tap and it is back.
+    </div>
+  </div></section>
+
+  <!-- ============================================================ 4 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">4. Pick your locker</h2>
+    <p>Clementine has three built-in lockers: a GitHub Gist, a GitHub file and Google Sheets. A <b>Gist</b> is a small note that GitHub keeps for you. Choose one to see how to set it up:</p>
+    <div data-region="providers"></div>
+  </div></section>
+
+  <!-- ============================================================ 5 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">5. Keeping secrets safe</h2>
+    <p>A <b>GitHub token</b> is a long password that lets an app use your GitHub account. Treat it like a house key.</p>
+    <ul>
+      <li><b>Your GitHub token stays on this device</b>, in the app's own storage. It never goes into the locker or into a backup. Clementine also hides it (<code>***</code>) if it would show up in an error message.</li>
+      <li><b>Your notebook pages marked <code>ephemeral</code> never go up either.</b> Those are the pages that stay on this device, as you learned in guide 3. Orders keeps its stock-API key on such a page.</li>
+      <li><b>Make each GitHub token small.</b> A fine-grained one can allow <i>only</i> Gists, or only <i>one</i> repository. Then a lost one can do very little harm. If a phone is lost, delete the GitHub token on GitHub.</li>
+      <li><b>Press Test connection first.</b> It checks your settings without changing any data.</li>
+    </ul>
+    <div class="cl-notice is-warn">
+      <b>⚠️ Careful.</b> A <b>secret</b> Gist is not encrypted. It is only unlisted, like a video with a link nobody knows. Never store anything you would not put behind a hidden link.
+    </div>
+    <details class="cl-notice">
+      <summary><b>🧑‍🏫 Grown-up note: write your own locker</b></summary>
+      <p>A provider is a small adapter with four functions: <code>validate</code>, <code>test</code>, <code>pull</code> and <code>push</code>.</p>
+      <pre class="kid-code">Clementine.sync.register("my-backend", (config, ctx) =&gt; ({
+  validate: () =&gt; (config.url ? null : "Enter a URL"),   <span class="c">// a message, or null</span>
+  test: async () =&gt; "Connected",                          <span class="c">// throw if it fails</span>
+  pull: async () =&gt; null,                                 <span class="c">// or { state, updatedAt, rev }</span>
+  push: async ({ state, updatedAt }, rev) =&gt; ({ rev })    <span class="c">// throw Clementine.sync.error("conflict", ...) if rev is stale</span>
+}), { label: "My backend", fields: [{ name: "url", label: "URL", type: "url", required: true }] });</pre>
+      <p>Use <code>Clementine.sync.http(url, init, explain)</code> for requests. It turns failures into the right error type. You can drop unused providers from the build with <code>--only-sync github,gist</code> (or <code>none</code>).</p>
+    </details>
+  </div></section>
+
+  <!-- ============================================================ 🆘 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🆘 When something goes wrong</h2>
+    <p>Clementine sorts every sync failure into one of five error types. Settings shows the message.</p>
+    <div class="kid-table"><table>
+      <thead><tr><th>What you see</th><th>Probably…</th><th>Retries?</th></tr></thead>
+      <tbody>
+        <tr><td>Red dot, error type <code>network</code></td><td>No internet. Sync waits and tries again.</td><td>✅ yes</td></tr>
+        <tr><td>Red dot, error type <code>server</code></td><td>The cloud service had a hiccup (an HTTP 5xx message).</td><td>✅ yes</td></tr>
+        <tr><td>Error type <code>auth</code></td><td>The GitHub token (or the Sheets secret) is wrong, expired or has too few permissions. Make a new one.</td><td>❌ fix the GitHub token</td></tr>
+        <tr><td>Error type <code>config</code></td><td>A wrong name, repository or web address.</td><td>❌ fix the settings</td></tr>
+        <tr><td>Error type <code>conflict</code></td><td>The locker's copy changed while you were uploading. Clementine reads it again once and reconciles.</td><td>🔁 once</td></tr>
+        <tr><td>An error says 404 (GitHub file)</td><td>A wrong repository name, or a GitHub token that cannot see that repository.</td><td>❌ fix the settings</td></tr>
+        <tr><td>"Apps Script returned a web page"</td><td>The script is not deployed as a Web app with access <b>Anyone</b>, or the address does not end in <code>/exec</code>.</td><td>❌ fix the deployment</td></tr>
+        <tr><td>A deleted item came back</td><td>Merge drops deletions. Mark the item deleted and hide it (see the grown-up note in chapter 2).</td><td>–</td></tr>
+        <tr><td>Your edit on one device vanished</td><td>Both devices edited offline and the older one lost. Turn on <code>mergeById</code>, or use Restore previous data.</td><td>–</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <!-- ============================================================ 🧠 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🧠 Remember</h2>
+    <ul>
+      <li>The <b>locker</b> in the sky holds a copy. Each device still works on its own copy, even offline.</li>
+      <li>The <b>newer timestamp</b> (<code>updatedAt</code>) wins. Two edits at once can lose one, unless you merge.</li>
+      <li>To merge by <code>id</code>, stamp each item. Merge <b>drops deletions</b>, so hide items instead of removing them.</li>
+      <li>When the network fails, sync <b>retries</b> with longer waits. A wrong GitHub token does not retry.</li>
+      <li>A GitHub token lives <b>only on this device</b>. Keep it small, and remember a secret Gist is not encrypted.</li>
+    </ul>
+  </div></section>
+
+  <!-- ============================================================ 📋 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">📋 Cheat sheet</h2>
+    <div class="kid-table"><table>
+      <thead><tr><th>Word</th><th>Plain meaning</th><th>In the code</th></tr></thead>
+      <tbody>
+        <tr><td>sync</td><td>keep every device's copy the same, through the locker</td><td>Settings → Sync (no code needed)</td></tr>
+        <tr><td>timestamp</td><td>the time of the last change, newer wins</td><td><code>updatedAt</code></td></tr>
+        <tr><td>merge</td><td>join two lists by <code>id</code> and keep both edits</td><td><code>sync: { merge: Clementine.sync.mergeById }</code></td></tr>
+        <tr><td>hide, do not remove</td><td>a merge cannot carry a deletion</td><td><code>snack.deleted = true</code></td></tr>
+        <tr><td>retry</td><td>try again: 5 s, 15 s, 1 min, 5 min, then every 5 min</td><td>automatic</td></tr>
+        <tr><td>ephemeral</td><td>pages that stay on this device</td><td><code>persist: { ephemeral: ["ui"] }</code></td></tr>
+        <tr><td>own locker</td><td>a new kind of cloud storage</td><td><code>Clementine.sync.register(...)</code></td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <!-- ============================================================ 🏆 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🏆 Challenges</h2>
+    <ol>
+      <li><b>Easy:</b> in the simulator, tap <b>Fresh install</b>, then <b>Sync</b> on the laptop. Say out loud why it takes the locker's copy.</li>
+      <li><b>Medium:</b> in your own app, give <i>every</i> item an <code>updatedAt</code> and turn on <code>sync: { merge: Clementine.sync.mergeById }</code>, as in the grown-up note in chapter 2.</li>
+      <li><b>Hard:</b> change your remove action so it hides items (<code>deleted = true</code>), and make <code>render</code> skip them.</li>
+      <li><b>Boss level:</b> set up a real <b>Gist</b> sync between your phone and your laptop. Edit on one, and watch the other.</li>
+    </ol>
+  </div></section>
+</div>

@@ -1,0 +1,32 @@
+/* Styles for this guide only. They use the paint pots, so every palette and dark mode works. */
+
+.kid-classes { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* paint pots */
+.kid-pots { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.kid-pot { border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; background: var(--surface); }
+.kid-pot i { display: block; height: 44px; border-bottom: 1px solid var(--border-strong); }
+.kid-pot div { padding: 6px 8px; font-size: 0.8rem; line-height: 1.35; }
+.kid-pot code { font-size: 0.8rem; }
+.kid-group-title { margin: 14px 0 6px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); }
+
+/* long words */
+.kid-narrow { max-width: 240px; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); }
+
+/* layout lab */
+.kid-boxes { padding: 10px; border: 2px dashed var(--border-strong); border-radius: var(--r-md); }
+.kid-box { min-width: 64px; padding: 14px 18px; text-align: center; font-weight: 800; border-radius: var(--r-sm);
+  background: var(--primary-soft); color: var(--primary); border: 2px solid var(--primary-soft-b); }
+
+/* rule 1 */
+.kid-bad  { padding: 12px; border-radius: var(--r-md); background: #ffe7cc; color: #3b2a1e; border: 2px solid #f58a1f; }
+.kid-good { padding: 12px; border-radius: var(--r-md); background: var(--primary-soft); color: var(--text); border: 2px solid var(--primary-soft-b); }
+.kid-bad code, .kid-good code { background: transparent; padding: 0; }
+
+.kid-icons { display: flex; flex-wrap: wrap; gap: 14px; }
+.kid-icons span { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.75rem; color: var(--text-2); }
+.kid-icons .cl-icon { width: 28px; height: 28px; color: var(--primary); }
+
+/* a vote bar: Clementine has none, so paint your own from the paint pots */
+.vote-bar { height: 8px; margin-top: 6px; border-radius: var(--r-pill); background: var(--primary-soft); overflow: hidden; }
+.vote-bar > i { display: block; height: 100%; background: var(--primary); border-radius: var(--r-pill); transition: width 0.25s; }

@@ -1,0 +1,7 @@
+/* the live demo (a real Clementine app in #chores-root) */
+.pg.cl-app { min-height: 0; padding: 0; margin: 0; }
+.d3-tag { margin: 0 0 4px; font-size: 0.8rem; color: var(--text-2); }
+.d3-tag b { display: inline-block; min-width: 1.4em; text-align: center; padding: 0 6px; border-radius: var(--r-pill); background: var(--primary-soft); color: var(--primary); }
+.d3-tag b.d3-flash { animation: d3-flash 0.9s ease-out; }
+@keyframes d3-flash { from { background: var(--primary); color: var(--primary-contrast); } to { background: var(--primary-soft); color: var(--primary); } }
+@media (prefers-reduced-motion: reduce) { .d3-tag b.d3-flash { animation: none; } }

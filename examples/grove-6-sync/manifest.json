@@ -1,0 +1,23 @@
+{
+  "id": "grove-6-sync",
+  "name": "Clementine Grove: Sync",
+  "description": "Kids guide to cloud sync: how two devices agree with the timestamp rule, a live merge simulator, what happens when it goes wrong, and the Gist, GitHub file and Google Sheets providers.",
+  "version": "1.0.0",
+  "category": "Demo",
+  "palette": "clementine",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "scripts": [
+    "../grove-shared/grove.js",
+    "app.js"
+  ],
+  "styles": [
+    "../grove-shared/grove.css",
+    "app.css"
+  ],
+  "body": [
+    "../grove-shared/top.html",
+    "body.html",
+    "../grove-shared/bottom.html"
+  ]
+}

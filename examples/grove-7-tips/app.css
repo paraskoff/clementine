@@ -1,0 +1,8 @@
+/* Styles that belong to this guide only. They use Clementine's colour variables, so every palette and dark mode works. */
+
+.kid-group-title { margin: 14px 0 6px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); }
+
+/* tips */
+.tip-pair { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+@media (max-width: 700px) { .tip-pair { grid-template-columns: 1fr; } }
+.tip-pair > div { min-width: 0; }

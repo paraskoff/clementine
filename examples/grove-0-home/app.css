@@ -1,0 +1,18 @@
+/* Styles that belong to the home page only. They use Clementine's colour variables, so every palette and dark mode works. */
+
+/* ---- Home page ---- */
+.path { position: relative; display: flex; flex-direction: column; gap: 22px; }
+.path::before { content: ""; position: absolute; left: 27px; top: 30px; bottom: 30px; width: 4px; background: var(--primary-soft-b); border-radius: 2px; }
+.guide { position: relative; padding-left: 70px; }
+.guide .lvl { position: absolute; left: 0; top: 0; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 1.7rem;
+  background: var(--primary-soft); border: 4px solid var(--primary); z-index: 1; }
+.guide.is-done .lvl { background: var(--ok-soft); border-color: var(--ok); }
+.guide.is-rec { outline: 4px solid var(--primary-soft-b); outline-offset: 3px; border-radius: var(--r-lg); }
+.guide h3 { font-size: 1.15rem; }
+.guide ul { margin: 6px 0 0; padding-left: 1.2em; }
+.meter { height: 14px; border-radius: var(--r-pill); background: var(--primary-soft); overflow: hidden; border: 1px solid var(--primary-soft-b); }
+.meter > i { display: block; height: 100%; background: var(--primary); transition: width 0.3s; }
+.gloss { padding: 8px 0; border-top: 1px solid var(--border); }
+.gloss:first-child { border-top: 0; }
+.gloss b { color: var(--primary); }
+.cmd { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }

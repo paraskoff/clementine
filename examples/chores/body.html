@@ -1,0 +1,28 @@
+<!-- Three frames the artist paints, then the pop-up form. The form is static: no artist ever redraws it. -->
+<div class="cl-stack">
+  <div data-region="summary"></div>
+  <div data-region="controls"></div>
+  <div data-region="list"></div>
+</div>
+
+<div class="cl-backdrop" id="chore-modal" aria-hidden="true">
+  <section class="cl-modal" role="dialog" aria-modal="true" aria-labelledby="chore-modal-title">
+    <form id="chore-form" data-action="chore.save">
+      <header class="cl-modal-head">
+        <h2 id="chore-modal-title">New chore</h2>
+        <button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="modal.close" aria-label="Close">×</button>
+      </header>
+      <div class="cl-modal-body">
+        <input type="hidden" name="id">
+        <div class="cl-field">
+          <label for="chore-name">Chore</label>
+          <input id="chore-name" name="name" required autocomplete="off" placeholder="e.g. Water the plants">
+        </div>
+      </div>
+      <footer class="cl-modal-foot">
+        <button type="button" class="cl-btn" data-action="modal.close">Cancel</button>
+        <button type="submit" class="cl-btn cl-btn-primary">Save chore</button>
+      </footer>
+    </form>
+  </section>
+</div>

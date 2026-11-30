@@ -1,0 +1,108 @@
+// Run:  ./build.sh examples/grove-2-looks --tests && ./sour/sour.sh --headless out/grove-2-looks.test.html
+function start() {
+  fakeStorage();                                   // never touch the real localStorage
+  const app = Clementine.lastApp;
+  app.start(mount(""));
+  Sour.cleanup(app.destroy);
+  return app;
+}
+
+describe("Grove 2: Looks", () => {
+  it("renders the tour of looks (without pop-ups) and the paint pots", () => {
+    const app = start();
+    expect(app.$$('[data-region="tour"] > section').length).toBe(7);
+    expect(app.$$(".kid-pot").length).toBe(12);
+    expect(app.$('[data-region="tour"]').textContent).not.toMatch(/Toast|Open modal/);
+    expect(app.$("#demo-modal")).toBe(null);
+    expect(app.$('[data-action="kid.toast"]')).toBe(null);
+  });
+
+  it("uses the shared welcome box and has the standard closing sections", () => {
+    const app = start();
+    expect(app.$('[data-region="gwelcome"] h2').textContent).toContain("Guide 2");
+    const h2 = app.$$("h2.kid-h2").map((h) => h.textContent);
+    expect(h2.filter((t) => /^\d+\. /.test(t)).length).toBe(9);
+    ["🆘", "🧠", "📋", "🏆"].forEach((e) => expect(h2.some((t) => t.indexOf(e) === 0)).toBe(true));
+    expect(app.root.textContent).not.toMatch(/\bwe\b|region|token|widget/i);
+  });
+
+  it("the sticker lab adds classes to the button", async () => {
+    const app = start();
+    click(app.$('[data-action="kid.lab"][data-key="primary"]'));
+    await tick();
+    expect(app.$('[data-region="lab"] .cl-btn').className).toContain("cl-btn-primary");
+    click(app.$('[data-action="kid.lab"][data-key="danger"]'));
+    await tick();
+    expect(app.$('[data-region="lab"] .cl-notice').textContent).toContain("fight");
+    click(app.$('[data-action="kid.lab"][data-key="ghost"]'));
+    await tick();
+    expect(app.$('[data-region="lab"] .cl-notice').textContent).toContain("ghost");
+  });
+
+  it("the layout lab switches layout class, and cl-grow only works in a cl-row", async () => {
+    const app = start();
+    click(app.$('[data-action="kid.layout"][data-name="cl-stack"]'));
+    await tick();
+    expect(app.$(".kid-boxes > div").className).toBe("cl-stack");
+    expect(app.$('[data-action="kid.grow"]').disabled).toBe(true);
+    click(app.$('[data-action="kid.layout"][data-name="cl-row"]'));
+    await tick();
+    click(app.$('[data-action="kid.grow"]'));
+    await tick();
+    expect(app.$$(".kid-boxes .cl-grow").length).toBe(1);
+  });
+
+  it("the segmented row allows one on, because the page's own action says so", () => {
+    const app = start();
+    click(app.$$('[data-action="kid.seg"]')[2]);
+    expect(app.$$('[data-action="kid.seg"]').map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "false", "true"]);
+  });
+
+  it("palette chips change the theme and the paint pots follow", async () => {
+    const app = start();
+    click(app.$('[data-action="kid.palette"][data-name="mint"]'));
+    await tick();
+    expect(app.theme.get().palette).toBe("mint");
+    expect(app.$('[data-action="kid.palette"][data-name="mint"]').getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("the Snack Votes makeover can be switched off and on", async () => {
+    const app = start();
+    expect(app.$$('[data-region="snackdemo"] .vote-bar').length).toBe(3);
+    click(app.$('[data-action="kid.pretty"]'));
+    await tick();
+    expect(app.$$('[data-region="snackdemo"] .vote-bar').length).toBe(0);
+  });
+
+  it("pretending nobody has voted keeps every vote bar empty (no NaN)", async () => {
+    const app = start();
+    click(app.$('[data-action="kid.zero"]'));
+    await tick();
+    const widths = app.$$('[data-region="snackdemo"] .vote-bar > i').map((i) => i.getAttribute("style"));
+    expect(widths.length).toBe(3);
+    widths.forEach((w) => expect(w).toContain("width: 0%"));
+    expect(app.$('[data-region="snackdemo"] .kid-demo').innerHTML).not.toContain("NaN");
+    expect(app.$$('[data-region="snackdemo"] .cl-badge-warn').length).toBe(0);
+  });
+
+  it("the Snack Votes code the guide prints is safe and matches the CSS it uses", () => {
+    expect(SNACK_CSS).toContain("transition: width 0.25s");
+    const html = (strings, ...v) => strings.reduce((out, s, i) => out + s + (i < v.length ? (Array.isArray(v[i]) ? v[i].join("") : v[i]) : ""), "");
+    const run = new Function("sorted", "html", SNACK_JS);
+    const zero = run([{ id: "a", name: "A", votes: 0 }, { id: "b", name: "B", votes: 0 }], html);
+    expect(zero).not.toContain("NaN");
+    expect(zero).toContain("width: 0%");
+    expect(zero).not.toContain("is-flash");
+    const some = run([{ id: "a", name: "A", votes: 3 }, { id: "b", name: "B", votes: 1 }], html);
+    expect(some).toContain("width: 75%");
+    expect(some).toContain("is-flash");
+  });
+
+  it("has the Grove header strip and links to the neighbouring guides", () => {
+    const app = start();
+    expect(app.$('.grove-nav [aria-current="page"]').textContent).toContain("2");
+    expect(app.$$(".grove-nav ol a").length).toBe(7);
+    const hrefs = app.$$(".grove-foot a").map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual(["grove-1-basics.html", "grove-3-bigger-apps.html"]);
+  });
+});

@@ -1,0 +1,21 @@
+/* Styles that belong to this guide only. They use Clementine's colour variables, so every palette and dark mode works. */
+
+/* ---- Testing guide ---- */
+.cl-field .pg-code, .pg-code { width: 100%; min-height: 340px; resize: vertical; font-family: var(--mono); font-size: 0.82rem; line-height: 1.5; tab-size: 2;
+  padding: 12px; border-radius: var(--r-md); border: 1px solid var(--control); background: var(--surface-2); color: var(--text); white-space: pre; overflow: auto; }
+.pg-code:focus { border-color: var(--primary); outline: 3px solid var(--primary-soft-b); }
+.pg-report { border: 2px solid var(--border-strong); border-radius: var(--r-md); padding: 12px; background: var(--surface); }
+.pg-report.is-good { border-color: var(--ok); }
+.pg-report.is-bad { border-color: var(--danger); }
+.pg-row { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; border-top: 1px solid var(--border); }
+.pg-row:first-of-type { border-top: 0; }
+.pg-mark { font-weight: 800; width: 1.2em; flex: none; }
+.pg-pass .pg-mark { color: var(--ok); }
+.pg-fail .pg-mark { color: var(--danger); }
+.pg-ms { margin-left: auto; color: var(--text-2); font-size: 0.78rem; white-space: nowrap; }
+.pg-err { margin: 2px 0 6px 1.6em; padding: 8px 10px; border-radius: var(--r-sm); background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-b); font-family: var(--mono); font-size: 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pg-suite { font-weight: 700; margin-top: 6px; }
+.quiz-opt { text-align: left; justify-content: flex-start; width: 100%; }
+.quiz-opt.is-right { border-color: var(--ok); background: var(--ok-soft); color: var(--text); }
+.quiz-opt.is-wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--text); }
+.kid-fig svg { width: 100%; height: auto; }

@@ -1,0 +1,286 @@
+<!-- Static text of guide 5 (Components), plus the sliders (inputs you drag must live OUTSIDE the redrawn frames).
+     The shared welcome box comes from GROVE_GUIDES (grove-shared/grove.js). The live parts are the data-region frames.
+     Orders claims were checked against examples/orders/app.js (rangeMeter is adapted from the inline markup in its list render). -->
+<div class="cl-stack cl-stack-lg">
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">1. What is a component?</h2>
+    <p>Clementine gives you stickers for buttons, cards and lists. Sometimes you need something <b>nobody has made yet</b>.</p>
+    <p>Take a peek at the Orders app. It lives in the <code>examples/</code> folder and tracks the prices of stocks (small shares of companies). Under every price it shows a tiny meter. Here is the same meter, drawn with made-up numbers:</p>
+    <div class="kid-demo"><div class="kid-zoom" style="max-width:420px" data-region="orders-peek"></div></div>
+    <p>The dot shows where today's price sits between the <b>lowest</b> and the <b>highest</b> price of the last year. Clementine has no "range meter" sticker. So the Orders app <b>built its own</b>.</p>
+    <div class="cl-notice">
+      <p><b>A component is a function that turns data into HTML</b>, plus a little CSS.</p>
+      <p>That is all. You install nothing and register nothing.</p>
+    </div>
+    <pre class="kid-code">data  ──▶  function  ──▶  html`...`  ──▶  looks nice on screen
+(price, low, high)   (rangeMeter)</pre>
+    <div class="cl-notice is-ok">
+      <b>Good to know.</b> Everything marked <b>live</b> on this page really works. Drag, tap and break things. You cannot hurt anything.
+    </div>
+  </div></section>
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">2. Recipe: the range meter</h2>
+    <h3>Step 1: Draw it with plain HTML</h3>
+    <p>First forget about data. Make the picture, with the dot stuck at 50%:</p>
+    <pre class="kid-code">&lt;div class="range-row"&gt;
+  &lt;span&gt;80&lt;/span&gt;                                 <span class="c">&lt;!-- lowest --&gt;</span>
+  &lt;div class="range-track"&gt;                       <span class="c">&lt;!-- the line --&gt;</span>
+    &lt;div class="range-marker" style="left: 50%"&gt;&lt;/div&gt;   <span class="c">&lt;!-- the dot --&gt;</span>
+  &lt;/div&gt;
+  &lt;span&gt;160&lt;/span&gt;                                <span class="c">&lt;!-- highest --&gt;</span>
+&lt;/div&gt;</pre>
+
+    <h3>Step 2: Paint it with paint pots</h3>
+    <p>The trick is two layers. The <b>track</b> is an anchor (<code>position: relative</code>). The <b>marker</b> floats on top of it (<code>position: absolute</code>) and slides with <code>left</code>.</p>
+    <p class="kid-file">app.css</p>
+    <pre class="kid-code">.range-track  { position: relative; height: 4px; background: var(--border-strong); border-radius: 2px; flex: 1; }
+.range-marker { position: absolute; top: 50%; width: 8px; height: 8px;
+                background: var(--primary); border-radius: 50%;
+                transform: translate(-50%, -50%);          <span class="c">/* centre the dot ON its spot */</span>
+                box-shadow: 0 0 0 1.5px var(--surface); }  <span class="c">/* a little ring so it pops */</span></pre>
+    <p>Without <code>translate(-50%, -50%)</code>, the dot's <i>corner</i> sits on the spot instead of its <i>middle</i>. Every colour comes from a paint pot, so the meter works in every palette and in dark mode.</p>
+    <p class="cl-muted">This CSS is shortened. The Orders app also sets <code>min-width</code>, <code>max-width</code> and a font size.</p>
+
+    <h3>Step 3: Do the maths</h3>
+    <p>Where does the dot go? Ask: how far along the road from low to high is today's price?</p>
+    <pre class="kid-code">percent = (price − low) ÷ (high − low) × 100</pre>
+    <p>Example: low 80, high 160, price 120. That gives (120−80) ÷ 80 × 100 = <b>50%</b>. Add two <b>safety belts</b>:</p>
+    <ul>
+      <li><b>Clamp</b> the number between 0 and 100, in case today's price breaks the yearly record.</li>
+      <li><b>Guard</b> against a missing road. If high is not bigger than low, the maths would divide by zero. So show a small "No range to show" note instead of a meter.</li>
+    </ul>
+
+    <h3>Step 4: Wrap it in a function</h3>
+    <p>Now the component itself. This is the <b>code running on this page</b>, printed straight from the function.</p>
+    <p>It is <b>adapted from</b> the Orders app, which writes the same idea inline inside its list. Three things differ:</p>
+    <ul>
+      <li>Orders draws nothing when the range is missing. Here you get the "No range to show" note.</li>
+      <li>Orders also checks with <code>typeof</code> that the numbers really are numbers.</li>
+      <li>The Orders tooltip starts with "52W range:" instead of "Range:".</li>
+    </ul>
+    <div data-region="meter-code"></div>
+
+    <h3>Step 5: Make it speak</h3>
+    <p>A meter made of <code>&lt;div&gt;</code>s is <b>invisible to a screen reader</b>, the tool that reads a page aloud. To it, the meter is a set of empty boxes.</p>
+    <p>So you tell it what the picture <i>means</i>. <code>role="img"</code> says "treat this as one picture". <code>aria-label</code> and <code>title</code> say what it shows (<a href="grove-2-looks.html">guide 2</a> introduced <code>aria-label</code>). Hover over the meter below to see the tooltip.</p>
+
+    <h3>The meter lab</h3>
+    <div class="cl-notice is-ok">
+      <b>🧪 Try it.</b> Drag the sliders. The first meter has the real size, as in the Orders table. The second is zoomed.
+    </div>
+    <div class="cl-stack">
+      <div class="cl-field"><label for="s-low">Lowest price: <b id="o-low">80</b></label><input id="s-low" type="range" min="0" max="200" value="80" data-action="kid.slide" data-key="low" data-on="input"></div>
+      <div class="cl-field"><label for="s-high">Highest price: <b id="o-high">160</b></label><input id="s-high" type="range" min="0" max="200" value="160" data-action="kid.slide" data-key="high" data-on="input"></div>
+      <div class="cl-field"><label for="s-price">Today's price: <b id="o-price">120</b></label><input id="s-price" type="range" min="0" max="220" value="120" data-action="kid.slide" data-key="price" data-on="input"></div>
+    </div>
+    <div data-region="meter"></div>
+    <p class="cl-muted">Drag <i>Today's price</i> past the highest price. The dot stops at the end: that is the clamp. Then drag <i>Lowest</i> above <i>Highest</i>. The meter turns into the "No range to show" note: that is the guard.</p>
+    <p class="cl-muted">These sliders move the meter while you drag, because of <code>data-on="input"</code>. Chapter 4 explains it.</p>
+  </div></section>
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">3. Component 2: a smart arrow</h2>
+    <p>Next to each price, Orders shows an arrow. It points up in green when the price climbs and down in red when it falls. It shows a double arrow when the price moves fast.</p>
+    <p>This component is again <b>a function</b>. It answers "what should I show for this number?" and gives back <b>a label, a colour class and an icon name</b>:</p>
+    <div data-region="trend-code"></div>
+    <p>The icons are tiny SVG drawings made of <b>one line of path data</b>. They use <code>stroke: currentColor</code>, so they take the colour of the text around them (green, red or grey). That also keeps them in step with the palette.</p>
+    <div class="cl-field"><label for="s-dp">Change today: <b id="o-dp">+0.0</b>%</label><input id="s-dp" type="range" min="-50" max="50" value="8" data-action="kid.slide" data-key="dp" data-on="input"></div>
+    <div data-region="trend"></div>
+  </div></section>
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">4. Pick which event runs the action</h2>
+    <p>A range slider fires its action when you let go. Add <code>data-on="input"</code> to react while you drag. The sliders above do exactly that.</p>
+    <pre class="kid-code">&lt;input type="range" data-action="volume" data-on="input"&gt;
+
+<span class="c">// data-on can be click, change, input, submit or keydown</span></pre>
+  </div></section>
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">5. Component 3: a star rating</h2>
+    <p>The meter and the arrow only <i>show</i> things. A star rating also <i>reacts</i> when you tap it. It uses the old friends from Basics:</p>
+    <div class="cl-grid">
+      <div class="kid-box-note"><span class="kid-em">📓</span><b>Notebook</b><br>A number: <code>rating: 3</code></div>
+      <div class="kid-box-note"><span class="kid-em">🎨</span><b>Artist</b><br>Five buttons. Buttons 1 to 3 are "on".</div>
+      <div class="kid-box-note"><span class="kid-em">👆</span><b>Button's job</b><br>Tapping star n sets <code>rating = n</code>.</div>
+    </div>
+    <p>Build it from real <code>&lt;button&gt;</code>s, not tappable <code>&lt;div&gt;</code>s. Buttons work with the keyboard and with screen readers for free.</p>
+    <div data-region="rating"></div>
+  </div></section>
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">6. The component checklist</h2>
+    <ol>
+      <li><b>Draw it in plain HTML first.</b> Data comes later.</li>
+      <li><b>Paint with paint pots</b> (<code>var(--...)</code>), never fixed colours.</li>
+      <li><b>Make it a function</b> of its data. Same data in, same picture out.</li>
+      <li><b>Add safety belts</b> for odd data: missing, zero, huge or negative.</li>
+      <li><b>Say what it means</b> (<code>role</code>, <code>aria-label</code>, <code>title</code>) when it is a picture.</li>
+      <li><b>Make taps big enough.</b> Use at least <code>var(--tap)</code> (44px) for anything you press.</li>
+      <li><b>Name your CSS</b> so it cannot clash. Clementine uses <code>cl-</code>. Your app can use its own prefix (Orders uses <code>range-</code> and <code>trend-</code>).</li>
+      <li><b>Test the function.</b> It takes plain data and gives back HTML, so it is the easiest thing in your app to test (see <a href="grove-4-tests.html">guide 4</a>).</li>
+    </ol>
+    <details class="cl-notice">
+      <summary><b>🧑‍🏫 Grown-up note: where does the CSS live?</b></summary>
+      <p>In the app's own <code>app.css</code>. Clementine inlines it after its own styles, so you can reuse every variable (<code>--primary</code>, <code>--r-pill</code>, <code>--tap</code>...).</p>
+      <p>Orders keeps the meter markup inline inside its <code>list</code> render function. Pulling it out into a named function like <code>rangeMeter</code> is a good habit once you use something twice. <code>html.raw</code> is only for markup you wrote yourself, like the SVG helper. Never use it for text a user typed.</p>
+    </details>
+  </div></section>
+
+  <!-- ============================================================ 7 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">7. Putting components together</h2>
+    <p>So far each component stood alone on a lab page. A real app uses many of them at once. How do they fit together?</p>
+    <p>Look at <b>Chores</b>, a small app in the <code>examples/chores/</code> folder. It keeps a list of chores that you can check off. Its components live in one file, <code>js/components.js</code>.</p>
+    <div class="cl-notice">
+      <p><b>A frame's artist does not draw. It picks components and hands them data.</b></p>
+      <p>The artist decides <i>what</i> to show. The component decides <i>how</i> it looks.</p>
+    </div>
+
+    <h3>Data in, html out</h3>
+    <p>Every component in Chores has the same shape. Its data comes first. The artist's pen, <code>html</code>, comes last:</p>
+    <pre class="kid-code">(data, html) =&gt; html`...`</pre>
+    <p>The artist hands its pen to the component. The component draws its picture with the pen and gives the picture back.</p>
+    <p>Because the pen arrives as a plain value, you can call a component from anywhere: from a frame's artist, from another component or from a test.</p>
+
+    <h3>Components only look</h3>
+    <div class="cl-notice is-warn">
+      <b>⚠️ Rule.</b> A component never writes in the notebook. Drawing is only looking. If a component wrote while drawing, Clementine would warn you in the console: <code>state was modified during render</code>.
+    </div>
+    <p>So how does a tap change anything? The button inside the component names an action. The action writes, not the component:</p>
+    <ul>
+      <li><code>data-action</code> says which action runs.</li>
+      <li><code>data-id</code> says which chore you meant.</li>
+    </ul>
+
+    <h3>Walk through <code>components.js</code></h3>
+    <p>Here is the whole file, printed straight from the app. It has four components:</p>
+    <p class="kid-file">js/components.js</p>
+<pre class="kid-code" data-file="examples/chores/js/components.js"><span class="c">/* Components: (data, html) =&gt; html`...`. They only look. They never write to the notebook:
+   a tap goes to an action, named in data-action. */</span>
+
+const summaryBox = (chores, html) =&gt;
+  html`&lt;div class="cl-notice"&gt;${summaryText(chores)}&lt;/div&gt;`;
+
+const controlsBar = (showDone, hasDone, html) =&gt; html`&lt;div class="cl-row cl-between"&gt;
+  &lt;button type="button" class="cl-btn cl-btn-primary" data-action="chore.new"&gt;+ Chore&lt;/button&gt;
+  &lt;label class="cl-check"&gt;&lt;input type="checkbox" data-action="finished.toggle" ${showDone ? "checked" : ""}&gt; &lt;span&gt;Show finished&lt;/span&gt;&lt;/label&gt;
+  ${hasDone ? html`&lt;button type="button" class="cl-btn cl-btn-sm cl-btn-danger" data-action="chore.clearDone"
+      data-confirm="Delete every finished chore?" data-danger&gt;Clear finished&lt;/button&gt;` : ""}
+&lt;/div&gt;`;
+
+const choreRow = (chore, html) =&gt; html`&lt;li class="cl-item${chore.done ? " is-done" : ""}"&gt;
+  &lt;label class="cl-check cl-grow"&gt;&lt;input type="checkbox" data-action="chore.toggle" data-id="${chore.id}" ${chore.done ? "checked" : ""}&gt; &lt;span class="cl-item-title"&gt;${chore.name}&lt;/span&gt;&lt;/label&gt;
+  &lt;button type="button" class="cl-btn cl-btn-sm" data-action="chore.edit" data-id="${chore.id}"&gt;Edit&lt;/button&gt;
+  &lt;button type="button" class="cl-btn cl-btn-sm cl-btn-danger" data-action="chore.delete" data-id="${chore.id}"
+          data-confirm="Delete “${chore.name}”?" data-danger aria-label="Delete ${chore.name}"&gt;Delete&lt;/button&gt;
+&lt;/li&gt;`;
+
+const choreList = (chores, html) =&gt; chores.length
+  ? html`&lt;ul class="cl-list"&gt;${chores.map((chore) =&gt; choreRow(chore, html))}&lt;/ul&gt;`
+  : html`&lt;div class="cl-empty"&gt;Nothing to show.&lt;/div&gt;`;</pre>
+    <ul>
+      <li><code>summaryBox</code> is the smallest. A list of chores goes in, one notice comes out. It asks a helper, <code>summaryText</code>, for the words.</li>
+      <li><code>controlsBar</code> draws the buttons and the <b>Show finished</b> box. Its box is drawn from the notebook, so it may live in a frame (guide 3).</li>
+      <li><code>choreRow</code> draws one row. Its buttons carry <code>data-action</code> and <code>data-id</code>. Delete also carries <code>data-confirm</code> and <code>data-danger</code>.</li>
+      <li><code>choreList</code> uses <code>choreRow</code> for every chore. A component may use another component. It hands the pen on.</li>
+    </ul>
+
+    <h3>The frame's artist</h3>
+    <p>Now see how the app uses them. This is the <code>render</code> part of <code>app.js</code>. Each frame's artist is one short line:</p>
+    <p class="kid-file">app.js</p>
+<pre class="kid-code" data-file="examples/chores/app.js" data-excerpt="true">  render: {
+    summary({ state, html }) { return summaryBox(state.chores, html); },
+    controls({ state, html }) { return controlsBar(state.ui.showDone, countDone(state.chores) &gt; 0, html); },
+    list({ state, html }) { return choreList(visibleChores(state.chores, state.ui.showDone), html); }
+  },</pre>
+    <p>The <code>list</code> artist first asks a helper, <code>visibleChores</code>, which chores to show. Then it hands them to <code>choreList</code>. It never writes <code>&lt;li&gt;</code> itself.</p>
+    <p>You can also put the same component in two frames, or in another app. The artist stays small, and every picture has one home.</p>
+
+    <h3>Keep components pure</h3>
+    <p>A <b>pure function</b> gives the same answer for the same data, and changes nothing else. Every component in Chores is pure.</p>
+    <p>That makes a test easy, because you need no app. You call the component with plain data and look at the markup (<a href="grove-4-tests.html">guide 4</a>). This test is from <code>examples/chores/tests/app.test.js</code>:</p>
+    <p class="kid-file">tests/app.test.js</p>
+<pre class="kid-code" data-file="examples/chores/tests/app.test.js" data-excerpt="true">  it("choreRow carries data-action and data-id on its buttons", () =&gt; {
+    const markup = String(choreRow({ id: "c9", name: "Sweep", done: false }, html));
+    expect(markup).toContain('data-action="chore.toggle" data-id="c9"');
+    expect(markup).toContain('data-action="chore.edit" data-id="c9"');
+    expect(markup).toContain('data-action="chore.delete" data-id="c9"');
+    expect(markup).toContain("data-danger");
+    expect(markup).toContain("Delete “Sweep”?");
+    expect(markup).not.toContain("is-done");
+  });</pre>
+    <details class="cl-notice">
+      <summary><b>🧑‍🏫 Grown-up note: why is <code>html</code> a parameter?</b></summary>
+      <p>The components earlier in this guide read <code>Clementine.html</code> directly. Chores passes <code>html</code> in instead, so every component has the same two-part shape. A test passes <code>Clementine.html</code>.</p>
+      <p>Both ways work. Pick one and keep it in the whole app. Chapter 6 of <a href="grove-3-bigger-apps.html">guide 3</a> shows how Chores is split into files.</p>
+    </details>
+  </div></section>
+
+  <!-- ============================================================ 🆘 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🆘 When something goes wrong</h2>
+    <div class="kid-table"><table>
+      <thead><tr><th>What you see</th><th>Probably…</th></tr></thead>
+      <tbody>
+        <tr><td>The meter vanishes and a note appears</td><td>That is the guard. High is not bigger than low, so there is no road to draw.</td></tr>
+        <tr><td>The dot sits on the very end</td><td>That is the clamp. The price is outside the range.</td></tr>
+        <tr><td>The dot sits on the left edge of its spot, not the middle</td><td>The marker lacks <code>transform: translate(-50%, -50%)</code>.</td></tr>
+        <tr><td>An icon is black, or the wrong colour</td><td>The icon needs <code>stroke: currentColor</code>. The colour class must also sit on the element around it.</td></tr>
+        <tr><td>The slider only reacts when I let go</td><td>Add <code>data-on="input"</code> to the slider.</td></tr>
+        <tr><td>The screen reader says nothing about my meter</td><td>Add <code>role="img"</code> and an <code>aria-label</code> to the outer element.</td></tr>
+        <tr><td>A console warning: <code>state was modified during render</code></td><td>A component (or an artist) wrote in the notebook. Move the write into an action, and let the button name it with <code>data-action</code>.</td></tr>
+        <tr><td>A button inside my component does nothing</td><td>It has no <code>data-action</code>, or the name does not match an action. Add <code>data-id</code> if the action needs to know which item.</td></tr>
+        <tr><td>Some of my text shows as markup</td><td>Your component returned a plain string, and <code>html</code> shows strings as text. Return <code>html`...`</code> instead.</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <!-- ============================================================ 🧠 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🧠 Remember</h2>
+    <ul>
+      <li>A <b>component</b> is a function: data goes in, a piece of page comes out.</li>
+      <li>Draw it in plain HTML first, and paint it with <b>paint pots</b> so every palette works.</li>
+      <li>Give it <b>safety belts</b>: clamp the numbers and guard against missing data.</li>
+      <li>A picture needs words for screen readers: <code>role="img"</code> and <code>aria-label</code>.</li>
+      <li>A component that reacts is still the notebook, the artist and a button's job.</li>
+      <li>A frame's artist <b>picks components and hands them data</b>. A component only looks and never writes in the notebook.</li>
+    </ul>
+  </div></section>
+
+  <!-- ============================================================ 📋 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">📋 Cheat sheet</h2>
+    <div class="kid-table"><table>
+      <thead><tr><th>Word</th><th>Plain meaning</th><th>In the code</th></tr></thead>
+      <tbody>
+        <tr><td>component</td><td>a function from data to a piece of page</td><td><code>rangeMeter({ price, low, high })</code></td></tr>
+        <tr><td>clamp</td><td>keep a number between two limits</td><td><code>Math.max(0, Math.min(100, pct))</code></td></tr>
+        <tr><td>guard</td><td>stop early when the data cannot work</td><td><code>if (!(high &gt; low)) return ...</code></td></tr>
+        <tr><td>role="img"</td><td>treat this as one picture</td><td><code>role="img" aria-label="Range: 50%"</code></td></tr>
+        <tr><td>currentColor</td><td>take the colour of the text around</td><td><code>stroke: currentColor</code></td></tr>
+        <tr><td>data-on</td><td>pick the event that runs the action</td><td><code>data-on="input"</code></td></tr>
+        <tr><td>paint pot</td><td>a colour variable</td><td><code>var(--primary)</code></td></tr>
+        <tr><td>(data, html) =&gt; html</td><td>the shape of a component that fits in an app</td><td><code>choreRow(chore, html)</code></td></tr>
+        <tr><td>pure function</td><td>same data in, same picture out, nothing else changes</td><td><code>String(choreRow(chore, html))</code> in a test</td></tr>
+        <tr><td>data-action, data-id</td><td>how a button inside a component reaches its action</td><td><code>data-action="chore.edit" data-id="${chore.id}"</code></td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <!-- ============================================================ 🏆 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🏆 Challenges</h2>
+    <ol>
+      <li><b>Easy:</b> make the meter's dot bigger. Change <code>width</code> and <code>height</code> in <code>.range-marker</code>, and keep the dot round.</li>
+      <li><b>Medium:</b> turn the marker green with <code>var(--ok)</code> when the price is in the top 10% of the range. Use a class, not a fixed colour.</li>
+      <li><b>Medium:</b> make the star rating remember its value. Put <code>rating</code> in a real state key, not an ephemeral one, and reload the page.</li>
+      <li><b>Hard:</b> write a test for <code>dailyTrend</code> (see <a href="grove-4-tests.html">guide 4</a>). Check that <code>dailyTrend(2.5).icon</code> is <code>"fastUp"</code>.</li>
+      <li><b>Hard:</b> build a fourth component for Chores, <code>progressBar(done, total, html)</code>, and use it in the <code>summary</code> frame. Keep it pure and add a test that calls it.</li>
+      <li><b>Boss level:</b> build a <code>progressRing</code> component, a circle that fills up. Use an SVG circle with <code>stroke-dasharray</code> and <code>var(--primary)</code>.</li>
+    </ol>
+  </div></section>
+</div>

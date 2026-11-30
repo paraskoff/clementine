@@ -1,0 +1,10 @@
+{
+  "id": "snack-votes",
+  "name": "Snack Votes",
+  "description": "",
+  "version": "1.0.0",
+  "category": "Other",
+  "palette": "clementine",
+  "entry": "index.html",
+  "icon": "icon.png"
+}

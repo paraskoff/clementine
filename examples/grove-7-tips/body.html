@@ -1,0 +1,50 @@
+<!-- Static text. The shared welcome box comes from GROVE_GUIDES (grove-shared/grove.js).
+     The tips are a drawn frame (data-region), filtered by topic. -->
+<div class="cl-stack cl-stack-lg">
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">1. How to use this cookbook</h2>
+    <div class="cl-notice">
+      <p><b>A cookbook is for coming back to. You do not have to read it in order.</b></p>
+      <p>Pick a topic, find a tip, copy the code. Where it helps, the tip shows what <b>not</b> to do next to what to do instead.</p>
+    </div>
+    <p>A few tips are only a pointer. They send you back to guide 1, where the idea is already taught.</p>
+  </div></section>
+
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">2. The tips</h2>
+    <p>Tap a topic to filter. <b>Notebook</b> is about what the app remembers. <b>Screen</b> is about what the artist draws. <b>Build and ship</b> is about making the file and sharing it.</p>
+  </div></section>
+
+  <div data-region="tips" class="cl-stack"></div>
+
+  <!-- ============================================================ 🆘 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🆘 When something goes wrong</h2>
+    <div class="kid-table"><table>
+      <thead><tr><th>What you see</th><th>Probably…</th></tr></thead>
+      <tbody>
+        <tr><td><code>aria-pressed=""</code> is empty in the page</td><td>You printed a boolean. Wrap it: <code>${String(on)}</code>.</td></tr>
+        <tr><td>The cursor jumps, or typed letters vanish, in a search box</td><td>The text is not in the notebook. Show it with <code>value="..."</code> and write it back on every key.</td></tr>
+        <tr><td>A new field is missing from old saved data</td><td>The new key is inside an old object. Fill it in with <code>migrate</code> and raise <code>version</code>.</td></tr>
+        <tr><td>The app starts empty after you renamed its file</td><td>The file name is the app's id in Crate. Rename it back, or re-import with the same name.</td></tr>
+        <tr><td>The built file is bigger than you want</td><td>Use <code>--shake</code>, <code>--palettes</code>, <code>--only-sync</code> or <code>--min</code>.</td></tr>
+        <tr><td>An error: <code>Cannot access 'x' before initialization</code></td><td>After you split the files, the one that makes <code>x</code> comes later in <code>scripts</code> than the one that uses it. Move it up.</td></tr>
+        <tr><td>A warning says <code>state was modified during render</code></td><td>A component or an artist wrote in the notebook. Move the write into an action.</td></tr>
+        <tr><td>A warning says <code>no element with data-region="x"</code></td><td><code>render</code> names a frame that <code>body.html</code> does not have. Add the frame.</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <!-- ============================================================ 🧠 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🧠 Remember</h2>
+    <ul>
+      <li>The <b>notebook</b> holds plain facts: text, numbers, lists. Dates are text, and every item has an id.</li>
+      <li>Pages marked <b>ephemeral</b> stay on this device. Put secrets and screen-only things there.</li>
+      <li>The <b>artist</b> only looks, and so does every component. A text box needs its words in the notebook.</li>
+      <li>Read the <b>first</b> red message in the console. Clementine shouts on purpose.</li>
+      <li><b>Build</b> a smaller file with the switches, and keep the file name so the app keeps its data. Helpers go above <code>createApp</code>.</li>
+    </ul>
+  </div></section>
+</div>
