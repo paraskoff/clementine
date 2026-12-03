@@ -27,6 +27,7 @@ function queuePreview(immediate=false) {
   debounceTimer=setTimeout(buildPreview, 380);
 }
 function buildPreview() {
+  if (!$("#preview-status")) return;   // the page was torn down (timers and frames can outlive it)
   const request=++lastRequest;
   let props;
   try { props=JSON.parse($("#props-editor").value); setDiagnostics([],"Checking component…","working","props"); }
@@ -213,6 +214,7 @@ function buildPreview() {
 }
 function onPreviewMessage(event) {
   const msg=event.data||{}; if(msg.channel!=="clementine-studio-preview") return;
+  if(!$("#preview-status")) return;   // a late message after the page was torn down
   const isCandidate=!!pendingFrame && event.source===pendingFrame.contentWindow;
   const isActive=!!activeFrame && event.source===activeFrame.contentWindow;
   if(!isCandidate && !isActive) return;

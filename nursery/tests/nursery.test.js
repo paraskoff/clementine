@@ -6,6 +6,11 @@ function startNursery() {
   app.start(mount(""));
   Sour.cleanup(app.destroy);
   Sour.cleanup(Clementine.toast.clear);
+  Sour.cleanup(function () {            // no timer or preview frame may outlive the test
+    clearTimeout(debounceTimer);
+    [pendingFrame, activeFrame].forEach(function (f) { if (f) f.remove(); });
+    pendingFrame = activeFrame = null;
+  });
   return app;
 }
 
