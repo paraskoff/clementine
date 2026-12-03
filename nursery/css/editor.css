@@ -1,0 +1,25 @@
+/* Clementine Nursery editor switcher */
+.editor-switcher { display:flex; gap:5px; padding:6px; background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow-x:auto; }
+.editor-tab { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:38px; padding:7px 12px; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--text-2); font:600 12px/1 var(--font); white-space:nowrap; cursor:pointer; }
+.editor-tab svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.editor-tab .tab-icon { font:700 11px/1 var(--mono); border:1px solid currentColor; border-radius:4px; padding:3px; }
+.editor-tab.active { color:var(--primary); background:var(--primary-soft); border-color:var(--primary-soft-b); }
+.left-stack > [data-editor-panel] { display:none; }
+.left-stack > [data-editor-panel].active-editor { display:flex; min-height:0; }
+.left-stack { min-width:0; }
+.editor-switcher { flex:0 0 auto; }
+.left-stack > .active-editor .editor-wrap { min-height:58vh; }
+.left-stack > .active-editor textarea.editor { min-height:58vh; }
+.icon-action { display:inline-flex; align-items:center; justify-content:center; width:38px; min-width:38px; height:38px; padding:0; }
+.icon-action svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+@media(max-width:600px) {
+ .editor-tab { padding:7px 10px; }
+ .editor-tab span:not(.tab-icon) { display:none; }
+ .left-stack > .active-editor .editor-wrap,.left-stack > .active-editor textarea.editor { min-height:54vh; }
+}
+
+
+.format-btn,.preview-icon-btn { display:inline-flex; align-items:center; justify-content:center; width:30px; min-width:30px; height:28px; padding:4px; }
+.format-btn svg,.preview-icon-btn svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.preview-icon-btn { width:32px; height:30px; }
+.editor-tools { display:flex; align-items:center; gap:7px; }

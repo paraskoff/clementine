@@ -1,0 +1,108 @@
+<p align="center">
+  <img src="../resources/nursery-web.png" alt="Clementine Nursery: a greenhouse with seedlings in terracotta pots and orange trees" width="480">
+</p>
+
+<h1 align="center">
+  <img src="../resources/nursery.svg" alt="" width="40" height="40" align="absmiddle">
+  Clementine Nursery
+</h1>
+
+<p align="center"><em>The place where Clementine components are planted, watered and picked.<br>
+A live workbench: write a component, see it on a phone-sized screen, export it.</em></p>
+
+<p align="center">
+  <a href="https://github.com/paraskoff/clementine/actions/workflows/ci.yml"><img src="https://github.com/paraskoff/clementine/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+</p>
+
+The Nursery is itself a Clementine app, built into **one standalone HTML file** with no external requests. Open it in a
+browser (or import the ZIP into [Crate](https://github.com/paraskoff/crate)) and you get five editors and a live preview.
+
+## What you can do
+
+- **Edit** the component's JavaScript, CSS, action handlers, sample data and README, with syntax colouring and a formatter for each.
+- **Preview** it live, in a sandboxed frame, as a phone (375 px), tablet (768 px) or fluid desktop, in any of Clementine's
+  palettes, in light or dark mode.
+- **See mistakes at once**: syntax errors, bad JSON and runtime errors appear under the editor, and the last working preview stays on screen.
+- **Export** a ready-to-use ZIP: the component, a demo app that uses it, and your README.
+
+## Quick start
+
+```sh
+./build.sh nursery                # out/clementine-nursery.html
+./build.sh nursery --zip          # also out/clementine-nursery.zip (minified, for Crate)
+```
+
+Open `out/clementine-nursery.html`. **Keep the file name stable**: it is the app id.
+
+## The five tabs
+
+| Tab | What it holds |
+|---|---|
+| **JavaScript** | `renderComponent(props)`: pure, returns an HTML string. `escapeHTML` is provided. |
+| **CSS** | The component's styles. Use Clementine tokens such as `var(--primary)` and `var(--surface)`. |
+| **Actions** | An object of handlers (`{ "grid.sort"(ctx) { … } }`) that change the test state; the preview redraws after each one. |
+| **Instance** | The JSON props passed to `renderComponent`. Change them to try other content. |
+| **README** | Documentation that goes into the exported package. |
+
+`Ctrl`/`Cmd` + `Enter` runs the preview immediately; otherwise it updates when you stop typing.
+
+## What the export contains
+
+```
+components/<name>.js        your renderComponent, wrapped as MyComponents.<Name>.render
+components/<name>.css       your CSS
+apps/<name>-demo/           manifest.json, app.js (createApp using the component), app.css, props.json
+README.md                   the README tab
+```
+
+Drop the folders into a Clementine project and build the demo with `./build.sh apps/<name>-demo`.
+
+## How this folder is organised
+
+It is a normal Clementine app, split into files that `manifest.json` lists in order (see "Splitting an app into several
+files" in the [developer guide](../docs/DEVELOPER_GUIDE.md)). A file can only use what the files before it defined, so
+`createApp` comes last.
+
+| File | What it does |
+|---|---|
+| `body.html` | The header (with the Nursery logo, inlined from `resources/nursery.svg`), the five editor panels and the preview |
+| `css/studio.css`, `theme-bridge.css`, `editor.css` | Layout, the bridge to Clementine's colour tokens, and the editor tabs |
+| `js/boot.js` | Shows start-up errors in the diagnostics panel |
+| `js/defaults.js` | **Generated**: the starter component (see below) |
+| `js/highlight.js` | The syntax highlighter |
+| `js/editors.js` | Line gutters, tabs, diagnostics, CSS check |
+| `js/format.js` | Formatters for HTML, JavaScript, CSS and JSON |
+| `js/export.js` | Builds the export ZIP |
+| `js/preview.js` | The preview frame: viewport, theme, building and messaging |
+| `app.js` | `Clementine.createApp`: state and actions |
+| `defaults/` | The starter component as real files (a data grid) |
+| `tests/` | Sour tests for the formatters, the starter component and the app |
+
+The preview frame gets Clementine's CSS from the page's first `<style>` element, so it always matches the framework
+version and palettes of the build.
+
+### Changing the starter component
+
+Edit the files in `defaults/`, then regenerate the constant the app reads (the build cannot embed plain files, and
+minifying would damage code in the page):
+
+```sh
+python3 nursery/gen-defaults.py            # rewrite js/defaults.js
+python3 nursery/gen-defaults.py --check    # fail if it is out of date (./test.sh does this)
+```
+
+## Tests
+
+```sh
+./build.sh nursery --tests
+./sour/sour.sh --headless out/clementine-nursery.test.html
+```
+
+`./test.sh` runs them together with everything else.
+
+## Limits
+
+- The preview runs in a sandboxed `iframe`: it has its own origin, so a component cannot read the Nursery's page or its stored data.
+- Errors thrown inside Clementine itself while it loads are not shown in the diagnostics panel (it loads before the Nursery's files).
+
+Back to the [Clementine README](../README.md) · [Developer guide](../docs/DEVELOPER_GUIDE.md) · [Grove guide 5: Components](../docs/grove/grove-5-components.html)

@@ -1,0 +1,12 @@
+{
+  "id": "clementine-nursery",
+  "name": "Clementine Nursery",
+  "description": "Component lab: write, preview and export Clementine components.",
+  "version": "1.0.0",
+  "category": "Developer",
+  "palette": "clementine",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "scripts": ["js/boot.js", "js/defaults.js", "js/highlight.js", "js/editors.js", "js/format.js", "js/export.js", "js/preview.js", "app.js"],
+  "styles": ["css/studio.css", "css/theme-bridge.css", "css/editor.css"]
+}
