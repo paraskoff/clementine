@@ -422,6 +422,46 @@ Clementine.createApp({
     <div class="cl-notice is-ok">
       <b>Good to know.</b> If a file in the list is missing, or listed twice, the build stops and names the file.
     </div>
+
+    <h3>Speaking more than one language</h3>
+    <p>Friends in other countries can use your app too, if its words can change language. Clementine already knows its own words (Settings, Backup, Done…) in English and Bulgarian. <b>You</b> only translate the words of <b>your</b> app.</p>
+    <p>Put each language in its own small file, in a <code>locales</code> folder. The file name is the language's code: <code>en</code> for English, <code>bg</code> for Bulgarian. Here is the Bulgarian one from <b>Snack Votes (languages)</b>, the Snack Votes of guide 1 with a second language added (<code>examples/snack-votes-languages/</code>):</p>
+    <p class="kid-file">locales/bg.json</p>
+    <pre class="kid-code">{
+  "meta": { "label": "Български", "direction": "ltr" },
+  "messages": {
+    "app.title": "Гласуване за снаксове",
+    "form.add": "Добави",
+    "list.empty": "Още няма снаксове. Добави един!",
+    "votes": { "one": "{count} глас", "other": "{count} гласа" }
+  }
+}</pre>
+    <p><code>label</code> is the name people see in the language picker. <code>messages</code> is a list of <b>key</b> and <b>words</b>. The English file has the same keys. Then tell the manifest which extra languages to pack into the page (English is always packed):</p>
+    <p class="kid-file">manifest.json</p>
+    <pre class="kid-code">"i18n": { "defaultLocale": "en", "locales": ["bg"] }</pre>
+    <p>In the artist, never type the words. Ask <code>t</code>, the <b>translator</b>, for them by key. The <code>{count}</code> is a hole that <code>t</code> fills in:</p>
+    <p class="kid-file">examples/snack-votes-languages/app.js <span class="c">(a piece)</span></p>
+    <pre class="kid-code">render: {
+  form({ html, t }) {
+    return html`&lt;form class="cl-row" data-action="snack.add"&gt;
+      ...
+      &lt;button class="cl-btn cl-btn-primary" type="submit"&gt;${t("form.add")}&lt;/button&gt;
+    &lt;/form&gt;`;
+  },
+  main({ state, html, t }) {
+    ...
+    &lt;span class="cl-badge"&gt;${t("votes", { count: s.votes })}&lt;/span&gt;
+  }
+}</pre>
+    <p>That is all. Build it and open <b>Settings</b>: a <b>Language</b> box appears, and the whole app changes language the moment you choose. Clementine remembers the choice on that device, in its own drawer, never in the notebook, so it is not in backups and is not synced.</p>
+    <div class="cl-notice is-warn">
+      <b>⚠️ Careful.</b> Words typed straight into <code>body.html</code> never change language, because <code>body.html</code> is not redrawn. That is why Snack Votes (languages) draws its form in a frame called <code>form</code>.
+    </div>
+    <p><b>"1 vote" or "2 votes"?</b> Languages count differently, so a message can hold one entry for each way, and <code>t</code> picks the one that fits the number you give as <code>count</code>. That is the <code>"votes": { "one": ..., "other": ... }</code> above: you get <code>1 vote</code>, <code>2 votes</code>, and in Bulgarian <code>1 глас</code>, <code>2 гласа</code>. Some languages need more entries, such as <code>few</code> and <code>many</code>, and <code>"=0"</code> can say something special for zero.</p>
+    <p><b>Numbers and dates.</b> <code>i18n.formatNumber(1234.5)</code> writes <code>1,234.5</code> in English and <code>1 234,5</code> in Bulgarian. <code>i18n.formatDate("2026-12-03")</code> does the same for days, and <code>i18n.formatCurrency(5, "EUR")</code> for money. <code>i18n</code> is next to <code>t</code> in every artist.</p>
+    <div class="cl-notice is-ok">
+      <b>🧪 Try it.</b> <code>./build.sh examples/snack-votes-languages</code> packs English and Bulgarian. <code>./build.sh examples/snack-votes-languages --locales en</code> packs English only: a smaller file with no language box. If a key is missing in one language, the build stops and tells you which.
+    </div>
   </div></section>
 
   <!-- ============================================================ 7 -->
@@ -453,6 +493,8 @@ Clementine.createApp({
         <tr><td>An error: <code>Cannot access 'x' before initialization</code></td><td>The file that makes <code>x</code> is listed <b>after</b> the file that uses it. Move it up in <code>scripts</code> in <code>manifest.json</code>. Helpers first, <code>createApp</code> last.</td></tr>
         <tr><td>An error: <code>x is not defined</code></td><td>No file in your list makes <code>x</code>. Add the file to <code>scripts</code> in <code>manifest.json</code>, or check the spelling.</td></tr>
         <tr><td>The build says a file is missing</td><td>A path in <code>manifest.json</code> is wrong. It starts from the app's folder, so <code>js/helpers.js</code> means <code>js/</code> inside it.</td></tr>
+        <tr><td>The build says a language file differs, or Clementine has no translation for a language</td><td>Every language file needs the same keys as the English one. Add the missing keys (or build with <code>--lenient</code>). Clementine's own words exist only in English and Bulgarian so far: use <code>--allow-partial-framework</code> to keep them in English.</td></tr>
+        <tr><td>A key shows up instead of words (like <code>form.add</code>)</td><td>No language has that key. Check the spelling in <code>t("form.add")</code> and in <code>locales/en.json</code>.</td></tr>
         <tr><td>An error about <code>await</code> in my action</td><td>An action that waits for a question must be marked <code>async</code>.</td></tr>
       </tbody>
     </table></div>
@@ -467,6 +509,7 @@ Clementine.createApp({
       <li>Say it with a <b>toast</b> and ask with a <b>confirm</b>. <code>data-confirm</code> and <code>data-danger</code> ask first, with no code. Never use the browser's own <code>alert()</code>.</li>
       <li>An <b>ephemeral</b> page stays on this device: never in backups, never synced.</li>
       <li>Keep an app in order: <b>helpers, components, actions, then createApp last</b>. Name actions <code>thing.verb</code>. When <code>app.js</code> is too long, list the files in <code>manifest.json</code>: they run in that order, with no modules.</li>
+      <li>To speak more languages, put the words of each language in <code>locales/&lt;code&gt;.json</code>, list the extra languages under <code>i18n</code> in <code>manifest.json</code>, and ask <code>t("key")</code> for words instead of typing them. Clementine adds the language box to Settings and remembers the choice.</li>
     </ul>
   </div></section>
 
@@ -489,6 +532,8 @@ Clementine.createApp({
         <tr><td>thing.verb</td><td>how to name an action, so you can scan them</td><td><code>"chore.save"</code>, <code>"chore.toggle"</code></td></tr>
         <tr><td>helper</td><td>a plain function that does one small job and changes nothing else</td><td><code>visibleChores(chores, showDone)</code></td></tr>
         <tr><td>manifest.json</td><td>the app's ID card: name, id and the list of its files</td><td><code>"scripts": ["js/helpers.js", "app.js"]</code></td></tr>
+        <tr><td>locales/bg.json</td><td>the words of one language: a label and a list of keys and words</td><td><code>"form.add": "Добави"</code></td></tr>
+        <tr><td>t</td><td>the translator: gives the words for a key in the chosen language (and the right "1 vote" or "2 votes")</td><td><code>t("votes", { count: 3 })</code></td></tr>
         <tr><td>scripts</td><td>the JavaScript files, joined in this order (no modules)</td><td><code>"scripts": [..., "app.js"]</code> (<code>createApp</code> last)</td></tr>
       </tbody>
     </table></div>

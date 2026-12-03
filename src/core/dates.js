@@ -51,16 +51,16 @@
   function relative(iso, now) {
     var n = diffDays(now || today(), iso);
     if (isNaN(n)) return "";
-    if (n === 0) return "Today";
-    if (n === 1) return "Tomorrow";
-    if (n === -1) return "Yesterday";
-    return n > 0 ? "In " + n + " days" : Math.abs(n) + " days ago";
+    if (n === 0) return C.t("cl.date.today");
+    if (n === 1) return C.t("cl.date.tomorrow");
+    if (n === -1) return C.t("cl.date.yesterday");
+    return n > 0 ? C.t("cl.date.inDays", { count: n }) : C.t("cl.date.daysAgo", { count: Math.abs(n) });
   }
 
-  // Locale-formatted date; falls back to the raw string when it is not a valid date.
+  // Date in the language in use (the browser's own when the app has no translations); the raw string when it is not a valid date.
   function human(iso, opts) {
-    var d = parse(iso);
-    return d ? d.toLocaleDateString(undefined, opts || { month: "short", day: "numeric", year: "numeric" }) : (iso || "");
+    var d = parse(iso), loc = C.activeI18n ? C.activeI18n.intlLocale() : undefined;
+    return d ? d.toLocaleDateString(loc, opts || { month: "short", day: "numeric", year: "numeric" }) : (iso || "");
   }
 
   C.dates = { fmt: fmt, today: today, parse: parse, addDays: addDays, addMonths: addMonths, add: add, diffDays: diffDays, relative: relative, human: human };

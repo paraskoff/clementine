@@ -6,9 +6,9 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fdf3ea">
 <title>Clementine Grove: Tests</title>
-<!-- Built with Clementine 1.0.0 (build 3707175150) -->
+<!-- Built with Clementine 1.0.0 (build 2630658714) -->
 <script>
-window.__CLEMENTINE_BUILD__ = {"id":"grove-4-tests","name":"Clementine Grove: Tests","version":"1.0.0","build":"3707175150","palette":"clementine","test":true};
+window.__CLEMENTINE_BUILD__ = {"id":"grove-4-tests","name":"Clementine Grove: Tests","version":"1.0.0","build":"2630658714","palette":"clementine","test":true};
 </script>
 <script>
 /* Theme boot: set data-theme / data-palette before first paint (no flash). Mirrors theme.js. */
@@ -1675,6 +1675,181 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
   };
 })(window);
 
+/* Clementine core: i18n - translations, the active language and its persistence.
+
+     app.i18n.t("task.add")                 -> "Add task"            (also passed to render/actions/settings as t)
+     app.i18n.t("task.left", { n: 3 })      -> "3 tasks left"        ("{n}" in the message)
+     app.i18n.t("votes", { count: 3 })      -> "3 votes"             (a message with plural forms, see below)
+     app.i18n.locale()                      -> "bg"                  (the language in use)
+     app.i18n.choice()                      -> "system" | "bg" ...   (what the user picked; "system" follows the browser)
+     app.i18n.available()                   -> [{ id: "en", label: "English" }, ...]
+     app.i18n.setLocale("bg")               switch language (or "system"); returns false for an unknown one
+     app.i18n.subscribe(fn)                 fn(locale) after every change; returns an unsubscribe function
+     app.i18n.formatNumber(1234.5)          -> "1,234.5" / "1 234,5"  (Intl.NumberFormat in the language in use)
+     app.i18n.formatCurrency(9.5, "EUR")    -> "€9.50" / "9,50 €"
+     app.i18n.formatDate("2026-12-03")      -> "Dec 3, 2026" / "3.12.2026 г."  (an ISO date, a Date or a timestamp)
+
+   Plural forms: a message may be an object instead of text, one entry per plural category the language needs
+   (zero, one, two, few, many, other; "other" is required) and, if you like, exact numbers written "=0":
+     "votes": { "=0": "No votes", "one": "{count} vote", "other": "{count} votes" }
+   t("votes", { count }) picks the entry with Intl.PluralRules for the language in use.
+
+   Messages come from two places, both put in the page by build.py:
+     window.Clementine.frameworkMessages    Clementine's own English text ("cl.*" keys), always present
+     window.__CLEMENTINE_LOCALES__          { default, meta, app: { en: {...}, bg: {...} }, framework: { bg: {...} } }
+                                            the app's translations and the framework's other languages
+   The page has no __CLEMENTINE_LOCALES__ unless the app's manifest.json has an "i18n" block.
+
+   Lookup (first hit wins). "cl.*" keys:  app in the chosen language, framework in the chosen language, app in
+   the default language, framework English.  Other keys:  app in the chosen language, app in the default
+   language.  Nothing found: the key itself, with one console warning. An app can therefore override any "cl.*"
+   text and only has to translate it once for each language it wants to be different.
+
+   The choice is saved in localStorage ("<app id>:clementine:lang"), apart from the app's data: it is not
+   backed up and not synced. */
+(function (global) {
+  "use strict";
+  var C = global.Clementine;
+
+  function base(tag) { return String(tag).split("-")[0].toLowerCase(); }
+
+  // Best supported language for a list of browser preferences ("bg-BG" -> "bg", "en" -> "en-US"), or "".
+  function match(prefs, ids) {
+    var lower = ids.map(function (i) { return i.toLowerCase(); });
+    for (var i = 0; i < prefs.length; i++) {
+      var p = String(prefs[i] || "").toLowerCase(), k = lower.indexOf(p);
+      if (k >= 0) return ids[k];
+      for (var j = 0; j < ids.length; j++) if (base(ids[j]) === base(p)) return ids[j];
+    }
+    return "";
+  }
+
+  var rules = {};
+  function pluralCategory(loc, n) {
+    try { return (rules[loc] || (rules[loc] = new Intl.PluralRules(loc))).select(n); }
+    catch (e) { return n === 1 ? "one" : "other"; }
+  }
+
+  // A message is text or an object of plural forms; give back the text to fill in.
+  function pick(value, vars, loc) {
+    if (typeof value === "string") return value;
+    var n = vars && vars.count;
+    if (n === undefined || n === null || isNaN(Number(n))) return value.other === undefined ? "" : value.other;
+    n = Number(n);
+    var exact = "=" + n;
+    if (Object.prototype.hasOwnProperty.call(value, exact)) return value[exact];
+    var form = pluralCategory(loc, n);
+    return value[form] !== undefined ? value[form] : value.other === undefined ? "" : value.other;
+  }
+
+  function fill(msg, vars) {
+    if (!vars) return msg;
+    return msg.replace(/\{(\w+)\}/g, function (all, name) { return vars[name] === undefined || vars[name] === null ? all : String(vars[name]); });
+  }
+
+  C.createI18n = function (appId, payload) {
+    payload = payload || global.__CLEMENTINE_LOCALES__ || null;
+    var english = C.frameworkMessages || {};
+    var def = payload && payload.default || "en";
+    var meta = payload && payload.meta || {};
+    var appMsgs = payload && payload.app || {};
+    var fwMsgs = payload && payload.framework || {};
+    var ids = payload && payload.available && payload.available.length ? payload.available.slice() : [def];
+    var store = C.settingsStore(appId + ":clementine:lang");
+    var d = document.documentElement;
+    var original = { lang: d.getAttribute("lang"), dir: d.getAttribute("dir") };
+    var listeners = [], warned = {}, cur, chosen;
+
+    function resolve(choice) {
+      if (choice !== "system" && ids.indexOf(choice) >= 0) return choice;
+      var prefs = (global.navigator && (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language])) || [];
+      return match(prefs, ids) || def;
+    }
+
+    function lookup(table, loc, key) { var m = table[loc]; return m && Object.prototype.hasOwnProperty.call(m, key) ? m[key] : undefined; }
+
+    function find(key) {
+      var v;
+      if (key.indexOf("cl.") === 0) {
+        if ((v = lookup(appMsgs, cur, key)) !== undefined) return v;
+        if ((v = lookup(fwMsgs, cur, key)) !== undefined) return v;
+        if ((v = lookup(appMsgs, def, key)) !== undefined) return v;
+        if (Object.prototype.hasOwnProperty.call(english, key)) return english[key];
+        return undefined;
+      }
+      if ((v = lookup(appMsgs, cur, key)) !== undefined) return v;
+      return lookup(appMsgs, def, key);
+    }
+
+    function apply() {
+      d.setAttribute("lang", cur);
+      d.setAttribute("dir", meta[cur] && meta[cur].direction === "rtl" ? "rtl" : "ltr");
+    }
+
+    var saved = store.get(null);
+    chosen = typeof saved === "string" && (saved === "system" || ids.indexOf(saved) >= 0) ? saved : "system";
+    cur = resolve(chosen);
+    if (payload) apply();
+
+    var api = {
+      t: function (key, vars) {
+        key = String(key);
+        var v = find(key);
+        if (v === undefined) {
+          if (!warned[key]) { warned[key] = 1; C.warn("i18n: missing translation for \"" + key + "\" (" + cur + ")"); }
+          return key;
+        }
+        return fill(pick(v, vars, cur), vars);
+      },
+      locale: function () { return cur; },
+      choice: function () { return chosen; },
+      defaultLocale: function () { return def; },
+      // The language to give Intl: the one in use, or undefined (the browser's own) when the app has no translations.
+      intlLocale: function () { return payload ? cur : undefined; },
+      formatNumber: function (n, opts) { return new Intl.NumberFormat(api.intlLocale(), opts).format(n); },
+      formatCurrency: function (n, currency, opts) {
+        try { return new Intl.NumberFormat(api.intlLocale(), Object.assign({ style: "currency", currency: currency }, opts)).format(n); }
+        catch (e) { return String(n) + " " + currency; }   // not a currency code
+      },
+      // d: "YYYY-MM-DD" (a calendar date, no timezone surprises), another date string, a Date or a timestamp.
+      formatDate: function (d, opts) {
+        var date = d instanceof Date ? d : typeof d === "number" ? new Date(d) : (C.dates && C.dates.parse(d)) || new Date(d);
+        if (isNaN(date.getTime())) return d === undefined || d === null ? "" : String(d);
+        return new Intl.DateTimeFormat(api.intlLocale(), opts || { year: "numeric", month: "short", day: "numeric" }).format(date);
+      },
+      available: function () { return ids.map(function (id) { return { id: id, label: meta[id] && meta[id].label || id }; }); },
+      // "system" or a bundled language id. An unknown one is refused and nothing is saved.
+      setLocale: function (next) {
+        if (next !== "system" && ids.indexOf(next) < 0) return false;
+        chosen = next;
+        store.set(next);
+        cur = resolve(next);
+        if (payload) apply();
+        // always notify: even when the language stays the same, the selector must show the new choice
+        listeners.slice().forEach(function (fn) { try { fn(cur); } catch (e) { C.warn(e); } });
+        return true;
+      },
+      subscribe: function (fn) { listeners.push(fn); return function () { var i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); }; },
+      destroy: function () {
+        listeners = [];
+        if (!payload) return;
+        if (original.lang === null) d.removeAttribute("lang"); else d.setAttribute("lang", original.lang);
+        if (original.dir === null) d.removeAttribute("dir"); else d.setAttribute("dir", original.dir);
+      }
+    };
+    return api;
+  };
+
+  C.__matchLocale = match;
+
+  // Framework text outside an app object (dialogs, alerts): uses the app that is running, or plain English.
+  C.t = function (key, vars) {
+    if (C.activeI18n) return C.activeI18n.t(key, vars);
+    var m = C.frameworkMessages || {};
+    return Object.prototype.hasOwnProperty.call(m, key) ? fill(pick(m[key], vars, "en"), vars) : String(key);
+  };
+})(window);
+
 /* Clementine core: calendar-date helpers on ISO "YYYY-MM-DD" strings (local time, no timezone surprises). */
 (function (global) {
   "use strict";
@@ -1728,16 +1903,16 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
   function relative(iso, now) {
     var n = diffDays(now || today(), iso);
     if (isNaN(n)) return "";
-    if (n === 0) return "Today";
-    if (n === 1) return "Tomorrow";
-    if (n === -1) return "Yesterday";
-    return n > 0 ? "In " + n + " days" : Math.abs(n) + " days ago";
+    if (n === 0) return C.t("cl.date.today");
+    if (n === 1) return C.t("cl.date.tomorrow");
+    if (n === -1) return C.t("cl.date.yesterday");
+    return n > 0 ? C.t("cl.date.inDays", { count: n }) : C.t("cl.date.daysAgo", { count: Math.abs(n) });
   }
 
-  // Locale-formatted date; falls back to the raw string when it is not a valid date.
+  // Date in the language in use (the browser's own when the app has no translations); the raw string when it is not a valid date.
   function human(iso, opts) {
-    var d = parse(iso);
-    return d ? d.toLocaleDateString(undefined, opts || { month: "short", day: "numeric", year: "numeric" }) : (iso || "");
+    var d = parse(iso), loc = C.activeI18n ? C.activeI18n.intlLocale() : undefined;
+    return d ? d.toLocaleDateString(loc, opts || { month: "short", day: "numeric", year: "numeric" }) : (iso || "");
   }
 
   C.dates = { fmt: fmt, today: today, parse: parse, addDays: addDays, addMonths: addMonths, add: add, diffDays: diffDays, relative: relative, human: human };
@@ -1992,14 +2167,14 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
   // Promise-based dialog. Resolves with the clicked button's value, or undefined when dismissed.
   C.dialog = function dialog(opts) {
     var html = C.html, id = "cl-dialog-" + (++seq), resolve, done = false;
-    var buttons = opts.buttons || [{ label: "OK", value: true, variant: "primary" }];
+    var buttons = opts.buttons || [{ label: C.t("cl.ok"), value: true, variant: "primary" }];
     var node = document.createElement("div");
     node.className = "cl-backdrop";
     node.setAttribute("data-dispose", "");
     if (opts.dismissible === false) node.setAttribute("data-static", "");
     node.setAttribute("aria-hidden", "true");
     node.innerHTML = String(html`<section class="cl-modal${opts.size === "lg" ? " cl-modal-lg" : ""}" role="dialog" aria-modal="true" aria-labelledby="${id}-t">
-      <header class="cl-modal-head"><h2 id="${id}-t">${opts.title || ""}</h2>${opts.dismissible === false ? "" : html`<button type="button" class="cl-btn cl-btn-ghost cl-btn-icon cl-btn-sm" data-dialog-index="-1" aria-label="Close">×</button>`}</header>
+      <header class="cl-modal-head"><h2 id="${id}-t">${opts.title || ""}</h2>${opts.dismissible === false ? "" : html`<button type="button" class="cl-btn cl-btn-ghost cl-btn-icon cl-btn-sm" data-dialog-index="-1" aria-label="${C.t("cl.close")}">×</button>`}</header>
       <div class="cl-modal-body"></div>
       ${buttons.length ? html`<footer class="cl-modal-foot">${buttons.map(function (b, i) {
         return html`<button type="button" class="cl-btn${b.variant ? " cl-btn-" + b.variant : ""}" data-dialog-index="${i}"${b.autofocus ? " autofocus" : ""}>${b.label}</button>`;
@@ -2038,11 +2213,11 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
   C.confirm = function confirm(message, opts) {
     opts = opts || {};
     return C.dialog({
-      title: opts.title || (opts.danger ? "Are you sure?" : "Please confirm"),
+      title: opts.title || C.t(opts.danger ? "cl.confirm.danger" : "cl.confirm.title"),
       body: C.html`<p class="cl-wrap">${message}</p>`,
       buttons: [
-        { label: opts.cancelLabel || "Cancel", value: false, autofocus: !!opts.danger },
-        { label: opts.okLabel || (opts.danger ? "Delete" : "OK"), value: true, variant: opts.danger ? "danger" : "primary", autofocus: !opts.danger }
+        { label: opts.cancelLabel || C.t("cl.cancel"), value: false, autofocus: !!opts.danger },
+        { label: opts.okLabel || C.t(opts.danger ? "cl.delete" : "cl.ok"), value: true, variant: opts.danger ? "danger" : "primary", autofocus: !opts.danger }
       ]
     }).then(function (v) { return v === true; });
   };
@@ -2050,9 +2225,9 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
   C.alert = function alert(message, opts) {
     opts = opts || {};
     return C.dialog({
-      title: opts.title || "Notice",
+      title: opts.title || C.t("cl.alert.title"),
       body: C.html`<p class="cl-wrap">${message}</p>`,
-      buttons: [{ label: opts.okLabel || "OK", value: true, variant: "primary", autofocus: true }]
+      buttons: [{ label: opts.okLabel || C.t("cl.ok"), value: true, variant: "primary", autofocus: true }]
     }).then(function () { return undefined; });
   };
 })(window);
@@ -2298,17 +2473,17 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
     // Validate a backup (text) for this app and return its state, migrated if needed. Throws friendly errors.
     parse: function (text, app) {
       var data;
-      try { data = JSON.parse(text); } catch (e) { throw new Error("This file is not valid JSON."); }
-      if (!C.isPlainObject(data)) throw new Error("This file does not look like a backup.");
+      try { data = JSON.parse(text); } catch (e) { throw new Error(C.t("cl.backup.errJson")); }
+      if (!C.isPlainObject(data)) throw new Error(C.t("cl.backup.errNotBackup"));
       var state = data.state;
       if (state === undefined) {
         var keys = Object.keys(app.snapshot());
         if (keys.some(function (k) { return Object.prototype.hasOwnProperty.call(data, k); })) state = data; // bare state object
       }
-      if (!C.isPlainObject(state)) throw new Error("This file does not look like a backup of this app.");
-      if (data.app && data.app !== app.id) throw new Error('This backup belongs to "' + data.app + '", not "' + app.id + '".');
+      if (!C.isPlainObject(state)) throw new Error(C.t("cl.backup.errOtherApp"));
+      if (data.app && data.app !== app.id) throw new Error(C.t("cl.backup.errBelongs", { from: data.app, to: app.id }));
       if (data.version !== undefined && data.version !== app.version && app.def.persist && typeof app.def.persist.migrate === "function") state = app.def.persist.migrate(state, data.version);
-      if (!C.isPlainObject(state)) throw new Error("The backup could not be upgraded to this app version.");
+      if (!C.isPlainObject(state)) throw new Error(C.t("cl.backup.errUpgrade"));
       return state;
     },
 
@@ -2771,82 +2946,91 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
   }
 
   function syncSection(app) {
-    var s = app.sync, st = s.status(), u = ui(app);
+    var s = app.sync, st = s.status(), u = ui(app), t = app.t;
     var showForm = !s.configured() || u.editing;
     if (!showForm) {
       var dot = st.state === "synced" ? "is-ok" : st.state === "syncing" ? "is-busy" : st.state === "error" || st.state === "offline" ? "is-error" : "";
-      var last = st.lastSyncAt ? " · last sync " + new Date(st.lastSyncAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "";
+      var last = st.lastSyncAt ? " · " + t("cl.sync.lastSync", { when: new Date(st.lastSyncAt).toLocaleString(app.i18n.intlLocale(), { dateStyle: "medium", timeStyle: "short" }) }) : "";
       var meta = C.sync.meta(s.provider());
       return html`<div class="cl-stack">
         <div class="cl-row"><span class="cl-dot ${dot}"></span><span class="cl-grow cl-wrap"><strong>${meta ? meta.label : s.provider()}</strong> · ${st.message}${last}</span></div>
         <div class="cl-row">
-          <button type="button" class="cl-btn cl-btn-primary" data-action="sync.now"${u.busy ? " disabled" : ""}>Sync now</button>
-          <button type="button" class="cl-btn" data-action="sync.edit">Edit</button>
-          <button type="button" class="cl-btn cl-btn-danger" data-action="sync.disconnect">Disconnect</button>
+          <button type="button" class="cl-btn cl-btn-primary" data-action="sync.now"${u.busy ? " disabled" : ""}>${t("cl.sync.now")}</button>
+          <button type="button" class="cl-btn" data-action="sync.edit">${t("cl.edit")}</button>
+          <button type="button" class="cl-btn cl-btn-danger" data-action="sync.disconnect">${t("cl.disconnect")}</button>
         </div>
-        ${s.hasPrevious() ? html`<div class="cl-notice">The last sync replaced the data on this device. <button type="button" class="cl-btn cl-btn-sm" data-action="sync.restorePrev">Restore previous data</button></div>` : ""}
+        ${s.hasPrevious() ? html`<div class="cl-notice">${t("cl.sync.replacedNotice")} <button type="button" class="cl-btn cl-btn-sm" data-action="sync.restorePrev">${t("cl.sync.restorePrev")}</button></div>` : ""}
       </div>`;
     }
     var d = u.draft || (u.draft = draftFromEngine(app)), meta2 = C.sync.meta(d.provider) || { fields: [] };
     return html`<form class="cl-stack" data-action="sync.save" novalidate>
-      <div class="cl-field"><label for="sync-provider">Where should data be kept?</label>
+      <div class="cl-field"><label for="sync-provider">${t("cl.sync.where")}</label>
         <select id="sync-provider" data-action="sync.provider">${C.sync.providers().map(function (p) { return html`<option value="${p}"${p === d.provider ? " selected" : ""}>${C.sync.meta(p).label}</option>`; })}</select></div>
       ${meta2.help ? html`<p class="cl-muted cl-wrap">${meta2.help}</p>` : ""}
       ${(meta2.fields || []).map(function (f) {
         return C.forms.field({ label: f.label, name: "sync-" + f.name, id: "sync-f-" + f.name, type: f.type || "text", value: d.config[f.name], placeholder: f.placeholder, hint: f.hint,
           required: f.required, action: "sync.field", on: "input", autocomplete: "off", attrs: { "data-field": f.name, autocapitalize: "off", spellcheck: "false" } });
       })}
-      ${C.forms.field({ label: "Sync automatically after changes", name: "sync-auto", id: "sync-f-auto", type: "checkbox", value: d.auto, action: "sync.auto" })}
+      ${C.forms.field({ label: t("cl.sync.auto"), name: "sync-auto", id: "sync-f-auto", type: "checkbox", value: d.auto, action: "sync.auto" })}
       ${u.test ? html`<div class="cl-notice ${u.test.ok ? "is-ok" : "is-danger"}" role="status">${u.test.ok ? u.test.message : u.test.error}</div>` : ""}
       <div class="cl-row">
-        <button type="submit" class="cl-btn cl-btn-primary"${u.busy ? " disabled" : ""}>${s.configured() ? "Save" : "Connect and sync"}</button>
-        <button type="button" class="cl-btn" data-action="sync.test"${u.busy ? " disabled" : ""}>Test connection</button>
-        ${s.configured() ? html`<button type="button" class="cl-btn cl-btn-ghost" data-action="sync.cancel">Cancel</button>` : ""}
+        <button type="submit" class="cl-btn cl-btn-primary"${u.busy ? " disabled" : ""}>${s.configured() ? t("cl.save") : t("cl.sync.connect")}</button>
+        <button type="button" class="cl-btn" data-action="sync.test"${u.busy ? " disabled" : ""}>${t("cl.sync.test")}</button>
+        ${s.configured() ? html`<button type="button" class="cl-btn cl-btn-ghost" data-action="sync.cancel">${t("cl.cancel")}</button>` : ""}
       </div>
     </form>`;
   }
 
   function render(app) {
-    var t = app.theme.get(), pal = app.theme.palettes();
-    var extra = typeof app.def.settings === "function" ? app.def.settings({ app: app, state: app.state, html: html }) : null;
+    var th = app.theme.get(), pal = app.theme.palettes(), t = app.t, langs = app.i18n.available();
+    var extra = typeof app.def.settings === "function" ? app.def.settings({ app: app, state: app.state, html: html, t: app.t, i18n: app.i18n, locale: app.i18n.locale() }) : null;
     var persistStatus = app.persistence.status();
     return html`<div class="cl-stack cl-stack-lg">
-      ${persistStatus.ok ? "" : html`<div class="cl-notice is-danger" role="alert">${persistStatus.message}. Export a backup so you do not lose your data.</div>`}
+      ${persistStatus.ok ? "" : html`<div class="cl-notice is-danger" role="alert">${t("cl.settings.storage", { message: persistStatus.message })}</div>`}
       ${extra ? html`<section><h3 class="cl-section-title">${app.title}</h3>${extra}</section>` : ""}
-      <section><h3 class="cl-section-title">Appearance</h3>
-        <div class="cl-seg" role="group" aria-label="Colour mode">${["auto", "light", "dark"].map(function (m) {
-          return html`<button type="button" data-action="theme.mode" data-mode="${m}" aria-pressed="${String(t.mode === m)}">${m === "auto" ? "Auto" : m === "light" ? "Light" : "Dark"}</button>`;
+      ${langs.length > 1 ? html`<section><h3 class="cl-section-title">${t("cl.language")}</h3>
+        <div class="cl-field"><label for="lang-select">${t("cl.language.label")}</label>
+          <select id="lang-select" data-action="lang.set"><option value="system"${app.i18n.choice() === "system" ? " selected" : ""}>${t("cl.language.system")}</option>${langs.map(function (l) { return html`<option value="${l.id}"${app.i18n.choice() === l.id ? " selected" : ""}>${l.label}</option>`; })}</select></div>
+      </section>` : ""}
+      <section><h3 class="cl-section-title">${t("cl.appearance")}</h3>
+        <div class="cl-seg" role="group" aria-label="${t("cl.mode.label")}">${["auto", "light", "dark"].map(function (m) {
+          return html`<button type="button" data-action="theme.mode" data-mode="${m}" aria-pressed="${String(th.mode === m)}">${t("cl.mode." + m)}</button>`;
         })}</div>
-        ${pal.length > 1 ? html`<div class="cl-row cl-mt" role="group" aria-label="Colour palette">${pal.map(function (p) {
-          return html`<button type="button" class="cl-swatch" data-action="theme.palette" data-palette="${p}" aria-label="${p}" title="${p}" aria-pressed="${String(t.palette === p)}" style="background:${app.theme.swatch(p)}"></button>`;
+        ${pal.length > 1 ? html`<div class="cl-row cl-mt" role="group" aria-label="${t("cl.palette.label")}">${pal.map(function (p) {
+          return html`<button type="button" class="cl-swatch" data-action="theme.palette" data-palette="${p}" aria-label="${p}" title="${p}" aria-pressed="${String(th.palette === p)}" style="background:${app.theme.swatch(p)}"></button>`;
         })}</div>` : ""}
       </section>
-      <section><h3 class="cl-section-title">Backup</h3>
-        <p class="cl-muted">Your data lives on this device. A backup file lets you move or restore it.</p>
+      <section><h3 class="cl-section-title">${t("cl.backup")}</h3>
+        <p class="cl-muted">${t("cl.backup.info")}</p>
         <div class="cl-row cl-mt">
-          <button type="button" class="cl-btn" data-action="backup.download">Download backup</button>
-          <button type="button" class="cl-btn" data-action="backup.copy">Copy to clipboard</button>
-          <button type="button" class="cl-btn" data-action="backup.pick">Restore from file</button>
-          <input type="file" class="cl-sr-only" accept="application/json,.json" data-action="backup.file" tabindex="-1" aria-label="Backup file">
+          <button type="button" class="cl-btn" data-action="backup.download">${t("cl.backup.download")}</button>
+          <button type="button" class="cl-btn" data-action="backup.copy">${t("cl.backup.copy")}</button>
+          <button type="button" class="cl-btn" data-action="backup.pick">${t("cl.backup.pick")}</button>
+          <input type="file" class="cl-sr-only" accept="application/json,.json" data-action="backup.file" tabindex="-1" aria-label="${t("cl.backup.fileLabel")}">
         </div>
       </section>
-      ${app.def.sync === false ? "" : html`<section><h3 class="cl-section-title">Sync</h3>${syncSection(app)}</section>`}
-      <section><h3 class="cl-section-title">About</h3>
-        <p class="cl-muted cl-wrap">${app.title} · Clementine ${C.version} <span title="Build id: a checksum of the Clementine code inside this file. It changes when the framework changes, not when your app does.">(build ${C.build})</span><br>Works offline. Data is kept in this app's local storage.</p>
+      ${app.def.sync === false ? "" : html`<section><h3 class="cl-section-title">${t("cl.sync")}</h3>${syncSection(app)}</section>`}
+      <section><h3 class="cl-section-title">${t("cl.about")}</h3>
+        <p class="cl-muted cl-wrap">${app.title} · Clementine ${C.version} <span title="${t("cl.about.build")}">(build ${C.build})</span><br>${t("cl.about.offline")}</p>
       </section>
     </div>`;
   }
 
   function refresh(app) {
     var u = ui(app);
-    if (u.dialog && u.dialog.body && document.body.contains(u.dialog.body)) C.patch(u.dialog.body, render(app));
+    if (u.dialog && u.dialog.body && document.body.contains(u.dialog.body)) {
+      C.patch(u.dialog.body, render(app));
+      var head = u.dialog.el.querySelector(".cl-modal-head h2"), done = u.dialog.el.querySelector(".cl-modal-foot button");
+      if (head) head.textContent = app.t("cl.settings");
+      if (done) done.textContent = app.t("cl.done");
+    }
   }
 
   function open(app) {
     var u = ui(app);
     if (u.dialog) return u.dialog;
     u.editing = false; u.draft = null; u.test = null;
-    var d = C.dialog({ title: "Settings", body: render(app), size: "lg", parent: app.root, buttons: [{ label: "Done", value: true, variant: "primary" }] });
+    var d = C.dialog({ title: app.t("cl.settings"), body: render(app), size: "lg", parent: app.root, buttons: [{ label: app.t("cl.done"), value: true, variant: "primary" }] });
     u.dialog = d;
     d.then(function () { if (u.dialog === d) u.dialog = null; });
     return d;
@@ -2855,7 +3039,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
   function busy(app, on) { ui(app).busy = on; refresh(app); }
 
   function actions(app) {
-    var u = function () { return ui(app); };
+    var u = function () { return ui(app); }, t = app.t;
     return {
       "settings.open": function () { open(app); },
       "modal.open": function (ctx) { app.modal.open(ctx.data.modal); },
@@ -2863,25 +3047,27 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
         var m = ctx.data.modal ? app.root.querySelector("#" + ctx.data.modal) : ctx.el.closest(".cl-backdrop");
         if (m) C.modal.close(m);
       },
+      "lang.set": function (ctx) { app.i18n.setLocale(ctx.value); },
       "theme.toggle": function () { app.theme.toggle(); },
       "theme.mode": function (ctx) { app.theme.set({ mode: ctx.data.mode }); },
       "theme.palette": function (ctx) { app.theme.set({ palette: ctx.data.palette }); },
 
-      "backup.download": function () { var r = C.backup.download(app); C.toast(r.via === "hub" ? "Choose where to save the backup" : "Backup downloaded"); },
-      "backup.copy": function () { return C.backup.copy(app).then(function (ok) { C.toast(ok ? "Backup copied to the clipboard" : "Could not copy. Use Download instead.", ok ? {} : { tone: "danger" }); }); },
+      "backup.download": function () { var r = C.backup.download(app); C.toast(r.via === "hub" ? t("cl.backup.chooseWhere") : t("cl.backup.downloaded")); },
+      "backup.copy": function () { return C.backup.copy(app).then(function (ok) { C.toast(ok ? t("cl.backup.copied") : t("cl.backup.copyFailed"), ok ? {} : { tone: "danger" }); }); },
       "backup.pick": function (ctx) { var f = ctx.el.parentNode.querySelector('input[type="file"]'); if (f) f.click(); },
       "backup.file": function (ctx) {
         var input = ctx.el, file = input.files && input.files[0];
         if (!file) return;
         return file.text().then(function (text) {
-          try { C.backup.parse(text, app); } catch (err) { return C.alert(err.message, { title: "Cannot restore" }); }
-          return C.dialog({ title: "Restore backup", parent: app.root,
-            body: html`<p>How should the backup <strong class="cl-wrap">${file.name}</strong> be applied?</p><p class="cl-muted"><strong>Merge</strong> keeps what is here and adds or updates items from the file. <strong>Replace</strong> discards the current data.</p>`,
-            buttons: [{ label: "Cancel", value: undefined }, { label: "Merge", value: "merge", variant: "primary" }, { label: "Replace", value: "replace", variant: "danger" }] })
+          try { C.backup.parse(text, app); } catch (err) { return C.alert(err.message, { title: t("cl.backup.cannotRestore") }); }
+          var parts = t("cl.backup.apply", { name: "\u0000" }).split("\u0000");   // keeps the file name in <strong>
+          return C.dialog({ title: t("cl.backup.restoreTitle"), parent: app.root,
+            body: html`<p>${parts[0]}<strong class="cl-wrap">${file.name}</strong>${parts[1] || ""}</p><p class="cl-muted">${t("cl.backup.applyHelp")}</p>`,
+            buttons: [{ label: t("cl.cancel"), value: undefined }, { label: t("cl.merge"), value: "merge", variant: "primary" }, { label: t("cl.replace"), value: "replace", variant: "danger" }] })
             .then(function (mode) {
               if (!mode) return;
               C.backup.restore(app, text, mode);
-              C.toast(mode === "merge" ? "Backup merged" : "Backup restored");
+              C.toast(mode === "merge" ? t("cl.backup.merged") : t("cl.backup.restored"));
             });
         }).then(function () { input.value = ""; }, function (err) { input.value = ""; throw err; });
       },
@@ -2904,23 +3090,23 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
         busy(app, true);
         return app.sync.syncNow().then(function (r) {
           busy(app, false);
-          C.toast(r.ok ? "Sync is on" : "Sync saved, but: " + r.error, r.ok ? {} : { tone: "danger", ms: 6000 });
+          C.toast(r.ok ? t("cl.sync.on") : t("cl.sync.savedBut", { error: r.error }), r.ok ? {} : { tone: "danger", ms: 6000 });
         });
       },
       "sync.now": function () {
         busy(app, true);
-        return app.sync.syncNow().then(function (r) { busy(app, false); C.toast(r.ok ? "Synced" : r.error, r.ok ? {} : { tone: "danger", ms: 6000 }); });
+        return app.sync.syncNow().then(function (r) { busy(app, false); C.toast(r.ok ? t("cl.sync.synced") : r.error, r.ok ? {} : { tone: "danger", ms: 6000 }); });
       },
       "sync.disconnect": function () {
-        return C.confirm("Stop syncing this app? Data stays on this device and in the cloud.", { okLabel: "Disconnect" }).then(function (ok) {
+        return C.confirm(t("cl.sync.disconnectConfirm"), { okLabel: t("cl.disconnect") }).then(function (ok) {
           if (!ok) return;
           app.sync.disconnect(); u().draft = null; u().editing = false; u().test = null; refresh(app);
-          C.toast("Sync disconnected");
+          C.toast(t("cl.sync.disconnected"));
         });
       },
       "sync.restorePrev": function () {
-        return C.confirm("Replace the data on this device with what it was before the last sync?", { okLabel: "Restore" }).then(function (ok) {
-          if (ok && app.sync.restorePrevious()) { refresh(app); C.toast("Previous data restored"); }
+        return C.confirm(t("cl.sync.restoreConfirm"), { okLabel: t("cl.restore") }).then(function (ok) {
+          if (ok && app.sync.restorePrevious()) { refresh(app); C.toast(t("cl.sync.restored")); }
         });
       }
     };
@@ -2931,24 +3117,24 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 
 /* Clementine UI: the app shell: a header (logo, title, version, sync dot, theme toggle, settings)
    and an optional footer. Configure with createApp({ shell: { title, logo, version, actions, footer } })
-   or turn it off with shell: false. */
+   or turn it off with shell: false. title may be a function, ({ t }) => t("app.title"), to follow the language. */
 (function (global) {
   "use strict";
   var C = global.Clementine, html = C.html;
 
   function header(app) {
-    var o = app.shellOptions, st = app.sync.status();
+    var o = app.shellOptions, st = app.sync.status(), t = app.t;
     var dot = st.state === "synced" ? "is-ok" : st.state === "syncing" ? "is-busy" : st.state === "error" || st.state === "offline" ? "is-error" : "";
     var custom = typeof o.actions === "function" ? o.actions({ app: app, state: app.state, html: html }) : "";
     return html`<div class="cl-brand">
         <div class="cl-logo" aria-hidden="true">${o.logo || app.title.charAt(0).toUpperCase()}</div>
-        <div class="cl-row" style="gap:8px"><h1 class="cl-title">${o.title || app.title}</h1>${o.version ? html`<span class="cl-ver">${o.version}</span>` : ""}</div>
+        <div class="cl-row" style="gap:8px"><h1 class="cl-title">${typeof o.title === "function" ? o.title({ app: app, t: t }) : o.title || app.title}</h1>${o.version ? html`<span class="cl-ver">${o.version}</span>` : ""}</div>
       </div>
       <div class="cl-actions">
         ${custom}
-        ${app.sync.configured() ? html`<button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="settings.open" aria-label="Sync: ${st.message}" title="${st.message}"><span class="cl-dot ${dot}"></span></button>` : ""}
-        <button type="button" class="cl-btn cl-btn-icon" data-action="theme.toggle" aria-label="Switch between light and dark" title="Light / dark">${C.icon("theme")}</button>
-        <button type="button" class="cl-btn cl-btn-icon" data-action="settings.open" aria-label="Settings" title="Settings">${C.icon("settings")}</button>
+        ${app.sync.configured() ? html`<button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="settings.open" aria-label="${t("cl.shell.syncStatus", { message: st.message })}" title="${st.message}"><span class="cl-dot ${dot}"></span></button>` : ""}
+        <button type="button" class="cl-btn cl-btn-icon" data-action="theme.toggle" aria-label="${t("cl.shell.theme")}" title="${t("cl.shell.themeTitle")}">${C.icon("theme")}</button>
+        <button type="button" class="cl-btn cl-btn-icon" data-action="settings.open" aria-label="${t("cl.settings")}" title="${t("cl.settings")}">${C.icon("settings")}</button>
       </div>`;
   }
 
@@ -2990,7 +3176,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
      state: { items: [], ui: {} },         // defaults; saved data is merged over them
      persist: { key, version, migrate(old, fromVersion), ephemeral: ["ui"] },
      seed() { return { items: [...] }; },  // first run only
-     render({ state, html, app, $ }) { return html`...`; },     // or { regionName: fn } for several regions
+     render({ state, html, t, app, $ }) { return html`...`; },  // or { regionName: fn } for several regions; t() translates (see core/i18n.js)
      actions: { "item.add"({ state, form, data, id, app }) { ... } },
      settings({ app, html }) { return html`...`; },             // extra block in Settings
      sync: { merge }, shell: { version: "1.0" },
@@ -3011,10 +3197,13 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 
     var app = { def: def, id: def.id, title: def.name || build.name || def.id, version: persistOpts.version, updatedAt: 0, started: false,
                 shellOptions: def.shell === false ? null : (typeof def.shell === "object" ? def.shell : {}) };
-    var store, persistence, actionsCtl, unsubscribe, ownedRoot = false, remoteStamp = null, prevActiveRoot = null, warnedRegion = {};
+    var store, persistence, actionsCtl, unsubscribe, ownedRoot = false, remoteStamp = null, prevActiveRoot = null, prevI18n = null, unsubscribeI18n, warnedRegion = {};
 
     app.persistence = persistence = C.persistence({ key: persistOpts.key, version: persistOpts.version, migrate: persistOpts.migrate, adapter: persistOpts.adapter,
       onStatus: function () { if (app.started) { C.settings.refresh(app); } } });
+
+    // translate: app text and Clementine's own text alike (the i18n object exists once the app has started)
+    app.t = function (key, vars) { return app.i18n ? app.i18n.t(key, vars) : C.t(key, vars); };
 
     app.$ = function (sel) { return C.$(sel, app.root); };
     app.$$ = function (sel) { return C.$$(sel, app.root); };
@@ -3051,7 +3240,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
         if (!target) { if (!warnedRegion[name]) { warnedRegion[name] = 1; C.warn('render: no element with data-region="' + name + '" in body.html'); } return; }
         store.setRendering(true);
         try {
-          var out = regions[name]({ state: app.state, html: C.html, esc: C.esc, app: app, $: app.$ });
+          var out = regions[name]({ state: app.state, html: C.html, esc: C.esc, app: app, $: app.$, t: app.t, i18n: app.i18n, locale: app.i18n.locale() });
           if (out !== undefined) C.patch(target, out);
         } catch (e) { C.reportError(e); }
         finally { store.setRendering(false); }
@@ -3067,6 +3256,9 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
       try { return boot(rootEl, builtin, user); }
       catch (e) {
         if (app.theme) app.theme.destroy();
+        if (app.i18n) { app.i18n.destroy(); app.i18n = null; }
+        if (unsubscribeI18n) unsubscribeI18n();
+        C.activeI18n = prevI18n;
         if (app.sync) app.sync.destroy();
         if (unsubscribe) unsubscribe();
         if (actionsCtl) actionsCtl.destroy();
@@ -3086,6 +3278,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
         else if (tpl && tpl.content) { root.appendChild(tpl.content.cloneNode(true)); ownedRoot = true; }
       }
       prevActiveRoot = C.activeRoot; C.activeRoot = root;
+      prevI18n = C.activeI18n; app.i18n = C.activeI18n = C.createI18n(def.id);   // before anything is drawn: the saved language is used from the first paint
 
       var loaded = persistence.load();
       var initial = loaded.state;
@@ -3099,6 +3292,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
       app.sync = def.sync === false ? C.noSync() : C.sync.create(app, typeof def.sync === "object" ? def.sync : {});
       app.sync.onStatus(function () { if (app.started) { C.shell.refresh(app); C.settings.refresh(app); } });
       app.theme.subscribe(function () { if (app.started) { C.shell.refresh(app); C.settings.refresh(app); } });
+      unsubscribeI18n = app.i18n.subscribe(function () { if (app.started) { app.render(); C.shell.refresh(app); C.settings.refresh(app); } });   // a language change is not a data change: nothing is saved or synced
 
       if (def.render && typeof def.render === "function" && !root.querySelector('[data-region="main"]')) {
         var main = document.createElement("main"); main.setAttribute("data-region", "main");
@@ -3109,7 +3303,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
       var registry = Object.assign({}, builtin, user);
       actionsCtl = C.actions(root, registry, function (el, event) {
         var ctx = { app: app, state: app.state, el: el, event: event, data: Object.assign({}, el.dataset), id: el.dataset.id, html: C.html, $: app.$,
-                    toast: C.toast, confirm: C.confirm, value: el.type === "checkbox" ? el.checked : el.value };
+                    t: app.t, i18n: app.i18n, locale: app.i18n.locale(), toast: C.toast, confirm: C.confirm, value: el.type === "checkbox" ? el.checked : el.value };
         if (el.tagName === "FORM") { ctx.form = C.formData(el); ctx.formEl = el; } else ctx.formEl = el.form || null;
         return ctx;
       });
@@ -3129,6 +3323,8 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
       if (unsubscribe) unsubscribe();
       if (actionsCtl) actionsCtl.destroy();
       app.sync.destroy(); app.theme.destroy();
+      if (unsubscribeI18n) unsubscribeI18n();
+      app.i18n.destroy(); C.activeI18n = prevI18n;
       C.modal.closeAll();
       C.shell.unmount(app);
       if (ownedRoot) app.root.innerHTML = "";
@@ -3156,6 +3352,8 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 
 /* generated by build.sh: palettes bundled in this build */
 window.Clementine.paletteNames = ["clementine","peach","butter","sage","mint","sky","lavender","rose"];
+/* generated by build.sh: Clementine's own text in English (src/locales/en.json); other languages come with the app */
+window.Clementine.frameworkMessages = {"cl.ok":"OK","cl.cancel":"Cancel","cl.close":"Close","cl.done":"Done","cl.edit":"Edit","cl.save":"Save","cl.delete":"Delete","cl.restore":"Restore","cl.merge":"Merge","cl.replace":"Replace","cl.disconnect":"Disconnect","cl.confirm.title":"Please confirm","cl.confirm.danger":"Are you sure?","cl.alert.title":"Notice","cl.shell.theme":"Switch between light and dark","cl.shell.themeTitle":"Light / dark","cl.shell.syncStatus":"Sync: {message}","cl.settings":"Settings","cl.settings.storage":"{message}. Export a backup so you do not lose your data.","cl.language":"Language","cl.language.label":"Application language","cl.language.system":"System default","cl.appearance":"Appearance","cl.mode.label":"Colour mode","cl.mode.auto":"Auto","cl.mode.light":"Light","cl.mode.dark":"Dark","cl.palette.label":"Colour palette","cl.backup":"Backup","cl.backup.info":"Your data lives on this device. A backup file lets you move or restore it.","cl.backup.download":"Download backup","cl.backup.copy":"Copy to clipboard","cl.backup.pick":"Restore from file","cl.backup.fileLabel":"Backup file","cl.backup.downloaded":"Backup downloaded","cl.backup.chooseWhere":"Choose where to save the backup","cl.backup.copied":"Backup copied to the clipboard","cl.backup.copyFailed":"Could not copy. Use Download instead.","cl.backup.cannotRestore":"Cannot restore","cl.backup.restoreTitle":"Restore backup","cl.backup.apply":"How should the backup {name} be applied?","cl.backup.applyHelp":"Merge keeps what is here and adds or updates items from the file. Replace discards the current data.","cl.backup.merged":"Backup merged","cl.backup.restored":"Backup restored","cl.backup.errJson":"This file is not valid JSON.","cl.backup.errNotBackup":"This file does not look like a backup.","cl.backup.errOtherApp":"This file does not look like a backup of this app.","cl.backup.errBelongs":"This backup belongs to \"{from}\", not \"{to}\".","cl.backup.errUpgrade":"The backup could not be upgraded to this app version.","cl.sync":"Sync","cl.sync.lastSync":"last sync {when}","cl.sync.now":"Sync now","cl.sync.replacedNotice":"The last sync replaced the data on this device.","cl.sync.restorePrev":"Restore previous data","cl.sync.where":"Where should data be kept?","cl.sync.auto":"Sync automatically after changes","cl.sync.connect":"Connect and sync","cl.sync.test":"Test connection","cl.sync.on":"Sync is on","cl.sync.savedBut":"Sync saved, but: {error}","cl.sync.synced":"Synced","cl.sync.disconnectConfirm":"Stop syncing this app? Data stays on this device and in the cloud.","cl.sync.disconnected":"Sync disconnected","cl.sync.restoreConfirm":"Replace the data on this device with what it was before the last sync?","cl.sync.restored":"Previous data restored","cl.date.today":"Today","cl.date.tomorrow":"Tomorrow","cl.date.yesterday":"Yesterday","cl.date.inDays":{"one":"In {count} day","other":"In {count} days"},"cl.date.daysAgo":{"one":"{count} day ago","other":"{count} days ago"},"cl.about":"About","cl.about.build":"Build id: a checksum of the Clementine code inside this file. It changes when the framework changes, not when your app does.","cl.about.offline":"Works offline. Data is kept in this app's local storage."};
 </script>
 <script>
 /* Clementine Grove: code shared by every guide (and the home page).
@@ -3181,7 +3379,7 @@ const GROVE_GUIDES = [
     sub: "Frames, forms and pop-ups",
     pitch: "Real apps are bigger than Snack Votes. Put several frames on one page, forms in pop-ups, and notes that stay on one device.",
     need: "Basics and Looks",
-    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A peek inside the Deadlines app", "Keeping a big app readable, and splitting it into files"],
+    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A peek inside the Deadlines app", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
     build: "Tiny Chores, a pocket-sized Deadlines, and Chores: the same idea split into files" },
   { n: 4, id: "grove-4-tests", key: "tests", emoji: "🤖", title: "Tests", file: "grove-4-tests.html", length: "long",
     sub: "Robots that check your app",
@@ -3234,7 +3432,7 @@ function groveEmbed(guide, selector, options, setup) {
   const root = guide.$(selector);
   if (!root) return null;
   const theme = guide.theme.get();
-  const lastApp = Clementine.lastApp, activeRoot = Clementine.activeRoot;
+  const lastApp = Clementine.lastApp, activeRoot = Clementine.activeRoot, activeI18n = Clementine.activeI18n;
   const app = Clementine.createApp(Object.assign({}, options, {
     shell: false, sync: false, autoStart: false,
     theme: { palette: theme.palette, mode: theme.mode },
@@ -3245,6 +3443,7 @@ function groveEmbed(guide, selector, options, setup) {
   app.start(root);
   app.theme.destroy();
   Clementine.activeRoot = activeRoot;
+  Clementine.activeI18n = activeI18n;
 
   const stop = (e) => { if (e.target.closest && e.target.closest("[data-action]")) e.stopPropagation(); };
   const events = ["click", "change", "input", "submit", "keydown"];

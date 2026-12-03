@@ -37,6 +37,7 @@ and tested with Python 3.13). Tests also need Chromium or Chrome. Windows is not
 
 ```sh
 ./new.sh hello                  # creates apps/hello with a working to-do app and a test
+./new.sh hello --i18n           # the same, with its words in locales/en.json, ready for more languages
 ./build.sh apps/hello           # writes out/hello.html  (one standalone file)
 xdg-open out/hello.html         # try it in a browser
 ./build.sh apps/hello --zip     # also writes out/hello.zip for Crate (carries the minified build; implies --min)
@@ -98,7 +99,8 @@ apps/my-app/
 
 `id` may only contain `a-z`, `0-9` and `-`, and must equal the `id` in `createApp`. `palette` is the default
 palette (see [Themes](#5-themes)). The file is ordinary JSON. Crate reads `name`, `description`, `version`,
-`category` and `icon` when you import a zip.
+`category` and `icon` when you import a zip. An optional `i18n` block turns on several languages, see
+[Localization](#localization).
 
 ### Splitting an app into several files
 
@@ -118,7 +120,7 @@ write them:
   `function` in one file is visible in the files after it, so put helpers first and `createApp` last.
 - A missing file, a file listed twice, or an empty list stops the build with a message that names it.
 - `--min` minifies each file separately, `--shake` looks at all of them, and the Crate `.zip` leaves these three lists
-  out of the `manifest.json` it ships.
+  (and the `i18n` block) out of the `manifest.json` it ships.
 - Tests are not listed: every `tests/*.test.js` is still picked up.
 
 ### body.html
@@ -202,16 +204,16 @@ All of it lives on the global `Clementine` object.
 | `persist` | `{ key, version, migrate, ephemeral, adapter }`, see [Saving](#saving-and-migrations). |
 | `render` | `fn(ctx)` returning `html`...``, or `{ regionName: fn }` for several regions. Returning `undefined` leaves the DOM alone. |
 | `actions` | `{ "name": fn(ctx) }`. Names with a built-in prefix (`modal.`, `theme.`, `backup.`, `sync.`, `settings.`) are reserved. |
-| `settings` | `fn({ app, state, html })` returning an extra block at the top of Settings. |
+| `settings` | `fn({ app, state, html, t, i18n, locale })` returning an extra block at the top of Settings. |
 | `sync` | `false` to disable, or `{ auto, merge }`, see [Sync](#6-sync). |
 | `merge` | `fn(local, incoming)` used when restoring a backup with "Merge". Default: `Clementine.sync.mergeById`. |
-| `shell` | `false`, or `{ title, logo, version, actions, footer }`. |
+| `shell` | `false`, or `{ title, logo, version, actions, footer }`. `title` may be a function, `({ t }) => t("app.title")`, so it follows the language. |
 | `theme` | Default palette name, or `{ palette, mode }`. |
 | `body` | Markup string to use instead of `body.html` (handy in tests). |
 | `autoStart` | `false` to start manually with `app.start(root)`. |
 | `onStart(app)` | Called once after the first render. |
 
-`render` context: `{ state, html, esc, app, $ }`. Never write to `state` inside `render` (Clementine warns).
+`render` context: `{ state, html, esc, app, $, t, i18n, locale }`. Never write to `state` inside `render` (Clementine warns).
 
 **Action context:**
 
@@ -224,6 +226,7 @@ All of it lives on the global `Clementine` object.
 | `value` | The control's value (`checked` for checkboxes). |
 | `form`, `formEl` | For `<form data-action>`: the values as an object, and the form element. |
 | `html`, `$`, `toast`, `confirm` | Helpers. |
+| `t`, `i18n`, `locale` | Translate text, the language object and the language in use, see [Localization](#localization). |
 
 An action may be `async`. Errors (thrown or rejected) are shown as a toast and logged.
 
@@ -233,7 +236,7 @@ everything else on click. `data-confirm="Question?"` asks first (add `data-dange
 action name is a bug and fails loudly: console, toast, and an exception.
 
 **The app object:** `app.state`, `app.$(sel)`, `app.$$(sel)`, `app.toast`, `app.confirm`, `app.dialog`,
-`app.modal.open(id)` / `.close(id)`, `app.theme`, `app.sync`, `app.snapshot()`, `app.render()`, `app.flush()`,
+`app.modal.open(id)` / `.close(id)`, `app.theme`, `app.sync`, `app.i18n`, `app.t(key, vars)`, `app.snapshot()`, `app.render()`, `app.flush()`,
 `app.updatedAt`, `app.start(root)`, `app.destroy()`.
 
 ### html``
@@ -322,7 +325,113 @@ and call `validate` yourself so messages look the same everywhere.
 
 `Clementine.dates` works on `"YYYY-MM-DD"` strings in local time: `today()`, `fmt(date)`, `parse(iso)` (strict, `null` when
 invalid), `addDays`, `addMonths` (clamps month ends), `add(iso, n, "days|weeks|months|years")`, `diffDays(a, b)`,
-`relative(iso)` ("Today", "In 3 days"), `human(iso)` (locale text).
+`relative(iso)` ("Today", "In 3 days"), `human(iso)` (locale text; both follow the app's language, see [Localization](#localization)).
+
+### Localization
+
+An app can speak several languages. Two sets of text are involved, and each is translated once:
+
+- **Clementine's own text** (Settings, Backup, Sync, the dialogs' buttons). Clementine ships it in `src/locales/<id>.json`
+  (English and Bulgarian so far). An app never has to translate it.
+- **The app's own text**, in `<app>/locales/<id>.json`. You write these files.
+
+Turn it on in `manifest.json`:
+
+```json
+{ "id": "my-app", "name": "My App",
+  "i18n": { "defaultLocale": "en", "locales": ["bg"] } }
+```
+
+`defaultLocale` (default `"en"`) is the language the other files are measured against, and `locales` are the extra
+languages to put in the build. Ids are [BCP 47](https://www.rfc-editor.org/info/bcp47) codes: `en`, `bg`, `pt-BR`.
+Add `"dir": "text"` to keep the files in another folder (the path may point outside the app). A locale file:
+
+```json
+{ "meta": { "label": "Български", "direction": "ltr" },
+  "messages": { "task.add": "Добави задача", "task.left": "{n} от {total}" } }
+```
+
+`label` is how the language is named in the Settings selector (write it in that language). Use any keys you like;
+keys starting with `cl.` belong to Clementine (see below). `./new.sh my-app --i18n` makes an app that is already set up like this.
+
+**Using it.** `t("key")` gives the text in the current language, and `{name}` marks a place to fill in:
+
+```js
+render({ state, html, t }) {
+  return html`<button data-action="task.add">${t("task.add")}</button>
+              <p>${t("task.left", { n: 2, total: state.tasks.length })}</p>`;
+}
+```
+
+`t` is in the context of `render`, actions and `settings` (also `i18n`, and `locale`, the id in use). Elsewhere use
+`app.t(...)`. Text from `t` is escaped by `html`, like any other value. Anything in `body.html` is fixed markup and cannot
+change language: draw words that must change in a `render` region instead (see Snack Votes (languages) in the Clementine Grove).
+
+**Plurals.** Languages count differently: English has "1 vote" and "2 votes", Bulgarian the same, Russian has four forms. So a
+message can be an object with one entry per form instead of a text, and you pass the number as `count`:
+
+```json
+"votes": { "=0": "No votes yet", "one": "{count} vote", "other": "{count} votes" }
+```
+
+```js
+t("votes", { count: snack.votes })     // "No votes yet", "1 vote", "2 votes"...
+```
+
+The forms are the ones of `Intl.PluralRules` for the language in use: `zero`, `one`, `two`, `few`, `many`, `other`. `other` is
+required, and each language lists the forms it needs (the build only checks the names and that `other` is there). An exact number
+written `"=0"` wins over the form for that number. Without a `count`, `other` is used. `{count}` is filled in as a plain number; to
+show it grouped (`1 234`), pass `{ count, n: i18n.formatNumber(count) }` and write `{n}` in the text.
+
+**Numbers, currency and dates.** These follow the language in use too, through `Intl`:
+
+| Call | Example (`en`, then `de`) |
+|---|---|
+| `i18n.formatNumber(1234567.5)` | `1,234,567.5`, `1.234.567,5` |
+| `i18n.formatNumber(0.256, { style: "percent" })` | `26%` |
+| `i18n.formatCurrency(1250, "EUR")` | `€1,250.00`, `1.250,00 €` |
+| `i18n.formatDate("2026-12-03")` | `Dec 3, 2026`, `3. Dez. 2026` |
+| `i18n.formatDate(date, { month: "long", day: "numeric" })` | `December 3` |
+
+`formatDate` takes a `"YYYY-MM-DD"` string (read as that calendar day, as in [Dates](#dates)), a `Date` or a timestamp, and gives
+back the text unchanged when it is not a date. The second argument is any `Intl.DateTimeFormat` / `Intl.NumberFormat` option. Without
+translations (an app with no `i18n` block) they use the browser's own language, as before. `Clementine.dates.human(iso)` and
+`Clementine.dates.relative(iso)` ("Today", "In 3 days") follow the language of the running app as well.
+
+**The language object**, `app.i18n`:
+
+| Call | Result |
+|---|---|
+| `locale()` | The language in use, e.g. `"bg"`. |
+| `choice()` | What the user picked: a language id, or `"system"` (follow the browser). |
+| `available()` | `[{ id, label }]`, the languages in this build. |
+| `setLocale(id)` | Switch language (`"system"` is allowed). An unknown id returns `false` and changes nothing. |
+| `subscribe(fn)` | `fn(locale)` runs after every change. Returns a function that stops it. |
+| `t(key, vars)` | The same as `t` in the contexts. |
+| `formatNumber`, `formatCurrency`, `formatDate` | See above. |
+| `intlLocale()` | The id to give your own `Intl` calls (`undefined`, the browser's, when the app has no translations). |
+
+**What the user sees.** When a build has two or more languages, Settings gets a *Language* section with *System default*
+and each language. The choice applies at once, with no reload: `render`, the header and Settings are drawn again, and the page's
+`lang` and `dir` follow. It is saved in the browser under `<id>:clementine:lang`, apart from the app's data, so it is not part of a
+backup and is not synced; the next start uses it. *System default* picks the first of the browser's languages that the build has
+(`bg-BG` matches `bg`), otherwise the default language. A saved language that is no longer in the build is ignored.
+
+**Where text is looked up.** The first hit wins; for `cl.*` keys: the app in the chosen language, Clementine in the chosen
+language, the app in the default language, Clementine's English. For other keys: the app in the chosen language, then the app in
+the default language. Nothing found: you get the key back and one console warning. So you can rename any of Clementine's words for
+your app by defining its `cl.*` key (all keys are in `src/locales/en.json`).
+
+**Building.** `build.sh` bundles only the languages you choose, so the file stays small. The default language is always in
+the build. `--locales bg,de` replaces the manifest list for one build; with no extra language (`"locales": []`, or `--locales en`) the app is
+English-only and has no selector. The build stops with a message when a locale file is missing, is not valid JSON, has a different set of
+keys than the default (`--lenient` turns that into warnings), or when Clementine has no translation of its own for a language
+(`--allow-partial-framework` keeps Clementine's own text in English for it). Mistakes in `cl.*` keys are only warnings. The
+payload is added to the page as `window.__CLEMENTINE_LOCALES__`; an app with no `i18n` block gets none.
+
+**Not yet:** right-to-left layout (`dir` is set, the styles are not mirrored), and the text of sync providers, which stays
+English. To test a language, call `app.i18n.setLocale("bg")` in a
+Sour test (see `examples/snack-votes-languages/tests`).
 
 ### Other helpers
 
@@ -624,6 +733,7 @@ src/css/               base, components, modal
 src/themes/            one file per palette (light + dark)
 build.sh  new.sh  test.sh  template.html     thin wrappers; the code is build.py, new.py and test.py
 templates/app/         the app that new.sh copies (__ID__ and __NAME__ are filled in)
+templates/app-i18n/    the files that new.sh --i18n lays over it (locales, t() in app.js)
 sour/                  the test framework
 test/                  Clementine's own tests (Sour), and Python tests for the build, the runner and the guides' code samples
 examples/showcase/     the example app and its tests
@@ -657,7 +767,8 @@ Clementine uses [semantic versioning](https://semver.org): `MAJOR.MINOR.PATCH`, 
   themes, icons) and the [sync adapter contract](#writing-your-own-adapter);
 - the `data-*` attributes this guide documents (such as `data-action`, `data-region` and `data-confirm`);
 - the `cl-*` classes and palette variables listed in [Themes](#5-themes) and *CSS building blocks*;
-- the app folder, the keys of `manifest.json` (including `scripts`, `styles` and `body`) and the options of `build.sh`;
+- the app folder, the keys of `manifest.json` (including `scripts`, `styles`, `body` and `i18n`), the format of locale files and the options of `build.sh`;
+- the localization API: `t`, `app.i18n` and the `cl.*` keys of `src/locales/en.json` (a key may be added in a minor release, and is then English until translated);
 - the data formats: saved data (the envelope with its `version`), backup files and sync files. A later 1.x release reads
   what an earlier 1.x release wrote.
 

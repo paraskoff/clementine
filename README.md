@@ -31,6 +31,7 @@ Clementine.createApp({
 
 ```sh
 ./new.sh hello                  # apps/hello: a working to-do app and a test
+./new.sh hello --i18n           # the same, ready for several languages
 ./build.sh apps/hello           # out/hello.html  (one standalone file)
 ./build.sh apps/hello --zip     # also out/hello.zip (for Crate: minified index.html + manifest.json + icon; implies --min)
 ./test.sh                       # all tests, headless
@@ -59,7 +60,8 @@ Written so that a curious beginner can follow, and a grown-up can too.
 | 7 [Tips](docs/grove/grove-7-tips.html) | A cookbook of tips, filtered by topic |
 
 The guides are Clementine apps. Their source is in `examples/grove-<n>-<topic>/` (and the Snack Votes app they build is
-`examples/snack-votes/`). The files in `docs/grove/` are generated.
+`examples/snack-votes/`; `examples/snack-votes-languages/` is the same app with English and Bulgarian, from Bigger apps). The files in
+`docs/grove/` are generated.
 
 - Shared code, styles and the list of guides live in `examples/grove-shared/`. Each guide's `manifest.json` lists the shared
   files it includes before its own `app.js`, `app.css` and `body.html` (see "Splitting an app into several files" in the
@@ -73,7 +75,7 @@ The guides are Clementine apps. Their source is in `examples/grove-<n>-<topic>/`
 
 | Command | What it does |
 |---|---|
-| `./new.sh <id> [--dir apps] [--name "Title"]` | Scaffold an app |
+| `./new.sh <id> [--dir apps] [--name "Title"] [--i18n]` | Scaffold an app (`--i18n`: ready for several languages) |
 | `./build.sh <app-dir>` | Build `out/<id>.html` |
 | `./build.sh <app-dir> --zip --tests` | Also `out/<id>.zip` (minified) and `out/<id>.test.html` |
 | `./build.sh <app-dir> --min` | Also `out/<id>.min.html`: comments, blank lines and indentation removed (add `--tests` for `out/<id>.min.test.html`) |
@@ -96,7 +98,7 @@ An app can list several JS, CSS and body files in `manifest.json`: see "Splittin
 
 ```
 build.sh new.sh test.sh template.html     tooling (thin wrappers; the code is build.py, new.py and test.py)
-templates/  the app that new.sh copies
+templates/  the app that new.sh copies (app/), and the files that --i18n lays over it (app-i18n/)
 src/        order.txt (load order), core/, ui/, data/, css/, themes/, assets/
 dist/       clementine.css, clementine.js (generated; committed for pasting into any page)
 sour/       the test framework (sour.js, sour.py and its sour.sh wrapper, runner page, docs, self-tests)

@@ -6,7 +6,7 @@
      state: { items: [], ui: {} },         // defaults; saved data is merged over them
      persist: { key, version, migrate(old, fromVersion), ephemeral: ["ui"] },
      seed() { return { items: [...] }; },  // first run only
-     render({ state, html, app, $ }) { return html`...`; },     // or { regionName: fn } for several regions
+     render({ state, html, t, app, $ }) { return html`...`; },  // or { regionName: fn } for several regions; t() translates (see core/i18n.js)
      actions: { "item.add"({ state, form, data, id, app }) { ... } },
      settings({ app, html }) { return html`...`; },             // extra block in Settings
      sync: { merge }, shell: { version: "1.0" },
@@ -27,10 +27,13 @@
 
     var app = { def: def, id: def.id, title: def.name || build.name || def.id, version: persistOpts.version, updatedAt: 0, started: false,
                 shellOptions: def.shell === false ? null : (typeof def.shell === "object" ? def.shell : {}) };
-    var store, persistence, actionsCtl, unsubscribe, ownedRoot = false, remoteStamp = null, prevActiveRoot = null, warnedRegion = {};
+    var store, persistence, actionsCtl, unsubscribe, ownedRoot = false, remoteStamp = null, prevActiveRoot = null, prevI18n = null, unsubscribeI18n, warnedRegion = {};
 
     app.persistence = persistence = C.persistence({ key: persistOpts.key, version: persistOpts.version, migrate: persistOpts.migrate, adapter: persistOpts.adapter,
       onStatus: function () { if (app.started) { C.settings.refresh(app); } } });
+
+    // translate: app text and Clementine's own text alike (the i18n object exists once the app has started)
+    app.t = function (key, vars) { return app.i18n ? app.i18n.t(key, vars) : C.t(key, vars); };
 
     app.$ = function (sel) { return C.$(sel, app.root); };
     app.$$ = function (sel) { return C.$$(sel, app.root); };
@@ -67,7 +70,7 @@
         if (!target) { if (!warnedRegion[name]) { warnedRegion[name] = 1; C.warn('render: no element with data-region="' + name + '" in body.html'); } return; }
         store.setRendering(true);
         try {
-          var out = regions[name]({ state: app.state, html: C.html, esc: C.esc, app: app, $: app.$ });
+          var out = regions[name]({ state: app.state, html: C.html, esc: C.esc, app: app, $: app.$, t: app.t, i18n: app.i18n, locale: app.i18n.locale() });
           if (out !== undefined) C.patch(target, out);
         } catch (e) { C.reportError(e); }
         finally { store.setRendering(false); }
@@ -83,6 +86,9 @@
       try { return boot(rootEl, builtin, user); }
       catch (e) {
         if (app.theme) app.theme.destroy();
+        if (app.i18n) { app.i18n.destroy(); app.i18n = null; }
+        if (unsubscribeI18n) unsubscribeI18n();
+        C.activeI18n = prevI18n;
         if (app.sync) app.sync.destroy();
         if (unsubscribe) unsubscribe();
         if (actionsCtl) actionsCtl.destroy();
@@ -102,6 +108,7 @@
         else if (tpl && tpl.content) { root.appendChild(tpl.content.cloneNode(true)); ownedRoot = true; }
       }
       prevActiveRoot = C.activeRoot; C.activeRoot = root;
+      prevI18n = C.activeI18n; app.i18n = C.activeI18n = C.createI18n(def.id);   // before anything is drawn: the saved language is used from the first paint
 
       var loaded = persistence.load();
       var initial = loaded.state;
@@ -115,6 +122,7 @@
       app.sync = def.sync === false ? C.noSync() : C.sync.create(app, typeof def.sync === "object" ? def.sync : {});
       app.sync.onStatus(function () { if (app.started) { C.shell.refresh(app); C.settings.refresh(app); } });
       app.theme.subscribe(function () { if (app.started) { C.shell.refresh(app); C.settings.refresh(app); } });
+      unsubscribeI18n = app.i18n.subscribe(function () { if (app.started) { app.render(); C.shell.refresh(app); C.settings.refresh(app); } });   // a language change is not a data change: nothing is saved or synced
 
       if (def.render && typeof def.render === "function" && !root.querySelector('[data-region="main"]')) {
         var main = document.createElement("main"); main.setAttribute("data-region", "main");
@@ -125,7 +133,7 @@
       var registry = Object.assign({}, builtin, user);
       actionsCtl = C.actions(root, registry, function (el, event) {
         var ctx = { app: app, state: app.state, el: el, event: event, data: Object.assign({}, el.dataset), id: el.dataset.id, html: C.html, $: app.$,
-                    toast: C.toast, confirm: C.confirm, value: el.type === "checkbox" ? el.checked : el.value };
+                    t: app.t, i18n: app.i18n, locale: app.i18n.locale(), toast: C.toast, confirm: C.confirm, value: el.type === "checkbox" ? el.checked : el.value };
         if (el.tagName === "FORM") { ctx.form = C.formData(el); ctx.formEl = el; } else ctx.formEl = el.form || null;
         return ctx;
       });
@@ -145,6 +153,8 @@
       if (unsubscribe) unsubscribe();
       if (actionsCtl) actionsCtl.destroy();
       app.sync.destroy(); app.theme.destroy();
+      if (unsubscribeI18n) unsubscribeI18n();
+      app.i18n.destroy(); C.activeI18n = prevI18n;
       C.modal.closeAll();
       C.shell.unmount(app);
       if (ownedRoot) app.root.innerHTML = "";
