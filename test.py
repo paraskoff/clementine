@@ -103,6 +103,8 @@ def plan(root, verbose=False, grep=""):
         else:
             steps.append(Step(app, [("quiet", build_cmd(app, "--tests")),
                                     sour_cmd("out/%s.test.html" % name, verbose, grep, GREP_FOR.get(name, ""))]))
+    # The Nursery is an app too, but it lives beside examples/ and its id (clementine-nursery) is not its folder name.
+    steps.append(Step("nursery", [("quiet", build_cmd("nursery", "--tests")), sour_cmd("out/clementine-nursery.test.html", verbose, grep)]))
     steps.append(Step("new.sh (a new app builds and passes its own tests)", [("scaffold", verbose, grep)]))
     return steps
 

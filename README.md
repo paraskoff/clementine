@@ -42,7 +42,7 @@ app id, which decides where the data lives).
 
 New here (or teaching someone)? Start with Clementine Grove, the illustrated guides: [docs/grove/grove-0-home.html](docs/grove/grove-0-home.html).
 Next: [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) (it also says what [1.x promises](docs/DEVELOPER_GUIDE.md#14-versioning-and-stability); releases are listed in the [changelog](CHANGELOG.md)). A live gallery of every component in every palette and mode is in
-`docs/kitchen-sink.html`. A complete example app is in `examples/showcase/`.
+`docs/kitchen-sink.html`. A complete example app is in `examples/showcase/`. To write and preview your own components, use the [Clementine Nursery](nursery/README.md).
 
 ## Clementine Grove (the guides)
 
@@ -104,6 +104,7 @@ dist/       clementine.css, clementine.js (generated; committed for pasting into
 sour/       the test framework (sour.js, sour.py and its sour.sh wrapper, runner page, docs, self-tests)
 test/       Clementine's own tests
 examples/   showcase (Reading List app) and its tests, the Clementine Grove guides (grove-*, grove-shared) and snack-votes
+nursery/    Clementine Nursery, the component workbench (an app; see nursery/README.md)
 docs/       developer guide, kitchen sink, docs/grove (the guides), Apps Script for Google Sheets sync
 apps/       your apps (any folder works: build.sh takes a path)
 out/        build output (git-ignored)

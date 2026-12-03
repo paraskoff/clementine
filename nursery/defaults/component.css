@@ -1,0 +1,13 @@
+.data-grid-wrap { width:100%; overflow-x:auto; }
+.data-grid { width:100%; border-collapse:collapse; }
+.data-grid th, .data-grid td { padding:9px 10px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap; }
+.data-grid th { background:var(--surface-2); color:var(--text-2); font-size:.82rem; }
+.data-grid td { font-size:.9rem; }
+.data-grid tbody tr { cursor:pointer; }
+.data-grid tbody tr:hover { background:var(--surface-2); }
+.data-grid tbody tr.is-selected { background:var(--primary-soft); outline:1px solid var(--primary-soft-b); }
+.data-grid-selection { margin-top:10px; color:var(--text-2); font-size:.82rem; }
+.data-grid .cl-btn { min-height:34px; padding:5px 9px; font-size:.82rem; }
+.data-grid .cl-btn[data-action="grid.remove"] { width:34px; padding:5px; }
+.data-grid-delete-icon { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }

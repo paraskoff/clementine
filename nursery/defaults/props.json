@@ -1,0 +1,36 @@
+{
+  "columns": [
+    {
+      "key": "id",
+      "label": "ID"
+    },
+    {
+      "key": "name",
+      "label": "Fruit"
+    },
+    {
+      "key": "price",
+      "label": "Price"
+    }
+  ],
+  "rows": [
+    {
+      "id": "1",
+      "name": "Apples",
+      "price": 3
+    },
+    {
+      "id": "2",
+      "name": "Bananas",
+      "price": 2
+    },
+    {
+      "id": "3",
+      "name": "Cherries",
+      "price": 5
+    }
+  ],
+  "sortCol": "name",
+  "sortDir": "asc",
+  "selectedId": null
+}
