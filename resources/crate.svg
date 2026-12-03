@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    
+    <radialGradient id="crate-fruit-grad" cx="38%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffd275" />
+      <stop offset="50%" stop-color="#f58a1f" />
+      <stop offset="100%" stop-color="#c95708" />
+    </radialGradient>
+
+    
+    <linearGradient id="crate-leaf-grad" x1="15%" y1="85%" x2="85%" y2="15%">
+      <stop offset="0%" stop-color="#87ab63" />
+      <stop offset="55%" stop-color="#648743" />
+      <stop offset="100%" stop-color="#48662c" />
+    </linearGradient>
+
+    
+    <linearGradient id="wood-front" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ebd5b3" />
+      <stop offset="50%" stop-color="#dec095" />
+      <stop offset="100%" stop-color="#cca978" />
+    </linearGradient>
+
+    
+    <linearGradient id="wood-side" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#cfa978" />
+      <stop offset="100%" stop-color="#b58d5b" />
+    </linearGradient>
+
+    
+    <linearGradient id="crate-interior" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7d5d3b" />
+      <stop offset="100%" stop-color="#4f3720" />
+    </linearGradient>
+
+    
+    <linearGradient id="metal-bracket" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d4d1c9" />
+      <stop offset="50%" stop-color="#b5b0a6" />
+      <stop offset="100%" stop-color="#8f8a80" />
+    </linearGradient>
+  </defs>
+
+  
+  <circle cx="128" cy="128" r="114" stroke="#3b2c1e" stroke-width="2.4" stroke-dasharray="4 4" opacity="0.35" />
+  <circle cx="128" cy="128" r="108" stroke="#648743" stroke-width="1.5" opacity="0.4" />
+
+  
+  <path d="M58 124 L106 108 L198 124 L198 184 L106 202 L58 184 Z" fill="url(#crate-interior)" stroke="#3b2c1e" stroke-width="2.4" stroke-linejoin="round" />
+
+  
+  <g stroke="#3b2c1e" stroke-width="2.2">
+    
+    <circle cx="82" cy="112" r="19" fill="url(#crate-fruit-grad)" />
+    
+    <circle cx="128" cy="96" r="22" fill="url(#crate-fruit-grad)" />
+    
+    <circle cx="168" cy="110" r="19" fill="url(#crate-fruit-grad)" />
+  </g>
+
+  
+  <g>
+    <path d="M128 76 C128 66, 130 57, 133 49" stroke="#3b2c1e" stroke-width="3" stroke-linecap="round" />
+    
+    <path d="M129 63 C111 53, 93 57, 82 71 C98 77, 115 74, 129 63 Z" fill="url(#crate-leaf-grad)" stroke="#3b2c1e" stroke-width="2.1" stroke-linejoin="round" />
+    <path d="M127 64 C112 66, 98 68, 84 71" stroke="#3b2c1e" stroke-width="1.1" stroke-linecap="round" />
+    
+    <path d="M131 59 C148 49, 166 53, 176 66 C160 73, 144 70, 131 59 Z" fill="url(#crate-leaf-grad)" stroke="#3b2c1e" stroke-width="2.1" stroke-linejoin="round" />
+    <path d="M133 60 C148 61, 161 63, 174 66" stroke="#3b2c1e" stroke-width="1.1" stroke-linecap="round" />
+  </g>
+
+  
+  <g>
+    <path d="M68 106 C54 98, 42 103, 37 115 C49 118, 60 115, 68 106 Z" fill="url(#crate-leaf-grad)" stroke="#3b2c1e" stroke-width="2" stroke-linejoin="round" />
+  </g>
+
+  
+  <g>
+    <path d="M182 104 C196 96, 208 101, 213 113 C201 116, 190 113, 182 104 Z" fill="url(#crate-leaf-grad)" stroke="#3b2c1e" stroke-width="2" stroke-linejoin="round" />
+  </g>
+
+  
+  <g stroke="#3b2c1e" stroke-width="2.4">
+    <circle cx="76" cy="126" r="20" fill="url(#crate-fruit-grad)" />
+    <circle cx="111" cy="122" r="22" fill="url(#crate-fruit-grad)" />
+    <circle cx="148" cy="123" r="21" fill="url(#crate-fruit-grad)" />
+    <circle cx="180" cy="127" r="19" fill="url(#crate-fruit-grad)" />
+  </g>
+
+  
+  <g fill="#fff0c2" opacity="0.55">
+    <ellipse cx="121" cy="88" rx="6" ry="3.5" transform="rotate(-25 121 88)" />
+    <ellipse cx="103" cy="114" rx="6" ry="3.5" transform="rotate(-25 103 114)" />
+    <ellipse cx="141" cy="115" rx="5.5" ry="3.2" transform="rotate(-25 141 115)" />
+    <ellipse cx="70" cy="118" rx="5" ry="3" transform="rotate(-25 70 118)" />
+    <ellipse cx="174" cy="119" rx="4.5" ry="2.8" transform="rotate(-25 174 119)" />
+  </g>
+  <g fill="#6e2904" opacity="0.5">
+    <circle cx="136" cy="96" r="1.2" />
+    <circle cx="119" cy="123" r="1.2" />
+    <circle cx="155" cy="124" r="1.2" />
+    <circle cx="83" cy="127" r="1.1" />
+  </g>
+
+  
+  <g>
+    <path d="M134 132 C148 134, 161 142, 167 154 C153 153, 141 145, 134 132 Z" fill="url(#crate-leaf-grad)" stroke="#3b2c1e" stroke-width="2.1" stroke-linejoin="round" />
+    <path d="M136 134 C147 140, 156 146, 165 152" stroke="#3b2c1e" stroke-width="1.1" stroke-linecap="round" />
+  </g>
+
+  
+  
+  <g stroke="#3b2c1e" stroke-width="2.4" stroke-linejoin="round">
+    
+    <polygon points="54,124 98,142 98,162 54,144" fill="url(#wood-side)" />
+    
+    <polygon points="54,151 98,169 98,189 54,171" fill="url(#wood-side)" />
+    
+    <polygon points="56,172 98,190 98,196 56,178" fill="#9c7548" />
+  </g>
+
+  
+  <g stroke="#3b2c1e" stroke-width="2.4" stroke-linejoin="round">
+    
+    <polygon points="104,142 200,126 200,146 104,162" fill="url(#wood-front)" />
+    
+    <polygon points="104,169 200,153 200,173 104,189" fill="url(#wood-front)" />
+    
+    <polygon points="104,190 198,174 198,180 104,196" fill="#b8905e" />
+  </g>
+
+  
+  <g stroke="#3b2c1e" stroke-width="1.1" stroke-linecap="round" opacity="0.38">
+    <line x1="114" y1="150" x2="148" y2="144" />
+    <line x1="162" y1="141" x2="190" y2="136" />
+    <line x1="112" y1="178" x2="156" y2="170" />
+    <line x1="62" y1="136" x2="88" y2="147" />
+    <line x1="62" y1="163" x2="86" y2="173" />
+  </g>
+
+  
+  <g stroke="#3b2c1e" stroke-width="2.2" stroke-linejoin="round">
+    
+    <polygon points="96,140 106,140 106,197 96,197" fill="url(#metal-bracket)" />
+    
+    <polygon points="52,123 58,125 58,179 52,177" fill="url(#metal-bracket)" />
+    
+    <polygon points="196,125 202,124 202,179 196,180" fill="url(#metal-bracket)" />
+  </g>
+
+  
+  <g fill="#3b2c1e">
+    <circle cx="101" cy="148" r="1.5" />
+    <circle cx="101" cy="156" r="1.5" />
+    <circle cx="101" cy="175" r="1.5" />
+    <circle cx="101" cy="183" r="1.5" />
+    <circle cx="199" cy="134" r="1.3" />
+    <circle cx="199" cy="162" r="1.3" />
+  </g>
+</svg>
