@@ -87,14 +87,14 @@
   // Promise-based dialog. Resolves with the clicked button's value, or undefined when dismissed.
   C.dialog = function dialog(opts) {
     var html = C.html, id = "cl-dialog-" + (++seq), resolve, done = false;
-    var buttons = opts.buttons || [{ label: "OK", value: true, variant: "primary" }];
+    var buttons = opts.buttons || [{ label: C.t("cl.ok"), value: true, variant: "primary" }];
     var node = document.createElement("div");
     node.className = "cl-backdrop";
     node.setAttribute("data-dispose", "");
     if (opts.dismissible === false) node.setAttribute("data-static", "");
     node.setAttribute("aria-hidden", "true");
     node.innerHTML = String(html`<section class="cl-modal${opts.size === "lg" ? " cl-modal-lg" : ""}" role="dialog" aria-modal="true" aria-labelledby="${id}-t">
-      <header class="cl-modal-head"><h2 id="${id}-t">${opts.title || ""}</h2>${opts.dismissible === false ? "" : html`<button type="button" class="cl-btn cl-btn-ghost cl-btn-icon cl-btn-sm" data-dialog-index="-1" aria-label="Close">×</button>`}</header>
+      <header class="cl-modal-head"><h2 id="${id}-t">${opts.title || ""}</h2>${opts.dismissible === false ? "" : html`<button type="button" class="cl-btn cl-btn-ghost cl-btn-icon cl-btn-sm" data-dialog-index="-1" aria-label="${C.t("cl.close")}">×</button>`}</header>
       <div class="cl-modal-body"></div>
       ${buttons.length ? html`<footer class="cl-modal-foot">${buttons.map(function (b, i) {
         return html`<button type="button" class="cl-btn${b.variant ? " cl-btn-" + b.variant : ""}" data-dialog-index="${i}"${b.autofocus ? " autofocus" : ""}>${b.label}</button>`;

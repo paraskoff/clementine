@@ -289,5 +289,183 @@ class BuildTests(unittest.TestCase):
         self.assertIn("--shake", r.stderr)
 
 
+def locale_file(label, **messages):
+    return json.dumps({"meta": {"label": label}, "messages": messages}, ensure_ascii=False)
+
+
+class LanguageTests(unittest.TestCase):
+    """Apps with an "i18n" block: which languages are bundled, and what is checked."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.out = os.path.join(self.tmp.name, "out")
+
+    def app(self, i18n=None, files=None, **manifest):
+        locales = {"locales/en.json": locale_file("English", **{"a.hello": "Hello"}),
+                   "locales/bg.json": locale_file("Български", **{"a.hello": "Здравей"}),
+                   "locales/de.json": locale_file("Deutsch", **{"a.hello": "UNIQUE-GERMAN-MARKER"})}
+        locales.update(files or {})
+        if i18n is not None:
+            manifest["i18n"] = i18n
+        return make_app(self.tmp.name, manifest, locales)
+
+    def built(self, *flags):
+        code, out, err = run_build(self.app_dir, self.out, *flags)
+        return code, out, err
+
+    def page(self):
+        return read(os.path.join(self.out, "fixture.html"))
+
+    def payload(self):
+        text = self.page()
+        start = text.index("window.__CLEMENTINE_LOCALES__ = ") + len("window.__CLEMENTINE_LOCALES__ = ")
+        return json.loads(text[start:text.index(";\n", start)])
+
+    def test_an_app_without_an_i18n_block_has_no_translations_in_it(self):
+        self.app_dir = self.app()
+        code, _out, err = self.built()
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("__CLEMENTINE_LOCALES__ =", self.page())
+
+    def test_only_the_selected_languages_are_bundled_and_the_default_always(self):
+        self.app_dir = self.app({"locales": ["bg"]})
+        code, _out, err = self.built()
+        self.assertEqual(code, 0, err)
+        p = self.payload()
+        self.assertEqual(p["default"], "en")
+        self.assertEqual(p["available"], ["en", "bg"])
+        self.assertEqual(sorted(p["app"]), ["bg", "en"])
+        self.assertEqual(sorted(p["framework"]), ["bg"])          # English is part of the framework itself
+        self.assertNotIn("UNIQUE-GERMAN-MARKER", self.page())     # de.json exists but was not selected
+        self.assertEqual(p["meta"]["bg"]["label"], "Български")
+
+    def test_locales_on_the_command_line_replace_the_manifest_list(self):
+        self.app_dir = self.app({"locales": ["bg"]})
+        code, _out, err = self.built("--locales", "en")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.payload()["available"], ["en"])
+
+    def test_the_default_language_is_added_even_when_left_out(self):
+        self.app_dir = self.app({"locales": ["bg"]})
+        code, _out, err = self.built("--locales", "bg")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.payload()["available"], ["en", "bg"])
+
+    def test_default_only_means_english_only(self):
+        self.app_dir = self.app({"locales": []})
+        code, _out, err = self.built()
+        self.assertEqual(code, 0, err)
+        p = self.payload()
+        self.assertEqual(p["available"], ["en"])
+        self.assertEqual(p["framework"], {})
+
+    def test_locales_option_needs_an_i18n_block(self):
+        self.app_dir = self.app()
+        code, _out, err = self.built("--locales", "bg")
+        self.assertEqual(code, 1)
+        self.assertIn('needs an "i18n" block', err)
+
+    def test_the_same_sources_give_the_same_bytes(self):
+        self.app_dir = self.app({"locales": ["bg"]})
+        self.built()
+        first = read_bytes(os.path.join(self.out, "fixture.html"))
+        self.built()
+        self.assertEqual(first, read_bytes(os.path.join(self.out, "fixture.html")))
+
+    def test_the_translations_are_in_the_minified_build_too(self):
+        self.app_dir = self.app({"locales": ["bg"]})
+        code, _out, err = self.built("--min")
+        self.assertEqual(code, 0, err)
+        self.assertIn("Здравей", read(os.path.join(self.out, "fixture.min.html")))
+
+    def test_text_that_looks_like_a_script_end_cannot_break_the_page(self):
+        self.app_dir = self.app({"locales": ["bg"]}, {"locales/bg.json": locale_file("Български", **{"a.hello": "x</script><b>"})})
+        code, _out, err = self.built()
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.payload()["app"]["bg"]["a.hello"], "x</script><b>")
+        self.assertEqual(self.page().count("</script"), self.page().count("<script"))
+
+    def test_a_missing_locale_file_is_an_error(self):
+        self.app_dir = self.app({"locales": ["bg", "fr"]})
+        code, _out, err = self.built()
+        self.assertEqual(code, 1)
+        self.assertIn("fr.json is missing", err)
+
+    def test_invalid_json_and_bad_ids_are_errors(self):
+        self.app_dir = self.app({"locales": ["bg"]}, {"locales/bg.json": "{ not json"})
+        code, _out, err = self.built()
+        self.assertEqual(code, 1)
+        self.assertIn("not valid JSON", err)
+        self.app_dir = self.app({"locales": ["../x"]})
+        code, _out, err = self.built()
+        self.assertEqual(code, 1)
+        self.assertIn("not a valid language id", err)
+
+    def test_languages_must_have_the_same_keys(self):
+        self.app_dir = self.app({"locales": ["bg"]}, {"locales/bg.json": locale_file("Български", **{"a.other": "x"})})
+        code, _out, err = self.built()
+        self.assertEqual(code, 1)
+        self.assertIn('lacks "a.hello"', err)
+        self.assertIn('has "a.other"', err)
+
+    def test_lenient_turns_missing_keys_into_warnings(self):
+        self.app_dir = self.app({"locales": ["bg"]}, {"locales/bg.json": locale_file("Български")})
+        code, _out, err = self.built("--lenient")
+        self.assertEqual(code, 0, err)
+        self.assertIn("warning", err)
+
+    def test_clementine_text_may_be_overridden_and_is_not_compared(self):
+        self.app_dir = self.app({"locales": ["bg"]}, {"locales/en.json": locale_file("English", **{"a.hello": "Hi", "cl.about": "About"})})
+        code, _out, err = self.built()
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.payload()["app"]["en"]["cl.about"], "About")
+
+    def test_a_language_clementine_lacks_is_an_error_unless_allowed(self):
+        self.app_dir = self.app({"locales": ["de"]})
+        code, _out, err = self.built()
+        self.assertEqual(code, 1)
+        self.assertIn("Clementine has no translation for 'de'", err)
+        code, _out, err = self.built("--allow-partial-framework")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.payload()["available"], ["en", "de"])
+        self.assertNotIn("de", self.payload()["framework"])
+
+    def test_the_locale_folder_can_be_somewhere_else(self):
+        self.app_dir = self.app({"locales": ["bg"], "dir": "../shared-text"},
+                                {"../shared-text/en.json": locale_file("English", **{"a.hello": "Hello"}),
+                                 "../shared-text/bg.json": locale_file("Български", **{"a.hello": "Здравей"})})
+        code, _out, err = self.built()
+        self.assertEqual(code, 0, err)
+
+    def test_plural_forms_are_bundled_and_may_differ_between_languages(self):
+        files = {"locales/en.json": locale_file("English", **{"a.hello": "Hello", "a.votes": {"one": "{count} vote", "other": "{count} votes"}}),
+                 "locales/bg.json": locale_file("Български", **{"a.hello": "Здравей", "a.votes": {"=0": "Няма", "one": "{count} глас", "few": "x", "other": "{count} гласа"}})}
+        self.app_dir = self.app({"locales": ["bg"]}, files)
+        code, _out, err = self.built()
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.payload()["app"]["bg"]["a.votes"]["=0"], "Няма")
+
+    def test_plural_forms_need_other_and_known_names(self):
+        for forms, text in (({"one": "x"}, 'need an "other" entry'), ({"some": "x", "other": "y"}, 'named one of'),
+                            ({"other": 3}, 'named one of'), ({"=x": "x", "other": "y"}, 'named one of')):
+            self.app_dir = self.app({"locales": ["bg"]}, {"locales/bg.json": locale_file("Български", **{"a.hello": forms})})
+            code, _out, err = self.built()
+            self.assertEqual(code, 1, forms)
+            self.assertIn(text, err)
+
+    def test_a_plural_in_one_language_and_text_in_another_is_the_same_key(self):
+        self.app_dir = self.app({"locales": ["bg"]}, {"locales/bg.json": locale_file("Български", **{"a.hello": {"one": "a", "other": "b"}})})
+        code, _out, err = self.built()
+        self.assertEqual(code, 0, err)
+
+    def test_the_crate_manifest_does_not_carry_the_build_setting(self):
+        self.app_dir = self.app({"locales": ["bg"]})
+        code, _out, err = self.built("--zip")
+        self.assertEqual(code, 0, err)
+        shipped = json.loads(zipfile.ZipFile(os.path.join(self.out, "fixture.zip")).read("manifest.json"))
+        self.assertNotIn("i18n", shipped)
+
+
 if __name__ == "__main__":
     unittest.main()

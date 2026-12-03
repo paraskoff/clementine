@@ -1,0 +1,11 @@
+{
+  "id": "snack-votes-languages",
+  "name": "Snack Votes (languages)",
+  "description": "",
+  "version": "1.0.0",
+  "category": "Other",
+  "palette": "clementine",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "i18n": { "defaultLocale": "en", "locales": ["bg"] }
+}

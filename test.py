@@ -12,7 +12,7 @@ What runs, in this order:
   3. Sour's own tests (sour/test) and Clementine's own tests (test)
   4. every example app that has a tests/ folder: examples/<name>/tests. Deadlines, Chores and Orders are
      also built shaken and minified, and the tests run against both builds.
-     The scaffold of ./new.sh is built and tested too.
+     The scaffolds of ./new.sh (plain and --i18n) are built and tested too.
 --verbose and --grep are passed on to Sour.
 """
 import sys
@@ -118,14 +118,18 @@ def run_command(cmd):
 
 
 def scaffold(verbose=False, grep=""):
-    """Create an app with new.py in a temporary folder, build it with its tests and run them."""
+    """Create an app with new.py (plain, then with --i18n) in a temporary folder, build each with its tests and run them."""
     with tempfile.TemporaryDirectory(prefix="clementine-new.") as tmp:
-        for cmd in ([PY, os.path.join(ROOT, "new.py"), "scaffold-check", "--dir", tmp],
-                    build_cmd(os.path.join(tmp, "scaffold-check"), "--tests", "--out", os.path.join(tmp, "out"))):
-            code = subprocess.call(cmd, cwd=ROOT, stdout=subprocess.DEVNULL)
+        for name, flags in (("scaffold-check", []), ("scaffold-check-i18n", ["--i18n"])):
+            for cmd in ([PY, os.path.join(ROOT, "new.py"), name, "--dir", tmp] + flags,
+                        build_cmd(os.path.join(tmp, name), "--tests", "--out", os.path.join(tmp, "out"))):
+                code = subprocess.call(cmd, cwd=ROOT, stdout=subprocess.DEVNULL)
+                if code:
+                    return code
+            code = subprocess.call(sour_cmd(os.path.join(tmp, "out", name + ".test.html"), verbose, grep), cwd=ROOT)
             if code:
                 return code
-        return subprocess.call(sour_cmd(os.path.join(tmp, "out", "scaffold-check.test.html"), verbose, grep), cwd=ROOT)
+        return 0
 
 
 def main(argv):

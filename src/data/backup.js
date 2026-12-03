@@ -63,17 +63,17 @@
     // Validate a backup (text) for this app and return its state, migrated if needed. Throws friendly errors.
     parse: function (text, app) {
       var data;
-      try { data = JSON.parse(text); } catch (e) { throw new Error("This file is not valid JSON."); }
-      if (!C.isPlainObject(data)) throw new Error("This file does not look like a backup.");
+      try { data = JSON.parse(text); } catch (e) { throw new Error(C.t("cl.backup.errJson")); }
+      if (!C.isPlainObject(data)) throw new Error(C.t("cl.backup.errNotBackup"));
       var state = data.state;
       if (state === undefined) {
         var keys = Object.keys(app.snapshot());
         if (keys.some(function (k) { return Object.prototype.hasOwnProperty.call(data, k); })) state = data; // bare state object
       }
-      if (!C.isPlainObject(state)) throw new Error("This file does not look like a backup of this app.");
-      if (data.app && data.app !== app.id) throw new Error('This backup belongs to "' + data.app + '", not "' + app.id + '".');
+      if (!C.isPlainObject(state)) throw new Error(C.t("cl.backup.errOtherApp"));
+      if (data.app && data.app !== app.id) throw new Error(C.t("cl.backup.errBelongs", { from: data.app, to: app.id }));
       if (data.version !== undefined && data.version !== app.version && app.def.persist && typeof app.def.persist.migrate === "function") state = app.def.persist.migrate(state, data.version);
-      if (!C.isPlainObject(state)) throw new Error("The backup could not be upgraded to this app version.");
+      if (!C.isPlainObject(state)) throw new Error(C.t("cl.backup.errUpgrade"));
       return state;
     },
 

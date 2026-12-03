@@ -7,6 +7,22 @@ described in the [Developer Guide](docs/DEVELOPER_GUIDE.md#14-versioning-and-sta
 
 ### Added
 
+- **Multiple languages (i18n).** An app lists extra languages in an `i18n` block of `manifest.json` and keeps its text in
+  `locales/<id>.json`; `t("key", { name })` gives the text in the language the user picked. Settings gets a *Language*
+  selector (System default or a language) when a build has two or more; the change applies at once, without a reload, and is
+  saved apart from the app's data (not backed up, not synced). Clementine's own text (Settings, Backup, Sync, dialogs) is
+  translated once, in `src/locales/` (English and Bulgarian), and an app can override any `cl.*` key. `build.sh` bundles only the
+  selected languages (the default one is always included): `--locales bg,de` for one build, `--lenient`, `--allow-partial-framework`.
+  `shell.title` may be a function. An app without an `i18n` block builds and behaves as before. See "Localization" in the
+  Developer Guide; the Snack Votes (languages) example and Bigger apps (chapter 6) show it. The text of sync providers is not
+  translated yet.
+- **Plural forms, numbers and dates by language.** A message can be an object of plural forms (`{ "one": ..., "other": ... }`,
+  exact numbers as `"=0"`); `t("votes", { count })` picks one with `Intl.PluralRules`. `app.i18n.formatNumber`, `formatCurrency`
+  and `formatDate` use the language in use, and `Clementine.dates.human` and `relative` follow it too (`relative` is now
+  translated, and says "1 day ago" instead of "1 days ago" where it applies).
+- **`./new.sh my-app --i18n`** creates the same to-do app ready for several languages (`locales/en.json`, `t()`, and a comment
+  that says how to add one).
+
 - **GitHub Actions** (`.github/workflows/ci.yml`), on every push to `main` and every pull request: the Python tests on Python 3.7,
   3.10 and 3.13; Sour's own tests; and the whole of `./test.sh` (framework, examples, guides), followed by a check that the
   committed `dist/` and kitchen sink are up to date.

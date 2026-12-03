@@ -110,6 +110,59 @@ class CreateTests(unittest.TestCase):
         self.assertEqual([app.label(p) for p in app.scripts], ["app.js"])
 
 
+class LanguageScaffoldTests(unittest.TestCase):
+    """new.sh --i18n: the same app, ready for several languages."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+    def test_the_plain_scaffold_is_unchanged_by_the_option(self):
+        run_new("plain", "--dir", self.tmp.name)
+        app = os.path.join(self.tmp.name, "plain")
+        self.assertFalse(os.path.exists(os.path.join(app, "locales")))
+        self.assertNotIn("i18n", read(os.path.join(app, "manifest.json")))
+        self.assertNotIn('t("', read(os.path.join(app, "app.js")))
+
+    def test_the_overlay_only_holds_files_the_plain_template_also_has_or_the_locale_files(self):
+        import re
+        names = sorted(os.path.relpath(os.path.join(d, f), new.TEMPLATE_I18N).replace(os.sep, "/")
+                       for d, _dirs, files in os.walk(new.TEMPLATE_I18N) for f in files)
+        self.assertEqual(names, ["app.js", "body.html", "locales/en.json", "manifest.json", "tests/app.test.js"])
+        for n in names:
+            text = read(os.path.join(new.TEMPLATE_I18N, n))
+            self.assertEqual(sorted(set(re.findall(r"__[A-Z]+__", text)) - {"__ID__", "__NAME__"}), [], n)
+
+    def test_creates_an_app_with_locales_and_the_name_filled_in(self):
+        code, _out, err = run_new("talk", "--name", "Talk Box", "--i18n", "--dir", self.tmp.name)
+        self.assertEqual(code, 0, err)
+        app = os.path.join(self.tmp.name, "talk")
+        for f in ("manifest.json", "body.html", "app.js", "app.css", "icon.png", "tests/app.test.js", "locales/en.json"):
+            self.assertTrue(os.path.isfile(os.path.join(app, f)), f)
+        self.assertIn('"app.title": "Talk Box"', read(os.path.join(app, "locales", "en.json")))
+        self.assertIn('"i18n"', read(os.path.join(app, "manifest.json")))
+        self.assertIn('id: "talk"', read(os.path.join(app, "app.js")))
+        for f in ("manifest.json", "app.js", "tests/app.test.js", "body.html", "locales/en.json"):
+            self.assertNotIn("__", read(os.path.join(app, f)).replace("__proto__", ""), f)
+
+    def test_the_language_app_builds_without_warnings_and_adding_a_language_works(self):
+        run_new("talk", "--i18n", "--dir", self.tmp.name)
+        app = os.path.join(self.tmp.name, "talk")
+        out = os.path.join(self.tmp.name, "out")
+
+        def build_it(*flags):
+            return subprocess.run(["sh", os.path.join(ROOT, "build.sh"), app, "--out", out] + list(flags), capture_output=True, text=True)
+
+        r = build_it()
+        self.assertEqual((r.returncode, r.stderr), (0, ""))
+        # the steps of the comment at the top of app.js
+        with open(os.path.join(app, "locales", "bg.json"), "w", encoding="utf-8") as f:
+            f.write(read(os.path.join(app, "locales", "en.json")).replace('"English"', '"Български"'))
+        r = build_it("--locales", "bg")
+        self.assertEqual((r.returncode, r.stderr), (0, ""))
+        self.assertIn("en, bg", r.stdout)
+
+
 class CommandLineTests(unittest.TestCase):
     def test_errors_and_help(self):
         self.assertEqual(run_new()[0], 64)

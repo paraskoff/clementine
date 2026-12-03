@@ -21,7 +21,7 @@ const GROVE_GUIDES = [
     sub: "Frames, forms and pop-ups",
     pitch: "Real apps are bigger than Snack Votes. Put several frames on one page, forms in pop-ups, and notes that stay on one device.",
     need: "Basics and Looks",
-    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A peek inside the Deadlines app", "Keeping a big app readable, and splitting it into files"],
+    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A peek inside the Deadlines app", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
     build: "Tiny Chores, a pocket-sized Deadlines, and Chores: the same idea split into files" },
   { n: 4, id: "grove-4-tests", key: "tests", emoji: "🤖", title: "Tests", file: "grove-4-tests.html", length: "long",
     sub: "Robots that check your app",
@@ -74,7 +74,7 @@ function groveEmbed(guide, selector, options, setup) {
   const root = guide.$(selector);
   if (!root) return null;
   const theme = guide.theme.get();
-  const lastApp = Clementine.lastApp, activeRoot = Clementine.activeRoot;
+  const lastApp = Clementine.lastApp, activeRoot = Clementine.activeRoot, activeI18n = Clementine.activeI18n;
   const app = Clementine.createApp(Object.assign({}, options, {
     shell: false, sync: false, autoStart: false,
     theme: { palette: theme.palette, mode: theme.mode },
@@ -85,6 +85,7 @@ function groveEmbed(guide, selector, options, setup) {
   app.start(root);
   app.theme.destroy();
   Clementine.activeRoot = activeRoot;
+  Clementine.activeI18n = activeI18n;
 
   const stop = (e) => { if (e.target.closest && e.target.closest("[data-action]")) e.stopPropagation(); };
   const events = ["click", "change", "input", "submit", "keydown"];

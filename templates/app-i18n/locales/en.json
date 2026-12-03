@@ -1,0 +1,13 @@
+{
+  "meta": { "label": "English", "direction": "ltr" },
+  "messages": {
+    "app.title": "__NAME__",
+    "form.label": "New to-do",
+    "form.placeholder": "What needs doing?",
+    "form.add": "Add",
+    "list.empty": "Nothing to do. Enjoy!",
+    "list.left": { "one": "{count} thing left", "other": "{count} things left" },
+    "todo.remove": "Remove",
+    "todo.removeNamed": "Remove {text}"
+  }
+}
