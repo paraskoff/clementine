@@ -121,17 +121,6 @@ out/        build output (git-ignored)
 - The built file is not minified (it stays debuggable); the showcase is about 135 KB, of which roughly 30 KB is the eight palettes.
   Use `--palettes` and `--only-sync` to trim.
 
-## Moving this folder into its own repository
-
-Everything here is self-contained. Copy or move the folder, then:
-
-```sh
-cd clementine && git init && git add -A && git commit -m "Clementine 1.0.0"
-```
-
-`out/` is ignored; `dist/` is meant to be committed. Put your own apps in `apps/` (or keep them in a separate repository and call
-`./build.sh /path/to/app`).
-
 ## Licence
 
 MIT. See [LICENSE](LICENSE). Release notes are in the [changelog](CHANGELOG.md).
