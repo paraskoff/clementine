@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    
+    <linearGradient id="canopy-back" x1="20%" y1="10%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#96b872" />
+      <stop offset="100%" stop-color="#6b8e47" />
+    </linearGradient>
+
+    <linearGradient id="canopy-front" x1="25%" y1="10%" x2="75%" y2="90%">
+      <stop offset="0%" stop-color="#87ab63" />
+      <stop offset="55%" stop-color="#648743" />
+      <stop offset="100%" stop-color="#48662c" />
+    </linearGradient>
+
+    
+    <radialGradient id="clementine-dot" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffc966" />
+      <stop offset="55%" stop-color="#f2851d" />
+      <stop offset="100%" stop-color="#c95708" />
+    </radialGradient>
+
+    
+    <linearGradient id="trunk-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9c8265" />
+      <stop offset="50%" stop-color="#7d6449" />
+      <stop offset="100%" stop-color="#5e4933" />
+    </linearGradient>
+
+    
+    <linearGradient id="hill-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d9c39e" />
+      <stop offset="100%" stop-color="#b89b6e" />
+    </linearGradient>
+
+    
+    <clipPath id="badge-clip">
+      <circle cx="128" cy="128" r="106" />
+    </clipPath>
+  </defs>
+
+  
+  <circle cx="128" cy="128" r="114" stroke="#3b2c1e" stroke-width="2.4" stroke-dasharray="4 4" opacity="0.35" />
+  <circle cx="128" cy="128" r="108" stroke="#648743" stroke-width="1.5" opacity="0.4" />
+
+  
+  <g clip-path="url(#badge-clip)">
+    
+    <path d="M18 192 Q78 168 148 186 T240 182 L240 240 L18 240 Z" fill="#e6d5b8" stroke="#3b2c1e" stroke-width="2" opacity="0.75" />
+
+    
+    <g>
+      <path d="M68 184 L68 142" stroke="#3b2c1e" stroke-width="5.5" stroke-linecap="round" />
+      <path d="M68 184 L68 142" stroke="#856b4f" stroke-width="2.6" stroke-linecap="round" />
+      <path d="M36 134 C32 108, 52 92, 72 95 C92 92, 108 110, 102 134 C96 146, 42 146, 36 134 Z" fill="url(#canopy-back)" stroke="#3b2c1e" stroke-width="2.4" stroke-linejoin="round" />
+      
+      <circle cx="56" cy="116" r="5" fill="url(#clementine-dot)" stroke="#3b2c1e" stroke-width="1.5" />
+      <circle cx="78" cy="112" r="4.8" fill="url(#clementine-dot)" stroke="#3b2c1e" stroke-width="1.5" />
+      <circle cx="67" cy="128" r="5" fill="url(#clementine-dot)" stroke="#3b2c1e" stroke-width="1.5" />
+    </g>
+
+    
+    <g>
+      <path d="M188 184 L188 144" stroke="#3b2c1e" stroke-width="5.5" stroke-linecap="round" />
+      <path d="M188 184 L188 144" stroke="#856b4f" stroke-width="2.6" stroke-linecap="round" />
+      <path d="M154 136 C150 112, 168 95, 188 98 C208 95, 224 112, 218 136 C212 148, 160 148, 154 136 Z" fill="url(#canopy-back)" stroke="#3b2c1e" stroke-width="2.4" stroke-linejoin="round" />
+      
+      <circle cx="177" cy="116" r="4.8" fill="url(#clementine-dot)" stroke="#3b2c1e" stroke-width="1.5" />
+      <circle cx="199" cy="119" r="5" fill="url(#clementine-dot)" stroke="#3b2c1e" stroke-width="1.5" />
+      <circle cx="187" cy="131" r="4.6" fill="url(#clementine-dot)" stroke="#3b2c1e" stroke-width="1.5" />
+    </g>
+
+    
+    <path d="M16 196 Q128 172 240 196 L240 242 L16 242 Z" fill="url(#hill-grad)" stroke="#3b2c1e" stroke-width="2.4" />
+
+    
+    <g stroke="#3b2c1e" stroke-width="1.6" stroke-linecap="round" opacity="0.55">
+      <path d="M52 192 L49 186 M55 192 L58 186" />
+      <path d="M202 192 L199 186 M205 192 L208 186" />
+      <path d="M88 205 Q128 198 168 205" />
+    </g>
+
+    
+    <g>
+      
+      <path d="M114 198 C120 184, 122 162, 122 134 L134 134 C134 162, 136 184, 142 198 C134 195, 122 195, 114 198 Z" fill="url(#trunk-grad)" stroke="#3b2c1e" stroke-width="2.6" stroke-linejoin="round" />
+      
+      <path d="M126 152 L126 184 M131 162 L131 188" stroke="#3b2c1e" stroke-width="1.4" stroke-linecap="round" opacity="0.5" />
+
+      
+      <path d="M128 50
+               C152 50, 170 64, 174 82
+               C188 90, 192 112, 180 128
+               C170 142, 148 144, 128 142
+               C108 144, 86 142, 76 128
+               C64 112, 68 90, 82 82
+               C86 64, 104 50, 128 50 Z" fill="url(#canopy-front)" stroke="#3b2c1e" stroke-width="2.8" stroke-linejoin="round" />
+
+      
+      <path d="M96 78 C110 68, 126 68, 138 74" stroke="#a9cc85" stroke-width="2.4" stroke-linecap="round" opacity="0.6" />
+      <path d="M84 104 C94 98, 104 98, 112 103" stroke="#3b2c1e" stroke-width="1.6" stroke-linecap="round" opacity="0.45" />
+      <path d="M144 96 C154 90, 164 91, 172 97" stroke="#3b2c1e" stroke-width="1.6" stroke-linecap="round" opacity="0.45" />
+      <path d="M114 122 C124 117, 134 117, 144 122" stroke="#3b2c1e" stroke-width="1.6" stroke-linecap="round" opacity="0.45" />
+
+      
+      <g stroke="#3b2c1e" stroke-width="1.8">
+        <circle cx="110" cy="82" r="7.5" fill="url(#clementine-dot)" />
+        <circle cx="145" cy="79" r="7" fill="url(#clementine-dot)" />
+        <circle cx="94" cy="112" r="7.5" fill="url(#clementine-dot)" />
+        <circle cx="128" cy="103" r="8" fill="url(#clementine-dot)" />
+        <circle cx="161" cy="111" r="7.5" fill="url(#clementine-dot)" />
+        <circle cx="112" cy="129" r="6.8" fill="url(#clementine-dot)" />
+        <circle cx="146" cy="128" r="7" fill="url(#clementine-dot)" />
+      </g>
+
+      
+      <g fill="#fff2cc" opacity="0.7">
+        <circle cx="107.5" cy="79.5" r="2" />
+        <circle cx="142.5" cy="76.5" r="1.8" />
+        <circle cx="91.5" cy="109.5" r="2" />
+        <circle cx="125.5" cy="100.5" r="2.2" />
+        <circle cx="158.5" cy="108.5" r="2" />
+        <circle cx="109.8" cy="126.8" r="1.7" />
+        <circle cx="143.8" cy="125.8" r="1.8" />
+      </g>
+    </g>
+  </g>
+</svg>
