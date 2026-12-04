@@ -124,7 +124,7 @@
 
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: what happens to that text?</b></summary>
-      <p><code>html`...`</code> builds a <i>string</i> of markup. It is wrapped in a small <code>SafeHTML</code> object, so nested templates are not escaped twice. Clementine writes the string into the page with <code>innerHTML</code>, in <code>core/patch.js</code>. It skips the write if the markup is identical to last time.</p>
+      <p><code>html`...`</code> builds a <i>string</i> of markup. It is wrapped in a small <code>SafeHTML</code> object, so nested templates are not escaped twice. Clementine writes the string into the page with <code>innerHTML</code>, in <code>core/lib/patch.js</code>. It skips the write if the markup is identical to last time.</p>
       <p>Replacing the HTML throws the old elements away. So Clementine puts back the focus and text cursor of the box you were in. It also restores the scroll position of the frame itself and of anything marked <code>data-keep</code>. This is why forms you type into belong in <code>body.html</code> (static), not in <code>render</code>.</p>
     </details>
 

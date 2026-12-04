@@ -25,7 +25,7 @@ import shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, "templates", "app")
 TEMPLATE_I18N = os.path.join(HERE, "templates", "app-i18n")
-ICON = os.path.join(HERE, "src", "assets", "default-icon.png")
+ICON = os.path.join(HERE, "core", "assets", "default-icon.png")
 BAD_NAME_CHARS = '"\\&<>/'
 
 
