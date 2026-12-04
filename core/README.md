@@ -43,7 +43,7 @@ Clementine.createApp({
 Open `out/hello.html` in a browser, or send the ZIP to your phone and import it in [Crate](https://github.com/paraskoff/crate). **Keep the file name stable** (it becomes the
 app id, which decides where the data lives).
 
-New here (or teaching someone)? Start with Clementine Grove, the illustrated guides: [docs/grove/grove-0-home.html](../docs/grove/grove-0-home.html).
+New here (or teaching someone)? Start with Clementine Herbarium, the illustrated guides: [docs/herbarium/index.html](../docs/herbarium/index.html).
 Next: [docs/DEVELOPER_GUIDE.md](../docs/DEVELOPER_GUIDE.md) (it also says what [1.x promises](../docs/DEVELOPER_GUIDE.md#14-versioning-and-stability); releases are listed in the [changelog](../CHANGELOG.md)). A live gallery of every component in every palette and mode is in
 `../docs/kitchen-sink.html`. A complete example app is in `../examples/showcase/`. To write and preview your own components, use the [Clementine Nursery](../nursery/README.md).
 
@@ -61,10 +61,10 @@ Next: [docs/DEVELOPER_GUIDE.md](../docs/DEVELOPER_GUIDE.md) (it also says what [
 | `./build.sh --kitchen-sink` | Regenerate `docs/kitchen-sink.html` |
 | `./sour/sour.sh [--headless] <test-dir or page.html>` | Run tests ([sour/README.md](../sour/README.md)) |
 | `./test.sh [--verbose] [--grep TEXT]` | Rebuild `dist/`, then run every suite headless: the Python tests, Sour's and Clementine's own tests, every example app that has a `tests/` folder, every guide, and a freshly scaffolded app |
-| `./grove-publish.sh` | Build every Clementine Grove guide and copy the pages to `docs/grove/` |
+| `./herbarium/publish.sh` | Build every Clementine Herbarium guide and copy the pages to `docs/herbarium/` |
 
 `build.sh`, `sour/sour.sh`, `new.sh` and `test.sh` are thin wrappers: the work is done by `build.py`, `sour/sour.py`, `new.py` and
-`test.py` (Python 3.7 or newer, standard library only; no `zip` command needed either). Only `grove-publish.sh` is a real shell
+`test.py` (Python 3.7 or newer, standard library only; no `zip` command needed either). Only `herbarium/publish.sh` is a real shell
 script (POSIX `sh`, it runs under `dash`).
 Build output is deterministic: the same sources give the same bytes.
 An app can list several JS, CSS and body files in `manifest.json`: see "Splitting an app into several files" in the

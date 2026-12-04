@@ -1,0 +1,23 @@
+{
+  "id": "herbarium-3-bigger-apps",
+  "name": "Clementine Herbarium: Bigger apps",
+  "description": "Interactive kids guide to bigger Clementine apps: many frames, pop-up forms, notes that stay on one device and asking before deleting, with a tour of Deadlines.",
+  "version": "1.0.0",
+  "category": "Demo",
+  "palette": "clementine",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "scripts": [
+    "../shared/herbarium.js",
+    "app.js"
+  ],
+  "styles": [
+    "../shared/herbarium.css",
+    "app.css"
+  ],
+  "body": [
+    "../shared/top.html",
+    "body.html",
+    "../shared/bottom.html"
+  ]
+}

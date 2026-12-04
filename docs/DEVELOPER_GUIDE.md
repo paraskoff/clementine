@@ -365,7 +365,7 @@ render({ state, html, t }) {
 
 `t` is in the context of `render`, actions and `settings` (also `i18n`, and `locale`, the id in use). Elsewhere use
 `app.t(...)`. Text from `t` is escaped by `html`, like any other value. Anything in `body.html` is fixed markup and cannot
-change language: draw words that must change in a `render` region instead (see Snack Votes (languages) in the Clementine Grove).
+change language: draw words that must change in a `render` region instead (see Snack Votes (languages) in the Clementine Herbarium).
 
 **Plurals.** Languages count differently: English has "1 vote" and "2 votes", Bulgarian the same, Russian has four forms. So a
 message can be an object with one entry per form instead of a text, and you pass the number as `count`:
@@ -431,7 +431,7 @@ payload is added to the page as `window.__CLEMENTINE_LOCALES__`; an app with no 
 
 **Not yet:** right-to-left layout (`dir` is set, the styles are not mirrored), and the text of sync providers, which stays
 English. To test a language, call `app.i18n.setLocale("bg")` in a
-Sour test (see `examples/snack-votes-languages/tests`).
+Sour test (see `herbarium/samples/snack-votes-languages/tests`).
 
 ### Other helpers
 
@@ -741,7 +741,7 @@ docs/                  this guide, kitchen sink, Apps Script
 ```
 
 Rules: framework files are classic scripts (an IIFE that attaches to `window.Clementine`), not ES modules, so building is just
-concatenation. Stay with ES2017 syntax. No literal `</script` in any source. The tools are Python 3 with the standard library only (`build.py`, `sour/sour.py`, `new.py`, `test.py`); the `.sh` files are thin wrappers, and `grove-publish.sh` is the only real shell script (strictly POSIX `sh`).
+concatenation. Stay with ES2017 syntax. No literal `</script` in any source. The tools are Python 3 with the standard library only (`build.py`, `sour/sour.py`, `new.py`, `test.py`); the `.sh` files are thin wrappers, and `herbarium/publish.sh` is the only real shell script (strictly POSIX `sh`).
 
 Adding a component: write the CSS in `core/css/components.css` using only palette variables, add it to `docs/kitchen-sink.src.html`,
 add behaviour (if any) as a file under `core/ui/` listed in `order.txt`, and write Sour tests in `test/`.
@@ -777,7 +777,7 @@ Clementine uses [semantic versioning](https://semver.org): `MAJOR.MINOR.PATCH`, 
 - Anything this guide does not document, and anything whose name starts with an underscore (such as `app._ui`).
 - Where things live inside `core/`, the exact HTML and CSS a build produces, and the value of the build id.
 - Small visual refinements: spacing, shadows and the exact colours of a palette may change in a minor release.
-- Sour, the test framework, has its own version (still 0.x) and its helpers may change. Examples and the Clementine Grove
+- Sour, the test framework, has its own version (still 0.x) and its helpers may change. Examples and the Clementine Herbarium
   guides are not part of the API either.
 
 **Removing something.** A documented feature is not removed in 1.x. If it has to go, it is marked deprecated in a minor release

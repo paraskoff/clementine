@@ -1,0 +1,23 @@
+{
+  "id": "herbarium-6-sync",
+  "name": "Clementine Herbarium: Sync",
+  "description": "Kids guide to cloud sync: how two devices agree with the timestamp rule, a live merge simulator, what happens when it goes wrong, and the Gist, GitHub file and Google Sheets providers.",
+  "version": "1.0.0",
+  "category": "Demo",
+  "palette": "clementine",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "scripts": [
+    "../shared/herbarium.js",
+    "app.js"
+  ],
+  "styles": [
+    "../shared/herbarium.css",
+    "app.css"
+  ],
+  "body": [
+    "../shared/top.html",
+    "body.html",
+    "../shared/bottom.html"
+  ]
+}

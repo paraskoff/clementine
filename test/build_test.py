@@ -6,6 +6,7 @@ The real apps are the best test of the build: they are rebuilt and tested by ./t
 parts that are easy to get wrong in isolation: the checksum, the minifiers, the page splice, the manifest file
 lists and the error messages.
 """
+import base64
 import json
 import os
 import shutil
@@ -291,6 +292,50 @@ class BuildTests(unittest.TestCase):
 
 def locale_file(label, **messages):
     return json.dumps({"meta": {"label": label}, "messages": messages}, ensure_ascii=False)
+
+
+class InlineImageTests(unittest.TestCase):
+    PNG = b"\x89PNG\r\n\x1a\nfake"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.out = os.path.join(self.tmp.name, "out")
+        with open(os.path.join(self.tmp.name, "pic.png"), "wb") as f:
+            f.write(self.PNG)
+        write(os.path.join(self.tmp.name, "dot.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\"/>\n")
+
+    def build(self, body, *flags):
+        app = make_app(os.path.join(self.tmp.name, "apps"), None, {"body.html": body})
+        return run_build(app, self.out, *flags)
+
+    def test_an_inline_image_becomes_a_data_uri_beside_the_app(self):
+        code, _o, err = self.build('<img alt="" src="inline:../../pic.png"><img alt="" src="inline:../../dot.svg">\n', "--min")
+        self.assertEqual(code, 0, err)
+        want_png = "data:image/png;base64," + base64.b64encode(self.PNG).decode()
+        for name in ("fixture.html", "fixture.min.html"):
+            page = read(os.path.join(self.out, name))
+            self.assertIn('src="%s"' % want_png, page)
+            self.assertIn('src="data:image/svg+xml;base64,', page)
+            self.assertNotIn("inline:", page)
+
+    def test_css_url_inline_works_too(self):
+        app = make_app(os.path.join(self.tmp.name, "apps"), None, {"app.css": ".a { background: url(inline:../../dot.svg) no-repeat; }\n"})
+        code, _o, err = run_build(app, self.out, "--min")
+        self.assertEqual(code, 0, err)
+        for name in ("fixture.html", "fixture.min.html"):
+            page = read(os.path.join(self.out, name))
+            self.assertIn('url("data:image/svg+xml;base64,', page)
+            self.assertNotIn("inline:", page)
+
+    def test_a_missing_file_or_unknown_type_stops_the_build(self):
+        code, _o, err = self.build('<img src="inline:../../nope.png">\n')
+        self.assertNotEqual(code, 0)
+        self.assertIn("no such file", err)
+        write(os.path.join(self.tmp.name, "x.bmp"), "x")
+        code, _o, err = self.build('<img src="inline:../../x.bmp">\n')
+        self.assertNotEqual(code, 0)
+        self.assertIn("known image types", err)
 
 
 class LanguageTests(unittest.TestCase):

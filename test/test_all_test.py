@@ -28,11 +28,10 @@ class PlanTests(unittest.TestCase):
         self.by_name = {s.name: s for s in self.steps}
 
     def test_every_example_with_tests_is_planned(self):
-        examples = os.path.join(ROOT, "examples")
-        with_tests = sorted(n for n in os.listdir(examples) if os.path.isdir(os.path.join(examples, n, "tests")))
+        with_tests = runner.app_dirs_with_tests(ROOT)
         self.assertGreater(len(with_tests), 10)
-        for name in with_tests:
-            self.assertIn("examples/%s" % name, self.by_name, "a new example's tests would never run")
+        for app in with_tests:
+            self.assertIn(app, self.by_name, "a new app's tests would never run")
 
     def test_the_fixed_steps_come_first_and_the_scaffold_last(self):
         names = [s.name for s in self.steps]
@@ -41,8 +40,9 @@ class PlanTests(unittest.TestCase):
         self.assertTrue(names[-1].startswith("new.sh"))
 
     def test_deadlines_chores_and_orders_are_also_tested_shaken_and_minified(self):
-        for name in ("deadlines", "chores", "orders"):
-            plain, minified = self.by_name["examples/%s" % name], self.by_name["examples/%s (minified)" % name]
+        for name in ("examples/deadlines", "herbarium/samples/chores", "examples/orders"):
+            plain, minified = self.by_name[name], self.by_name["%s (minified)" % name]
+            name = name.split("/")[-1]
             build_cmd = commands(plain)[0]
             self.assertTrue(all(flag in build_cmd for flag in ("--tests", "--min", "--shake")))
             self.assertTrue(commands(minified)[0][-1].endswith("%s.min.test.html" % name))
@@ -54,12 +54,12 @@ class PlanTests(unittest.TestCase):
         self.assertNotIn("examples/showcase (minified)", self.by_name)
 
     def test_the_tests_guide_selects_its_own_tests(self):
-        sour = commands(self.by_name["examples/grove-4-tests"])[1]
+        sour = commands(self.by_name["herbarium/4-tests"])[1]
         self.assertEqual(sour[sour.index("--grep") + 1], "guide")
 
     def test_a_grep_from_the_command_line_wins_and_verbose_is_passed_on(self):
         steps = {s.name: s for s in runner.plan(ROOT, verbose=True, grep="vote")}
-        for name in ("sour/test", "examples/grove-4-tests", "examples/snack-votes"):
+        for name in ("sour/test", "herbarium/4-tests", "herbarium/samples/snack-votes"):
             sour = commands(steps[name])[-1]
             self.assertIn("--verbose", sour, name)
             self.assertEqual(sour[sour.index("--grep") + 1], "vote", name)

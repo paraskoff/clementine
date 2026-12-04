@@ -1,0 +1,23 @@
+{
+  "id": "herbarium-0-home",
+  "name": "Clementine Herbarium",
+  "description": "Home page of Clementine Herbarium: the learning path, a progress tracker and a glossary.",
+  "version": "1.0.0",
+  "category": "Demo",
+  "palette": "clementine",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "scripts": [
+    "../shared/herbarium.js",
+    "app.js"
+  ],
+  "styles": [
+    "../shared/herbarium.css",
+    "app.css"
+  ],
+  "body": [
+    "../shared/top.html",
+    "body.html",
+    "../shared/bottom.html"
+  ]
+}
