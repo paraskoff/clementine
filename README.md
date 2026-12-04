@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.svg" alt="Clementine logo: a clementine with a leaf" width="128" height="128">
+  <img src="resources/ecosystem-web.png" alt="Clementine ecosystem: a clementine branch with blossoms, fruit, bees and growing seedlings" width="480">
 </p>
 
 <h1 align="center">Clementine</h1>
