@@ -235,6 +235,27 @@ An action may be `async`. Errors (thrown or rejected) are shown as a toast and l
 everything else on click. `data-confirm="Question?"` asks first (add `data-danger` for a red button). An unknown
 action name is a bug and fails loudly: console, toast, and an exception.
 
+**`data-*` attributes.** Any `data-*` attribute on the element with `data-action` reaches the action in `data`
+(dashes become camelCase, and every value is a string, so use `Number(data.votes)` to count). Clementine itself reads
+these, and every other `data-*` name is yours to invent:
+
+| Attribute | Meaning |
+|---|---|
+| `data-action` | Names the action to run. |
+| `data-id` | Arrives as `id` (the same as `data.id`). |
+| `data-on` | The event that runs the action (`click`, `change`, `input`, `submit`, `keydown`). |
+| `data-confirm`, `data-danger` | Ask first; a red box with a Delete button. |
+| `data-native` | On a link with `data-action`: let the browser follow the link too (without it, only the action runs). |
+| `data-region` | Names a frame that `render` paints. |
+| `data-keep` (`="name"`) | Restore this element's scroll position after a redraw. |
+| `data-key` | Helps Clementine find the same input again after a redraw, so focus and caret stay. |
+| `data-modal`, `data-static`, `data-keep-form` | Pop-ups: which one `modal.open` opens, ignore Escape and the backdrop, keep the form's values on close. |
+| `data-theme`, `data-palette` | Set by Clementine on `<html>`. Do not use them for your own values. |
+
+The word "data" has four meanings: `state` (the app's notebook; pages listed in `persist.ephemeral` stay on the device),
+`ctx.data` (this section: the tapped element's tags, alive for one tap), and the props you hand to a component. The
+[Herbarium](herbarium/index.html) explains the difference with a live example (guide 1, chapter 5).
+
 **The app object:** `app.state`, `app.$(sel)`, `app.$$(sel)`, `app.toast`, `app.confirm`, `app.dialog`,
 `app.modal.open(id)` / `.close(id)`, `app.theme`, `app.sync`, `app.i18n`, `app.t(key, vars)`, `app.snapshot()`, `app.render()`, `app.flush()`,
 `app.updatedAt`, `app.start(root)`, `app.destroy()`.

@@ -11,27 +11,27 @@ const cards = (app) => app.$$('[data-region="tips"] .cl-card');
 describe("Herbarium 7: Tips", () => {
   it("renders every tip, with a not-this/this pair where there is one", () => {
     const app = start();
-    expect(cards(app).length).toBe(18);
-    expect(app.$$('[data-region="tips"] .tip-pair').length).toBe(5);
+    expect(cards(app).length).toBe(21);
+    expect(app.$$('[data-region="tips"] .tip-pair').length).toBe(9);
   });
 
   it("the topic filter shows only that topic", async () => {
     const app = start();
-    const counts = { screen: 6, state: 6, build: 6 };
+    const counts = { screen: 9, state: 6, build: 6 };
     for (const k of Object.keys(counts)) {
       click(app.$(`[data-action="kid.tipcat"][data-name="${k}"]`)); await tick();
       expect(cards(app).length).toBe(counts[k]);
       expect(app.$(`[data-action="kid.tipcat"][data-name="${k}"]`).getAttribute("aria-pressed")).toBe("true");
     }
     click(app.$('[data-action="kid.tipcat"][data-name="all"]')); await tick();
-    expect(cards(app).length).toBe(18);
+    expect(cards(app).length).toBe(21);
   });
 
   it("has the three new tips: thing.verb, helpers and split files, and components without writes", () => {
     const app = start();
     const titles = app.$$('[data-region="tips"] h3').map((h) => h.textContent);
     ["Name actions thing.verb", "Helpers above createApp, or split the files", "Keep components free of notebook writes"].forEach((t) => expect(titles).toContain(t));
-    expect(app.$(".herbarium-welcome").textContent).toContain("Eighteen tips");
+    expect(app.$(".herbarium-welcome").textContent).toContain("Twenty-one tips");
     expect(app.root.textContent).not.toMatch(/fifteen/i);
   });
 

@@ -20,11 +20,11 @@ Written so that a curious beginner can follow, and a grown-up can too.
 
 | Guide | What it teaches |
 |---|---|
-| 1 [Basics](../docs/herbarium/herbarium-1-basics.html) | The big idea (notebook, artist, buttons), a live playground, building and testing Snack Votes |
-| 2 [Looks](../docs/herbarium/herbarium-2-looks.html) | Stickers (classes), paint pots (colour variables), palettes and dark mode, layout helpers |
+| 1 [Basics](../docs/herbarium/herbarium-1-basics.html) | The big idea (notebook, artist, buttons), a live playground, where a button's name tags go (`ctx.data`, `data-*`), building and testing Snack Votes |
+| 2 [Looks](../docs/herbarium/herbarium-2-looks.html) | Stickers (classes), paint pots (colour variables), palettes and dark mode, layout helpers, a panel recipe with borders and flexbox |
 | 3 [Bigger apps](../docs/herbarium/herbarium-3-bigger-apps.html) | Many frames, forms in pop-ups, toasts and questions, data that stays on one device |
 | 4 [Tests](../docs/herbarium/herbarium-4-tests.html) | Testing with Sour, fakes, test-first, a playground that runs real tests, running tests like a pro |
-| 5 [Components](../docs/herbarium/herbarium-5-components.html) | Build your own components: a range meter, a smart arrow, a star rating |
+| 5 [Components](../docs/herbarium/herbarium-5-components.html) | Build your own components: a range meter, a smart arrow, a star rating; props, sprouts, Sprouts Nursery versus an app, and moving a sprout into your app |
 | 6 [Sync](../docs/herbarium/herbarium-6-sync.html) | Cloud sync with a Gist, a GitHub file or Google Sheets, and who wins when devices disagree |
 | 7 [Tips](../docs/herbarium/herbarium-7-tips.html) | A cookbook of tips, filtered by topic |
 
@@ -35,6 +35,8 @@ The guides are Clementine apps. Their source is in `herbarium/<n>-<topic>/` (and
 - Shared code, styles and the list of guides live in `herbarium/shared/`. Each guide's `manifest.json` lists the shared
   files it includes before its own `app.js`, `app.css` and `body.html` (see "Splitting an app into several files" in the
   developer guide), so nothing is generated or copied: edit a file once and every guide follows.
+- Every guide has the same top bar (Jump to a chapter, palette, light/dark). The chapter list is read from the page's `h2.kid-h2` headings, so a new chapter shows up by itself.
+- The botanical pictures are one sprite in `herbarium/shared/top.html` (the `gi-*` symbols). `python3 herbarium/make_icons.py` redraws each guide's `icon.png` from them (needs Chromium).
 - `./herbarium/publish.sh` builds every guide and copies the pages to `docs/herbarium/`. The tests guide is published as a test build,
   because it has Sour on the page.
 - Run a guide's tests with `./build.sh herbarium/2-looks --tests` and `./sour/sour.sh --headless out/herbarium-2-looks.test.html`.
