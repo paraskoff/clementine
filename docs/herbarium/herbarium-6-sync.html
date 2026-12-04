@@ -1051,7 +1051,7 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
     <p>A <b>GitHub token</b> is a long password that lets an app use your GitHub account. Treat it like a house key.</p>
     <ul>
       <li><b>Your GitHub token stays on this device</b>, in the app's own storage. It never goes into the locker or into a backup. Clementine also hides it (<code>***</code>) if it would show up in an error message.</li>
-      <li><b>Your notebook pages marked <code>ephemeral</code> never go up either.</b> Those are the pages that stay on this device, as you learned in guide 3. Orders keeps its stock-API key on such a page.</li>
+      <li><b>Your notebook pages marked <code>ephemeral</code> never go up either.</b> Those are the pages that stay on this device, as you learned in guide 3. An app can keep a secret, like an API key, on such a page.</li>
       <li><b>Make each GitHub token small.</b> A fine-grained one can allow <i>only</i> Gists, or only <i>one</i> repository. Then a lost one can do very little harm. If a phone is lost, delete the GitHub token on GitHub.</li>
       <li><b>Press Test connection first.</b> It checks your settings without changing any data.</li>
     </ul>
@@ -3209,8 +3209,8 @@ const HERBARIUM_GUIDES = [
     sub: "Frames, forms and pop-ups",
     pitch: "Real apps are bigger than Snack Votes. Put several frames on one page, forms in pop-ups, and notes that stay on one device.",
     need: "Basics and Looks",
-    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A peek inside the Deadlines app", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
-    build: "Tiny Chores, a pocket-sized Deadlines, and Chores: the same idea split into files" },
+    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A tour of Chores, a small app with three frames and a pop-up form", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
+    build: "Tiny Chores, and Chores: the same idea split into files" },
   { n: 4, id: "herbarium-4-tests", key: "tests", emoji: "🤖", title: "Tests", file: "herbarium-4-tests.html", length: "long",
     sub: "Robots that check your app",
     pitch: "Teach a robot to use your app and warn you when something breaks. You can run real tests right on the page.",
@@ -3221,7 +3221,7 @@ const HERBARIUM_GUIDES = [
     sub: "Build your own components",
     pitch: "A component is a small function that turns data into a piece of page. Build three of your own.",
     need: "Basics and Looks",
-    learn: ["A range meter, adapted from the Orders app, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app"],
+    learn: ["A range meter, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app"],
     build: "A range meter, a smart arrow and a star rating" },
   { n: 6, id: "herbarium-6-sync", key: "sync", emoji: "☁️", title: "Sync", file: "herbarium-6-sync.html", length: "long",
     sub: "Share data between devices",

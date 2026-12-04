@@ -16,15 +16,15 @@ describe("Herbarium 3: Bigger apps", () => {
     const h2 = app.$$("h2.kid-h2").map((h) => h.textContent);
     expect(h2.filter((t) => /^\d+\. /.test(t)).length).toBe(7);
     ["🆘", "🧠", "📋", "🏆"].forEach((e) => expect(h2.some((t) => t.indexOf(e) === 0)).toBe(true));
-    expect(app.root.textContent).toContain("3 frames, 3 forms and 24 actions");
+    expect(app.root.textContent).toContain("3 frames, 1 form and 7 actions");
     expect(app.$('[data-region="gwelcome"] h2').textContent).toContain("Guide 3");
     expect(app.root.textContent).not.toMatch(/\bwe\b|repaint|token|widget/i);
   });
 
-  it("'Keeping a big app readable' sits after Deadlines and before Tiny Chores; the closing sections stay last", () => {
+  it("'Keeping a big app readable' sits after the Chores overview and before Tiny Chores; the closing sections stay last", () => {
     const app = start();
     const heads = app.$$("h2.kid-h2").map((h) => h.textContent);
-    expect(heads.slice(4)).toEqual(["5. The whole Deadlines app on one page", "6. Keeping a big app readable", "7. Try it: Tiny Chores",
+    expect(heads.slice(4)).toEqual(["5. The whole Chores app on one page", "6. Keeping a big app readable", "7. Try it: Tiny Chores",
       "🆘 When something goes wrong", "🧠 Remember", "📋 Cheat sheet", "🏆 Challenges"]);
     expect(heads.slice(0, 7).every((t, i) => t.indexOf((i + 1) + ". ") === 0)).toBe(true);
   });
@@ -43,18 +43,17 @@ describe("Herbarium 3: Bigger apps", () => {
     expect(app.$(".herbarium-welcome").textContent).toContain("splitting it into files");
   });
 
-  it("describes Deadlines as it is: several files, a file tree, a where-it-lives table", () => {
+  it("describes Chores as it is: four script files, a file tree, a where-it-lives table", () => {
     const app = start();
     const text = app.root.textContent;
     const tree = app.$("pre[data-lines-of]").textContent;
-    ["app.js", "helpers.js", "overview.js", "components.js", "modals.js", "actions.js", "batch-actions.js", "import-actions.js"]
-      .forEach((f) => expect(tree).toContain(f));
+    ["app.js", "helpers.js", "components.js", "actions.js"].forEach((f) => expect(tree).toContain(f));
     expect(tree).toMatch(/helpers\.js\s+\d+ lines/);
     const place = app.$$("table").map((t) => t.textContent).find((t) => t.includes("Where it lives"));
     expect(place).toContain("js/actions.js");
-    expect(place).toContain("js/modals.js");
-    expect(text).toContain("Deadlines has 24 actions, in three files.");
-    expect(text).not.toContain("456");
+    expect(place).toContain("js/components.js");
+    expect(text).toContain("Chores has 7 actions.");
+    expect(text).not.toMatch(/Deadlines|examples\/deadlines/);
     expect(text).not.toContain("scroll through");
     expect(text).not.toContain("in one long file");
   });

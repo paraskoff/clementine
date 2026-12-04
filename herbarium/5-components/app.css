@@ -1,6 +1,6 @@
 /* Styles that belong to this guide only. They use Clementine's colour variables, so every palette and dark mode works. */
 
-/* ---- the custom components of this guide (adapted from the Orders app so you can compare) ---- */
+/* ---- the custom components of this guide ---- */
 .range-row { display: flex; align-items: center; gap: 5px; font-size: 0.7rem; color: var(--text-2); }
 .range-track { flex: 1; min-width: 40px; max-width: 78px; height: 4px; background: var(--border-strong); border-radius: 2px; position: relative; }
 .range-marker { position: absolute; top: 50%; width: 8px; height: 8px; background: var(--primary); border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 1.5px var(--surface); }

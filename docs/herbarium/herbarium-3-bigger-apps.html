@@ -906,25 +906,25 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 <!-- Static parts of guide 3 (Bigger apps). The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
      Two live parts, both outside every frame of this guide: the pop-up buttons (frame "popdemo" and the static
      #demo-modal at the bottom of this file) and Tiny Chores, a real Clementine app started in #chores-root.
-     The diagram is inline SVG painted with paint pots (see herbarium.css). Every claim about Deadlines was checked
-     against examples/deadlines/ and docs/DEVELOPER_GUIDE.md. -->
+     The diagram is inline SVG painted with paint pots (see herbarium.css). Every claim about Chores was checked
+     against herbarium/samples/chores/ and docs/DEVELOPER_GUIDE.md. -->
 <div class="cl-stack cl-stack-lg">
 
   <!-- ============================================================ 1 -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">1. Many frames</h2>
-    <p>Snack Votes has <b>one</b> frame and no pop-ups. Real apps are bigger. In this guide you peek at <b>Deadlines</b>, an app in the <code>examples/</code> folder. It tracks tasks with due dates, grouped into projects.</p>
+    <p>Snack Votes has <b>one</b> frame and no pop-ups. Real apps are bigger. In this guide you meet <b>Chores</b>, a small app that keeps a list of chores. You can play with it in chapter 7, and its files are in <code>herbarium/samples/chores/</code>.</p>
     <p>You can hang as many frames on the page as you like. Give each one a name with <code>data-region</code>:</p>
     <p class="kid-file">body.html</p>
-    <pre class="kid-code">&lt;div data-region="summary"&gt;&lt;/div&gt;    <span class="c">&lt;!-- what is due soon --&gt;</span>
-&lt;div data-region="controls"&gt;&lt;/div&gt;   <span class="c">&lt;!-- + Task, + Project buttons --&gt;</span>
-&lt;div data-region="projects"&gt;&lt;/div&gt;   <span class="c">&lt;!-- the projects and their tasks --&gt;</span></pre>
+    <pre class="kid-code">&lt;div data-region="summary"&gt;&lt;/div&gt;    <span class="c">&lt;!-- how many chores are done --&gt;</span>
+&lt;div data-region="controls"&gt;&lt;/div&gt;   <span class="c">&lt;!-- the + Chore button and Show finished --&gt;</span>
+&lt;div data-region="list"&gt;&lt;/div&gt;       <span class="c">&lt;!-- the chores --&gt;</span></pre>
     <p>Then give <code>render</code> one artist <b>for each frame</b>, instead of one function:</p>
     <p class="kid-file">app.js</p>
     <pre class="kid-code">render: {
   summary({ state, html })  { return html`...`; },
   controls({ state, html }) { return html`...`; },
-  projects({ state, html }) { return html`...`; }
+  list({ state, html })     { return html`...`; }
 }</pre>
     <div class="cl-notice">
       <p><b>A function means one frame. An object means one artist for every frame.</b></p>
@@ -932,14 +932,14 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
     </div>
 
     <figure class="kid-figure">
-      <svg class="dg" viewBox="0 0 760 330" role="img" aria-label="One notebook feeds three artists. Each artist paints its own frame on the page. Three hidden pop-up forms sit outside the frames, so no artist redraws them.">
+      <svg class="dg" viewBox="0 0 760 330" role="img" aria-label="One notebook feeds three artists. Each artist paints its own frame on the page. A hidden pop-up form sits outside the frames, so no artist redraws it.">
         <defs><marker id="dg-arrow-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-head" d="M0 0L10 5L0 10z"/></marker></defs>
         <!-- notebook -->
         <g class="dg-ok">
           <rect x="10" y="95" width="170" height="120" rx="18"/>
           <text x="95" y="130" font-size="30" text-anchor="middle">📓</text>
           <text x="95" y="158" font-size="18" font-weight="700" text-anchor="middle">state</text>
-          <text x="95" y="180" font-size="13" text-anchor="middle">projects, tasks</text>
+          <text x="95" y="180" font-size="13" text-anchor="middle">chores</text>
           <text x="95" y="198" font-size="13" text-anchor="middle">+ ui (this device)</text>
         </g>
         <!-- artists -->
@@ -949,7 +949,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
           <rect x="270" y="95" width="170" height="52" rx="14"/>
           <text x="355" y="128" font-size="16" font-weight="700" text-anchor="middle">🎨 controls</text>
           <rect x="270" y="180" width="170" height="52" rx="14"/>
-          <text x="355" y="213" font-size="16" font-weight="700" text-anchor="middle">🎨 projects</text>
+          <text x="355" y="213" font-size="16" font-weight="700" text-anchor="middle">🎨 list</text>
         </g>
         <path class="dg-line dg-line-s" d="M185 130 L262 40" marker-end="url(#dg-arrow-3)"/>
         <path class="dg-line dg-line-s" d="M185 155 H262" marker-end="url(#dg-arrow-3)"/>
@@ -965,7 +965,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
           <rect x="534" y="88" width="202" height="34" rx="8"/>
           <text x="635" y="110" font-size="13" text-anchor="middle">frame: controls</text>
           <rect x="534" y="132" width="202" height="86" rx="8"/>
-          <text x="635" y="180" font-size="13" text-anchor="middle">frame: projects</text>
+          <text x="635" y="180" font-size="13" text-anchor="middle">frame: list</text>
         </g>
         <path class="dg-line dg-line-s" d="M445 36 L528 60" marker-end="url(#dg-arrow-3)"/>
         <path class="dg-line dg-line-s" d="M445 121 L528 105" marker-end="url(#dg-arrow-3)"/>
@@ -973,11 +973,11 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
         <!-- static pop-ups -->
         <g class="dg-danger dg-dashed">
           <rect x="270" y="262" width="480" height="58" rx="14"/>
-          <text x="510" y="288" font-size="14" font-weight="700" text-anchor="middle">task form · project form · import form</text>
-          <text x="510" y="307" font-size="12" text-anchor="middle">hidden pop-ups in body.html: no artist ever redraws them</text>
+          <text x="510" y="288" font-size="14" font-weight="700" text-anchor="middle">chore form</text>
+          <text x="510" y="307" font-size="12" text-anchor="middle">a hidden pop-up in body.html: no artist ever redraws it</text>
         </g>
       </svg>
-      <figcaption>One notebook, three artists, three frames. The forms wait somewhere safe.</figcaption>
+      <figcaption>One notebook, three artists, three frames. The form waits somewhere safe.</figcaption>
     </figure>
 
     <p>Why more than one frame? Clementine checks each frame on its own. If the picture is the same as before, Clementine does not touch that frame at all.</p>
@@ -990,15 +990,15 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
   <!-- ============================================================ 2 -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">2. Forms in pop-ups</h2>
-    <p>Remember the rule from guide 1: <i>a form you type into must not live in a frame.</i> Deadlines needs three forms: new task, new project and import tasks. Where do they go?</p>
-    <p>They go into <b>pop-ups</b> (called <b>modals</b> in code). You write a pop-up in <code>body.html</code>, next to the frames. It stays hidden until you open it:</p>
+    <p>Remember the rule from guide 1: <i>a form you type into must not live in a frame.</i> Chores needs one form, for a new chore and for editing one. Where does it go?</p>
+    <p>It goes into a <b>pop-up</b> (called a <b>modal</b> in code). You write a pop-up in <code>body.html</code>, next to the frames. It stays hidden until you open it:</p>
     <p class="kid-file">body.html</p>
-    <pre class="kid-code">&lt;div class="cl-backdrop" id="task-modal" aria-hidden="true"&gt;
+    <pre class="kid-code">&lt;div class="cl-backdrop" id="chore-modal" aria-hidden="true"&gt;
   &lt;section class="cl-modal" role="dialog" aria-modal="true"&gt;
-    &lt;form id="task-form" data-action="task.save"&gt;
-      <span class="c">... name, deadline, repeat ...</span>
+    &lt;form id="chore-form" data-action="chore.save"&gt;
+      <span class="c">... a box for the name ...</span>
       &lt;button type="button" data-action="modal.close"&gt;Cancel&lt;/button&gt;
-      &lt;button type="submit"&gt;Save task&lt;/button&gt;
+      &lt;button type="submit"&gt;Save chore&lt;/button&gt;
     &lt;/form&gt;
   &lt;/section&gt;
 &lt;/div&gt;</pre>
@@ -1007,31 +1007,31 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
       <b>Good to know.</b> <code>modal.close</code> is a button's job that Clementine gives you for free. Clementine also closes the pop-up when you press <b>Escape</b> or tap the dark backdrop. It empties the form when it closes.
     </div>
     <p>Want a button that opens a pop-up with no code at all? This one does it:</p>
-    <pre class="kid-code">&lt;button data-action="modal.open" data-modal="task-modal"&gt;New task&lt;/button&gt;</pre>
-    <p>Deadlines uses code instead, because it has something to fill in first.</p>
+    <pre class="kid-code">&lt;button data-action="modal.open" data-modal="chore-modal"&gt;New chore&lt;/button&gt;</pre>
+    <p>Chores uses code instead, because it has something to fill in first.</p>
 
     <h3>How does a pop-up get its words?</h3>
     <p>Two small actions work together. It is the same idea as Snack Votes, with one extra hop:</p>
     <ol class="journey">
-      <li>You tap <b>Edit</b> on a task. It is a button inside a frame: <code>data-action="task.edit"</code>.</li>
-      <li>The action finds the task in the notebook. It <b>copies the details into the form</b> with <code>Clementine.forms.fill(...)</code> and opens the pop-up with <code>app.modal.open("task-modal")</code>. The notebook has <b>not</b> changed yet.</li>
-      <li>You change things and tap <b>Save task</b> (<code>data-action="task.save"</code>).</li>
-      <li>Now <code>task.save</code> writes in the notebook. It closes the pop-up with <code>app.modal.close("task-modal")</code> and shows a toast (a little message).</li>
+      <li>You tap <b>Edit</b> on a chore. It is a button inside a frame: <code>data-action="chore.edit"</code>.</li>
+      <li>The action finds the chore in the notebook. It <b>copies the details into the form</b> with <code>Clementine.forms.fill(...)</code> and opens the pop-up with <code>app.modal.open("chore-modal")</code>. The notebook has <b>not</b> changed yet.</li>
+      <li>You change things and tap <b>Save chore</b> (<code>data-action="chore.save"</code>).</li>
+      <li>Now <code>chore.save</code> writes in the notebook. It closes the pop-up with <code>app.modal.close("chore-modal")</code> and shows a toast (a little message).</li>
       <li>The notebook changed, so the artists redraw the frames, just like always.</li>
     </ol>
     <p class="kid-file">app.js</p>
-    <pre class="kid-code">"task.edit": ({ app, state, id }) =&gt; {
-  const task = state.tasks.find((t) =&gt; t.id === id);
-  Clementine.forms.fill(app.$("#task-form"), { id: task.id, name: task.name, deadline: task.deadline });
-  app.modal.open("task-modal");
+    <pre class="kid-code">"chore.edit": ({ app, state, id }) =&gt; {
+  const chore = state.chores.find((c) =&gt; c.id === id);
+  Clementine.forms.fill(app.$("#chore-form"), { id: chore.id, name: chore.name });
+  app.modal.open("chore-modal");
 },
-"task.save": ({ app, state, form, toast }) =&gt; {
-  <span class="c">// ...write form.name and form.deadline into the task...</span>
-  app.modal.close("task-modal");
-  toast("Task updated");
+"chore.save": ({ app, state, form, toast }) =&gt; {
+  <span class="c">// ...write form.name into the chore...</span>
+  app.modal.close("chore-modal");
+  toast("Chore updated");
 }</pre>
-    <p><code>forms.fill</code> sets every box whose <code>name</code> matches a key. The same form also does "new task": fill it with empty values instead.</p>
-    <p>Deadlines puts a hidden box in the form: <code>&lt;input type="hidden" name="id"&gt;</code>. If <code>form.id</code> has something in it, <code>task.save</code> updates that task. If it is empty, it adds a new one.</p>
+    <p><code>forms.fill</code> sets every box whose <code>name</code> matches a key. The same form also does "new chore": fill it with empty values instead.</p>
+    <p>Chores puts a hidden box in the form: <code>&lt;input type="hidden" name="id"&gt;</code>. If <code>form.id</code> has something in it, <code>chore.save</code> updates that chore. If it is empty, it adds a new one.</p>
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: two attributes on the backdrop</b></summary>
       <p>Add <code>data-static</code> to the backdrop and Clementine ignores Escape and taps on the backdrop. Add <code>data-keep-form</code> and the form is not emptied when the pop-up closes.</p>
@@ -1074,20 +1074,20 @@ if (await Clementine.confirm("Delete?")) { ... }   <span class="c">// this</span
     </div>
 
     <h3>Ask first, with no code</h3>
-    <p>Deadlines' Delete project button looks like this (shortened):</p>
-    <pre class="kid-code">&lt;button data-action="proj.delete" data-id="${proj.id}"
-        data-confirm="Delete “${proj.name}” and all its tasks?" data-danger&gt;Delete&lt;/button&gt;</pre>
+    <p>The Delete button of Chores looks like this (shortened):</p>
+    <pre class="kid-code">&lt;button data-action="chore.delete" data-id="${chore.id}"
+        data-confirm="Delete “${chore.name}”?" data-danger&gt;Delete&lt;/button&gt;</pre>
     <p>Two small attributes do all the work:</p>
     <ul>
       <li><code>data-confirm="..."</code> asks a question with your words. The action runs only if the person says yes. Without it, the action runs straight away.</li>
       <li><code>data-danger</code> makes the box red, with the title "Are you sure?" and a red <b>Delete</b> button. Without it, the title is "Please confirm" and the button says OK.</li>
     </ul>
-    <p>The <code>proj.delete</code> action only has to delete. The question was already answered when it runs.</p>
+    <p>The <code>chore.delete</code> action only has to delete. The question was already answered when it runs.</p>
     <div class="cl-notice is-ok">
       <b>🧪 Try it.</b> Tap the red button. An attribute made the whole box.
     </div>
     <div class="cl-row">
-      <button type="button" class="cl-btn cl-btn-danger" data-action="kid.deleted" data-confirm="Delete “Work” and all its tasks?" data-danger>Try the red box</button>
+      <button type="button" class="cl-btn cl-btn-danger" data-action="kid.deleted" data-confirm="Delete “Water the plants”?" data-danger>Try the red box</button>
     </div>
     <div class="cl-notice is-ok">
       <b>Good to know.</b> An attribute cannot change the word <b>Delete</b>. For a question that is not about deleting, ask from your action with <code>okLabel</code>, as above.
@@ -1097,21 +1097,21 @@ if (await Clementine.confirm("Delete?")) { ... }   <span class="c">// this</span
   <!-- ============================================================ 4 -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">4. Notebook pages that stay on this device</h2>
-    <p>Deadlines has a notebook with two kinds of pages. They are the top-level keys of <code>state</code>:</p>
+    <p>Chores has a notebook with two kinds of pages. They are the top-level keys of <code>state</code>:</p>
     <ul>
-      <li><b>projects</b> and <b>tasks</b> are the real data. Clementine saves them, backs them up and can sync them to other devices.</li>
-      <li><b>ui</b> holds little notes like "is this project folded up?" or "show finished tasks?". These matter only on <b>this</b> device.</li>
+      <li><b>chores</b> are the real data. Clementine saves them, backs them up and can sync them to other devices.</li>
+      <li><b>ui</b> holds little notes like "show finished chores?". These matter only on <b>this</b> device.</li>
     </ul>
     <p>You tell Clementine about the second kind with one line. <code>persist</code> is the option that says how the notebook is saved. The word <b>ephemeral</b> means short-lived:</p>
     <p class="kid-file">app.js</p>
     <pre class="kid-code">persist: { ephemeral: ["ui"] }</pre>
-    <p>An ephemeral page is still saved on this device, so folded projects stay folded after a reload. But it is <b>not</b> counted as your data. It never goes into backups and never syncs.</p>
+    <p>An ephemeral page is still saved on this device, so "Show finished" keeps its setting after a reload. But it is <b>not</b> counted as your data. It never goes into backups and never syncs.</p>
 
     <h3>Can an input live inside a frame?</h3>
-    <p>Guide 1 said to keep typing boxes outside the frames. There is one exception: a box whose value <b>comes from the notebook</b>. Deadlines has one, the "Show completed" check box:</p>
-    <pre class="kid-code">&lt;input type="checkbox" data-action="completed.toggle"
-       ${state.ui.showCompleted ? "checked" : ""}&gt;</pre>
-    <p>The check comes from <code>state.ui.showCompleted</code>. Tapping it writes back to the same page of the notebook. When the artist redraws, the box looks exactly as you left it.</p>
+    <p>Guide 1 said to keep typing boxes outside the frames. There is one exception: a box whose value <b>comes from the notebook</b>. Chores has one, the "Show finished" check box:</p>
+    <pre class="kid-code">&lt;input type="checkbox" data-action="finished.toggle"
+       ${state.ui.showDone ? "checked" : ""}&gt;</pre>
+    <p>The check comes from <code>state.ui.showDone</code>. Tapping it writes back to the same page of the notebook. When the artist redraws, the box looks exactly as you left it.</p>
     <div class="cl-notice is-warn">
       <b>⚠️ Rule.</b> Text typed into a box that is <b>not</b> in the notebook belongs outside the frames: static in <code>body.html</code>, or in a pop-up. A box whose value <b>is</b> in the notebook may live inside a frame.
     </div>
@@ -1119,27 +1119,27 @@ if (await Clementine.confirm("Delete?")) { ... }   <span class="c">// this</span
 
   <!-- ============================================================ 5 -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
-    <h2 class="kid-h2">5. The whole Deadlines app on one page</h2>
-    <p>Deadlines has 3 frames, 3 forms and 24 actions. Here is where each piece lives:</p>
+    <h2 class="kid-h2">5. The whole Chores app on one page</h2>
+    <p>Chores has 3 frames, 1 form and 7 actions. Here is where each piece lives:</p>
     <div class="kid-table"><table>
-      <thead><tr><th>Part</th><th>What it is in Deadlines</th><th>Where it lives</th></tr></thead>
+      <thead><tr><th>Part</th><th>What it is in Chores</th><th>Where it lives</th></tr></thead>
       <tbody>
-        <tr><td>📓 state</td><td><code>projects</code> and <code>tasks</code> (saved and synced), and <code>ui</code> (this device only)</td><td><code>app.js</code></td></tr>
-        <tr><td>frames</td><td>3: <code>summary</code>, <code>controls</code> and <code>projects</code></td><td><code>body.html</code></td></tr>
-        <tr><td>🎨 artists</td><td>one function for each frame, inside <code>render: { ... }</code>. Each one calls a component.</td><td><code>app.js</code>, with the components in <code>js/overview.js</code> and <code>js/components.js</code></td></tr>
-        <tr><td>forms</td><td>3: task, project and import. All in hidden pop-ups. Small helpers fill them.</td><td><code>body.html</code> and <code>js/modals.js</code></td></tr>
-        <tr><td>👆 actions</td><td>24, such as <code>task.save</code>, <code>task.toggle</code>, <code>proj.delete</code> and <code>overdue.move</code></td><td><code>js/actions.js</code>, <code>js/batch-actions.js</code> and <code>js/import-actions.js</code></td></tr>
+        <tr><td>📓 state</td><td><code>chores</code> (saved and synced), and <code>ui</code> (this device only)</td><td><code>app.js</code></td></tr>
+        <tr><td>frames</td><td>3: <code>summary</code>, <code>controls</code> and <code>list</code></td><td><code>body.html</code></td></tr>
+        <tr><td>🎨 artists</td><td>one function for each frame, inside <code>render: { ... }</code>. Each one calls a component.</td><td><code>app.js</code>, with the components in <code>js/components.js</code></td></tr>
+        <tr><td>forms</td><td>1: the chore form, in a hidden pop-up. A small helper fills it.</td><td><code>body.html</code> and <code>js/actions.js</code></td></tr>
+        <tr><td>👆 actions</td><td>7, such as <code>chore.save</code>, <code>chore.toggle</code>, <code>chore.delete</code> and <code>finished.toggle</code></td><td><code>js/actions.js</code></td></tr>
         <tr><td>free from Clementine</td><td>saving, palettes, the Settings screen, sync, backup, toasts and "are you sure?" boxes</td><td>Clementine itself</td></tr>
       </tbody>
     </table></div>
-    <p>It is a different size, with the same idea: <b>notebook, artists, frames, buttons, notebook</b>. When you are ready, open <code>examples/deadlines/app.js</code>. It is short, and chapter 6 shows where the other files fit.</p>
+    <p>It is a different size, with the same idea: <b>notebook, artists, frames, buttons, notebook</b>. When you are ready, open <code>herbarium/samples/chores/app.js</code>. It is short, and chapter 6 shows where the other files fit.</p>
   </div></section>
 
   <!-- ============================================================ 6 -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">6. Keeping a big app readable</h2>
-    <p>Deadlines has about 500 lines of JavaScript. You can still find things in it, because it follows a plan. This chapter shows the plan, so your own app stays readable too.</p>
-    <p>For the examples you also meet <b>Chores</b>, a small app in <code>herbarium/samples/chores/</code>. It is Tiny Chores from chapter 7, grown a little and split into files.</p>
+    <p>Chores is small, about 100 lines of JavaScript. It follows a plan that keeps a big app readable too. This chapter shows the plan, so your own app stays easy to find your way around.</p>
+    <p>The examples come from <b>Chores</b>, in <code>herbarium/samples/chores/</code>. It is Tiny Chores from chapter 7, grown a little and split into files.</p>
 
     <h3>The order of an app</h3>
     <div class="cl-notice">
@@ -1147,36 +1147,20 @@ if (await Clementine.confirm("Delete?")) { ... }   <span class="c">// this</span
       <p>Each part uses the parts above it. When you read from the top, nothing is a surprise.</p>
     </div>
     <p>A <b>helper</b> is a small plain function that does one job, like cleaning up a name. It looks at the data you give it and changes nothing else. A function like that is called <b>pure</b>.</p>
-    <p>Deadlines follows the same plan as Chores. It is split into eight script files, so no file is long:</p>
-<pre class="kid-code" data-lines-of="examples/deadlines">examples/deadlines/
-  manifest.json
-  app.js               74 lines  <span class="c">&lt;- last: createApp, one short line for each frame</span>
-  app.css
-  body.html
-  js/
-    helpers.js        109 lines  <span class="c">&lt;- first: pure helpers, like bucket and humanDate</span>
-    overview.js        54 lines  <span class="c">&lt;- components of the summary frame</span>
-    components.js      68 lines  <span class="c">&lt;- the toolbar, a project card, a task row</span>
-    modals.js          38 lines  <span class="c">&lt;- fill and open the hidden pop-ups</span>
-    actions.js         99 lines  <span class="c">&lt;- task.* and proj.*</span>
-    batch-actions.js   27 lines  <span class="c">&lt;- overdue.* and batch.date</span>
-    import-actions.js  34 lines  <span class="c">&lt;- import.*</span>
-  tests/
-    deadlines.test.js            <span class="c">&lt;- the app, tapped by a robot</span>
-    helpers.test.js              <span class="c">&lt;- the helpers, called directly</span></pre>
-    <p>Read it from the top. <code>helpers.js</code> holds the pure helpers. For example, <code>bucket</code> sorts a date into overdue, today, this week or later.</p>
-    <p>Two files hold components, the small pieces an artist draws with. <code>overview.js</code> serves the top frame and <code>components.js</code> serves the others. <code>modals.js</code> holds the helpers that fill the pop-ups.</p>
-    <p>Three files hold the actions, grouped by thing. <code>app.js</code> comes last. It has no markup: it joins the actions with <code>Object.assign</code>, as Chores does.</p>
+    <p>So Chores is split into four script files, and no file is long. The file tree a little further down shows them.</p>
+    <p><code>helpers.js</code> holds the pure helpers. For example, <code>summaryText</code> says how far you are, like "3 of 5 chores done".</p>
+    <p><code>components.js</code> holds the components, the small pieces an artist draws with. <code>actions.js</code> holds the buttons' jobs.</p>
+    <p><code>app.js</code> comes last. It has no markup of its own: each artist is one line, and it joins the actions with <code>Object.assign</code>.</p>
     <div class="cl-notice is-ok">
-      <b>🧪 Try it.</b> Open <code>examples/deadlines/manifest.json</code> and find <code>scripts</code>. Is <code>app.js</code> the last file in the list?
+      <b>🧪 Try it.</b> Open <code>herbarium/samples/chores/manifest.json</code> and find <code>scripts</code>. Is <code>app.js</code> the last file in the list?
     </div>
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: why must helpers come before <code>createApp</code>?</b></summary>
-      <p>A <code>const</code> must exist before the code that uses it runs, and <code>createApp</code> runs while the page loads. Some helpers are written with <code>function</code>, which can be used earlier. You do not need to remember which is which. Put every helper first, as Chores and Deadlines do.</p>
+      <p>A <code>const</code> must exist before the code that uses it runs, and <code>createApp</code> runs while the page loads. Some helpers are written with <code>function</code>, which can be used earlier. You do not need to remember which is which. Put every helper first, as Chores does.</p>
     </details>
 
     <h3>Name actions thing.verb</h3>
-    <p>Deadlines has 24 actions, in three files. Their names say <b>the thing</b>, a dot, then <b>the verb</b>: <code>task.save</code>, <code>task.toggle</code>, <code>proj.delete</code>. Chores does the same: <code>chore.save</code>, <code>chore.toggle</code>.</p>
+    <p>Chores has 7 actions. Their names say <b>the thing</b>, a dot, then <b>the verb</b>: <code>chore.save</code>, <code>chore.toggle</code>, <code>chore.delete</code>. A bigger app has many more, so a good name matters even more.</p>
     <p>Why? When you scan the list, all the <code>task.</code> actions sit together. You see at once what an app can do.</p>
     <div class="cl-notice is-warn">
       <b>⚠️ Rule.</b> Names that start with <code>modal.</code>, <code>theme.</code>, <code>backup.</code>, <code>sync.</code> or <code>settings.</code> belong to Clementine. Pick another thing.
@@ -1187,7 +1171,7 @@ if (await Clementine.confirm("Delete?")) { ... }   <span class="c">// this</span
     <h3>One small artist for each frame</h3>
     <p>Give each frame its own artist, and keep the artist short. An artist reads the notebook, asks a helper which things to show, and hands them to a component (guide 5).</p>
     <p>If an artist grows long, pull a piece out into a component with a name. A name is easier to read than twenty lines of markup.</p>
-    <p>Deadlines does this. Each artist in <code>app.js</code> is one line. The markup lives in <code>overview.js</code> and <code>components.js</code>.</p>
+    <p>Chores does this. Each artist in <code>app.js</code> is one line. The markup lives in <code>components.js</code>.</p>
 
     <h3>Where the notebook's shape is written down</h3>
     <p>Write the shape of the notebook in one line of comment, right above <code>state</code>. A reader then knows what the app remembers before reading anything else:</p>
@@ -1219,18 +1203,18 @@ if (await Clementine.confirm("Delete?")) { ... }   <span class="c">// this</span
 }</pre>
     <p>The <code>scripts</code> list holds the JavaScript files. The <code>styles</code> list holds CSS files and the <code>body</code> list holds HTML files. Each list is optional, and Clementine uses the files in exactly the order you write them.</p>
     <p>Here are the files of the Chores app:</p>
-    <pre class="kid-code">herbarium/samples/chores/
+<pre class="kid-code" data-lines-of="herbarium/samples/chores">herbarium/samples/chores/
   manifest.json
-  app.js            <span class="c">&lt;- last: createApp</span>
+  app.js              23 lines  <span class="c">&lt;- last: createApp, one short line for each frame</span>
   app.css
   body.html
   icon.png
   js/
-    helpers.js      <span class="c">&lt;- first: pure helpers</span>
-    components.js   <span class="c">&lt;- (data, html) =&gt; html`...`</span>
-    actions.js      <span class="c">&lt;- chore.save, chore.toggle, ...</span>
+    helpers.js        21 lines  <span class="c">&lt;- first: pure helpers</span>
+    components.js     23 lines  <span class="c">&lt;- (data, html) =&gt; html`...`</span>
+    actions.js        35 lines  <span class="c">&lt;- chore.save, chore.toggle, ...</span>
   tests/
-    app.test.js     <span class="c">&lt;- not listed: Clementine finds every tests/*.test.js</span></pre>
+    app.test.js                 <span class="c">&lt;- not listed: Clementine finds every tests/*.test.js</span></pre>
     <div class="cl-notice is-warn">
       <b>⚠️ Rule.</b> There are no modules. Clementine joins your files into one page, as if you had typed one long file. A file can use what the files <b>before</b> it made, never what comes after. So helpers go first and <code>createApp</code> goes last.
     </div>
@@ -1330,7 +1314,7 @@ Clementine.createApp({
 
     <h3>Speaking more than one language</h3>
     <p>Friends in other countries can use your app too, if its words can change language. Clementine already knows its own words (Settings, Backup, Done…) in English and Bulgarian. <b>You</b> only translate the words of <b>your</b> app.</p>
-    <p>Put each language in its own small file, in a <code>locales</code> folder. The file name is the language's code: <code>en</code> for English, <code>bg</code> for Bulgarian. Here is the Bulgarian one from <b>Snack Votes (languages)</b>, the Snack Votes of guide 1 with a second language added (<code>herbarium/samples/snack-votes-languages/</code>):</p>
+    <p>Put each language in its own small file, in a <code>locales</code> folder. The file name is the language's code: <code>en</code> for English, <code>bg</code> for Bulgarian. Here is the Bulgarian one from the finished <b>Snack Votes</b>, the app of guide 1 with a second language added (<code>herbarium/samples/snack-votes/</code>):</p>
     <p class="kid-file">locales/bg.json</p>
     <pre class="kid-code">{
   "meta": { "label": "Български", "direction": "ltr" },
@@ -1345,7 +1329,7 @@ Clementine.createApp({
     <p class="kid-file">manifest.json</p>
     <pre class="kid-code">"i18n": { "defaultLocale": "en", "locales": ["bg"] }</pre>
     <p>In the artist, never type the words. Ask <code>t</code>, the <b>translator</b>, for them by key. The <code>{count}</code> is a hole that <code>t</code> fills in:</p>
-    <p class="kid-file">herbarium/samples/snack-votes-languages/app.js <span class="c">(a piece)</span></p>
+    <p class="kid-file">herbarium/samples/snack-votes/app.js <span class="c">(a piece)</span></p>
     <pre class="kid-code">render: {
   form({ html, t }) {
     return html`&lt;form class="cl-row" data-action="snack.add"&gt;
@@ -1360,19 +1344,19 @@ Clementine.createApp({
 }</pre>
     <p>That is all. Build it and open <b>Settings</b>: a <b>Language</b> box appears, and the whole app changes language the moment you choose. Clementine remembers the choice on that device, in its own drawer, never in the notebook, so it is not in backups and is not synced.</p>
     <div class="cl-notice is-warn">
-      <b>⚠️ Careful.</b> Words typed straight into <code>body.html</code> never change language, because <code>body.html</code> is not redrawn. That is why Snack Votes (languages) draws its form in a frame called <code>form</code>.
+      <b>⚠️ Careful.</b> Words typed straight into <code>body.html</code> never change language, because <code>body.html</code> is not redrawn. That is why the finished Snack Votes draws its form in a frame called <code>form</code>.
     </div>
     <p><b>"1 vote" or "2 votes"?</b> Languages count differently, so a message can hold one entry for each way, and <code>t</code> picks the one that fits the number you give as <code>count</code>. That is the <code>"votes": { "one": ..., "other": ... }</code> above: you get <code>1 vote</code>, <code>2 votes</code>, and in Bulgarian <code>1 глас</code>, <code>2 гласа</code>. Some languages need more entries, such as <code>few</code> and <code>many</code>, and <code>"=0"</code> can say something special for zero.</p>
     <p><b>Numbers and dates.</b> <code>i18n.formatNumber(1234.5)</code> writes <code>1,234.5</code> in English and <code>1 234,5</code> in Bulgarian. <code>i18n.formatDate("2026-12-03")</code> does the same for days, and <code>i18n.formatCurrency(5, "EUR")</code> for money. <code>i18n</code> is next to <code>t</code> in every artist.</p>
     <div class="cl-notice is-ok">
-      <b>🧪 Try it.</b> <code>./build.sh herbarium/samples/snack-votes-languages</code> packs English and Bulgarian. <code>./build.sh herbarium/samples/snack-votes-languages --locales en</code> packs English only: a smaller file with no language box. If a key is missing in one language, the build stops and tells you which.
+      <b>🧪 Try it.</b> <code>./build.sh herbarium/samples/snack-votes</code> packs English and Bulgarian. <code>./build.sh herbarium/samples/snack-votes --locales en</code> packs English only: a smaller file with no language box. If a key is missing in one language, the build stops and tells you which.
     </div>
   </div></section>
 
   <!-- ============================================================ 7 -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">7. Try it: Tiny Chores</h2>
-    <p>Tiny Chores is a real Clementine app, a pocket-sized Deadlines. It runs right here. It has three frames, a pop-up form (tap <b>+ Chore</b> or <b>Edit</b>), a page that stays on this device (<b>Show finished</b>) and a red <b>Delete</b> box.</p>
+    <p>Tiny Chores is a real Clementine app. It runs right here. It has three frames, a pop-up form (tap <b>+ Chore</b> or <b>Edit</b>), a page that stays on this device (<b>Show finished</b>) and a red <b>Delete</b> box.</p>
     <p>Here it is all in one file. The real <b>Chores</b> app in <code>herbarium/samples/chores/</code> grows it a little and splits it into files, as chapter 6 shows.</p>
     <p>Next to every frame you see how often it was drawn. Try these two:</p>
     <ul>
@@ -1448,8 +1432,8 @@ Clementine.createApp({
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">🏆 Challenges</h2>
     <ol>
-      <li><b>Easy:</b> open <code>examples/deadlines/body.html</code> and count the frames and the forms. Do you get 3 and 3?</li>
-      <li><b>Easy:</b> search the folder <code>examples/deadlines/js/</code> for <code>data-danger</code>. Then find <code>ephemeral</code> in <code>app.js</code>. Which file asks before deleting a project?</li>
+      <li><b>Easy:</b> open <code>herbarium/samples/chores/body.html</code> and count the frames and the forms. Do you get 3 and 1?</li>
+      <li><b>Easy:</b> search the folder <code>herbarium/samples/chores/js/</code> for <code>data-danger</code>. Then find <code>ephemeral</code> in <code>app.js</code>. Which file asks before deleting a chore?</li>
       <li><b>Medium:</b> add a second frame to Snack Votes, <code>summary</code>, that shows the total votes. Turn <code>render</code> into an object with two artists, <code>main</code> and <code>summary</code>. Add the frame to <code>body.html</code>.</li>
       <li><b>Hard:</b> let Snack Votes rename a snack. You need an <b>Edit</b> button, a pop-up with one text box, <code>forms.fill</code> and a save action.</li>
       <li><b>Boss level:</b> add a "Show only snacks with votes" check box inside a frame. Keep its value in <code>state.ui</code> and make <code>ui</code> ephemeral.</li>
@@ -3553,8 +3537,8 @@ const HERBARIUM_GUIDES = [
     sub: "Frames, forms and pop-ups",
     pitch: "Real apps are bigger than Snack Votes. Put several frames on one page, forms in pop-ups, and notes that stay on one device.",
     need: "Basics and Looks",
-    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A peek inside the Deadlines app", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
-    build: "Tiny Chores, a pocket-sized Deadlines, and Chores: the same idea split into files" },
+    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A tour of Chores, a small app with three frames and a pop-up form", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
+    build: "Tiny Chores, and Chores: the same idea split into files" },
   { n: 4, id: "herbarium-4-tests", key: "tests", emoji: "🤖", title: "Tests", file: "herbarium-4-tests.html", length: "long",
     sub: "Robots that check your app",
     pitch: "Teach a robot to use your app and warn you when something breaks. You can run real tests right on the page.",
@@ -3565,7 +3549,7 @@ const HERBARIUM_GUIDES = [
     sub: "Build your own components",
     pitch: "A component is a small function that turns data into a piece of page. Build three of your own.",
     need: "Basics and Looks",
-    learn: ["A range meter, adapted from the Orders app, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app"],
+    learn: ["A range meter, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app"],
     build: "A range meter, a smart arrow and a star rating" },
   { n: 6, id: "herbarium-6-sync", key: "sync", emoji: "☁️", title: "Sync", file: "herbarium-6-sync.html", length: "long",
     sub: "Share data between devices",
@@ -3711,7 +3695,7 @@ function herbariumApp(opts) {
 /* Clementine Herbarium, guide 3: Bigger apps. The prose and diagrams are static (body.html). Two live parts:
    the pop-up buttons of chapter 3 (toast, confirm, alert, pop-up) and "Tiny Chores" in chapter 6: a small REAL
    Clementine app with three frames, a pop-up form, a notebook page that stays on this device and a data-confirm
-   button: a pocket-sized Deadlines. The shared herbariumEmbed() keeps Tiny Chores out of the way of the guide. */
+   button. The shared herbariumEmbed() keeps Tiny Chores out of the way of the guide. */
 
 function choresOptions() {
   return {

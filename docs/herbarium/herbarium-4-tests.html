@@ -959,7 +959,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 <div data-region="gwelcome" class="herbarium-welcome-wrap"></div>
 <!-- Static text of guide 4 (Tests). The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
      The playground's text area lives here, outside every frame, so a redraw never touches what you type.
-     The test in chapter 3 is the one from Basics step 7 (herbarium/samples/snack-votes/tests/app.test.js). -->
+     The test in chapter 3 is the one from Basics step 7 (the first test of herbarium/samples/snack-votes/tests/app.test.js). -->
 <div class="cl-stack cl-stack-lg">
 
   <!-- ============================================================ 1 -->
@@ -1209,7 +1209,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 ./build.sh apps/my-app --tests --min                        <span class="c"># also make out/my-app.min.test.html</span>
 ./sour/sour.sh --headless out/my-app.min.test.html          <span class="c"># run the minified build too</span></pre>
     <p>The <b>minified</b> build is a smaller copy of your app with comments and spaces removed. Running the same tests on it proves that shrinking changed nothing. <code>--grep</code> ignores capital letters and looks at the whole name, such as "Snack Votes › adds snacks and votes".</p>
-    <p>The <code>./test.sh</code> command is for Clementine itself. It runs <code>sour/test</code>, <code>test/</code>, <code>examples/showcase</code> and <code>examples/deadlines</code>. It does <b>not</b> run your own apps.</p>
+    <p>The <code>./test.sh</code> command is for Clementine itself. It runs the tests of Sour, of Clementine itself and of the example apps. It does <b>not</b> run your own apps.</p>
 
     <h3>Run the robot before you share</h3>
     <div class="cl-notice is-ok">
@@ -3382,8 +3382,8 @@ const HERBARIUM_GUIDES = [
     sub: "Frames, forms and pop-ups",
     pitch: "Real apps are bigger than Snack Votes. Put several frames on one page, forms in pop-ups, and notes that stay on one device.",
     need: "Basics and Looks",
-    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A peek inside the Deadlines app", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
-    build: "Tiny Chores, a pocket-sized Deadlines, and Chores: the same idea split into files" },
+    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A tour of Chores, a small app with three frames and a pop-up form", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
+    build: "Tiny Chores, and Chores: the same idea split into files" },
   { n: 4, id: "herbarium-4-tests", key: "tests", emoji: "🤖", title: "Tests", file: "herbarium-4-tests.html", length: "long",
     sub: "Robots that check your app",
     pitch: "Teach a robot to use your app and warn you when something breaks. You can run real tests right on the page.",
@@ -3394,7 +3394,7 @@ const HERBARIUM_GUIDES = [
     sub: "Build your own components",
     pitch: "A component is a small function that turns data into a piece of page. Build three of your own.",
     need: "Basics and Looks",
-    learn: ["A range meter, adapted from the Orders app, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app"],
+    learn: ["A range meter, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app"],
     build: "A range meter, a smart arrow and a star rating" },
   { n: 6, id: "herbarium-6-sync", key: "sync", emoji: "☁️", title: "Sync", file: "herbarium-6-sync.html", length: "long",
     sub: "Share data between devices",

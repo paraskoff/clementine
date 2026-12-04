@@ -250,7 +250,7 @@
 ./build.sh apps/my-app --tests --min                        <span class="c"># also make out/my-app.min.test.html</span>
 ./sour/sour.sh --headless out/my-app.min.test.html          <span class="c"># run the minified build too</span></pre>
     <p>The <b>minified</b> build is a smaller copy of your app with comments and spaces removed. Running the same tests on it proves that shrinking changed nothing. <code>--grep</code> ignores capital letters and looks at the whole name, such as "Snack Votes › adds snacks and votes".</p>
-    <p>The <code>./test.sh</code> command is for Clementine itself. It runs <code>sour/test</code>, <code>test/</code>, <code>examples/showcase</code> and <code>examples/deadlines</code>. It does <b>not</b> run your own apps.</p>
+    <p>The <code>./test.sh</code> command is for Clementine itself. It runs the tests of Sour, of Clementine itself and of the example apps. It does <b>not</b> run your own apps.</p>
 
     <h3>Run the robot before you share</h3>
     <div class="cl-notice is-ok">

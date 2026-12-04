@@ -90,8 +90,8 @@ class GuideSnippetTests(unittest.TestCase):
             self.assertLess(len(read(CHORES + name).splitlines()), 80, name)
 
 
-class DeadlinesTreeTests(unittest.TestCase):
-    """Guide 3 prints the file tree of examples/deadlines/ (<pre data-lines-of="examples/deadlines">) with line counts."""
+class ChoresTreeTests(unittest.TestCase):
+    """Guide 3 prints the file tree of herbarium/samples/chores/ (<pre data-lines-of="herbarium/samples/chores">) with line counts."""
     GUIDE = GUIDES[0]
 
     def tree(self):
@@ -120,7 +120,7 @@ class DeadlinesTreeTests(unittest.TestCase):
 
     def test_the_printed_line_counts_are_real(self):
         root, found = self.counted()
-        self.assertGreater(len(found), 5)
+        self.assertGreaterEqual(len(found), 4)
         for path, n in found.items():
             self.assertEqual(n, len(read(root + "/" + path).splitlines()), path + " has a different number of lines")
 

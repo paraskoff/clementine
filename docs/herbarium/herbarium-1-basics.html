@@ -927,8 +927,8 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 <!-- Static parts of guide 1 (Basics). The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
      The playground is a REAL Clementine app: app.js starts it inside #pg-root (outside every frame of this
      guide, because frames are redrawn). The diagrams are inline SVG painted with paint pots (see herbarium.css), so they
-     follow the palette and dark mode. The code blocks with an id (t-*) are the tutorial: tests/app.test.js checks
-     them against herbarium/samples/snack-votes/. -->
+     follow the palette and dark mode. The code blocks with an id (t-*) are the tutorial: the English-only starting point.
+     herbarium/samples/snack-votes/ is the finished app (the same app with a second language, added in guide 3). -->
 <div class="cl-stack cl-stack-lg">
 
   <!-- ============================================================ 1 -->
@@ -3447,8 +3447,8 @@ const HERBARIUM_GUIDES = [
     sub: "Frames, forms and pop-ups",
     pitch: "Real apps are bigger than Snack Votes. Put several frames on one page, forms in pop-ups, and notes that stay on one device.",
     need: "Basics and Looks",
-    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A peek inside the Deadlines app", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
-    build: "Tiny Chores, a pocket-sized Deadlines, and Chores: the same idea split into files" },
+    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A tour of Chores, a small app with three frames and a pop-up form", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
+    build: "Tiny Chores, and Chores: the same idea split into files" },
   { n: 4, id: "herbarium-4-tests", key: "tests", emoji: "🤖", title: "Tests", file: "herbarium-4-tests.html", length: "long",
     sub: "Robots that check your app",
     pitch: "Teach a robot to use your app and warn you when something breaks. You can run real tests right on the page.",
@@ -3459,7 +3459,7 @@ const HERBARIUM_GUIDES = [
     sub: "Build your own components",
     pitch: "A component is a small function that turns data into a piece of page. Build three of your own.",
     need: "Basics and Looks",
-    learn: ["A range meter, adapted from the Orders app, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app"],
+    learn: ["A range meter, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app"],
     build: "A range meter, a smart arrow and a star rating" },
   { n: 6, id: "herbarium-6-sync", key: "sync", emoji: "☁️", title: "Sync", file: "herbarium-6-sync.html", length: "long",
     sub: "Share data between devices",

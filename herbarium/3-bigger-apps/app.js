@@ -1,7 +1,7 @@
 /* Clementine Herbarium, guide 3: Bigger apps. The prose and diagrams are static (body.html). Two live parts:
    the pop-up buttons of chapter 3 (toast, confirm, alert, pop-up) and "Tiny Chores" in chapter 6: a small REAL
    Clementine app with three frames, a pop-up form, a notebook page that stays on this device and a data-confirm
-   button: a pocket-sized Deadlines. The shared herbariumEmbed() keeps Tiny Chores out of the way of the guide. */
+   button. The shared herbariumEmbed() keeps Tiny Chores out of the way of the guide. */
 
 function choresOptions() {
   return {

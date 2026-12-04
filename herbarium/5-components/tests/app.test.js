@@ -13,7 +13,7 @@ describe("Herbarium 5: Components", () => {
     expect(app.$$(".stars .star").length).toBe(5);
     expect(app.$('[data-region="meter-code"]').textContent).toContain("function rangeMeter");
     expect(app.$('[data-region="trend-code"]').textContent).toContain("function dailyTrend");
-    expect(app.$('[data-region="orders-peek"] .range-marker')).not.toBe(null);
+    expect(app.$('[data-region="meter-peek"] .range-marker')).not.toBe(null);
   });
 
   it("the meter marker follows the sliders, is clamped, and is guarded", async () => {
@@ -80,20 +80,17 @@ describe("Herbarium 5: Components", () => {
     expect(app.$(".herbarium-welcome").textContent).toContain("Putting components together");
   });
 
-  it("says where Orders keeps its own rangeMeter, and how it differs from this one", () => {
+  it("the meter is the guide's own component: one object in, no mention of another app", () => {
     const app = start();
     const text = app.root.textContent;
-    expect(text).toContain("examples/orders/js/components.js");
-    expect(text).toContain("rangeMeter(price, low52, high52, html)");
-    expect(text).toContain("52W range:");
-    expect(text).not.toContain("inline inside its");
-    expect(text).not.toContain("Orders has no rangeMeter");
+    expect(text).toContain("rangeMeter({ price, low, high })");
+    expect(text).not.toMatch(/Orders|examples\/orders/);
   });
 
   it("the shared welcome box replaces the guide's own welcome card", () => {
     const app = start();
     expect(app.$(".herbarium-welcome-wrap").textContent).toContain("Guide 5: Components");
-    expect(app.$(".herbarium-welcome-wrap").textContent).toContain("adapted from the Orders app");
+    expect(app.$(".herbarium-welcome-wrap").textContent).not.toContain("Orders");
   });
 
   it("the data-on section is there and the lab sliders use it", () => {

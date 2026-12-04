@@ -1,5 +1,5 @@
-/* Clementine Herbarium, guide 5: Components. Your own components: the range meter and the trend arrow (adapted from the
-   Orders app) and a star rating, plus the data-on section for sliders. It is itself a Clementine app; all its state is
+/* Clementine Herbarium, guide 5: Components. Your own components: the range meter and the trend arrow and a star
+   rating, plus the data-on section for sliders. It is itself a Clementine app; all its state is
    device-local ("ephemeral"). The theme bar, the guide strip and Previous/Next come from herbarium.js. */
 
 const ICONS = {
@@ -88,8 +88,8 @@ herbariumApp({
   persist: { ephemeral: ["meter", "dp", "rating"] },
 
   render: {
-    "orders-peek"({ html }) {
-      return html`<div class="cl-row" style="gap:14px"><b>MSFT</b>${rangeMeter({ price: 392, low: 310, high: 480 })}</div>`;
+    "meter-peek"({ html }) {
+      return html`<div class="cl-row" style="gap:14px"><b>Today</b>${rangeMeter({ price: 392, low: 310, high: 480 })}</div>`;
     },
 
     "meter-code"({ html }) {

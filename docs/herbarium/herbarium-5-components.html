@@ -887,7 +887,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 .dg-dashed rect { stroke-dasharray: 8 5; }
 /* Styles that belong to this guide only. They use Clementine's colour variables, so every palette and dark mode works. */
 
-/* ---- the custom components of this guide (adapted from the Orders app so you can compare) ---- */
+/* ---- the custom components of this guide ---- */
 .range-row { display: flex; align-items: center; gap: 5px; font-size: 0.7rem; color: var(--text-2); }
 .range-track { flex: 1; min-width: 40px; max-width: 78px; height: 4px; background: var(--border-strong); border-radius: 2px; position: relative; }
 .range-marker { position: absolute; top: 50%; width: 8px; height: 8px; background: var(--primary); border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 1.5px var(--surface); }
@@ -922,16 +922,15 @@ input[type="range"] { accent-color: var(--primary); width: 100%; }
 <div data-region="gwelcome" class="herbarium-welcome-wrap"></div>
 <!-- Static text of guide 5 (Components), plus the sliders (inputs you drag must live OUTSIDE the redrawn frames).
      The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js). The live parts are the data-region frames.
-     Orders claims were checked against examples/orders/js/components.js (rangeMeter, trendArrow, priceBox), js/helpers.js
-     (dailyTrend, compactPrice) and js/icons.js (svg). Orders' rangeMeter is NOT the guide's: the differences are listed in Step 4. -->
+     The component code printed on this page is the code that runs here (rangeMeter, dailyTrend, compactPrice, svg in app.js). -->
 <div class="cl-stack cl-stack-lg">
 
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">1. What is a component?</h2>
     <p>Clementine gives you stickers for buttons, cards and lists. Sometimes you need something <b>nobody has made yet</b>.</p>
-    <p>Take a peek at the Orders app. It lives in the <code>examples/</code> folder and tracks the prices of stocks (small shares of companies). Under every price it shows a tiny meter. Here is the same meter, drawn with made-up numbers:</p>
-    <div class="kid-demo"><div class="kid-zoom" style="max-width:420px" data-region="orders-peek"></div></div>
-    <p>The dot shows where today's price sits between the <b>lowest</b> and the <b>highest</b> price of the last year. Clementine has no "range meter" sticker. So the Orders app <b>built its own</b>.</p>
+    <p>Say you are building an app that tracks the prices of stocks (small shares of companies). Under every price you want a tiny meter. Here it is, drawn with made-up numbers:</p>
+    <div class="kid-demo"><div class="kid-zoom" style="max-width:420px" data-region="meter-peek"></div></div>
+    <p>The dot shows where today's price sits between the <b>lowest</b> and the <b>highest</b> price of the last year. Clementine has no "range meter" sticker. So you <b>build your own</b>.</p>
     <div class="cl-notice">
       <p><b>A component is a function that turns data into HTML</b>, plus a little CSS.</p>
       <p>That is all. You install nothing and register nothing.</p>
@@ -964,7 +963,7 @@ input[type="range"] { accent-color: var(--primary); width: 100%; }
                 transform: translate(-50%, -50%);          <span class="c">/* centre the dot ON its spot */</span>
                 box-shadow: 0 0 0 1.5px var(--surface); }  <span class="c">/* a little ring so it pops */</span></pre>
     <p>Without <code>translate(-50%, -50%)</code>, the dot's <i>corner</i> sits on the spot instead of its <i>middle</i>. Every colour comes from a paint pot, so the meter works in every palette and in dark mode.</p>
-    <p class="cl-muted">This CSS is shortened. The Orders app also sets <code>min-width</code>, <code>max-width</code> and a font size.</p>
+    <p class="cl-muted">This CSS is shortened. A real app would also set <code>min-width</code>, <code>max-width</code> and a font size.</p>
 
     <h3>Step 3: Do the maths</h3>
     <p>Where does the dot go? Ask: how far along the road from low to high is today's price?</p>
@@ -977,13 +976,7 @@ input[type="range"] { accent-color: var(--primary); width: 100%; }
 
     <h3>Step 4: Wrap it in a function</h3>
     <p>Now the component itself. This is the <b>code running on this page</b>, printed straight from the function.</p>
-    <p>It is <b>adapted from</b> the Orders app. Orders has its own <code>rangeMeter</code> in <code>examples/orders/js/components.js</code>, but it is not the same function. Four things differ:</p>
-    <ul>
-      <li>Orders draws nothing when the range is missing. Here you get the "No range to show" note.</li>
-      <li>Orders also checks with <code>typeof</code> that the numbers really are numbers.</li>
-      <li>The Orders tooltip starts with "52W range:" instead of "Range:".</li>
-      <li>Orders takes its numbers one by one, <code>rangeMeter(price, low52, high52, html)</code>, and gets <code>html</code> handed in. Here you pass one object.</li>
-    </ul>
+    <p>It takes <b>one object</b>, <code>rangeMeter({ price, low, high })</code>. When the range is missing, it gives back the "No range to show" note instead of a meter.</p>
     <div data-region="meter-code"></div>
 
     <h3>Step 5: Make it speak</h3>
@@ -992,7 +985,7 @@ input[type="range"] { accent-color: var(--primary); width: 100%; }
 
     <h3>The meter lab</h3>
     <div class="cl-notice is-ok">
-      <b>🧪 Try it.</b> Drag the sliders. The first meter has the real size, as in the Orders table. The second is zoomed.
+      <b>🧪 Try it.</b> Drag the sliders. The first meter has the real size, as in a table of prices. The second is zoomed.
     </div>
     <div class="cl-stack">
       <div class="cl-field"><label for="s-low">Lowest price: <b id="o-low">80</b></label><input id="s-low" type="range" min="0" max="200" value="80" data-action="kid.slide" data-key="low" data-on="input"></div>
@@ -1006,7 +999,7 @@ input[type="range"] { accent-color: var(--primary); width: 100%; }
 
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">3. Component 2: a smart arrow</h2>
-    <p>Next to each price, Orders shows an arrow. It points up in green when the price climbs and down in red when it falls. It shows a double arrow when the price moves fast.</p>
+    <p>Next to each price, a tracker can show an arrow. It points up in green when the price climbs and down in red when it falls. It shows a double arrow when the price moves fast.</p>
     <p>This component is again <b>a function</b>. It answers "what should I show for this number?" and gives back <b>a label, a colour class and an icon name</b>:</p>
     <div data-region="trend-code"></div>
     <p>The icons are tiny SVG drawings made of <b>one line of path data</b>. They use <code>stroke: currentColor</code>, so they take the colour of the text around them (green, red or grey). That also keeps them in step with the palette.</p>
@@ -1043,13 +1036,13 @@ input[type="range"] { accent-color: var(--primary); width: 100%; }
       <li><b>Add safety belts</b> for odd data: missing, zero, huge or negative.</li>
       <li><b>Say what it means</b> (<code>role</code>, <code>aria-label</code>, <code>title</code>) when it is a picture.</li>
       <li><b>Make taps big enough.</b> Use at least <code>var(--tap)</code> (44px) for anything you press.</li>
-      <li><b>Name your CSS</b> so it cannot clash. Clementine uses <code>cl-</code>. Your app can use its own prefix (Orders uses <code>range-</code> and <code>trend-</code>).</li>
+      <li><b>Name your CSS</b> so it cannot clash. Clementine uses <code>cl-</code>. Your app can use its own prefix (this guide uses <code>range-</code> and <code>trend-</code>).</li>
       <li><b>Test the function.</b> It takes plain data and gives back HTML, so it is the easiest thing in your app to test (see <a href="herbarium-4-tests.html">guide 4</a>).</li>
     </ol>
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: where does the CSS live?</b></summary>
       <p>In the app's own <code>app.css</code>. Clementine inlines it after its own styles, so you can reuse every variable (<code>--primary</code>, <code>--r-pill</code>, <code>--tap</code>...).</p>
-      <p>Orders keeps its meter in a named function, <code>rangeMeter</code>, and a small component called <code>priceBox</code> puts the meter under the price. Pulling markup out into a named function is a good habit once a render function grows long. <code>html.raw</code> is only for markup you wrote yourself, like the SVG helper. Never use it for text a user typed.</p>
+      <p>Keep the meter in a named function, like <code>rangeMeter</code>. A small component, say <code>priceBox</code>, can then put the meter under the price. Pulling markup out into a named function is a good habit once a render function grows long. <code>html.raw</code> is only for markup you wrote yourself, like the SVG helper. Never use it for text a user typed.</p>
     </details>
   </div></section>
 
@@ -3286,8 +3279,8 @@ const HERBARIUM_GUIDES = [
     sub: "Frames, forms and pop-ups",
     pitch: "Real apps are bigger than Snack Votes. Put several frames on one page, forms in pop-ups, and notes that stay on one device.",
     need: "Basics and Looks",
-    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A peek inside the Deadlines app", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
-    build: "Tiny Chores, a pocket-sized Deadlines, and Chores: the same idea split into files" },
+    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A tour of Chores, a small app with three frames and a pop-up form", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
+    build: "Tiny Chores, and Chores: the same idea split into files" },
   { n: 4, id: "herbarium-4-tests", key: "tests", emoji: "🤖", title: "Tests", file: "herbarium-4-tests.html", length: "long",
     sub: "Robots that check your app",
     pitch: "Teach a robot to use your app and warn you when something breaks. You can run real tests right on the page.",
@@ -3298,7 +3291,7 @@ const HERBARIUM_GUIDES = [
     sub: "Build your own components",
     pitch: "A component is a small function that turns data into a piece of page. Build three of your own.",
     need: "Basics and Looks",
-    learn: ["A range meter, adapted from the Orders app, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app"],
+    learn: ["A range meter, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app"],
     build: "A range meter, a smart arrow and a star rating" },
   { n: 6, id: "herbarium-6-sync", key: "sync", emoji: "☁️", title: "Sync", file: "herbarium-6-sync.html", length: "long",
     sub: "Share data between devices",
@@ -3441,8 +3434,8 @@ function herbariumApp(opts) {
   };
   return Clementine.createApp(options);
 }
-/* Clementine Herbarium, guide 5: Components. Your own components: the range meter and the trend arrow (adapted from the
-   Orders app) and a star rating, plus the data-on section for sliders. It is itself a Clementine app; all its state is
+/* Clementine Herbarium, guide 5: Components. Your own components: the range meter and the trend arrow and a star
+   rating, plus the data-on section for sliders. It is itself a Clementine app; all its state is
    device-local ("ephemeral"). The theme bar, the guide strip and Previous/Next come from herbarium.js. */
 
 const ICONS = {
@@ -3531,8 +3524,8 @@ herbariumApp({
   persist: { ephemeral: ["meter", "dp", "rating"] },
 
   render: {
-    "orders-peek"({ html }) {
-      return html`<div class="cl-row" style="gap:14px"><b>MSFT</b>${rangeMeter({ price: 392, low: 310, high: 480 })}</div>`;
+    "meter-peek"({ html }) {
+      return html`<div class="cl-row" style="gap:14px"><b>Today</b>${rangeMeter({ price: 392, low: 310, high: 480 })}</div>`;
     },
 
     "meter-code"({ html }) {
