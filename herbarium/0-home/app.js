@@ -11,6 +11,7 @@ const GOALS = [
   { id: "big", label: "My app is getting big", rec: ["bigger"], text: "Bigger apps shows how to use several frames and put forms in pop-ups." },
   { id: "safe", label: "Make sure it never breaks", rec: ["tests"], text: "The Tests guide teaches a robot to use your app. It has a playground where you can run real tests." },
   { id: "widget", label: "Build my own widget", rec: ["looks", "components"], text: "Learn the paint pots in Looks first, then the Components guide builds a meter, an arrow and a star rating from scratch." },
+  { id: "sprout", label: "Make a component I can reuse", rec: ["components"], text: "The Components guide shows how to grow a sprout in Sprouts Nursery and move it into any app." },
   { id: "share", label: "Use it on my phone and laptop", rec: ["sync"], text: "The Sync guide covers cloud sync with a GitHub Gist, a GitHub file or Google Sheets, plus a simulator for when devices disagree." },
   { id: "broken", label: "Something is broken!", rec: ["tests"], text: "Read the \"I'm stuck\" table below, then Tests: a failing test is the robot finding the bug for you." }
 ];
@@ -32,6 +33,8 @@ const GLOSSARY = [
   ["action", "A button's job: a small function that writes in the notebook.", "basics"],
   ["data-action", "Connects a button to an action by name.", "basics"],
   ["data-id", "Tells the action which item you meant.", "basics"],
+  ["data-* tag", "A name tag on a button, like data-panel. Clementine knows a few (data-action, data-id...). Every other one you invent yourself.", "basics"],
+  ["ctx.data", "The backpack: a copy of the tapped button's data-* tags, handed to its action. Everything in it is text.", "basics"],
   ["frame", "A named place on the page (written data-region) where one artist paints.", "basics"],
   ["createApp", "The one function that starts everything.", "basics"],
   ["build", "Packs your files and Clementine into one HTML file (./build.sh).", "basics"],
@@ -68,6 +71,11 @@ const GLOSSARY = [
   ["headless", "Running a browser with no window. Sour uses it to run tests on your laptop.", "tests"],
   ["red / green", "A failing test is red, a passing one is green. Test-first goes red, then green.", "tests"],
   ["component", "Your own function that turns data into a piece of page, plus a little CSS.", "components"],
+  ["props", "The ingredients an app hands to a component. The same props always give the same picture.", "components"],
+  ["sprout", "A component built to travel: props in, a string of HTML out, nothing else.", "components"],
+  ["Sprouts Nursery", "The workbench for growing sprouts: write one, see it on a phone-sized screen, export it.", "components"],
+  ["escapeHTML", "The helper that makes a value safe inside a plain string. Sprouts Nursery gives it to you.", "components"],
+  ["html.raw", "Says \"this string is page markup I trust\", so html does not show it as text.", "components"],
   ["pure function", "A function that gives the same answer for the same data and changes nothing else.", "components"],
   ["clamp", "Squeezing a number into a range, like keeping a percent between 0 and 100.", "components"],
   ["sync", "Keeping one copy of your data in a locker in the cloud, so devices share it.", "sync"],

@@ -1,20 +1,20 @@
 <p align="center">
-  <img src="../blossoms/nursery-web.png" alt="Clementine Nursery: a greenhouse with seedlings in terracotta pots and orange trees" width="480">
+  <img src="../blossoms/nursery-web.png" alt="Sprouts Nursery: a greenhouse with seedlings in terracotta pots and orange trees" width="480">
 </p>
 
 <h1 align="center">
   <img src="../florets/nursery.svg" alt="" width="40" height="40" align="absmiddle">
-  Clementine Nursery
+  Sprouts Nursery
 </h1>
 
-<p align="center"><em>The place where Clementine components are planted, watered and picked.<br>
+<p align="center"><em>The place where Clementine sprouts (reusable components) are planted, watered and picked.<br>
 A live workbench: write a component, see it on a phone-sized screen, export it.</em></p>
 
 <p align="center">
   <a href="https://github.com/paraskoff/clementine/actions/workflows/ci.yml"><img src="https://github.com/paraskoff/clementine/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
-The Nursery is itself a Clementine app, built into **one standalone HTML file** with no external requests. Open it in a
+Sprouts Nursery is itself a Clementine app, built into **one standalone HTML file** with no external requests. Open it in a
 browser (or import the ZIP into [Crate](https://github.com/paraskoff/crate)) and you get five editors and a live preview.
 
 ## What you can do
