@@ -33,6 +33,9 @@ described in the [Developer Guide](docs/DEVELOPER_GUIDE.md#14-versioning-and-sta
 
 ### Changed
 
+- **One Snack Votes sample.** `herbarium/samples/snack-votes-languages` is now `herbarium/samples/snack-votes` (English and
+  Bulgarian); the English-only copy is gone. Guide 1 still teaches the English-only steps.
+
 - **`new.sh` and `test.sh` are thin wrappers too**, around `new.py` and `test.py` (Python 3.7 or newer, standard library only).
   `new.sh` writes exactly the same files as before. `herbarium/publish.sh` is now the only real shell script.
 - **`./test.sh` finds every example that has a `tests/` folder by itself.** A new example's tests can no longer be forgotten.

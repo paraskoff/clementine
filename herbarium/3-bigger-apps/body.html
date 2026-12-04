@@ -425,7 +425,7 @@ Clementine.createApp({
 
     <h3>Speaking more than one language</h3>
     <p>Friends in other countries can use your app too, if its words can change language. Clementine already knows its own words (Settings, Backup, Done…) in English and Bulgarian. <b>You</b> only translate the words of <b>your</b> app.</p>
-    <p>Put each language in its own small file, in a <code>locales</code> folder. The file name is the language's code: <code>en</code> for English, <code>bg</code> for Bulgarian. Here is the Bulgarian one from <b>Snack Votes (languages)</b>, the Snack Votes of guide 1 with a second language added (<code>herbarium/samples/snack-votes-languages/</code>):</p>
+    <p>Put each language in its own small file, in a <code>locales</code> folder. The file name is the language's code: <code>en</code> for English, <code>bg</code> for Bulgarian. Here is the Bulgarian one from the finished <b>Snack Votes</b>, the app of guide 1 with a second language added (<code>herbarium/samples/snack-votes/</code>):</p>
     <p class="kid-file">locales/bg.json</p>
     <pre class="kid-code">{
   "meta": { "label": "Български", "direction": "ltr" },
@@ -440,7 +440,7 @@ Clementine.createApp({
     <p class="kid-file">manifest.json</p>
     <pre class="kid-code">"i18n": { "defaultLocale": "en", "locales": ["bg"] }</pre>
     <p>In the artist, never type the words. Ask <code>t</code>, the <b>translator</b>, for them by key. The <code>{count}</code> is a hole that <code>t</code> fills in:</p>
-    <p class="kid-file">herbarium/samples/snack-votes-languages/app.js <span class="c">(a piece)</span></p>
+    <p class="kid-file">herbarium/samples/snack-votes/app.js <span class="c">(a piece)</span></p>
     <pre class="kid-code">render: {
   form({ html, t }) {
     return html`&lt;form class="cl-row" data-action="snack.add"&gt;
@@ -455,12 +455,12 @@ Clementine.createApp({
 }</pre>
     <p>That is all. Build it and open <b>Settings</b>: a <b>Language</b> box appears, and the whole app changes language the moment you choose. Clementine remembers the choice on that device, in its own drawer, never in the notebook, so it is not in backups and is not synced.</p>
     <div class="cl-notice is-warn">
-      <b>⚠️ Careful.</b> Words typed straight into <code>body.html</code> never change language, because <code>body.html</code> is not redrawn. That is why Snack Votes (languages) draws its form in a frame called <code>form</code>.
+      <b>⚠️ Careful.</b> Words typed straight into <code>body.html</code> never change language, because <code>body.html</code> is not redrawn. That is why the finished Snack Votes draws its form in a frame called <code>form</code>.
     </div>
     <p><b>"1 vote" or "2 votes"?</b> Languages count differently, so a message can hold one entry for each way, and <code>t</code> picks the one that fits the number you give as <code>count</code>. That is the <code>"votes": { "one": ..., "other": ... }</code> above: you get <code>1 vote</code>, <code>2 votes</code>, and in Bulgarian <code>1 глас</code>, <code>2 гласа</code>. Some languages need more entries, such as <code>few</code> and <code>many</code>, and <code>"=0"</code> can say something special for zero.</p>
     <p><b>Numbers and dates.</b> <code>i18n.formatNumber(1234.5)</code> writes <code>1,234.5</code> in English and <code>1 234,5</code> in Bulgarian. <code>i18n.formatDate("2026-12-03")</code> does the same for days, and <code>i18n.formatCurrency(5, "EUR")</code> for money. <code>i18n</code> is next to <code>t</code> in every artist.</p>
     <div class="cl-notice is-ok">
-      <b>🧪 Try it.</b> <code>./build.sh herbarium/samples/snack-votes-languages</code> packs English and Bulgarian. <code>./build.sh herbarium/samples/snack-votes-languages --locales en</code> packs English only: a smaller file with no language box. If a key is missing in one language, the build stops and tells you which.
+      <b>🧪 Try it.</b> <code>./build.sh herbarium/samples/snack-votes</code> packs English and Bulgarian. <code>./build.sh herbarium/samples/snack-votes --locales en</code> packs English only: a smaller file with no language box. If a key is missing in one language, the build stops and tells you which.
     </div>
   </div></section>
 

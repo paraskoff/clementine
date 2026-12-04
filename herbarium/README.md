@@ -29,7 +29,7 @@ Written so that a curious beginner can follow, and a grown-up can too.
 | 7 [Tips](../docs/herbarium/herbarium-7-tips.html) | A cookbook of tips, filtered by topic |
 
 The guides are Clementine apps. Their source is in `herbarium/<n>-<topic>/` (and the Snack Votes app they build is
-`herbarium/samples/snack-votes/`; `herbarium/samples/snack-votes-languages/` is the same app with English and Bulgarian, from Bigger apps). The files in
+`herbarium/samples/snack-votes/`, the finished app with English and Bulgarian added in Bigger apps). The files in
 `docs/herbarium/` are generated.
 
 - Shared code, styles and the list of guides live in `herbarium/shared/`. Each guide's `manifest.json` lists the shared
