@@ -1,5 +1,5 @@
 /* Clementine Herbarium, guide 1: Basics. The prose and the diagrams are static (body.html). The one live part is the
-   playground in chapter 2: a REAL Clementine app (Snack Votes, as built in chapter 5) started inside #pg-root with the
+   playground in chapter 2: a REAL Clementine app (Snack Votes, as built in chapter 6) started inside #pg-root with the
    shared herbariumEmbed(), which keeps it out of the way of the guide. */
 
 /* Snack Votes with a state box and a four-step log next to the screen. `guide` is the app of this page. */
@@ -88,9 +88,58 @@ function startPlayground(guide) {
   return pg;
 }
 
+/* The backpack lab of chapter 5: two panels that fold, one action, and a window on what the action received.
+   `seen` is the last backpack. It is NOT in the notebook: it only lives during a tap, so the lab keeps it outside. */
+const LAB_PANELS = [["vitals", "Vitals", "Pulse 62, temperature 36.6."], ["labs", "Labs", "Everything looks normal."]];
+
+function tagLabOptions() {
+  const seen = { data: null };
+  return {
+    id: "herbarium-1-tag-lab",
+    name: "Backpack lab",
+    state: { ui: { collapsed: { vitals: false, labs: true } } },
+    body: [
+      '<div class="pg-grid">',
+      '  <div class="pg-panel">',
+      '    <b class="pg-title">🖥️ the page</b>',
+      '    <div data-region="panels"></div>',
+      '  </div>',
+      '  <div class="pg-panel">',
+      '    <b class="pg-title">🎒 data (the backpack the action got)</b>',
+      '    <pre class="pg-state" data-region="backpack" aria-label="The backpack as text"></pre>',
+      '    <b class="pg-title">📓 state.ui (the notebook)</b>',
+      '    <pre class="pg-state" data-region="notes" aria-label="The notebook as text"></pre>',
+      '  </div>',
+      '</div>'
+    ].join("\n"),
+    render: {
+      panels({ state, html }) {
+        return html`<div class="cl-stack">${LAB_PANELS.map(([name, title, text]) => {
+          const open = !state.ui.collapsed[name];
+          return html`<div class="cl-card"><div class="cl-card-body">
+            <button type="button" class="cl-btn cl-btn-sm" data-action="panel.toggle" data-panel="${name}" aria-expanded="${String(open)}">${open ? "▾" : "▸"} ${title}</button>
+            ${open ? html`<p class="cl-muted">${text}</p>` : ""}
+          </div></div>`;
+        })}</div>`;
+      },
+      backpack({ html }) { return seen.data ? JSON.stringify(seen.data, null, 1) : "Tap a panel button."; },
+      notes({ state }) { return JSON.stringify(state.ui, null, 1); }
+    },
+    actions: {
+      "panel.toggle": ({ state, data }) => {
+        seen.data = Object.assign({}, data);
+        state.ui.collapsed[data.panel] = !state.ui.collapsed[data.panel];
+      }
+    }
+  };
+}
+
 herbariumApp({
   guide: 1,
   state: {},
   render: {},
-  onStart(app) { startPlayground(app); }
+  onStart(app) {
+    startPlayground(app);
+    herbariumEmbed(app, "#tag-root", tagLabOptions());
+  }
 });
