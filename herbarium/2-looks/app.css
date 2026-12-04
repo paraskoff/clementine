@@ -30,3 +30,14 @@
 /* a vote bar: Clementine has none, so paint your own from the paint pots */
 .vote-bar { height: 8px; margin-top: 6px; border-radius: var(--r-pill); background: var(--primary-soft); overflow: hidden; }
 .vote-bar > i { display: block; height: 100%; background: var(--primary); border-radius: var(--r-pill); transition: width 0.25s; }
+
+/* the panel lab of chapter 9: each rule is switched on by a class, so you can see what every line does */
+.pl { margin: 0; background: var(--surface); }
+.pl-box { border: 1px solid var(--border); }
+.pl-round { border-radius: var(--r-md); }
+.pl-clip { overflow: hidden; }
+.pl-head { padding: 10px 12px; }
+.pl-flex .pl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pl-tint .pl-head { background: var(--primary-soft); border-bottom: 1px solid var(--primary-soft-b); }
+.pl-title { margin: 0; }
+.pl-body { padding: 12px; }

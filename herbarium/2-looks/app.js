@@ -193,9 +193,10 @@ herbariumApp({
     layout: "cl-row",
     grow: false,
     pretty: true,
-    zero: false
+    zero: false,
+    panel: { box: false, round: false, clip: false, flex: false, tint: false }
   },
-  persist: { ephemeral: ["lab", "layout", "grow", "pretty", "zero"] },
+  persist: { ephemeral: ["lab", "layout", "grow", "pretty", "zero", "panel"] },
 
   render: {
     lab({ state, html }) {
@@ -253,6 +254,33 @@ herbariumApp({
       </div>`;
     },
 
+    "panel-lab"({ state, html }) {
+      const f = state.panel;
+      const on = Object.keys(f).filter((k) => f[k]);
+      const cls = "pl" + on.map((k) => " pl-" + k).join("");
+      const item = (key, label) => html`<label class="cl-check"><input type="checkbox" data-action="kid.pl" data-key="${key}" ${f[key] ? "checked" : ""}> <span>${label}</span></label>`;
+      const panel = ["  background: var(--surface);"];
+      if (f.box) panel.push("  border: 1px solid var(--border);");
+      if (f.round) panel.push("  border-radius: var(--r-md);");
+      if (f.clip) panel.push("  overflow: hidden;");
+      const head = ["  padding: 10px 12px;"];
+      if (f.flex) head.push("  display: flex;", "  align-items: center;", "  justify-content: space-between;", "  gap: 8px;");
+      if (f.tint) head.push("  background: var(--primary-soft);", "  border-bottom: 1px solid var(--primary-soft-b);");
+      const css = ".panel {\n" + panel.join("\n") + "\n}\n.panel-head {\n" + head.join("\n") + "\n}";
+      const corners = f.round && f.tint && !f.clip;
+      return html`<div class="cl-stack">
+        <div class="cl-row cl-wrap">
+          ${item("box", "Border")} ${item("round", "Rounded corners")} ${item("clip", "Clip (overflow: hidden)")} ${item("flex", "Row (flexbox)")} ${item("tint", "Header colour")}
+        </div>
+        <div class="kid-demo"><div class="${cls}">
+          <div class="pl-head"><h4 class="pl-title">Vitals</h4><button type="button" class="cl-btn cl-btn-sm">Fold</button></div>
+          <div class="pl-body">Pulse 62, temperature 36.6.</div>
+        </div></div>
+        ${corners ? html`<div class="cl-notice is-warn"><b>Look at the top corners.</b> The header colour pokes out over the rounded corners. Switch on <b>Clip</b> to trim it.</div>` : ""}
+        <pre class="kid-code">${css}</pre>
+      </div>`;
+    },
+
     snackdemo({ state, html }) {
       // pretend nobody has voted: the vote bars must stay empty, not full
       const snacks = SNACKS.map((s) => Object.assign({}, s, { votes: state.zero ? 0 : s.votes }));
@@ -293,6 +321,7 @@ herbariumApp({
     "kid.grow": ({ state, value }) => { state.grow = !!value; },
     "kid.pretty": ({ state, value }) => { state.pretty = !!value; },
     "kid.zero": ({ state, value }) => { state.zero = !!value; },
+    "kid.pl": ({ state, data, value }) => { state.panel[data.key] = !!value; },
 
     // chips and segmented buttons in the tour: flip aria-pressed right on the element. Clementine only paints the look.
     "kid.toggle": ({ el }) => { el.setAttribute("aria-pressed", String(el.getAttribute("aria-pressed") !== "true")); },

@@ -21,7 +21,7 @@ describe("Herbarium 2: Looks", () => {
     const app = start();
     expect(app.$('[data-region="gwelcome"] h2').textContent).toContain("Guide 2");
     const h2 = app.$$("h2.kid-h2").map((h) => h.textContent);
-    expect(h2.filter((t) => /^\d+\. /.test(t)).length).toBe(9);
+    expect(h2.filter((t) => /^\d+\. /.test(t)).length).toBe(10);
     ["🆘", "🧠", "📋", "🏆"].forEach((e) => expect(h2.some((t) => t.indexOf(e) === 0)).toBe(true));
     expect(app.root.textContent).not.toMatch(/\bwe\b|region|token|widget/i);
   });
@@ -56,6 +56,46 @@ describe("Herbarium 2: Looks", () => {
     const app = start();
     click(app.$$('[data-action="kid.seg"]')[2]);
     expect(app.$$('[data-action="kid.seg"]').map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "false", "true"]);
+  });
+
+  it("chapter 9 teaches the panel: which tool first, the box, clipping and flexbox", () => {
+    const app = start();
+    const heads = app.$$("h2.kid-h2").map((h) => h.textContent);
+    expect(heads).toContain("9. Build a panel: borders, flexbox and paint pots");
+    expect(heads).toContain("10. Make Snack Votes prettier");
+    const text = app.root.textContent;
+    expect(text).toContain("Which tool first?");
+    expect(text).toContain("overflow: hidden");
+    expect(text).toContain("justify-content: space-between");
+    expect(text).toContain("Do not copy them");
+    expect(text).toContain("as in chapter 10");
+  });
+
+  it("the panel lab starts plain, and each switch adds one idea to the panel and to the CSS", async () => {
+    const app = start();
+    const lab = '[data-region="panel-lab"] ';
+    expect(app.$(lab + ".pl").className).toBe("pl");
+    expect(app.$(lab + "pre").textContent).not.toContain("border");
+    click(app.$(lab + '[data-key="box"]'));
+    await tick();
+    expect(app.$(lab + ".pl").classList.contains("pl-box")).toBe(true);
+    expect(app.$(lab + "pre").textContent).toContain("border: 1px solid var(--border);");
+    click(app.$(lab + '[data-key="flex"]'));
+    await tick();
+    expect(app.$(lab + "pre").textContent).toContain("justify-content: space-between;");
+    expect(app.$(lab + '[data-key="box"]').checked).toBe(true);          // an earlier switch stays on
+  });
+
+  it("the panel lab warns when rounded corners and a header colour are on without clipping", async () => {
+    const app = start();
+    const lab = '[data-region="panel-lab"] ';
+    click(app.$(lab + '[data-key="round"]')); click(app.$(lab + '[data-key="tint"]'));
+    await tick();
+    expect(app.$(lab).textContent).toContain("The header colour pokes out");
+    click(app.$(lab + '[data-key="clip"]'));
+    await tick();
+    expect(app.$(lab).textContent).not.toContain("The header colour pokes out");
+    expect(app.$(lab + "pre").textContent).toContain("overflow: hidden;");
   });
 
   it("the palette box changes the theme and the paint pots follow", async () => {
