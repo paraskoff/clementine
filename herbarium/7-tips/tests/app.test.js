@@ -57,6 +57,13 @@ describe("Herbarium 7: Tips", () => {
     expect(app.$$('[data-region="tips"] h3').some((h) => /[\u{1F300}-\u{1FAFF}]/u.test(h.textContent))).toBe(false);
   });
 
+  it("says ephemeral keys are still saved on the device, and that a slider needs data-on to fire while dragging", () => {
+    const app = start();
+    const text = app.root.textContent;
+    expect(text).toContain("still saved on this device as plain text");
+    expect(text).toContain('data-on="input" is different');
+  });
+
   it("shows the shared welcome box and ends with the standard closing sections in order", () => {
     const app = start();
     expect(app.$(".herbarium-welcome")).not.toBe(null);

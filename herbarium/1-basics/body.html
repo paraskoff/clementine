@@ -29,7 +29,7 @@
       <ul>
         <li>📓 The <b>notebook</b> holds the facts. In code it is called <b>state</b>.</li>
         <li>🎨 The <b>artist</b> looks at the notebook and draws the screen. In code it is called <b>render</b>.</li>
-        <li>👆 The <b>buttons</b> are the only way to change the notebook. Each button's job is called an <b>action</b>.</li>
+        <li>👆 The <b>buttons</b> are how a person changes the notebook. Each button's job is called an <b>action</b>.</li>
       </ul>
     </div>
 
@@ -95,7 +95,7 @@
     <h2 class="kid-h2">3. The four building blocks</h2>
 
     <h3>1. state: the notebook</h3>
-    <p>State is a plain JavaScript object: a bag of named facts. For Snack Votes it is a list of snacks:</p>
+    <p>State is a bag of named facts, written like a plain JavaScript object. (Clementine watches it behind the scenes, so stick to plain objects, lists, text, numbers and true/false. Keep a date as text, like <code>"2026-12-03"</code>.) For Snack Votes it is a list of snacks:</p>
     <pre class="kid-code">state: { snacks: [] }
 
 <span class="c">// later, with two snacks in it:</span>
@@ -138,7 +138,7 @@
   }
 }</pre>
     <p>Notice what is <b>missing</b>. There is no "now update the screen" line. Writing in the notebook is enough, because the artist redraws by itself.</p>
-    <p>Clementine gives each action a bag of useful things. These five are enough for now:</p>
+    <p>Clementine gives each action a bag of useful things. Here is the whole bag. The first five are enough for now:</p>
     <div class="kid-table"><table>
       <thead><tr><th>You get</th><th>What it is</th></tr></thead>
       <tbody>
@@ -147,8 +147,25 @@
         <tr><td><code>form</code></td><td>for a <code>&lt;form&gt;</code>: everything typed in, such as <code>form.name</code></td></tr>
         <tr><td><code>formEl</code></td><td>the form itself, so you can empty it with <code>formEl.reset()</code></td></tr>
         <tr><td><code>data</code></td><td>all the name tags of the tapped button, as one object. Chapter 5 is about it.</td></tr>
+        <tr><td><code>value</code></td><td>what the control holds: a text box gives its text, a check box gives <code>true</code> or <code>false</code></td></tr>
+        <tr><td><code>el</code>, <code>event</code></td><td>the tapped element itself, and the browser's event</td></tr>
+        <tr><td><code>app</code>, <code>toast</code>, <code>confirm</code>, <code>t</code></td><td>helpers: the app, a little message, a yes/no question, and the translator</td></tr>
       </tbody>
     </table></div>
+    <p><code>form</code> and <code>formEl</code> are filled in when the action belongs to a <code>&lt;form&gt;</code> (<code>formEl</code> is also the form around a control). <code>data</code> always includes the action's own name as <code>data.action</code>.</p>
+
+    <h3>Which action runs when?</h3>
+    <p>A tap is only one kind of event. Clementine listens for the kind that fits each element:</p>
+    <div class="kid-table"><table>
+      <thead><tr><th>The element with <code>data-action</code></th><th>The action runs when…</th></tr></thead>
+      <tbody>
+        <tr><td>a <code>&lt;form&gt;</code></td><td>the form is sent (<b>submit</b>)</td></tr>
+        <tr><td>a drop-down list, check box, radio button, slider, date, time, colour or file box</td><td>the choice is made, or the slider is let go (<b>change</b>)</td></tr>
+        <tr><td>a text box or a text area</td><td>on <b>every key</b> you type (<b>input</b>)</td></tr>
+        <tr><td>anything else: a button, a link, a box</td><td>it is tapped (<b>click</b>)</td></tr>
+      </tbody>
+    </table></div>
+    <p>Add <code>data-on="input"</code> (or <code>click</code>, <code>change</code>, <code>submit</code>, <code>keydown</code>) to choose the event yourself. If an action fires on every key and you did not expect it, a text box is the reason.</p>
   </div></section>
 
   <!-- ============================================================ 4 -->
@@ -171,7 +188,7 @@
   <!-- ============================================================ 5 -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">5. Where does <code>ctx.data</code> come from?</h2>
-    <p>In chapter 3 an action got an <code>id</code>, and nobody asked where it came from. It came from the <b>button</b>. A button can carry <b>name tags</b>: attributes that start with <code>data-</code>. When you tap it, Clementine packs all of its tags into a <b>backpack</b> and hands the backpack to the action. In code the backpack is called <code>data</code> (some people write <code>ctx.data</code>, because the whole bag of things an action gets is called <code>ctx</code>).</p>
+    <p>In chapter 3 an action got an <code>id</code>, and nobody asked where it came from. It came from the <b>button</b>. A button can carry <b>name tags</b>: attributes that start with <code>data-</code>. When you tap it, Clementine packs all of its tags into a <b>backpack</b> and hands the backpack to the action. In code the backpack is called <code>data</code> (An action receives one object, called <code>ctx</code>, and <code>({ state, data })</code> picks fields out of it. That is why you will also see <code>ctx.data</code>.).</p>
 
     <h3>A tag, from the artist to the action</h3>
     <p>Say your app has panels that can fold up, like <b>Vitals</b> and <b>Labs</b>. One action, <code>panel.toggle</code>, folds any of them. How does it know <i>which</i>? The button wears a tag with the panel's name. Follow it in three stages:</p>
@@ -523,7 +540,7 @@ describe("Snack Votes", () =&gt; {
         <tr><td>A red message: <code>Unknown action "snack.vot"</code></td><td>A typo. The name in <code>data-action</code> must match a name in <code>actions</code> <b>exactly</b>. Clementine shouts on purpose, so you notice.</td></tr>
         <tr><td>Nothing appears on the screen</td><td>Open the browser's console (press F12) and look for a red message. Did <code>render</code> forget its <code>return</code>? A render that returns nothing leaves the frame as it was (empty, the first time). A missing <code>data-region="main"</code> is not the problem, because Clementine adds that frame itself.</td></tr>
         <tr><td>A warning: "state was modified during render"</td><td>The artist wrote in the notebook. Move that line into an action.</td></tr>
-        <tr><td>A word I typed vanished</td><td>The text box is inside a frame that gets redrawn. Move the form into <code>body.html</code>.</td></tr>
+        <tr><td>A word I typed vanished</td><td>The text box is inside a frame that gets redrawn. Move the form into <code>body.html</code> (static: no artist ever redraws it). Or keep what is typed in the notebook and show it with <code>value="..."</code>. Clementine then puts your cursor back, finding the box by its <code>id</code> or <code>data-key</code>.</td></tr>
         <tr><td>The build says the id is wrong</td><td>An id may only use <code>a-z</code>, <code>0-9</code> and <code>-</code>. It should also be the same in <code>manifest.json</code> and <code>createApp</code> (if not, the build only warns you).</td></tr>
       </tbody>
     </table></div>

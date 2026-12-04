@@ -139,7 +139,7 @@
     <p>Checking the <b>notebook</b> (<code>app.state.snacks[0].votes</code>) is instant. Checking the <b>screen</b> needs the <code>tick</code>.</p>
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: what is a tick?</b></summary>
-      <p>The store batches writes with a <i>microtask</i> (<code>Promise.resolve().then(flush)</code> in <code>store.js</code>), not with a timer. So <code>tick()</code> only waits for the microtasks to run. It does not wait for any fixed number of milliseconds.</p>
+      <p>The store batches writes with a <i>microtask</i> (<code>Promise.resolve().then(flush)</code> in <code>store.js</code>), not with a timer. But <code>tick()</code> waits longer than that: one animation frame plus about 8 milliseconds (at most about 50 when the browser never draws a frame). It is a short real wait, not just one turn of the microtask queue.</p>
     </details>
   </div></section>
 
@@ -258,6 +258,13 @@
     </div>
     <pre class="kid-code">./build.sh apps/my-app --tests
 ./sour/sour.sh --headless out/my-app.test.html</pre>
+    <p>Sour prints only the problems, then one last line, the <b>RESULT</b> line. A run with a failing test looks like this:</p>
+    <pre class="kid-code">FAIL Snack Votes › votes go up by one
+       Expected 4 to be 5
+         expected: 5
+         received: 4
+RESULT passed=1 failed=1 skipped=0 total=2 ms=412</pre>
+    <p>The exit number below comes from that last line: <code>failed=0</code> is 0, anything else is 1. A passing run prints only <code>RESULT passed=2 failed=0 ...</code>.</p>
 
     <h3>What the exit number means</h3>
     <p>When <code>sour.sh --headless</code> ends, it leaves a number behind. A script can read it to know how the run went.</p>

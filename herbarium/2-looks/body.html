@@ -39,7 +39,7 @@
     </div>
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: why does the later sticker win?</b></summary>
-      <p>Both rules have the same weight, so the one written <i>later</i> in the CSS file wins. In Clementine's CSS, <code>cl-btn-danger</code> comes after <code>cl-btn-primary</code>, and <code>cl-btn-ghost</code> comes after both. The size stickers do not clash with the colour stickers, because they change other things.</p>
+      <p>Both rules have the same weight, so the one written <i>later</i> in the CSS file wins. (Only rules of equal weight are decided by order: a <code>:hover</code> rule is stronger than a plain class.) Each sticker only wins the things it <b>sets</b>. <code>cl-btn-primary</code> and <code>cl-btn-danger</code> both set the background and the text colour, so the later one, <code>cl-btn-danger</code>, wins both. <code>cl-btn-ghost</code> sets only the background, the border and the shadow, so next to <code>primary</code> it leaves the white text of <code>primary</code> on a see-through background, which is almost invisible. The size stickers do not clash with the colour stickers, because they change other things.</p>
     </details>
   </div></section>
 
@@ -142,7 +142,7 @@
 
     <h3>Rule 3: make it easy to tap</h3>
     <p>Fingers are fat! <code>--tap</code> is a size variable. It is <b>44px</b>, the size of a finger-sized <b>tap target</b>.</p>
-    <p><code>cl-btn</code>, <code>cl-btn-icon</code>, <code>cl-check</code> and text boxes in a <code>cl-field</code> are at least 44px tall. Two kinds are smaller on purpose: <code>cl-btn-sm</code> and the buttons of a <code>cl-seg</code> are 38px, and a <code>cl-chip</code> is 36px.</p>
+    <p><code>cl-btn</code>, <code>cl-btn-icon</code>, <code>cl-check</code> and text boxes in a <code>cl-field</code> are at least 44px tall. Three kinds are smaller on purpose: <code>cl-btn-sm</code> and the buttons of a <code>cl-seg</code> are 38px, and a <code>cl-chip</code> and a <code>cl-swatch</code> are 36px.</p>
     <div class="cl-notice is-warn">
       <b>⚠️ Rule.</b> Use the small ones only when there is air around them. Never squash a button below 44px with your own CSS.
     </div>
@@ -225,6 +225,9 @@
     <div class="cl-notice is-ok">
       <b>🧪 Try it.</b> Check <b>Dress it up</b> to compare. Then check <b>Pretend nobody has voted yet</b> and look at the bars.
     </div>
+    <div class="cl-notice">
+      <b>Good to know.</b> This makeover is for the English-only Snack Votes that you built in Basics. In the finished version with languages (Bigger apps), the words come from <code>t("...")</code>, so there you would keep <code>t</code> for the vote count and the Remove button.
+    </div>
     <div data-region="snackdemo"></div>
   </div></section>
 
@@ -235,7 +238,7 @@
       <thead><tr><th>What you see</th><th>Probably…</th></tr></thead>
       <tbody>
         <tr><td>My button looks plain</td><td>The sticker has a typo, or you forgot <code>cl-btn</code>. Clementine prints no error for a wrong sticker.</td></tr>
-        <tr><td>Two colour stickers, and only one shows</td><td>They fight over the background. The one written later in the CSS wins: <code>cl-btn-ghost</code> comes after <code>cl-btn-danger</code>, and that comes after <code>cl-btn-primary</code>.</td></tr>
+        <tr><td>Two colour stickers, and only one shows</td><td>They both set the background. For the things both set, the one written later in the CSS wins: <code>cl-btn-danger</code> comes after <code>cl-btn-primary</code>. <code>cl-btn-ghost</code> sets only the background, border and shadow, so it does not change the text colour.</td></tr>
         <tr><td>My colour stays bright in dark mode</td><td>You used a fixed colour like <code>#ffe7cc</code>. Dip into a paint pot instead, like <code>var(--primary-soft)</code>.</td></tr>
         <tr><td><code>cl-grow</code> does nothing</td><td>It only works inside a <code>cl-row</code>. In a <code>cl-stack</code> or a <code>cl-grid</code> there is nothing to grow into.</td></tr>
         <tr><td>The header's square corners stick out of my rounded panel</td><td>Add <code>overflow: hidden</code> to the panel, so anything that sticks out is cut off.</td></tr>
@@ -291,7 +294,7 @@
     <h2 class="kid-h2">🏆 Challenges</h2>
     <ol>
       <li><b>Medium:</b> design on paper first. A window has a title bar with a title on the left and two small buttons on the right, a body, and a thin footer strip. Draw the boxes, say which are rows, then build it with <code>display: flex</code> and only paint pots for colour.</li>
-      <li><b>Easy:</b> in the Sticker Lab, check <code>primary</code>, <code>danger</code> and <code>ghost</code> together. Which one wins the colour, and why?</li>
+      <li><b>Easy:</b> in the Sticker Lab, check <code>primary</code>, <code>danger</code> and <code>ghost</code> together. Which one wins the background, which one wins the text colour, and why?</li>
       <li><b>Easy:</b> open <code>apps/snack-votes/manifest.json</code> and set <code>"palette": "mint"</code>. Build again!</li>
       <li><b>Medium:</b> show a <code>cl-badge-ok</code> "new!" badge for a snack with 0 votes. Add a snack and check that its vote bar stays empty.</li>
       <li><b>Hard:</b> write your own <code>.my-banner</code> in <code>app.css</code> with <code>var(--primary-soft)</code>, <code>var(--primary)</code> and <code>var(--primary-soft-b)</code>. Check it in dark mode.</li>

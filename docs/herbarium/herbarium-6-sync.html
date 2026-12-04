@@ -1200,7 +1200,7 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
     <p>A <b>GitHub token</b> is a long password that lets an app use your GitHub account. Treat it like a house key.</p>
     <ul>
       <li><b>Your GitHub token stays on this device</b>, in the app's own storage. It never goes into the locker or into a backup. Clementine also hides it (<code>***</code>) if it would show up in an error message.</li>
-      <li><b>Your notebook pages marked <code>ephemeral</code> never go up either.</b> Those are the pages that stay on this device, as you learned in Bigger apps. An app can keep a secret, like an API key, on such a page.</li>
+      <li><b>Your notebook pages marked <code>ephemeral</code> never go up either.</b> Those are the pages that stay on this device, as you learned in Bigger apps. An app can keep a secret, like an API key, on such a page. It is still saved on this device as plain text, not encrypted.</li>
       <li><b>Make each GitHub token small.</b> A fine-grained one can allow <i>only</i> Gists, or only <i>one</i> repository. Then a lost one can do very little harm. If a phone is lost, delete the GitHub token on GitHub.</li>
       <li><b>Press Test connection first.</b> It checks your settings without changing any data.</li>
     </ul>

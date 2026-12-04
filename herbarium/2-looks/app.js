@@ -202,7 +202,7 @@ herbariumApp({
     lab({ state, html }) {
       const on = state.lab, names = { primary: "cl-btn-primary", danger: "cl-btn-danger", ghost: "cl-btn-ghost", sm: "cl-btn-sm", block: "cl-btn-block" };
       const cls = ["cl-btn"].concat(Object.keys(names).filter((k) => on[k]).map((k) => names[k])).join(" ");
-      // the colour stickers in the order they are written in Clementine's CSS: the last one wins
+      // the colour stickers in the order they are written in Clementine's CSS
       const colours = ["primary", "danger", "ghost"].filter((k) => on[k]);
       return html`<div class="kid-demo">
         <div class="cl-row">
@@ -210,7 +210,7 @@ herbariumApp({
         </div>
         <div><button type="button" class="${cls}">Tap me</button></div>
         <pre class="kid-code">&lt;button class="${cls}"&gt;Tap me&lt;/button&gt;</pre>
-        ${colours.length > 1 ? html`<div class="cl-notice is-warn">${colours.length} colour stickers are on, and they fight over the colour! The one written <b>later</b> in the CSS file wins, and that is <code>${colours[colours.length - 1]}</code>.</div>` : ""}
+        ${colours.length > 1 ? html`<div class="cl-notice is-warn">${colours.length} colour stickers are on, and they overlap! Each sticker wins only the things it <b>sets</b>. <code>primary</code> and <code>danger</code> both set the background and the text colour, so the later one wins both. <code>ghost</code> sets only the background, border and shadow, so with <code>primary</code> you get white text on a see-through background: switch on <code>ghost</code> and <code>primary</code> and see.</div>` : ""}
       </div>`;
     },
 

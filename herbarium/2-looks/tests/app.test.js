@@ -33,7 +33,7 @@ describe("Herbarium 2: Looks", () => {
     expect(app.$('[data-region="lab"] .cl-btn').className).toContain("cl-btn-primary");
     click(app.$('[data-action="kid.lab"][data-key="danger"]'));
     await tick();
-    expect(app.$('[data-region="lab"] .cl-notice').textContent).toContain("fight");
+    expect(app.$('[data-region="lab"] .cl-notice').textContent).toContain("overlap");
     click(app.$('[data-action="kid.lab"][data-key="ghost"]'));
     await tick();
     expect(app.$('[data-region="lab"] .cl-notice').textContent).toContain("ghost");
@@ -96,6 +96,17 @@ describe("Herbarium 2: Looks", () => {
     await tick();
     expect(app.$(lab).textContent).not.toContain("The header colour pokes out");
     expect(app.$(lab + "pre").textContent).toContain("overflow: hidden;");
+  });
+
+  it("says what each button sticker wins, and that three kinds are smaller than 44px", async () => {
+    const app = start();
+    const text = app.root.textContent;
+    expect(text).toContain("sets only the background, the border and the shadow");
+    expect(text).toContain("Three kinds are smaller on purpose");
+    const lab = '[data-region="lab"] ';
+    click(app.$(lab + '[data-key="primary"]')); click(app.$(lab + '[data-key="ghost"]'));
+    await tick();
+    expect(app.$(lab).textContent).toContain("Each sticker wins only the things it sets");
   });
 
   it("the palette comes from Clementine's Settings and the paint pots follow", async () => {

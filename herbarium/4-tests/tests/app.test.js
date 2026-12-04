@@ -102,6 +102,14 @@ describe("guide: Herbarium 4: Tests", () => {
     expect(heads.filter((x) => /^\d+\. /.test(x)).every((x) => !/[\u{1F300}-\u{1FAFF}]/u.test(x))).toBe(true);   // numbered titles carry no emoji
   });
 
+  it("shows the RESULT line and tells the truth about tick()", () => {
+    const app = start();
+    const text = app.root.textContent;
+    expect(text).toContain("RESULT passed=1 failed=1 skipped=0 total=2");
+    expect(text).toContain("one animation frame plus about 8 milliseconds");
+    expect(text).not.toContain("only waits for the microtasks");
+  });
+
   it("the shared welcome box replaces the guide's own welcome card", () => {
     const app = start();
     expect(app.$(".herbarium-welcome-wrap").textContent).toContain("Tests");

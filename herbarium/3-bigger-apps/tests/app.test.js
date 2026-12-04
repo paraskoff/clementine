@@ -70,6 +70,21 @@ describe("Herbarium 3: Bigger apps", () => {
     expect(text).not.toMatch(/the box is red|makes the box red|Try the red box/);
   });
 
+  it("explains where the notebook is saved, migrate with an example, and what pop-ups and messages do", () => {
+    const app = start();
+    const text = app.root.textContent;
+    expect(text).toContain("clementine:data");
+    expect(text).toContain("still saved on this device as plain text");
+    expect(text).toContain("migrate(old, fromVersion)");
+    expect(text).toContain("always return the notebook");
+    expect(text).toContain("seed(), if you write one, is used only on the very first run");
+    expect(text).toContain("form.reset()");
+    expect(text).toContain("2.4 to 7 seconds");
+    expect(text).toContain("count as no");
+    const badge = app.$$("pre").map((p) => p.textContent).find((t) => t.indexOf('t("votes"') >= 0 && t.indexOf("cl-badge") >= 0);
+    expect(badge).toContain("cl-badge cl-badge-primary");
+  });
+
   it("the printed manifest is valid JSON and lists the scripts in order", () => {
     const app = start();
     const pre = app.$$("pre[data-file]").find((p) => p.getAttribute("data-file") === "herbarium/samples/chores/manifest.json");

@@ -125,6 +125,17 @@ describe("Herbarium 1: Basics", () => {
     expect(text).toContain("chapter 6 (Step 2)");
   });
 
+  it("teaches the whole action bag and which event runs which element", () => {
+    const app = start();
+    const text = app.root.textContent;
+    ["value", "el, event", "app, toast, confirm, t", "data.action"].forEach((w) => expect(text).toContain(w));
+    expect(text).toContain("Which action runs when?");
+    expect(text).toContain("on every key you type");
+    expect(text).toContain("let go");
+    expect(text).toContain("An action receives one object, called ctx");
+    expect(text).not.toContain("some people write");
+  });
+
   it("answers the questions beginners asked, in the problems section", () => {
     const app = start();
     const q = app.$$("details.cl-notice summary").map((d) => d.textContent);
