@@ -713,7 +713,7 @@ Run it:
 The page shows a live report with a "re-run failed" button and a `?grep=text` filter. To run the tests **on the phone**, import
 `out/my-app.test.html` into Crate like any app: that tests the real WebView, which is where compatibility bugs appear.
 
-Helpers worth knowing (full list in `sour/docs/SOUR.md`): `fakeStorage()`, `fakeFetch(routes)`, `fakeTimers()`, `fakeHub()`, `mount(html)`,
+Helpers worth knowing (full list in `sour/README.md`): `fakeStorage()`, `fakeFetch(routes)`, `fakeTimers()`, `fakeHub()`, `mount(html)`,
 `click`, `type`, `change`, `submit`, `press`, `tick`, `waitFor`, `snapshotHTML`, `expectContrast`.
 
 What to test in an app: the actions (state after a click or submit), what is rendered for key states (empty, long text, many items),

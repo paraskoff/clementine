@@ -2,7 +2,10 @@
   <img src="../blossoms/core-web.png" alt="Clementine: a segment of clementine" width="480">
 </p>
 
-<h1 align="center">Clementine</h1>
+<h1 align="center">
+  <img src="../florets/clementine.svg" alt="" width="40" height="40" align="absmiddle">
+  Clementine
+</h1>
 
 <p align="center">
   <a href="https://github.com/paraskoff/clementine/actions/workflows/ci.yml"><img src="https://github.com/paraskoff/clementine/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -56,7 +59,7 @@ Next: [docs/DEVELOPER_GUIDE.md](../docs/DEVELOPER_GUIDE.md) (it also says what [
 | `./build.sh <app-dir> --palette mint --palettes mint,sky --only-sync github,gist` | Default palette, bundle fewer palettes or sync providers (smaller file) |
 | `./build.sh --lib` | Regenerate `dist/clementine.css` and `dist/clementine.js` (for pasting into a hand-written page) |
 | `./build.sh --kitchen-sink` | Regenerate `docs/kitchen-sink.html` |
-| `./sour/sour.sh [--headless] <test-dir or page.html>` | Run tests ([sour/docs/SOUR.md](../sour/docs/SOUR.md)) |
+| `./sour/sour.sh [--headless] <test-dir or page.html>` | Run tests ([sour/README.md](../sour/README.md)) |
 | `./test.sh [--verbose] [--grep TEXT]` | Rebuild `dist/`, then run every suite headless: the Python tests, Sour's and Clementine's own tests, every example app that has a `tests/` folder, every guide, and a freshly scaffolded app |
 | `./grove-publish.sh` | Build every Clementine Grove guide and copy the pages to `docs/grove/` |
 
