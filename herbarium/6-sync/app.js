@@ -21,7 +21,7 @@ function simSync(sim, who) {
       sim.clock += 1;
       dev.items = Clementine.clone(merged); dev.at = sim.clock;
       cloud.items = Clementine.clone(merged); cloud.at = sim.clock;
-      say("good", `${name} synced: the locker was newer, so the two copies were MERGED. Both edits survive! (t=${sim.clock})`);
+      say("good", `${name} synced: the locker was newer, so the two copies were MERGED item by item. Edits to different items both survive! (t=${sim.clock})`);
     } else {
       const lost = dev.items.filter((it) => { const c = cloud.items.find((x) => x.id === it.id); return !c || it.votes > c.votes; }).map((it) => it.name);
       dev.items = Clementine.clone(cloud.items); dev.at = cloud.at;
@@ -70,7 +70,7 @@ const PROVIDERS = {
     holds: () => SAMPLE_DOC(),
     holdsNote: "The same JSON, saved as a commit named \"Clementine sync: <app>\".",
     conflict: "Noticed, and it is atomic. GitHub refuses an upload that is based on an old version of the file (its sha). Clementine then reads the file again and reconciles once.",
-    watch: ["A 404 error can mean a wrong repository name, or a GitHub token that cannot see it.", "Many syncs mean many commits. That is the price of the history."]
+    watch: ["A 404 error can mean a wrong repository name, or a GitHub token that cannot see it.", "Many uploads mean many commits. That is the price of the history."]
   },
   gsheets: {
     emoji: "📊", name: "Google Sheets", badge: "you may already have it",

@@ -240,7 +240,7 @@ const choreList = (chores, html) =&gt; chores.length
         <tr><td><b>the <code>html</code> pen</b></td><td>not there</td><td>handed to every artist</td></tr>
         <tr><td><b>Keeping text safe</b></td><td>you get <code>escapeHTML(value)</code></td><td><code>html</code> does it for you, or use <code>Clementine.esc(value)</code></td></tr>
         <tr><td><b>What your function returns</b></td><td>one plain text string of HTML</td><td>a string, or <code>html`...`</code></td></tr>
-        <tr><td><b>Where the notebook is</b></td><td>a small test notebook: the <b>Instance</b> tab (the props, as JSON). The <b>Actions</b> tab changes it.</td><td>your app's real <code>state</code>, with real actions</td></tr>
+        <tr><td><b>Where the notebook is</b></td><td>a small test notebook: the <b>Props</b> tab (the props, as JSON). The <b>Actions</b> tab changes it.</td><td>your app's real <code>state</code>, with real actions</td></tr>
         <tr><td><b>Colours and stickers</b></td><td>there (<code>cl-btn</code>, <code>var(--primary)</code>…)</td><td>there</td></tr>
       </tbody>
     </table></div>
@@ -270,7 +270,7 @@ const choreList = (chores, html) =&gt; chores.length
     <h2 class="kid-h2">9. From Sprouts Nursery to your app</h2>
     <p>You grew a sprout. How does it get into an app? Follow it step by step, with the collapsible panel:</p>
     <ol class="journey">
-      <li><b>Grow it in Sprouts Nursery.</b> <b>JavaScript</b> holds <code>renderComponent(props)</code>. <b>CSS</b> holds its looks. <b>Instance</b> holds example props as JSON. <b>Actions</b> holds the jobs the buttons name, tried on the test notebook.</li>
+      <li><b>Grow it in Sprouts Nursery.</b> <b>JavaScript</b> holds <code>renderComponent(props)</code>. <b>CSS</b> holds its looks. <b>Actions</b> holds the jobs the buttons name, tried on the test notebook. <b>Props</b> holds example props as JSON (its panel is titled "Component instance"). <b>README</b> holds the text that is exported as the README.</li>
       <li><b>Export it.</b> You get a ZIP: <code>components/&lt;name&gt;.js</code> (your function, wrapped as <code>MyComponents.&lt;Name&gt;.render</code>), <code>components/&lt;name&gt;.css</code>, a small demo app in <code>apps/&lt;name&gt;-demo/</code> and your README.</li>
       <li><b>Put it in your project.</b> Copy the <code>components</code> folder in, and list its two files in your app's <code>manifest.json</code>, <b>before</b> <code>app.js</code>.</li>
       <li><b>Hand it props.</b> In your app's <code>render</code>, work out the props from <code>state</code> and call the sprout.</li>
@@ -316,7 +316,8 @@ const choreList = (chores, html) =&gt; chores.length
     <p>Three things are worth a second look:</p>
     <ul>
       <li><b><code>html.raw(...)</code> around the sprout.</b> The sprout gives back a plain string, and <code>html</code> shows plain strings as text, so you would see the tags themselves. <code>html.raw</code> says "this is page markup I trust". It is safe here because the sprout already escaped every value it was given. (If the artist <i>returns</i> the sprout's string directly, with no <code>html</code> around it, no <code>raw</code> is needed.)</li>
-      <li><b>The app decides where "folded" lives.</b> In the Nursery, the Instance JSON <i>was</i> the whole notebook, so the Actions tab could write <code>ctx.state.collapsed</code>. In your app the flags sit in <code>state.ui.collapsed</code>, a page that stays on this device (<a href="herbarium-3-bigger-apps.html">Bigger apps</a>), so the action reads <code>data.panel</code> to know which one to flip.</li>
+      <li><b>The app decides where "folded" lives.</b> In the Nursery, the Props JSON <i>was</i> the whole notebook, so the Actions tab could write <code>ctx.state.collapsed</code>. In your app the flags sit in <code>state.ui.collapsed</code>, a page that stays on this device (<a href="herbarium-3-bigger-apps.html">Bigger apps</a>), so the action reads <code>data.panel</code> to know which one to flip.</li>
+      <li><b>Handlers get a slightly different <code>ctx</code> in the Nursery.</b> In an app use <code>ctx.el</code> (the tapped element), not <code>ctx.target</code>. In the Nursery <code>data</code> leaves out <code>data-action</code>, <code>data-id</code>, <code>data-on</code> and <code>data-confirm</code>, and keeps dashes in names (<code>data["panel-id"]</code>). In an app <code>data</code> has everything, with <code>panelId</code>-style names. Handlers that only use <code>state</code>, <code>id</code> and plain one-word tags work in both.</li>
       <li><b>Names must match.</b> The sprout's button says <code>data-action="panel.toggle"</code> and <code>data-panel</code>. Your app registers <code>"panel.toggle"</code> and reads <code>data.panel</code>. If they differ, nothing happens, or Clementine says <code>Unknown action</code>.</li>
     </ul>
     <div class="cl-notice">

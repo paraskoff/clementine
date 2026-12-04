@@ -57,7 +57,7 @@ function playgroundOptions() {
             <button type="button" class="cl-btn cl-btn-sm" data-action="snack.vote" data-id="${s.id}">+1</button>
             <button type="button" class="cl-btn cl-btn-sm cl-btn-danger" data-action="snack.remove" data-id="${s.id}" aria-label="Remove ${s.name}">Remove</button></li>`)}</ul>`;
       },
-      state({ state }) { return JSON.stringify(state, null, 1); },
+      state({ state, html }) { return html`${JSON.stringify(state, null, 1)}`; },        // through html, so a snack named <b>x</b> stays text
       log({ html }) {
         if (!log.taps) return html`<p class="cl-muted">Tap something on the screen and I will tell you what happens.</p>`;
         return html`<p class="cl-muted">Tap number ${log.taps}</p>
@@ -122,8 +122,8 @@ function tagLabOptions() {
           </div></div>`;
         })}</div>`;
       },
-      backpack({ html }) { return seen.data ? JSON.stringify(seen.data, null, 1) : "Tap a panel button."; },
-      notes({ state }) { return JSON.stringify(state.ui, null, 1); }
+      backpack({ html }) { return html`${seen.data ? JSON.stringify(seen.data, null, 1) : "Tap a panel button."}`; },
+      notes({ state, html }) { return html`${JSON.stringify(state.ui, null, 1)}`; }
     },
     actions: {
       "panel.toggle": ({ state, data }) => {

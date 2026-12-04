@@ -125,6 +125,15 @@ describe("Herbarium 5: Components", () => {
     expect(app.$$("ol.journey > li").length).toBe(6);
   });
 
+  it("names the Nursery tabs as the Nursery does: JavaScript, CSS, Actions, Props, README", () => {
+    const app = start();
+    const text = app.root.textContent;
+    expect(text).toContain("the Props tab");
+    expect(text).toContain("Component instance");
+    expect(text).not.toContain("the Instance tab");
+    expect(text).toContain("In an app use ctx.el");
+  });
+
   it("the sprout is pure: props in, one string out, no Clementine and no html pen", () => {
     const app = start();
     const code = app.$('[data-region="sprout-code"]').textContent;

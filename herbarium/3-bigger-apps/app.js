@@ -133,7 +133,7 @@ herbariumApp({
     },
     "kid.alert": () => Clementine.alert("Just so you know."),
     "kid.modal": ({ app }) => { app.modal.open("demo-modal"); },
-    // only runs after you say yes in the red box: data-confirm on the button asks, this action just deletes
+    // only runs after you say yes to the question: data-confirm on the button asks, this action just deletes
     "kid.deleted": ({ toast }) => { toast("Deleted (not really: this is only a demo)"); }
   },
   onStart(app) { startChores(app); }

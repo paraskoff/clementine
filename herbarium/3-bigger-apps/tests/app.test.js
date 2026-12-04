@@ -58,6 +58,18 @@ describe("Herbarium 3: Bigger apps", () => {
     expect(text).not.toContain("in one long file");
   });
 
+  it("tells the truth about reserved names and about the confirm box", () => {
+    const app = start();
+    const text = app.root.textContent;
+    expect(text).toContain("Using one of those exact names is an error");
+    expect(text).toContain('action name "modal.close" is reserved');
+    expect(text).not.toContain('"modal.x"');
+    expect(text).toContain("lang.");
+    expect(text).toContain("the OK button turns red");
+    expect(text).toContain("data-danger on its own does nothing");
+    expect(text).not.toMatch(/the box is red|makes the box red|Try the red box/);
+  });
+
   it("the printed manifest is valid JSON and lists the scripts in order", () => {
     const app = start();
     const pre = app.$$("pre[data-file]").find((p) => p.getAttribute("data-file") === "herbarium/samples/chores/manifest.json");

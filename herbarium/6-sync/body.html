@@ -57,7 +57,7 @@
         <li>Tap <b>laptop: +1 Cookie</b>, then <b>phone: +1 Apple</b>. Nobody has synced yet.</li>
         <li>Tap <b>Sync</b> on the <b>phone</b> first, then <b>Sync</b> on the <b>laptop</b>. Where did the Cookie vote go? 😢</li>
         <li>Tap <b>Reset</b>, check the box <b>merge instead of replace</b> and repeat the steps. 🎉</li>
-        <li>Now sync in the <b>other order</b> (laptop first). Is the problem fixed? Read the red and green lines to find out why.</li>
+        <li>Now sync in the <b>other order</b> (laptop first). Is the problem fixed? Read the red and green lines to find out why. (Not quite: merging only happens when the locker's copy is the newer one, so the order still matters.)</li>
       </ol>
     </div>
     <div data-region="sim"></div>
@@ -164,7 +164,7 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
         <tr><td>An error says 404 (GitHub file)</td><td>A wrong repository name, or a GitHub token that cannot see that repository.</td><td>❌ fix the settings</td></tr>
         <tr><td>"Apps Script returned a web page"</td><td>The script is not deployed as a Web app with access <b>Anyone</b>, or the address does not end in <code>/exec</code>.</td><td>❌ fix the deployment</td></tr>
         <tr><td>A deleted item came back</td><td>Merge drops deletions. Mark the item deleted and hide it (see the grown-up note in chapter 2).</td><td>–</td></tr>
-        <tr><td>Your edit on one device vanished</td><td>Both devices edited offline and the older one lost. Turn on <code>mergeById</code>, or use Restore previous data.</td><td>–</td></tr>
+        <tr><td>Your edit on one device vanished</td><td>Both devices edited offline, and the copy that reached the locker last (and is newer) won. <code>mergeById</code> saves edits to <i>different</i> items, but only when the locker is the newer copy. Or use Restore previous data.</td><td>–</td></tr>
       </tbody>
     </table></div>
   </div></section>
@@ -174,7 +174,7 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
     <h2 class="kid-h2">🧠 Remember</h2>
     <ul>
       <li>The <b>locker</b> in the sky holds a copy. Each device still works on its own copy, even offline.</li>
-      <li>The <b>newer timestamp</b> (<code>updatedAt</code>) wins. Two edits at once can lose one, unless you merge.</li>
+      <li>The <b>newer timestamp</b> (<code>updatedAt</code>) wins. Two edits at once can lose one. Merging by <code>id</code> saves edits to different items, but only when the other device uploaded first.</li>
       <li>To merge by <code>id</code>, stamp each item. Merge <b>drops deletions</b>, so hide items instead of removing them.</li>
       <li>When the network fails, sync <b>retries</b> with longer waits. A wrong GitHub token does not retry.</li>
       <li>A GitHub token lives <b>only on this device</b>. Keep it small, and remember a secret Gist is not encrypted.</li>
@@ -189,7 +189,7 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
       <tbody>
         <tr><td>sync</td><td>keep every device's copy the same, through the locker</td><td>Settings → Sync (no code needed)</td></tr>
         <tr><td>timestamp</td><td>the time of the last change, newer wins</td><td><code>updatedAt</code></td></tr>
-        <tr><td>merge</td><td>join two lists by <code>id</code> and keep both edits</td><td><code>sync: { merge: Clementine.sync.mergeById }</code></td></tr>
+        <tr><td>merge</td><td>when the locker is newer, unite two lists by <code>id</code>: for each item the newer one wins</td><td><code>sync: { merge: Clementine.sync.mergeById }</code></td></tr>
         <tr><td>hide, do not remove</td><td>a merge cannot carry a deletion</td><td><code>snack.deleted = true</code></td></tr>
         <tr><td>retry</td><td>try again: 5 s, 15 s, 1 min, 5 min, then every 5 min</td><td>automatic</td></tr>
         <tr><td>ephemeral</td><td>pages that stay on this device</td><td><code>persist: { ephemeral: ["ui"] }</code></td></tr>

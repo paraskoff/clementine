@@ -1354,17 +1354,17 @@ body { counter-reset: plate; }
     </div>
 
     <h3>Which <code>data-</code> tags does Clementine know?</h3>
-    <p>Some tags have a meaning for Clementine. Here are all of them. Every other <code>data-</code> tag is <b>yours</b>.</p>
+    <p>Some tags have a meaning for Clementine. Here are the ones you will use. (Clementine also uses a few inside Settings and pop-ups, like <code>data-field</code> and <code>data-shell</code>. Leave those alone.) Every other <code>data-</code> tag is <b>yours</b>.</p>
     <div class="kid-table"><table>
       <thead><tr><th>Tag</th><th>What Clementine does with it</th><th>Learn more</th></tr></thead>
       <tbody>
         <tr><td><code>data-action</code></td><td>connects the element to an action by name</td><td>chapter 3</td></tr>
         <tr><td><code>data-id</code></td><td>arrives in the action as <code>id</code></td><td>chapter 3</td></tr>
         <tr><td><code>data-on</code></td><td>picks which event runs the action: <code>click</code>, <code>change</code>, <code>input</code>, <code>submit</code> or <code>keydown</code></td><td>Components</td></tr>
-        <tr><td><code>data-confirm</code>, <code>data-danger</code></td><td>ask "are you sure?" first, in a red box</td><td>Bigger apps</td></tr>
+        <tr><td><code>data-confirm</code>, <code>data-danger</code></td><td>ask "are you sure?" first (with <code>data-danger</code>, the answer button is a red Delete)</td><td>Bigger apps</td></tr>
         <tr><td><code>data-native</code></td><td>on a link with <code>data-action</code>: let the browser follow the link as usual. Without it, only the action runs.</td><td>here</td></tr>
-        <tr><td><code>data-region</code></td><td>names a frame</td><td>chapter 3</td></tr>
-        <tr><td><code>data-keep</code></td><td>when redrawn, put this element's scroll position back</td><td>chapter 3</td></tr>
+        <tr><td><code>data-region</code></td><td>names a frame</td><td>chapter 6 (Step 2)</td></tr>
+        <tr><td><code>data-keep</code></td><td>when redrawn, put this element's scroll position back</td><td>chapter 3 (grown-up note)</td></tr>
         <tr><td><code>data-key</code></td><td>helps Clementine find the same box after a redraw, so you keep your cursor</td><td>Components</td></tr>
         <tr><td><code>data-modal</code>, <code>data-static</code>, <code>data-keep-form</code></td><td>pop-up helpers: which pop-up to open, ignore Escape and the backdrop, and do not empty the form</td><td>Bigger apps</td></tr>
         <tr><td><code>data-theme</code>, <code>data-palette</code></td><td>Clementine writes these on the page itself, for colours. Do not use them for your own tags.</td><td>Looks</td></tr>
@@ -1596,7 +1596,7 @@ describe("Snack Votes", () =&gt; {
       <thead><tr><th>What you see</th><th>Probably…</th></tr></thead>
       <tbody>
         <tr><td>A red message: <code>Unknown action "snack.vot"</code></td><td>A typo. The name in <code>data-action</code> must match a name in <code>actions</code> <b>exactly</b>. Clementine shouts on purpose, so you notice.</td></tr>
-        <tr><td>Nothing appears on the screen</td><td>Open the browser's console (press F12) and look for a red message. Did <code>render</code> forget its <code>return</code>? A render that returns nothing leaves the frame empty. A missing <code>data-region="main"</code> is not the problem, because Clementine adds that frame itself.</td></tr>
+        <tr><td>Nothing appears on the screen</td><td>Open the browser's console (press F12) and look for a red message. Did <code>render</code> forget its <code>return</code>? A render that returns nothing leaves the frame as it was (empty, the first time). A missing <code>data-region="main"</code> is not the problem, because Clementine adds that frame itself.</td></tr>
         <tr><td>A warning: "state was modified during render"</td><td>The artist wrote in the notebook. Move that line into an action.</td></tr>
         <tr><td>A word I typed vanished</td><td>The text box is inside a frame that gets redrawn. Move the form into <code>body.html</code>.</td></tr>
         <tr><td>The build says the id is wrong</td><td>An id may only use <code>a-z</code>, <code>0-9</code> and <code>-</code>. It should also be the same in <code>manifest.json</code> and <code>createApp</code> (if not, the build only warns you).</td></tr>
@@ -1664,7 +1664,7 @@ describe("Snack Votes", () =&gt; {
       <li><b>Medium:</b> show a total at the top: <code>${state.snacks.reduce((n, s) =&gt; n + s.votes, 0)}</code> votes altogether.</li>
       <li><b>Hard:</b> add an emoji field to the form, so each snack shows 🍪 or 🍎 next to its name.</li>
       <li><b>Medium:</b> design before you code. On paper, sketch a panel that can fold up. What does <code>state.ui</code> look like? Which <code>data-</code> tag does the button need? What does the action read from <code>data</code>? Then build it and check your sketch.</li>
-      <li><b>Boss level:</b> add a <b>Reset all votes</b> button with <code>data-confirm="Reset every vote?"</code> and <code>data-danger</code>. Clementine then asks first, in a red box titled "Are you sure?" with a red <b>Delete</b> button, and runs your action only if you say yes. Without <code>data-danger</code> the box is titled "Please confirm" and has an OK button.</li>
+      <li><b>Boss level:</b> add a <b>Reset all votes</b> button with <code>data-confirm="Reset every vote?"</code> and <code>data-danger</code>. Clementine then asks first, in a box titled "Are you sure?" with a red <b>Delete</b> button, and runs your action only if you say yes. Without <code>data-danger</code> the box is titled "Please confirm" and has an OK button.</li>
     </ol>
     <div class="cl-notice is-ok">
       <b>Good to know.</b> Snack Votes has one frame and no pop-ups. Looks makes it pretty, and Bigger apps shows how to build bigger apps. For the full grown-up details, read the Developer Guide (<code>docs/DEVELOPER_GUIDE.md</code>) and the example apps in <code>examples/</code>.
@@ -3997,7 +3997,7 @@ function playgroundOptions() {
             <button type="button" class="cl-btn cl-btn-sm" data-action="snack.vote" data-id="${s.id}">+1</button>
             <button type="button" class="cl-btn cl-btn-sm cl-btn-danger" data-action="snack.remove" data-id="${s.id}" aria-label="Remove ${s.name}">Remove</button></li>`)}</ul>`;
       },
-      state({ state }) { return JSON.stringify(state, null, 1); },
+      state({ state, html }) { return html`${JSON.stringify(state, null, 1)}`; },        // through html, so a snack named <b>x</b> stays text
       log({ html }) {
         if (!log.taps) return html`<p class="cl-muted">Tap something on the screen and I will tell you what happens.</p>`;
         return html`<p class="cl-muted">Tap number ${log.taps}</p>
@@ -4062,8 +4062,8 @@ function tagLabOptions() {
           </div></div>`;
         })}</div>`;
       },
-      backpack({ html }) { return seen.data ? JSON.stringify(seen.data, null, 1) : "Tap a panel button."; },
-      notes({ state }) { return JSON.stringify(state.ui, null, 1); }
+      backpack({ html }) { return html`${seen.data ? JSON.stringify(seen.data, null, 1) : "Tap a panel button."}`; },
+      notes({ state, html }) { return html`${JSON.stringify(state.ui, null, 1)}`; }
     },
     actions: {
       "panel.toggle": ({ state, data }) => {

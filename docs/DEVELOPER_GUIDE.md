@@ -203,7 +203,7 @@ All of it lives on the global `Clementine` object.
 | `seed()` | Returns first-run data (instead of `state`). Seed data has `updatedAt = 0`, so it never overwrites cloud data. |
 | `persist` | `{ key, version, migrate, ephemeral, adapter }`, see [Saving](#saving-and-migrations). |
 | `render` | `fn(ctx)` returning `html`...``, or `{ regionName: fn }` for several regions. Returning `undefined` leaves the DOM alone. |
-| `actions` | `{ "name": fn(ctx) }`. Names with a built-in prefix (`modal.`, `theme.`, `backup.`, `sync.`, `settings.`) are reserved. |
+| `actions` | `{ "name": fn(ctx) }`. Clementine owns some names (`modal.open`, `modal.close`, `lang.set`, `theme.*`, `backup.*`, `sync.*`, `settings.open`). Reusing an exact one throws; do not start your own names with `modal.`, `theme.`, `backup.`, `sync.`, `settings.` or `lang.`. |
 | `settings` | `fn({ app, state, html, t, i18n, locale })` returning an extra block at the top of Settings. |
 | `sync` | `false` to disable, or `{ auto, merge }`, see [Sync](#6-sync). |
 | `merge` | `fn(local, incoming)` used when restoring a backup with "Merge". Default: `Clementine.sync.mergeById`. |
@@ -237,14 +237,14 @@ action name is a bug and fails loudly: console, toast, and an exception.
 
 **`data-*` attributes.** Any `data-*` attribute on the element with `data-action` reaches the action in `data`
 (dashes become camelCase, and every value is a string, so use `Number(data.votes)` to count). Clementine itself reads
-these, and every other `data-*` name is yours to invent:
+these (Settings and pop-ups use a few more internally, such as `data-field` and `data-shell`; leave those alone), and every other `data-*` name is yours to invent:
 
 | Attribute | Meaning |
 |---|---|
 | `data-action` | Names the action to run. |
 | `data-id` | Arrives as `id` (the same as `data.id`). |
 | `data-on` | The event that runs the action (`click`, `change`, `input`, `submit`, `keydown`). |
-| `data-confirm`, `data-danger` | Ask first; a red box with a Delete button. |
+| `data-confirm`, `data-danger` | Ask first. With `data-danger` the title is "Are you sure?" and the OK button is a red Delete. |
 | `data-native` | On a link with `data-action`: let the browser follow the link too (without it, only the action runs). |
 | `data-region` | Names a frame that `render` paints. |
 | `data-keep` (`="name"`) | Restore this element's scroll position after a redraw. |
@@ -689,7 +689,7 @@ The input re-renders on each keystroke and Clementine restores focus and caret. 
 | Symptom | Likely cause |
 |---|---|
 | `Unknown action "x"` toast and console error | A typo in `data-action`, or the action is not in `actions`. |
-| `action name "x" is reserved` | Do not name actions `modal.*`, `theme.*`, `backup.*`, `sync.*`, `settings.*`. |
+| `action name "x" is reserved` | That exact action name is Clementine's. Do not start your own names with `modal.`, `theme.`, `backup.`, `sync.`, `settings.` or `lang.`. |
 | Text typed in a field vanishes | The field is inside a rendered region and not bound to state. Move the form out (static markup or modal) or bind `value`. |
 | Warning "state was modified during render" | `render` must not write state. Move the write into an action. |
 | `aria-pressed=""` or other empty attributes | Booleans interpolate as nothing. Use `String(flag)`. |

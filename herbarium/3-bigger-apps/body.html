@@ -160,7 +160,7 @@ app.modal.open("my-modal-id");                       <span class="c">// a pop-up
   state.snacks = [];
   toast("All gone");
 }</pre>
-    <p>With <code>danger: true</code> the box is red. Its title is "Are you sure?" and its button says <b>Delete</b>. You can choose the button's words with <code>okLabel</code>:</p>
+    <p>With <code>danger: true</code> the title becomes "Are you sure?" and the OK button turns red and says <b>Delete</b>. The cursor starts on <b>Cancel</b>, so a quick tap on Enter does not delete anything. You can choose the button's words with <code>okLabel</code>:</p>
     <pre class="kid-code">await Clementine.confirm("Start over?", { okLabel: "Start over" });</pre>
     <div class="cl-notice is-warn">
       <b>⚠️ Rule.</b> Never use the browser's own <code>alert()</code> and <code>confirm()</code>. They break inside phone app windows (called WebViews). Clementine's always work.
@@ -175,14 +175,14 @@ if (await Clementine.confirm("Delete?")) { ... }   <span class="c">// this</span
     <p>Two small attributes do all the work:</p>
     <ul>
       <li><code>data-confirm="..."</code> asks a question with your words. The action runs only if the person says yes. Without it, the action runs straight away.</li>
-      <li><code>data-danger</code> makes the box red, with the title "Are you sure?" and a red <b>Delete</b> button. Without it, the title is "Please confirm" and the button says OK.</li>
+      <li><code>data-danger</code> changes how the question looks: the title is "Are you sure?" and the OK button is a red <b>Delete</b> button. Without it, the title is "Please confirm" and the button says OK. <code>data-danger</code> on its own does nothing: it only works together with <code>data-confirm</code>.</li>
     </ul>
     <p>The <code>chore.delete</code> action only has to delete. The question was already answered when it runs.</p>
     <div class="cl-notice is-ok">
       <b>🧪 Try it.</b> Tap the red button. An attribute made the whole box.
     </div>
     <div class="cl-row">
-      <button type="button" class="cl-btn cl-btn-danger" data-action="kid.deleted" data-confirm="Delete “Water the plants”?" data-danger>Try the red box</button>
+      <button type="button" class="cl-btn cl-btn-danger" data-action="kid.deleted" data-confirm="Delete “Water the plants”?" data-danger>Try the Delete question</button>
     </div>
     <div class="cl-notice is-ok">
       <b>Good to know.</b> An attribute cannot change the word <b>Delete</b>. For a question that is not about deleting, ask from your action with <code>okLabel</code>, as above.
@@ -258,7 +258,7 @@ if (await Clementine.confirm("Delete?")) { ... }   <span class="c">// this</span
     <p>Chores has 7 actions. Their names say <b>the thing</b>, a dot, then <b>the verb</b>: <code>chore.save</code>, <code>chore.toggle</code>, <code>chore.delete</code>. A bigger app has many more, so a good name matters even more.</p>
     <p>Why? When you scan the list, all the <code>task.</code> actions sit together. You see at once what an app can do.</p>
     <div class="cl-notice is-warn">
-      <b>⚠️ Rule.</b> Names that start with <code>modal.</code>, <code>theme.</code>, <code>backup.</code>, <code>sync.</code> or <code>settings.</code> belong to Clementine. Pick another thing.
+      <b>⚠️ Rule.</b> Clementine already owns some action names, such as <code>modal.open</code>, <code>modal.close</code>, <code>lang.set</code>, <code>theme.toggle</code> and many that start with <code>backup.</code>, <code>sync.</code> or <code>settings.</code>. Using one of those exact names is an error. To stay safe, never start your own names with <code>modal.</code>, <code>theme.</code>, <code>backup.</code>, <code>sync.</code>, <code>settings.</code> or <code>lang.</code>. Pick another thing.
       <pre class="kid-code">"save": ...  "del": ...  "x2": ...          <span class="c">// not this: what do they save?</span>
 "chore.save": ...  "chore.delete": ...      <span class="c">// this: the thing, then the verb</span></pre>
     </div>
@@ -470,7 +470,7 @@ Clementine.createApp({
       <tbody>
         <tr><td>A console warning: "render: no element with data-region=…"</td><td>You gave <code>render</code> a frame name (like <code>summary</code>) that is missing from <code>body.html</code>. Add <code>&lt;div data-region="summary"&gt;&lt;/div&gt;</code>.</td></tr>
         <tr><td>A word I typed in a frame vanished</td><td>The box is inside a frame and its value is not in the notebook. Move the form into <code>body.html</code> or a pop-up, or draw its value from the notebook.</td></tr>
-        <tr><td>An error: <code>createApp: action name "modal.x" is reserved</code></td><td>Names that start with <code>modal.</code>, <code>theme.</code>, <code>backup.</code>, <code>sync.</code> or <code>settings.</code> belong to Clementine. Pick another name.</td></tr>
+        <tr><td>An error: <code>createApp: action name "modal.close" is reserved</code></td><td>That exact name is already Clementine's (for example <code>modal.close</code>, <code>lang.set</code>, <code>sync.now</code>). Pick another name, and avoid starting yours with <code>modal.</code>, <code>theme.</code>, <code>backup.</code>, <code>sync.</code>, <code>settings.</code> or <code>lang.</code>.</td></tr>
         <tr><td>An error: <code>modal.open: no element #task-modal</code></td><td>The pop-up's <code>id</code> is missing from <code>body.html</code>, or it is misspelt in <code>app.modal.open(...)</code>.</td></tr>
         <tr><td>The pop-up is empty when I open it again</td><td>Clementine empties the form when the pop-up closes. Fill it again each time with <code>Clementine.forms.fill</code>, or add <code>data-keep-form</code>.</td></tr>
         <tr><td>The action ran, but I never saw the question</td><td>The button needs <code>data-confirm="..."</code>. Without it the action runs straight away.</td></tr>
@@ -511,7 +511,7 @@ Clementine.createApp({
         <tr><td>toast</td><td>a little message that goes away by itself</td><td><code>toast("Saved!")</code></td></tr>
         <tr><td>confirm</td><td>a yes or no question</td><td><code>await confirm("Sure?", { danger: true })</code></td></tr>
         <tr><td>alert</td><td>a message with an OK button</td><td><code>Clementine.alert("Just so you know.")</code></td></tr>
-        <tr><td>data-confirm</td><td>ask before running (add <code>data-danger</code> for the red box)</td><td><code>data-confirm="Delete it?" data-danger</code></td></tr>
+        <tr><td>data-confirm</td><td>ask before running (add <code>data-danger</code> for a red Delete button)</td><td><code>data-confirm="Delete it?" data-danger</code></td></tr>
         <tr><td>ephemeral</td><td>notebook pages that stay on this device</td><td><code>persist: { ephemeral: ["ui"] }</code></td></tr>
         <tr><td>thing.verb</td><td>how to name an action, so you can scan them</td><td><code>"chore.save"</code>, <code>"chore.toggle"</code></td></tr>
         <tr><td>helper</td><td>a plain function that does one small job and changes nothing else</td><td><code>visibleChores(chores, showDone)</code></td></tr>

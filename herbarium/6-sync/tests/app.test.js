@@ -65,6 +65,15 @@ describe("Herbarium 6: Sync", () => {
     expect(text).toContain("deleted = true");
   });
 
+  it("does not promise that merge rescues every lost edit", () => {
+    const app = start();
+    const text = app.root.textContent;
+    expect(text).toContain("only when the other device uploaded first");
+    expect(text).toContain("when the locker is newer, unite two lists");
+    expect(text).not.toContain("keep both edits");
+    expect(text).not.toContain("Turn on mergeById, or use Restore");
+  });
+
   it("shows the shared welcome box and ends with the standard closing sections in order", () => {
     const app = start();
     expect(app.$(".herbarium-welcome")).not.toBe(null);

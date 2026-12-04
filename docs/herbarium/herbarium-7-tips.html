@@ -3431,7 +3431,7 @@ const TIPS = [
   { cat: "state", title: "Use ids, not positions",
     text: "After sorting, the second row on the screen is not the second item in the notebook. Give every item an id and put it on the button. Basics shows how, in step 5 and its grown-up note." },
   { cat: "state", title: "Name actions thing.verb",
-    text: "Name every action after the thing and the verb, with a dot between. The list then reads like a menu, and actions about the same thing sit together. Names that start with modal., theme., backup., sync. or settings. belong to Clementine.",
+    text: "Name every action after the thing and the verb, with a dot between. The list then reads like a menu, and actions about the same thing sit together. Clementine owns some names, such as modal.open, lang.set and many starting with backup., sync. or settings.: reusing an exact one is an error, so never start your own with modal., theme., backup., sync., settings. or lang.",
     file: "app.js, inside actions",
     bad: lines('"save": ...', '"del": ...', '"x2": ...'),
     good: lines('"chore.save": ...', '"chore.toggle": ...', '"chore.delete": ...') },

@@ -105,6 +105,26 @@ describe("Herbarium 1: Basics", () => {
     expect(app.state.ui).toBe(undefined);          // the lab never reached the guide itself
   });
 
+  it("the live state box shows a snack named like HTML as plain text (html escapes it)", async () => {
+    const app = start();
+    type(app.$("#pg-snack-name"), "<b>HACKED</b>");
+    submit(app.$("#pg-root form"));
+    await tick();
+    const box = app.$('#pg-root [data-region="state"]');
+    expect(box.querySelector("b")).toBe(null);
+    expect(box.textContent).toContain("<b>HACKED</b>");
+  });
+
+  it("is honest about render returning nothing and about which data- tags it lists", () => {
+    const app = start();
+    const text = app.root.textContent;
+    expect(text).toContain("leaves the frame as it was");
+    expect(text).not.toContain("returns nothing leaves the frame empty");
+    expect(text).toContain("the ones you will use");
+    expect(text).not.toContain("Here are all of them");
+    expect(text).toContain("chapter 6 (Step 2)");
+  });
+
   it("answers the questions beginners asked, in the problems section", () => {
     const app = start();
     const q = app.$$("details.cl-notice summary").map((d) => d.textContent);

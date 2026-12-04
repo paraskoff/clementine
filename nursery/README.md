@@ -41,7 +41,7 @@ Open `out/clementine-nursery.html`. **Keep the file name stable**: it is the app
 | **JavaScript** | `renderComponent(props)`: pure, returns an HTML string. `escapeHTML` is provided. |
 | **CSS** | The component's styles. Use Clementine tokens such as `var(--primary)` and `var(--surface)`. |
 | **Actions** | An object of handlers (`{ "grid.sort"(ctx) { … } }`) that change the test state; the preview redraws after each one. |
-| **Instance** | The JSON props passed to `renderComponent`. Change them to try other content. |
+| **Props** | The JSON props passed to `renderComponent` (the panel is titled "Component instance"). Change them to try other content. |
 | **README** | Documentation that goes into the exported package. |
 
 `Ctrl`/`Cmd` + `Enter` runs the preview immediately; otherwise it updates when you stop typing.
