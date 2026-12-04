@@ -108,7 +108,7 @@ herbariumApp({
           ${GOALS.map((x) => html`<button type="button" class="cl-chip" data-action="kid.goal" data-name="${x.id}" aria-pressed="${String(x.id === state.goal)}">${x.label}</button>`)}
         </div>
         <div class="cl-notice cl-mt"><b>${g.text}</b>
-          <div class="cl-row cl-mt">${g.rec.map((id) => html`<a class="cl-btn cl-btn-primary" href="${GUIDE_BY_ID[id].href}">${GUIDE_BY_ID[id].emoji} ${GUIDE_BY_ID[id].level}. ${GUIDE_BY_ID[id].title}: ${GUIDE_BY_ID[id].sub}</a>`)}</div>
+          <div class="cl-row cl-mt">${g.rec.map((id) => html`<a class="cl-btn cl-btn-primary" href="${GUIDE_BY_ID[id].href}">${guideIcon(GUIDE_BY_ID[id].key)} ${GUIDE_BY_ID[id].level}. ${GUIDE_BY_ID[id].title}: ${GUIDE_BY_ID[id].sub}</a>`)}</div>
         </div>`;
     },
 
@@ -116,7 +116,7 @@ herbariumApp({
       const rec = GOALS.filter((x) => x.id === state.goal)[0].rec;
       return html`<div class="path">${GUIDES.map((g) => html`
         <section class="guide cl-card${state.done[g.id] ? " is-done" : ""}${rec.indexOf(g.id) >= 0 ? " is-rec" : ""}" id="guide-${g.id}">
-          <div class="lvl" aria-hidden="true">${state.done[g.id] ? "✅" : g.emoji}</div>
+          <div class="lvl" aria-hidden="true">${state.done[g.id] ? "✅" : guideIcon(g.key)}</div>
           <div class="cl-card-body kid-prose">
             <div class="cl-row cl-between">
               <span class="cl-badge cl-badge-primary">Level ${g.level}</span>

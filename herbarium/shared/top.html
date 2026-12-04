@@ -1,4 +1,86 @@
 <!-- Clementine Herbarium: the top of every guide. The bar is outside the guide's own regions' text, so nothing in it is ever retyped. -->
+
+<!-- The botanical picture set: one small drawing for each guide, plus a wobble for hand-drawn diagram lines.
+     Drawn with classes (gi-*, see herbarium.css) that use the paint pots, so every palette and dark mode works.
+     Use one with <svg class="gi"><use href="#gi-basics"/></svg>. The sprite itself takes no room. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="dg-wobble" filterUnits="userSpaceOnUse" x="-500" y="-500" width="3000" height="3000">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <!-- home: a clementine cut in half -->
+  <symbol id="gi-home" viewBox="0 0 48 48">
+    <circle class="gi-fruit-soft" cx="24" cy="25" r="18"/>
+    <circle class="gi-ink-thin" cx="24" cy="25" r="13.5"/>
+    <path class="gi-ink-thin" d="M24 25V11.5M24 25l9.5-9.5M24 25h13.5M24 25l9.5 9.5M24 25v13.5M24 25l-9.5 9.5M24 25H10.5M24 25l-9.5-9.5"/>
+    <path class="gi-leaf" d="M25 8C26 3.5 31 1.5 36 2.5 35 7.5 30.5 10 25 8z"/>
+  </symbol>
+
+  <!-- 1 basics: a seedling -->
+  <symbol id="gi-basics" viewBox="0 0 48 48">
+    <path class="gi-line" d="M24 42V24"/>
+    <path class="gi-leaf" d="M24 28C14 28 9.5 20.500 10.500 13 19 13 24 18.500 24 28z"/>
+    <path class="gi-leaf" d="M24 23.500C24 15 30 9 38.500 9 38.500 17.500 33 23.500 24 23.500z"/>
+    <path class="gi-ink" d="M12 42h24"/>
+  </symbol>
+
+  <!-- 2 looks: a blossom -->
+  <symbol id="gi-looks" viewBox="0 0 48 48">
+    <g class="gi-petal">
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(72 24 24)"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(144 24 24)"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(216 24 24)"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(288 24 24)"/>
+    </g>
+    <circle class="gi-fruit" cx="24" cy="24" r="5.500"/>
+  </symbol>
+
+  <!-- 3 bigger apps: a branch with several leaves -->
+  <symbol id="gi-bigger" viewBox="0 0 48 48">
+    <path class="gi-line" d="M6 42C18 38 29 31 41 9"/>
+    <path class="gi-leaf" d="M17.500 37C11 34.500 9.500 28 12.500 23.500 18.500 25.500 20 31.500 17.500 37z"/>
+    <path class="gi-leaf" d="M26 31.500C28 24 34 21 39 22 38 28.500 33 32.500 26 31.500z"/>
+    <path class="gi-leaf" d="M32.500 20C29 14 30 9 34.500 5.500 38.500 9.500 37.500 15.500 32.500 20z"/>
+  </symbol>
+
+  <!-- 4 tests: a leaf under a magnifying glass -->
+  <symbol id="gi-tests" viewBox="0 0 48 48">
+    <path class="gi-leaf" d="M7 35C4.500 19 14.500 7 32 6.500 33 22.500 23 35.500 7 35z"/>
+    <path class="gi-line" d="M7 35 24 17"/>
+    <circle class="gi-glass" cx="31" cy="31" r="9"/>
+    <path class="gi-ink" d="M37.500 37.500 44 44"/>
+  </symbol>
+
+  <!-- 5 components: a bud -->
+  <symbol id="gi-components" viewBox="0 0 48 48">
+    <path class="gi-line" d="M24 33v12"/>
+    <path class="gi-petal" d="M24 6C33 14 33 27 24 34 15 27 15 14 24 6z"/>
+    <path class="gi-ink-thin" d="M24 12v20"/>
+    <path class="gi-leaf" d="M24 34C15.500 34.500 11 30.500 10 24.500 17.500 24.500 22 28 24 34z"/>
+    <path class="gi-leaf" d="M24 34C32.500 34.500 37 30.500 38 24.500 30.500 24.500 26 28 24 34z"/>
+  </symbol>
+
+  <!-- 6 sync: roots drinking from a drop -->
+  <symbol id="gi-sync" viewBox="0 0 48 48">
+    <path class="gi-line" d="M24 14v10"/>
+    <path class="gi-leaf" d="M24 17C17 17 13.500 12.500 14 7.500 20.500 7.500 24 11 24 17z"/>
+    <path class="gi-root" d="M24 24c0 7-8 9-12 17M24 24c0 8 0 12 0 19M24 24c0 7 8 9 12 17"/>
+    <path class="gi-petal" d="M38.500 4C43.500 10.500 43.500 15 38.500 15 33.500 15 33.500 10.500 38.500 4z"/>
+  </symbol>
+
+  <!-- 7 tips: a clementine with its leaf -->
+  <symbol id="gi-tips" viewBox="0 0 48 48">
+    <circle class="gi-fruit" cx="24" cy="28" r="15"/>
+    <path class="gi-glint" d="M14.500 24c1-3.500 3.500-6 7-7"/>
+    <path class="gi-line" d="M24 13V9"/>
+    <path class="gi-leaf" d="M25.500 11.500C26.500 6.500 32 4 38 6 36.500 11.500 31.500 13.500 25.500 11.500z"/>
+  </symbol>
+</svg>
+
 <div class="kid-bar">
   <div data-region="gnav"></div>
   <div data-region="themebar"></div>

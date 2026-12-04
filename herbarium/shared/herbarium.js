@@ -102,6 +102,11 @@ function herbariumEmbed(guide, selector, options, setup) {
   return app;
 }
 
+/* The picture of a guide (a symbol of top.html). Home is key "home"; the others use their own key. */
+function guideIcon(key) {
+  return Clementine.html.raw('<svg class="gi" aria-hidden="true" focusable="false"><use href="#gi-' + key + '"/></svg>');
+}
+
 /* The chapters of a guide are its h2.kid-h2 headings in body.html. Give each one an id (made from its words, once)
    and list them for the "Jump to" box. Nothing to maintain per guide: a new chapter shows up by itself. */
 function guideChapters(app) {
@@ -166,7 +171,7 @@ function herbariumApp(opts) {
       gwelcome({ html }) {
         if (!here.pitch || !showWelcome) return "";
         return html`<section class="cl-card"><div class="cl-card-body kid-prose">
-          <h2 class="kid-h1">${here.emoji} Guide ${here.n}: ${here.title}</h2>
+          <h2 class="kid-h1">${guideIcon(here.key)} Guide ${here.n}: ${here.title}</h2>
           <p class="kid-pitch">${here.pitch}</p>
           <div class="cl-grid herbarium-welcome">
             <div class="kid-box-note"><b>You will learn</b><ul>${here.learn.map((l) => html`<li>${l}</li>`)}</ul></div>
@@ -179,7 +184,7 @@ function herbariumApp(opts) {
       gnav({ html }) {
         return html`<nav class="herbarium-nav" aria-label="Clementine Herbarium guides">
           <a class="herbarium-brand" href="${HERBARIUM_GUIDES[0].file}" aria-current="${String(here.n === 0)}">Clementine Herbarium</a>
-          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="Guide ${g.n}: ${g.title}" aria-current="${g.n === here.n ? "page" : "false"}"><span aria-hidden="true">${g.emoji}</span> ${g.n}</a></li>`)}</ol>
+          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="Guide ${g.n}: ${g.title}" aria-current="${g.n === here.n ? "page" : "false"}">${guideIcon(g.key)} ${g.n}</a></li>`)}</ol>
         </nav>`;
       },
       // Previous / Next at the bottom of every guide.
@@ -188,8 +193,8 @@ function herbariumApp(opts) {
         const prev = HERBARIUM_GUIDES[here.n - 1], next = HERBARIUM_GUIDES[here.n + 1];
         return html`<nav class="herbarium-foot cl-row cl-between" aria-label="Previous and next guide">
           <a class="cl-btn" href="${prev.file}">← ${prev.n === 0 ? "Home" : prev.title}</a>
-          ${next ? html`<a class="cl-btn cl-btn-primary" href="${next.file}">${next.emoji} ${next.title} →</a>`
-                 : html`<a class="cl-btn cl-btn-primary" href="${HERBARIUM_GUIDES[0].file}">🍊 Back to the map →</a>`}
+          ${next ? html`<a class="cl-btn cl-btn-primary" href="${next.file}">${guideIcon(next.key)} ${next.title} →</a>`
+                 : html`<a class="cl-btn cl-btn-primary" href="${HERBARIUM_GUIDES[0].file}">${guideIcon("home")} Back to the map →</a>`}
         </nav>`;
       }
     },

@@ -892,6 +892,63 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 .dg-frame rect { fill: var(--surface); stroke: var(--warn-b); stroke-width: 2; }
 .dg-frame text { fill: var(--warn); }
 .dg-dashed rect { stroke-dasharray: 8 5; }
+
+/* ===== Botanical look =====
+   Everything below is drawn with the paint pots (colour variables), so every palette and dark mode follows.
+   The pictures of the guides are the symbols in top.html. */
+
+/* the picture set */
+.gi { width: 1.35em; height: 1.35em; vertical-align: -0.3em; flex: none; overflow: visible; }
+.gi-leaf { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 2.5; stroke-linejoin: round; }
+.gi-petal { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 2.5; stroke-linejoin: round; }
+.gi-fruit { fill: var(--primary); stroke: var(--primary); stroke-width: 2.5; stroke-linejoin: round; }
+.gi-fruit-soft { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 2.5; }
+.gi-glass { fill: var(--surface); stroke: var(--text-2); stroke-width: 2.5; }
+.gi-line { fill: none; stroke: var(--ok); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.gi-root { fill: none; stroke: var(--warn); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.gi-ink { fill: none; stroke: var(--text-2); stroke-width: 2.5; stroke-linecap: round; }
+.gi-ink-thin { fill: none; stroke: var(--primary); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.gi-glint { fill: none; stroke: var(--primary-contrast); stroke-width: 2.5; stroke-linecap: round; opacity: 0.8; }
+.herbarium-nav li .gi { width: 1.5em; height: 1.5em; }
+.herbarium-nav .gi [class] { stroke-width: 3.6; }
+.herbarium-nav .gi .gi-ink-thin { stroke-width: 2.4; }
+
+/* diagrams: leaf-green stems with leaf-shaped arrow heads, softly wobbly lines, rounder boxes */
+.dg rect { rx: 16px; ry: 16px; filter: url(#dg-wobble); stroke-linejoin: round; }
+.dg-frame rect { rx: 8px; ry: 8px; }
+.dg-line { stroke: var(--ok); stroke-linecap: round; stroke-linejoin: round; filter: url(#dg-wobble); }
+.dg-head { fill: var(--ok); d: path("M0 5C2 1 6 0.500 10 5 6 9.500 2 9 0 5z"); }
+
+/* a sprig, used as a divider under chapter titles and as a corner mark. It is a mask, so its colour is a paint pot. */
+.kid-h2::after, .kid-h1::after {
+  content: ""; display: block; width: 120px; height: 14px; margin-top: 6px; background: var(--ok); opacity: 0.8;
+  -webkit-mask: var(--sprig) no-repeat left center / contain; mask: var(--sprig) no-repeat left center / contain;
+}
+:root {
+  --sprig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M2 7H118' stroke='black' stroke-width='1.600' stroke-linecap='round' fill='none'/%3E%3Cpath d='M22 7C26 1 32 1 35 3 32 8 27 9 22 7zM22 7C26 13 32 13 35 11 32 6 27 5 22 7zM52 7C56 1 62 1 65 3 62 8 57 9 52 7zM52 7C56 13 62 13 65 11 62 6 57 5 52 7zM82 7C86 1 92 1 95 3 92 8 87 9 82 7zM82 7C86 13 92 13 95 11 92 6 87 5 82 7z' fill='black'/%3E%3C/svg%3E");
+  --sprig-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M3 25C8 15 14 8 25 3' stroke='black' stroke-width='1.600' stroke-linecap='round' fill='none'/%3E%3Cpath d='M9 19C5 15 6 10 9 8 13 11 13 16 9 19zM15 12C13 7 16 3 20 2 21 7 19 11 15 12zM14 15C19 14 23 16 25 20 20 22 16 20 14 15z' fill='black'/%3E%3C/svg%3E");
+}
+
+/* figures look like herbarium plates: paper, a thin inner frame, and a specimen label */
+body { counter-reset: plate; }
+.kid-figure { counter-increment: plate; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-md);
+  padding: 14px 14px 10px; box-shadow: inset 0 0 0 5px var(--surface-2), inset 0 0 0 6px var(--border); }
+.kid-figure figcaption { border-top: 1px dashed var(--border-strong); padding-top: 6px; margin-top: 8px; }
+.kid-figure figcaption::before { content: "Plate " counter(plate) " · "; color: var(--ok); font-weight: 700; font-variant: small-caps; letter-spacing: 0.04em; }
+
+/* code samples get a leaf-green spine; notices get a small sprig in the corner */
+.kid-code { border-left: 3px solid var(--ok); }
+.kid-prose .cl-notice { position: relative; padding-right: 36px; }
+.kid-prose .cl-notice::after {
+  content: ""; position: absolute; top: 6px; right: 8px; width: 24px; height: 24px; background: var(--ok); opacity: 0.35; pointer-events: none;
+  -webkit-mask: var(--sprig-corner) no-repeat center / contain; mask: var(--sprig-corner) no-repeat center / contain;
+}
+
+/* the title of a guide: its picture, then the words */
+.herbarium-welcome-wrap .kid-h1 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.herbarium-welcome-wrap .kid-h1 .gi { width: 1.6em; height: 1.6em; }
+.herbarium-welcome-wrap .kid-h1::after { flex-basis: 100%; width: auto; margin-top: 0; }
+@media (max-width: 520px) { .kid-h2::after, .kid-h1::after { width: 90px; } }
 /* the live demo (a real Clementine app in #chores-root) */
 .pg.cl-app { min-height: 0; padding: 0; margin: 0; }
 .d3-tag { margin: 0 0 4px; font-size: 0.8rem; color: var(--text-2); }
@@ -905,6 +962,88 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 <div id="clementine-root"></div>
 <template id="clementine-body">
 <!-- Clementine Herbarium: the top of every guide. The bar is outside the guide's own regions' text, so nothing in it is ever retyped. -->
+
+<!-- The botanical picture set: one small drawing for each guide, plus a wobble for hand-drawn diagram lines.
+     Drawn with classes (gi-*, see herbarium.css) that use the paint pots, so every palette and dark mode works.
+     Use one with <svg class="gi"><use href="#gi-basics"/></svg>. The sprite itself takes no room. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="dg-wobble" filterUnits="userSpaceOnUse" x="-500" y="-500" width="3000" height="3000">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <!-- home: a clementine cut in half -->
+  <symbol id="gi-home" viewBox="0 0 48 48">
+    <circle class="gi-fruit-soft" cx="24" cy="25" r="18"/>
+    <circle class="gi-ink-thin" cx="24" cy="25" r="13.5"/>
+    <path class="gi-ink-thin" d="M24 25V11.5M24 25l9.5-9.5M24 25h13.5M24 25l9.5 9.5M24 25v13.5M24 25l-9.5 9.5M24 25H10.5M24 25l-9.5-9.5"/>
+    <path class="gi-leaf" d="M25 8C26 3.5 31 1.5 36 2.5 35 7.5 30.5 10 25 8z"/>
+  </symbol>
+
+  <!-- 1 basics: a seedling -->
+  <symbol id="gi-basics" viewBox="0 0 48 48">
+    <path class="gi-line" d="M24 42V24"/>
+    <path class="gi-leaf" d="M24 28C14 28 9.5 20.500 10.500 13 19 13 24 18.500 24 28z"/>
+    <path class="gi-leaf" d="M24 23.500C24 15 30 9 38.500 9 38.500 17.500 33 23.500 24 23.500z"/>
+    <path class="gi-ink" d="M12 42h24"/>
+  </symbol>
+
+  <!-- 2 looks: a blossom -->
+  <symbol id="gi-looks" viewBox="0 0 48 48">
+    <g class="gi-petal">
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(72 24 24)"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(144 24 24)"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(216 24 24)"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(288 24 24)"/>
+    </g>
+    <circle class="gi-fruit" cx="24" cy="24" r="5.500"/>
+  </symbol>
+
+  <!-- 3 bigger apps: a branch with several leaves -->
+  <symbol id="gi-bigger" viewBox="0 0 48 48">
+    <path class="gi-line" d="M6 42C18 38 29 31 41 9"/>
+    <path class="gi-leaf" d="M17.500 37C11 34.500 9.500 28 12.500 23.500 18.500 25.500 20 31.500 17.500 37z"/>
+    <path class="gi-leaf" d="M26 31.500C28 24 34 21 39 22 38 28.500 33 32.500 26 31.500z"/>
+    <path class="gi-leaf" d="M32.500 20C29 14 30 9 34.500 5.500 38.500 9.500 37.500 15.500 32.500 20z"/>
+  </symbol>
+
+  <!-- 4 tests: a leaf under a magnifying glass -->
+  <symbol id="gi-tests" viewBox="0 0 48 48">
+    <path class="gi-leaf" d="M7 35C4.500 19 14.500 7 32 6.500 33 22.500 23 35.500 7 35z"/>
+    <path class="gi-line" d="M7 35 24 17"/>
+    <circle class="gi-glass" cx="31" cy="31" r="9"/>
+    <path class="gi-ink" d="M37.500 37.500 44 44"/>
+  </symbol>
+
+  <!-- 5 components: a bud -->
+  <symbol id="gi-components" viewBox="0 0 48 48">
+    <path class="gi-line" d="M24 33v12"/>
+    <path class="gi-petal" d="M24 6C33 14 33 27 24 34 15 27 15 14 24 6z"/>
+    <path class="gi-ink-thin" d="M24 12v20"/>
+    <path class="gi-leaf" d="M24 34C15.500 34.500 11 30.500 10 24.500 17.500 24.500 22 28 24 34z"/>
+    <path class="gi-leaf" d="M24 34C32.500 34.500 37 30.500 38 24.500 30.500 24.500 26 28 24 34z"/>
+  </symbol>
+
+  <!-- 6 sync: roots drinking from a drop -->
+  <symbol id="gi-sync" viewBox="0 0 48 48">
+    <path class="gi-line" d="M24 14v10"/>
+    <path class="gi-leaf" d="M24 17C17 17 13.500 12.500 14 7.500 20.500 7.500 24 11 24 17z"/>
+    <path class="gi-root" d="M24 24c0 7-8 9-12 17M24 24c0 8 0 12 0 19M24 24c0 7 8 9 12 17"/>
+    <path class="gi-petal" d="M38.500 4C43.500 10.500 43.500 15 38.500 15 33.500 15 33.500 10.500 38.500 4z"/>
+  </symbol>
+
+  <!-- 7 tips: a clementine with its leaf -->
+  <symbol id="gi-tips" viewBox="0 0 48 48">
+    <circle class="gi-fruit" cx="24" cy="28" r="15"/>
+    <path class="gi-glint" d="M14.500 24c1-3.500 3.500-6 7-7"/>
+    <path class="gi-line" d="M24 13V9"/>
+    <path class="gi-leaf" d="M25.500 11.500C26.500 6.500 32 4 38 6 36.500 11.500 31.500 13.500 25.500 11.500z"/>
+  </symbol>
+</svg>
+
 <div class="kid-bar">
   <div data-region="gnav"></div>
   <div data-region="themebar"></div>
@@ -988,7 +1127,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
     </figure>
 
     <p>Why more than one frame? Clementine checks each frame on its own. If the picture is the same as before, Clementine does not touch that frame at all.</p>
-    <p>Say only the list of tasks changes. The artist for <code>controls</code> draws the same picture as before, so that frame stays still. You can watch this in the Tiny Chores demo (chapter 7).</p>
+    <p>Say only the list of chores changes. The artist for <code>controls</code> draws the same picture as before, so that frame stays still. You can watch this in the Tiny Chores demo (chapter 7).</p>
     <div class="cl-notice is-warn">
       <b>⚠️ Careful.</b> Every frame name in <code>render</code> needs a matching <code>data-region</code> in <code>body.html</code>. Without one, Clementine cannot hang the picture anywhere and warns you in the console: <code>render: no element with data-region="summary"</code>.
     </div>
@@ -3625,6 +3764,11 @@ function herbariumEmbed(guide, selector, options, setup) {
   return app;
 }
 
+/* The picture of a guide (a symbol of top.html). Home is key "home"; the others use their own key. */
+function guideIcon(key) {
+  return Clementine.html.raw('<svg class="gi" aria-hidden="true" focusable="false"><use href="#gi-' + key + '"/></svg>');
+}
+
 /* The chapters of a guide are its h2.kid-h2 headings in body.html. Give each one an id (made from its words, once)
    and list them for the "Jump to" box. Nothing to maintain per guide: a new chapter shows up by itself. */
 function guideChapters(app) {
@@ -3689,7 +3833,7 @@ function herbariumApp(opts) {
       gwelcome({ html }) {
         if (!here.pitch || !showWelcome) return "";
         return html`<section class="cl-card"><div class="cl-card-body kid-prose">
-          <h2 class="kid-h1">${here.emoji} Guide ${here.n}: ${here.title}</h2>
+          <h2 class="kid-h1">${guideIcon(here.key)} Guide ${here.n}: ${here.title}</h2>
           <p class="kid-pitch">${here.pitch}</p>
           <div class="cl-grid herbarium-welcome">
             <div class="kid-box-note"><b>You will learn</b><ul>${here.learn.map((l) => html`<li>${l}</li>`)}</ul></div>
@@ -3702,7 +3846,7 @@ function herbariumApp(opts) {
       gnav({ html }) {
         return html`<nav class="herbarium-nav" aria-label="Clementine Herbarium guides">
           <a class="herbarium-brand" href="${HERBARIUM_GUIDES[0].file}" aria-current="${String(here.n === 0)}">Clementine Herbarium</a>
-          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="Guide ${g.n}: ${g.title}" aria-current="${g.n === here.n ? "page" : "false"}"><span aria-hidden="true">${g.emoji}</span> ${g.n}</a></li>`)}</ol>
+          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="Guide ${g.n}: ${g.title}" aria-current="${g.n === here.n ? "page" : "false"}">${guideIcon(g.key)} ${g.n}</a></li>`)}</ol>
         </nav>`;
       },
       // Previous / Next at the bottom of every guide.
@@ -3711,8 +3855,8 @@ function herbariumApp(opts) {
         const prev = HERBARIUM_GUIDES[here.n - 1], next = HERBARIUM_GUIDES[here.n + 1];
         return html`<nav class="herbarium-foot cl-row cl-between" aria-label="Previous and next guide">
           <a class="cl-btn" href="${prev.file}">← ${prev.n === 0 ? "Home" : prev.title}</a>
-          ${next ? html`<a class="cl-btn cl-btn-primary" href="${next.file}">${next.emoji} ${next.title} →</a>`
-                 : html`<a class="cl-btn cl-btn-primary" href="${HERBARIUM_GUIDES[0].file}">🍊 Back to the map →</a>`}
+          ${next ? html`<a class="cl-btn cl-btn-primary" href="${next.file}">${guideIcon(next.key)} ${next.title} →</a>`
+                 : html`<a class="cl-btn cl-btn-primary" href="${HERBARIUM_GUIDES[0].file}">${guideIcon("home")} Back to the map →</a>`}
         </nav>`;
       }
     },
