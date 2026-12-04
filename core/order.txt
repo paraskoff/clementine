@@ -1,4 +1,4 @@
-# framework load order (js and css), paths relative to src/
+# framework load order (js and css), paths relative to core/
 css/base.css
 css/components.css
 css/modal.css
@@ -10,16 +10,16 @@ themes/mint.css
 themes/sky.css
 themes/lavender.css
 themes/rose.css
-core/util.js
-core/env.js
-core/store.js
-core/html.js
-core/patch.js
-core/storage.js
-core/i18n.js
-core/dates.js
-core/merge.js
-core/actions.js
+lib/util.js
+lib/env.js
+lib/store.js
+lib/html.js
+lib/patch.js
+lib/storage.js
+lib/i18n.js
+lib/dates.js
+lib/merge.js
+lib/actions.js
 ui/toast.js
 ui/modal.js
 ui/confirm.js
@@ -33,4 +33,4 @@ data/sync-github.js
 data/sync-gist.js
 ui/settings.js
 ui/shell.js
-core/app.js
+lib/app.js

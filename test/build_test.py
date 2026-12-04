@@ -43,7 +43,7 @@ class CksumTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("cksum"), "no cksum command")
     def test_same_as_the_cksum_command(self):
-        for data in (b"a", b"hello\n", os.urandom(5000), read_bytes(os.path.join(ROOT, "src", "core", "util.js"))):
+        for data in (b"a", b"hello\n", os.urandom(5000), read_bytes(os.path.join(ROOT, "core", "lib", "util.js"))):
             want = subprocess.run(["cksum"], input=data, capture_output=True).stdout.split()[0].decode()
             self.assertEqual(str(build.cksum(data)), want)
 

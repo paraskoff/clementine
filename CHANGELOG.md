@@ -11,7 +11,7 @@ described in the [Developer Guide](docs/DEVELOPER_GUIDE.md#14-versioning-and-sta
   `locales/<id>.json`; `t("key", { name })` gives the text in the language the user picked. Settings gets a *Language*
   selector (System default or a language) when a build has two or more; the change applies at once, without a reload, and is
   saved apart from the app's data (not backed up, not synced). Clementine's own text (Settings, Backup, Sync, dialogs) is
-  translated once, in `src/locales/` (English and Bulgarian), and an app can override any `cl.*` key. `build.sh` bundles only the
+  translated once, in `core/locales/` (English and Bulgarian), and an app can override any `cl.*` key. `build.sh` bundles only the
   selected languages (the default one is always included): `--locales bg,de` for one build, `--lenient`, `--allow-partial-framework`.
   `shell.title` may be a function. An app without an `i18n` block builds and behaves as before. See "Localization" in the
   Developer Guide; the Snack Votes (languages) example and Bigger apps (chapter 6) show it. The text of sync providers is not

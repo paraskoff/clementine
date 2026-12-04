@@ -11,7 +11,7 @@ const freshSim = () => ({
   log: [{ k: "", t: "Start: everybody has the same copy (t=1)." }]
 });
 
-// the same decision the real engine makes (src/data/sync.js, reconcile): newer wins; merge only when the locker is newer
+// the same decision the real engine makes (core/data/sync.js, reconcile): newer wins; merge only when the locker is newer
 function simSync(sim, who) {
   const dev = sim[who], cloud = sim.cloud, say = (k, t) => sim.log.push({ k, t });
   const name = who === "phone" ? "📱 Phone" : "💻 Laptop";

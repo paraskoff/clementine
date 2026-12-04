@@ -170,14 +170,14 @@ works offline.
 
 Every built file says which Clementine is inside it, with two numbers:
 
-- **Version**, such as `1.0.0`. It comes from `src/VERSION`, and a person changes it for a release.
+- **Version**, such as `1.0.0`. It comes from `core/VERSION`, and a person changes it for a release.
 - **Build id**, a long number such as `1015911664`. The build works it out; it is not random and not a secret. It is a
   checksum (the number the POSIX `cksum` command prints) of the framework's CSS and JavaScript, exactly as they are bundled
   into your file. The same framework code always gives the same number, so builds are reproducible.
 
 What changes the build id:
 
-- any edit to the framework in `src/` (code, styles, a palette, `order.txt`);
+- any edit to the framework in `core/` (code, styles, a palette, `order.txt`);
 - a different choice of bundled parts: `--palettes`, `--only-sync` and `--shake` put a different framework in the file.
 
 What does not: your app's own code, CSS, body or manifest, the version number, or the date (a build has no date).
@@ -331,7 +331,7 @@ invalid), `addDays`, `addMonths` (clamps month ends), `add(iso, n, "days|weeks|m
 
 An app can speak several languages. Two sets of text are involved, and each is translated once:
 
-- **Clementine's own text** (Settings, Backup, Sync, the dialogs' buttons). Clementine ships it in `src/locales/<id>.json`
+- **Clementine's own text** (Settings, Backup, Sync, the dialogs' buttons). Clementine ships it in `core/locales/<id>.json`
   (English and Bulgarian so far). An app never has to translate it.
 - **The app's own text**, in `<app>/locales/<id>.json`. You write these files.
 
@@ -420,7 +420,7 @@ backup and is not synced; the next start uses it. *System default* picks the fir
 **Where text is looked up.** The first hit wins; for `cl.*` keys: the app in the chosen language, Clementine in the chosen
 language, the app in the default language, Clementine's English. For other keys: the app in the chosen language, then the app in
 the default language. Nothing found: you get the key back and one console warning. So you can rename any of Clementine's words for
-your app by defining its `cl.*` key (all keys are in `src/locales/en.json`).
+your app by defining its `cl.*` key (all keys are in `core/locales/en.json`).
 
 **Building.** `build.sh` bundles only the languages you choose, so the file stays small. The default language is always in
 the build. `--locales bg,de` replaces the manifest list for one build; with no extra language (`"locales": []`, or `--locales en`) the app is
@@ -494,8 +494,8 @@ Also available: `--font`, `--r-sm/md/lg/pill`, `--tap` (44px), `--gap`, `--z-*`,
 
 ### Adding your own palette
 
-Copy `src/themes/mint.css` to `src/themes/plum.css`, rename the selectors to `[data-palette="plum"]`, set the
-colours (opaque `#rrggbb` only), and add `themes/plum.css` to `src/order.txt`. Then run `./test.sh`: the theme audit
+Copy `core/themes/mint.css` to `core/themes/plum.css`, rename the selectors to `[data-palette="plum"]`, set the
+colours (opaque `#rrggbb` only), and add `themes/plum.css` to `core/order.txt`. Then run `./test.sh`: the theme audit
 checks every palette in both modes: all tokens present, text at least 4.5:1 on every surface, primary readable as text
 and as a button fill, status colours readable, form borders at least 3:1. A palette that fails the audit does not ship.
 
@@ -722,15 +722,15 @@ persistence across `destroy()` + `start()`, and, if you use sync, a custom adapt
 
 ## 13. Contributing to Clementine
 
-Layout of the framework (source of truth is `src/`; `dist/` is generated):
+Layout of the framework (source of truth is `core/`; `dist/` is generated):
 
 ```
-src/order.txt          the load order: every framework file is listed here
-src/core/              util, env, store, html, patch, storage, dates, actions, app
-src/ui/                toast, modal, confirm, forms, theme, icons, settings, shell
-src/data/              backup, sync (+ gsheets, github, gist adapters)
-src/css/               base, components, modal
-src/themes/            one file per palette (light + dark)
+core/order.txt         the load order: every framework file is listed here
+core/lib/              util, env, store, html, patch, storage, dates, actions, app
+core/ui/               toast, modal, confirm, forms, theme, icons, settings, shell
+core/data/             backup, sync (+ gsheets, github, gist adapters)
+core/css/              base, components, modal
+core/themes/           one file per palette (light + dark)
 build.sh  new.sh  test.sh  template.html     thin wrappers; the code is build.py, new.py and test.py
 templates/app/         the app that new.sh copies (__ID__ and __NAME__ are filled in)
 templates/app-i18n/    the files that new.sh --i18n lays over it (locales, t() in app.js)
@@ -743,13 +743,13 @@ docs/                  this guide, kitchen sink, Apps Script
 Rules: framework files are classic scripts (an IIFE that attaches to `window.Clementine`), not ES modules, so building is just
 concatenation. Stay with ES2017 syntax. No literal `</script` in any source. The tools are Python 3 with the standard library only (`build.py`, `sour/sour.py`, `new.py`, `test.py`); the `.sh` files are thin wrappers, and `grove-publish.sh` is the only real shell script (strictly POSIX `sh`).
 
-Adding a component: write the CSS in `src/css/components.css` using only palette variables, add it to `docs/kitchen-sink.src.html`,
-add behaviour (if any) as a file under `src/ui/` listed in `order.txt`, and write Sour tests in `test/`.
+Adding a component: write the CSS in `core/css/components.css` using only palette variables, add it to `docs/kitchen-sink.src.html`,
+add behaviour (if any) as a file under `core/ui/` listed in `order.txt`, and write Sour tests in `test/`.
 
 Adding a palette: see [Themes](#adding-your-own-palette).
 
 Before committing: `./test.sh` (builds `dist/`, then runs the Python tests and the Sour, Clementine, example and guide suites headless; any example with a `tests/` folder is picked up by itself). Regenerate the
-gallery with `./build.sh --kitchen-sink`. Bump `src/VERSION` for a release; it is stamped into every built file together with the build id (see [Version and build id](#version-and-build-id)).
+gallery with `./build.sh --kitchen-sink`. Bump `core/VERSION` for a release; it is stamped into every built file together with the build id (see [Version and build id](#version-and-build-id)).
 
 ## 14. Versioning and stability
 
@@ -768,14 +768,14 @@ Clementine uses [semantic versioning](https://semver.org): `MAJOR.MINOR.PATCH`, 
 - the `data-*` attributes this guide documents (such as `data-action`, `data-region` and `data-confirm`);
 - the `cl-*` classes and palette variables listed in [Themes](#5-themes) and *CSS building blocks*;
 - the app folder, the keys of `manifest.json` (including `scripts`, `styles`, `body` and `i18n`), the format of locale files and the options of `build.sh`;
-- the localization API: `t`, `app.i18n` and the `cl.*` keys of `src/locales/en.json` (a key may be added in a minor release, and is then English until translated);
+- the localization API: `t`, `app.i18n` and the `cl.*` keys of `core/locales/en.json` (a key may be added in a minor release, and is then English until translated);
 - the data formats: saved data (the envelope with its `version`), backup files and sync files. A later 1.x release reads
   what an earlier 1.x release wrote.
 
 **What it does not cover.**
 
 - Anything this guide does not document, and anything whose name starts with an underscore (such as `app._ui`).
-- Where things live inside `src/`, the exact HTML and CSS a build produces, and the value of the build id.
+- Where things live inside `core/`, the exact HTML and CSS a build produces, and the value of the build id.
 - Small visual refinements: spacing, shadows and the exact colours of a palette may change in a minor release.
 - Sour, the test framework, has its own version (still 0.x) and its helpers may change. Examples and the Clementine Grove
   guides are not part of the API either.

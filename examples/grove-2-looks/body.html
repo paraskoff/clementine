@@ -178,7 +178,7 @@
         <tr><td><code>cl-grow</code> does nothing</td><td>It only works inside a <code>cl-row</code>. In a <code>cl-stack</code> or a <code>cl-grid</code> there is nothing to grow into.</td></tr>
         <tr><td>The vote bar is full at 0 votes, or the width says NaN</td><td>The total is 0, and 0 divided by 0 is not a number. Use <code>total ? ... : 0</code> as in chapter 9.</td></tr>
         <tr><td>A long name pushes the buttons off the screen</td><td>Add <code>cl-wrap</code> or <code>cl-truncate</code> to the name (chapter 6).</td></tr>
-        <tr><td>My new palette is missing from the chips</td><td>List <code>themes/plum.css</code> (your file name) in <code>src/order.txt</code>, then run <code>./test.sh</code>.</td></tr>
+        <tr><td>My new palette is missing from the chips</td><td>List <code>themes/plum.css</code> (your file name) in <code>core/order.txt</code>, then run <code>./test.sh</code>.</td></tr>
       </tbody>
     </table></div>
   </div></section>
@@ -224,7 +224,7 @@
       <li><b>Easy:</b> open <code>apps/snack-votes/manifest.json</code> and set <code>"palette": "mint"</code>. Build again!</li>
       <li><b>Medium:</b> show a <code>cl-badge-ok</code> "new!" badge for a snack with 0 votes. Add a snack and check that its vote bar stays empty.</li>
       <li><b>Hard:</b> write your own <code>.my-banner</code> in <code>app.css</code> with <code>var(--primary-soft)</code>, <code>var(--primary)</code> and <code>var(--primary-soft-b)</code>. Check it in dark mode.</li>
-      <li><b>Boss level:</b> invent a palette. Copy <code>src/themes/mint.css</code> to <code>src/themes/plum.css</code> and rename its selectors to <code>[data-palette="plum"]</code>. Set your colours as <code>#rrggbb</code>. Then add <code>themes/plum.css</code> to <code>src/order.txt</code> and run <code>./test.sh</code> until it passes. The test checks that people can read every colour.</li>
+      <li><b>Boss level:</b> invent a palette. Copy <code>core/themes/mint.css</code> to <code>core/themes/plum.css</code> and rename its selectors to <code>[data-palette="plum"]</code>. Set your colours as <code>#rrggbb</code>. Then add <code>themes/plum.css</code> to <code>core/order.txt</code> and run <code>./test.sh</code> until it passes. The test checks that people can read every colour.</li>
     </ol>
     <div class="cl-notice is-ok">
       <b>Good to know.</b> Chapter 5 of the Developer Guide (<code>docs/DEVELOPER_GUIDE.md</code>) explains palettes step by step.
