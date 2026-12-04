@@ -30,6 +30,22 @@ components, icons and apps around it.
 - Learning? Open the [Grove guides](docs/grove/grove-0-home.html) in a browser.
 - Building components? Use the [Nursery](nursery/README.md).
 
+## Layout
+
+```
+build.sh new.sh test.sh template.html     tooling (thin wrappers; the code is build.py, new.py and test.py)
+templates/  the app that new.sh copies (app/), and the files that --i18n lays over it (app-i18n/)
+core/       the framework: order.txt (load order), lib/, ui/, data/, css/, themes/, locales/, assets/
+dist/       clementine.css, clementine.js (generated; committed for pasting into any page)
+sour/       the test framework (sour.js, sour.py and its sour.sh wrapper, runner page, docs, self-tests)
+test/       Clementine's own tests
+examples/   showcase (Reading List app) and its tests, the Clementine Grove guides (grove-*, grove-shared) and snack-votes
+nursery/    Clementine Nursery, the component workbench (an app; see nursery/README.md)
+docs/       developer guide, kitchen sink, docs/grove (the guides), Apps Script for Google Sheets sync
+apps/       your apps (any folder works: build.sh takes a path)
+out/        build output (git-ignored)
+```
+
 ## License
 
 MIT. See [LICENSE](LICENSE). Release notes are in the [changelog](CHANGELOG.md).
