@@ -9,7 +9,7 @@ const HERBARIUM_GUIDES = [
     sub: "Notebook, artist and buttons",
     pitch: "Build a real app, one small piece at a time. You will meet the one big idea behind Clementine: a notebook, an artist and a few buttons.",
     need: "Nothing. Start here!",
-    learn: ["The four building blocks: state, render, html and actions", "How a tap becomes a change on the screen", "How to build and test a real app: Snack Votes"],
+    learn: ["The four building blocks: state, render, html and actions", "How a tap becomes a change on the screen", "Where a button's name tags go: data-* and ctx.data", "How to build and test a real app: Snack Votes"],
     build: "Snack Votes, where friends add snacks and vote for their favourite" },
   { n: 2, id: "herbarium-2-looks", key: "looks", emoji: "🎨", title: "Looks", file: "herbarium-2-looks.html", length: "medium",
     sub: "Ready-made looks and colours",
@@ -21,8 +21,8 @@ const HERBARIUM_GUIDES = [
     sub: "Frames, forms and pop-ups",
     pitch: "Real apps are bigger than Snack Votes. Put several frames on one page, forms in pop-ups, and notes that stay on one device.",
     need: "Basics and Looks",
-    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A peek inside the Deadlines app", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
-    build: "Tiny Chores, a pocket-sized Deadlines, and Chores: the same idea split into files" },
+    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A tour of Chores, a small app with three frames and a pop-up form", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
+    build: "Tiny Chores, and Chores: the same idea split into files" },
   { n: 4, id: "herbarium-4-tests", key: "tests", emoji: "🤖", title: "Tests", file: "herbarium-4-tests.html", length: "long",
     sub: "Robots that check your app",
     pitch: "Teach a robot to use your app and warn you when something breaks. You can run real tests right on the page.",
@@ -33,8 +33,8 @@ const HERBARIUM_GUIDES = [
     sub: "Build your own components",
     pitch: "A component is a small function that turns data into a piece of page. Build three of your own.",
     need: "Basics and Looks",
-    learn: ["A range meter, adapted from the Orders app, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app"],
-    build: "A range meter, a smart arrow and a star rating" },
+    learn: ["A range meter, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app", "Props, and what a sprout is", "Sprouts Nursery versus an app, and how to move a sprout into your app"],
+    build: "A range meter, a smart arrow and a star rating, then a collapsible-panel sprout you can move into an app" },
   { n: 6, id: "herbarium-6-sync", key: "sync", emoji: "☁️", title: "Sync", file: "herbarium-6-sync.html", length: "long",
     sub: "Share data between devices",
     pitch: "Use your app on your phone and your laptop with a shared locker in the cloud, and learn who wins when two devices disagree.",
@@ -45,7 +45,7 @@ const HERBARIUM_GUIDES = [
     sub: "Clever tricks",
     pitch: "A cookbook of small tricks to come back to. Where it helps, a tip shows what not to do next to what to do instead.",
     need: "Basics",
-    learn: ["Eighteen tips you can filter by topic: notebook, screen, and build and ship", "Do this, not that"],
+    learn: ["Twenty-one tips you can filter by topic: notebook, screen, and build and ship", "Do this, not that"],
     build: "Nothing: this one is a cookbook" }
 ];
 const HERBARIUM_LAST = HERBARIUM_GUIDES.length - 1;
@@ -102,6 +102,37 @@ function herbariumEmbed(guide, selector, options, setup) {
   return app;
 }
 
+/* The picture of a guide (a symbol of top.html). Home is key "home"; the others use their own key. */
+function guideIcon(key) {
+  return Clementine.html.raw('<svg class="gi" aria-hidden="true" focusable="false"><use href="#gi-' + key + '"/></svg>');
+}
+
+/* The chapters of a guide are its h2.kid-h2 headings in body.html. Give each one an id (made from its words, once)
+   and list them for the "Jump to" box. Nothing to maintain per guide: a new chapter shows up by itself. */
+function guideChapters(app) {
+  const used = {};
+  return Array.from(app.root.querySelectorAll("h2.kid-h2")).map((h) => {
+    if (!h.id) {
+      const slug = h.textContent.replace(/^\s*\d+\.\s*/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "chapter";
+      let id = "ch-" + slug, n = 2;
+      while (document.getElementById(id) || used[id]) id = "ch-" + slug + "-" + n++;
+      h.id = id;
+    }
+    used[h.id] = true;
+    return { id: h.id, title: h.textContent.trim() };
+  });
+}
+
+/* Scroll to a chapter. The sticky bar would cover its top, so tell the CSS how tall the bar is right now. */
+function jumpToChapter(id) {
+  const target = document.getElementById(id), bar = document.querySelector(".kid-bar");
+  if (!target) return;
+  document.documentElement.style.setProperty("--kid-bar-h", (bar ? bar.offsetHeight : 0) + 12 + "px");
+  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  if (window.history && history.replaceState) history.replaceState(null, "", "#" + id);
+}
+
 /* Create a guide app. `opts` is what you would give Clementine.createApp, plus `guide: <number>`.
    The id, name and shell come from HERBARIUM_GUIDES. The theme bar, the guide strip, the Previous/Next footer and
    the colour actions are added for you. Your own render regions and actions are merged in. */
@@ -115,15 +146,18 @@ function herbariumApp(opts) {
 
   const shared = {
     render: {
-      // The palette bar reads the theme, which is not part of "state", so onStart repaints it when the theme changes.
-      themebar({ html, app }) {
-        const t = app.theme.get();
-        return html`<div class="cl-row cl-between">
-          <div class="cl-seg" role="group" aria-label="Colour mode">
-            ${["auto", "light", "dark"].map((m) => html`<button type="button" data-action="kid.mode" data-mode="${m}" aria-pressed="${String(t.mode === m)}">${m}</button>`)}
-          </div>
-          <div class="cl-chips" role="group" aria-label="Palette">
-            ${Clementine.paletteNames.map((p) => html`<button type="button" class="cl-chip" data-action="kid.palette" data-name="${p}" aria-pressed="${String(t.palette === p)}">${p}</button>`)}
+      // The bar under the guide strip: jump to a chapter. (Palette and light/dark are Clementine's own: the header
+      // button and Settings.) The chapter list is read from the page, so it needs no repainting for the theme.
+      jumpbar({ html, app }) {
+        const chapters = guideChapters(app);
+        if (chapters.length < 3) return "";
+        return html`<div class="kid-controls">
+          <div class="cl-field kid-jump">
+            <label class="cl-sr-only" for="kid-jump">Jump to a chapter</label>
+            <select id="kid-jump" data-action="kid.jump">
+              <option value="">📑 Jump to…</option>
+              ${chapters.map((c) => html`<option value="${c.id}">${c.title}</option>`)}
+            </select>
           </div>
         </div>`;
       },
@@ -131,7 +165,7 @@ function herbariumApp(opts) {
       gwelcome({ html }) {
         if (!here.pitch || !showWelcome) return "";
         return html`<section class="cl-card"><div class="cl-card-body kid-prose">
-          <h2 class="kid-h1">${here.emoji} Guide ${here.n}: ${here.title}</h2>
+          <h2 class="kid-h1">${guideIcon(here.key)} ${here.title}</h2>
           <p class="kid-pitch">${here.pitch}</p>
           <div class="cl-grid herbarium-welcome">
             <div class="kid-box-note"><b>You will learn</b><ul>${here.learn.map((l) => html`<li>${l}</li>`)}</ul></div>
@@ -144,7 +178,7 @@ function herbariumApp(opts) {
       gnav({ html }) {
         return html`<nav class="herbarium-nav" aria-label="Clementine Herbarium guides">
           <a class="herbarium-brand" href="${HERBARIUM_GUIDES[0].file}" aria-current="${String(here.n === 0)}">Clementine Herbarium</a>
-          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="Guide ${g.n}: ${g.title}" aria-current="${g.n === here.n ? "page" : "false"}"><span aria-hidden="true">${g.emoji}</span> ${g.n}</a></li>`)}</ol>
+          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="${g.title}" aria-current="${g.n === here.n ? "page" : "false"}">${guideIcon(g.key)} ${g.n}</a></li>`)}</ol>
         </nav>`;
       },
       // Previous / Next at the bottom of every guide.
@@ -153,20 +187,19 @@ function herbariumApp(opts) {
         const prev = HERBARIUM_GUIDES[here.n - 1], next = HERBARIUM_GUIDES[here.n + 1];
         return html`<nav class="herbarium-foot cl-row cl-between" aria-label="Previous and next guide">
           <a class="cl-btn" href="${prev.file}">← ${prev.n === 0 ? "Home" : prev.title}</a>
-          ${next ? html`<a class="cl-btn cl-btn-primary" href="${next.file}">${next.emoji} ${next.title} →</a>`
-                 : html`<a class="cl-btn cl-btn-primary" href="${HERBARIUM_GUIDES[0].file}">🍊 Back to the map →</a>`}
+          ${next ? html`<a class="cl-btn cl-btn-primary" href="${next.file}">${guideIcon(next.key)} ${next.title} →</a>`
+                 : html`<a class="cl-btn cl-btn-primary" href="${HERBARIUM_GUIDES[0].file}">${guideIcon("home")} Back to the map →</a>`}
         </nav>`;
       }
     },
     actions: {
-      "kid.mode": ({ app, data }) => app.theme.set({ mode: data.mode }),
-      "kid.palette": ({ app, data }) => app.theme.set({ palette: data.name })
+      "kid.jump": ({ el, value }) => { if (value) jumpToChapter(value); el.value = ""; }
     }
   };
 
   options.id = here.id;
   options.name = "Clementine Herbarium: " + here.title;
-  options.shell = { logo: "🍊", version: here.n ? "guide " + here.n : "home" };
+  options.shell = { logo: guideIcon(here.key) };
   options.sync = false;
   options.render = Object.assign({}, shared.render, opts.render);
   options.actions = Object.assign({}, shared.actions, opts.actions);

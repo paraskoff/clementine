@@ -1,6 +1,6 @@
-/* Clementine Herbarium, guide 6: Sync. How cloud sync works (with a simulator that calls the real Clementine.mergeById),
+/* Clementine Herbarium, Sync. How cloud sync works (with a simulator that calls the real Clementine.mergeById),
    the three lockers (providers), and how to keep secrets safe. It is itself a Clementine app; all its state is
-   device-local ("ephemeral"). The theme bar, the welcome box and Previous/Next come from herbarium.js. */
+   device-local ("ephemeral"). The jump bar, the welcome box and Previous/Next come from herbarium.js. */
 
 const freshSim = () => ({
   clock: 1,
@@ -21,7 +21,7 @@ function simSync(sim, who) {
       sim.clock += 1;
       dev.items = Clementine.clone(merged); dev.at = sim.clock;
       cloud.items = Clementine.clone(merged); cloud.at = sim.clock;
-      say("good", `${name} synced: the locker was newer, so the two copies were MERGED. Both edits survive! (t=${sim.clock})`);
+      say("good", `${name} synced: the locker was newer, so the two copies were MERGED item by item. Edits to different items both survive! (t=${sim.clock})`);
     } else {
       const lost = dev.items.filter((it) => { const c = cloud.items.find((x) => x.id === it.id); return !c || it.votes > c.votes; }).map((it) => it.name);
       dev.items = Clementine.clone(cloud.items); dev.at = cloud.at;
@@ -48,7 +48,7 @@ const PROVIDERS = {
     steps: [
       "On github.com open Settings, then Developer settings, then Fine-grained tokens, then Generate new token.",
       "Give the GitHub token only one permission: Gists, Read and write (an account permission).",
-      "In your app open Settings, then Sync, and choose GitHub Gist. Paste the GitHub token. Leave Gist id empty. Tap Connect and sync.",
+      "In your app open Settings, then Sync, and choose GitHub Gist. Paste the GitHub token. Leave Gist id empty. Tap Test connection, then Connect and sync.",
       "Clementine creates a secret Gist and remembers its id.",
       "On your other devices choose GitHub Gist too. Paste the same GitHub token and fill in the Gist id. It is the last part of the Gist's web address."
     ],
@@ -65,12 +65,12 @@ const PROVIDERS = {
       "Make a fine-grained GitHub token for that one repository only, with Contents: Read and write.",
       "In your app open Settings, then Sync, and choose GitHub repository file.",
       "Fill in the owner, the repository name and the GitHub token. You can also set the path (default clementine-<app>.json) and the branch.",
-      "Tap Test connection, then connect. The file is created on the first sync."
+      "Tap Test connection first, then connect. The file is created on the first sync."
     ],
     holds: () => SAMPLE_DOC(),
     holdsNote: "The same JSON, saved as a commit named \"Clementine sync: <app>\".",
     conflict: "Noticed, and it is atomic. GitHub refuses an upload that is based on an old version of the file (its sha). Clementine then reads the file again and reconciles once.",
-    watch: ["A 404 error can mean a wrong repository name, or a GitHub token that cannot see it.", "Many syncs mean many commits. That is the price of the history."]
+    watch: ["A 404 error can mean a wrong repository name, or a GitHub token that cannot see it.", "Many uploads mean many commits. That is the price of the history."]
   },
   gsheets: {
     emoji: "📊", name: "Google Sheets", badge: "you may already have it",

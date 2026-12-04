@@ -22,8 +22,8 @@ components, icons and apps around it.
 | [`/core`](core/README.md) | **Clementine** | Core single-file web app framework |
 | [`/sour`](sour/README.md) | **Sour Clementine** | Testing framework |
 | [`/herbarium`](herbarium/README.md) | **Clementine Herbarium** | Interactive learning materials: illustrated guides for beginners, with sample apps (published in [`docs/herbarium/`](docs/herbarium/index.html)) |
-| [`/nursery`](nursery/README.md) | **Clementine Nursery** | Interactive component builder and designer |
-| [`/sprouts`](sprouts/README.md) | **Clementine Sprouts** | Reusable UI components (coming soon) |
+| [`/nursery`](nursery/README.md) | **Sprouts Nursery** | Interactive workbench for growing sprouts: write a component, preview it, export it |
+| [`/sprouts`](sprouts/README.md) | **Clementine Sprouts** | Reusable UI components, grown in Sprouts Nursery (coming soon) |
 | [`/florets`](florets/README.md) | **Clementine Florets** | Inline SVG icon collection, with a clementine floret as the emblem (coming soon) |
 | [`/grove`](grove/README.md) | **Clementine Grove** | Collection of finished apps (coming soon) |
 
@@ -31,7 +31,7 @@ components, icons and apps around it.
 
 - New to Clementine? Read the [core README](core/README.md): quick start, the build and test commands, and the project layout.
 - Learning? Open the [Herbarium guides](docs/herbarium/index.html) in a browser.
-- Building components? Use the [Nursery](nursery/README.md).
+- Building components? Use [Sprouts Nursery](nursery/README.md).
 
 ## Layout
 
@@ -42,7 +42,7 @@ dist/       clementine.css, clementine.js (generated; committed for pasting into
 templates/  the app that new.sh copies (app/), and the files that --i18n lays over it (app-i18n/)
 sour/       Sour Clementine, the test framework (sour.js, sour.py and its sour.sh wrapper, runner page, self-tests)
 test/       Clementine's own tests
-nursery/    Clementine Nursery, the component workbench (an app; see nursery/README.md)
+nursery/    Sprouts Nursery, the sprout workbench (an app; see nursery/README.md)
 herbarium/  Clementine Herbarium, learning materials: the guides (<n>-<topic>), shared/, samples/ and publish.sh (refreshes docs/herbarium/)
 sprouts/    Clementine Sprouts, reusable UI components (README only for now)
 florets/    Clementine Florets, the SVG icons (the project logos for now)

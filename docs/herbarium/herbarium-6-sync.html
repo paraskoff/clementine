@@ -804,6 +804,10 @@ html[data-palette="clementine"][data-theme="light"] {
 
 .kid-bar { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--bg); padding: 8px 0 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
 .kid-bar .cl-row { gap: 10px; }
+.kid-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.kid-controls .cl-field { flex: 1 1 100%; min-width: 0; }
+.kid-controls select { width: 100%; }
+.kid-h2 { scroll-margin-top: var(--kid-bar-h, 130px); }
 .kid-prose > * + * { margin-top: 10px; }
 .kid-prose h3 { margin-top: 18px; }
 .kid-prose ul, .kid-prose ol { padding-left: 1.3em; }
@@ -885,6 +889,69 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 .dg-frame rect { fill: var(--surface); stroke: var(--warn-b); stroke-width: 2; }
 .dg-frame text { fill: var(--warn); }
 .dg-dashed rect { stroke-dasharray: 8 5; }
+
+/* ===== Botanical look =====
+   Everything below is drawn with the paint pots (colour variables), so every palette and dark mode follows.
+   The pictures of the guides are the symbols in top.html. */
+
+/* the picture set */
+.gi { width: 1.35em; height: 1.35em; vertical-align: -0.3em; flex: none; overflow: visible; }
+.gi-leaf { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 2.5; stroke-linejoin: round; }
+.gi-petal { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 2.5; stroke-linejoin: round; }
+.gi-fruit { fill: var(--primary); stroke: var(--primary); stroke-width: 2.5; stroke-linejoin: round; }
+.gi-fruit-soft { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 2.5; }
+.gi-glass { fill: var(--surface); stroke: var(--text-2); stroke-width: 2.5; }
+.gi-line { fill: none; stroke: var(--ok); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.gi-root { fill: none; stroke: var(--warn); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.gi-ink { fill: none; stroke: var(--text-2); stroke-width: 2.5; stroke-linecap: round; }
+.gi-ink-thin { fill: none; stroke: var(--primary); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.gi-glint { fill: none; stroke: var(--primary-contrast); stroke-width: 2.5; stroke-linecap: round; opacity: 0.8; }
+.herbarium-nav li .gi { width: 1.5em; height: 1.5em; }
+.herbarium-nav .gi [class] { stroke-width: 3.6; }
+.herbarium-nav .gi .gi-ink-thin { stroke-width: 2.4; }
+
+/* diagrams: leaf-green stems with leaf-shaped arrow heads, softly wobbly lines, rounder boxes */
+.dg rect { rx: 16px; ry: 16px; filter: url(#dg-wobble); stroke-linejoin: round; }
+.dg-frame rect { rx: 8px; ry: 8px; }
+.dg-line { stroke: var(--ok); stroke-linecap: round; stroke-linejoin: round; filter: url(#dg-wobble); }
+.dg-head { fill: var(--ok); d: path("M0 5C2 1 6 0.500 10 5 6 9.500 2 9 0 5z"); }
+
+/* a sprig, used as a divider under chapter titles and as a corner mark. It is a mask, so its colour is a paint pot. */
+.kid-h2::after, .kid-h1::after {
+  content: ""; display: block; width: 120px; height: 14px; margin-top: 6px; background: var(--ok); opacity: 0.8;
+  -webkit-mask: var(--sprig) no-repeat left center / contain; mask: var(--sprig) no-repeat left center / contain;
+}
+:root {
+  --sprig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M2 7H118' stroke='black' stroke-width='1.600' stroke-linecap='round' fill='none'/%3E%3Cpath d='M22 7C26 1 32 1 35 3 32 8 27 9 22 7zM22 7C26 13 32 13 35 11 32 6 27 5 22 7zM52 7C56 1 62 1 65 3 62 8 57 9 52 7zM52 7C56 13 62 13 65 11 62 6 57 5 52 7zM82 7C86 1 92 1 95 3 92 8 87 9 82 7zM82 7C86 13 92 13 95 11 92 6 87 5 82 7z' fill='black'/%3E%3C/svg%3E");
+  --sprig-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M3 25C8 15 14 8 25 3' stroke='black' stroke-width='1.600' stroke-linecap='round' fill='none'/%3E%3Cpath d='M9 19C5 15 6 10 9 8 13 11 13 16 9 19zM15 12C13 7 16 3 20 2 21 7 19 11 15 12zM14 15C19 14 23 16 25 20 20 22 16 20 14 15z' fill='black'/%3E%3C/svg%3E");
+}
+
+/* figures look like herbarium plates: paper, a thin inner frame, and a specimen label */
+body { counter-reset: plate; }
+.kid-figure { counter-increment: plate; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-md);
+  padding: 14px 14px 10px; box-shadow: inset 0 0 0 5px var(--surface-2), inset 0 0 0 6px var(--border); }
+.kid-figure figcaption { border-top: 1px dashed var(--border-strong); padding-top: 6px; margin-top: 8px; }
+.kid-figure figcaption::before { content: "Plate " counter(plate) " · "; color: var(--ok); font-weight: 700; font-variant: small-caps; letter-spacing: 0.04em; }
+
+/* code samples get a leaf-green spine; notices get a small sprig in the corner */
+.kid-code { border-left: 3px solid var(--ok); }
+.kid-prose .cl-notice { position: relative; padding-right: 36px; }
+.kid-prose .cl-notice::after {
+  content: ""; position: absolute; top: 6px; right: 8px; width: 24px; height: 24px; background: var(--ok); opacity: 0.35; pointer-events: none;
+  -webkit-mask: var(--sprig-corner) no-repeat center / contain; mask: var(--sprig-corner) no-repeat center / contain;
+}
+
+/* the title of a guide: its picture, then the words */
+.herbarium-welcome-wrap .kid-h1 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.herbarium-welcome-wrap .kid-h1 .gi { width: 1.6em; height: 1.6em; }
+.herbarium-welcome-wrap .kid-h1::after { flex-basis: 100%; width: auto; margin-top: 0; }
+@media (max-width: 520px) { .kid-h2::after, .kid-h1::after { width: 90px; } }
+
+/* Clementine's header logo tile shows the picture of the guide you are in (paint pots, so every palette works). */
+.cl-brand .cl-logo { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.cl-brand .cl-logo .gi { width: 28px; height: 28px; }
+.cl-brand .cl-logo .gi [class] { stroke-width: 3; }
+.cl-brand .cl-logo .gi .gi-ink-thin { stroke-width: 2; }
 /* Styles that belong to this guide only. They use Clementine's colour variables, so every palette and dark mode works. */
 
 /* the phone / laptop / cloud picture */
@@ -915,9 +982,91 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 <div id="clementine-root"></div>
 <template id="clementine-body">
 <!-- Clementine Herbarium: the top of every guide. The bar is outside the guide's own regions' text, so nothing in it is ever retyped. -->
+
+<!-- The botanical picture set: one small drawing for each guide, plus a wobble for hand-drawn diagram lines.
+     Drawn with classes (gi-*, see herbarium.css) that use the paint pots, so every palette and dark mode works.
+     Use one with <svg class="gi"><use href="#gi-basics"/></svg>. The sprite itself takes no room. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="dg-wobble" filterUnits="userSpaceOnUse" x="-500" y="-500" width="3000" height="3000">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <!-- home: a clementine cut in half -->
+  <symbol id="gi-home" viewBox="0 0 48 48">
+    <circle class="gi-fruit-soft" cx="24" cy="25" r="18"/>
+    <circle class="gi-ink-thin" cx="24" cy="25" r="13.5"/>
+    <path class="gi-ink-thin" d="M24 25V11.5M24 25l9.5-9.5M24 25h13.5M24 25l9.5 9.5M24 25v13.5M24 25l-9.5 9.5M24 25H10.5M24 25l-9.5-9.5"/>
+    <path class="gi-leaf" d="M25 8C26 3.5 31 1.5 36 2.5 35 7.5 30.5 10 25 8z"/>
+  </symbol>
+
+  <!-- 1 basics: a seedling -->
+  <symbol id="gi-basics" viewBox="0 0 48 48">
+    <path class="gi-line" d="M24 42V24"/>
+    <path class="gi-leaf" d="M24 28C14 28 9.5 20.500 10.500 13 19 13 24 18.500 24 28z"/>
+    <path class="gi-leaf" d="M24 23.500C24 15 30 9 38.500 9 38.500 17.500 33 23.500 24 23.500z"/>
+    <path class="gi-ink" d="M12 42h24"/>
+  </symbol>
+
+  <!-- 2 looks: a blossom -->
+  <symbol id="gi-looks" viewBox="0 0 48 48">
+    <g class="gi-petal">
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(72 24 24)"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(144 24 24)"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(216 24 24)"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(288 24 24)"/>
+    </g>
+    <circle class="gi-fruit" cx="24" cy="24" r="5.500"/>
+  </symbol>
+
+  <!-- 3 bigger apps: a branch with several leaves -->
+  <symbol id="gi-bigger" viewBox="0 0 48 48">
+    <path class="gi-line" d="M6 42C18 38 29 31 41 9"/>
+    <path class="gi-leaf" d="M17.500 37C11 34.500 9.500 28 12.500 23.500 18.500 25.500 20 31.500 17.500 37z"/>
+    <path class="gi-leaf" d="M26 31.500C28 24 34 21 39 22 38 28.500 33 32.500 26 31.500z"/>
+    <path class="gi-leaf" d="M32.500 20C29 14 30 9 34.500 5.500 38.500 9.500 37.500 15.500 32.500 20z"/>
+  </symbol>
+
+  <!-- 4 tests: a leaf under a magnifying glass -->
+  <symbol id="gi-tests" viewBox="0 0 48 48">
+    <path class="gi-leaf" d="M7 35C4.500 19 14.500 7 32 6.500 33 22.500 23 35.500 7 35z"/>
+    <path class="gi-line" d="M7 35 24 17"/>
+    <circle class="gi-glass" cx="31" cy="31" r="9"/>
+    <path class="gi-ink" d="M37.500 37.500 44 44"/>
+  </symbol>
+
+  <!-- 5 components: a bud -->
+  <symbol id="gi-components" viewBox="0 0 48 48">
+    <path class="gi-line" d="M24 33v12"/>
+    <path class="gi-petal" d="M24 6C33 14 33 27 24 34 15 27 15 14 24 6z"/>
+    <path class="gi-ink-thin" d="M24 12v20"/>
+    <path class="gi-leaf" d="M24 34C15.500 34.500 11 30.500 10 24.500 17.500 24.500 22 28 24 34z"/>
+    <path class="gi-leaf" d="M24 34C32.500 34.500 37 30.500 38 24.500 30.500 24.500 26 28 24 34z"/>
+  </symbol>
+
+  <!-- 6 sync: roots drinking from a drop -->
+  <symbol id="gi-sync" viewBox="0 0 48 48">
+    <path class="gi-line" d="M24 14v10"/>
+    <path class="gi-leaf" d="M24 17C17 17 13.500 12.500 14 7.500 20.500 7.500 24 11 24 17z"/>
+    <path class="gi-root" d="M24 24c0 7-8 9-12 17M24 24c0 8 0 12 0 19M24 24c0 7 8 9 12 17"/>
+    <path class="gi-petal" d="M38.500 4C43.500 10.500 43.500 15 38.500 15 33.500 15 33.500 10.500 38.500 4z"/>
+  </symbol>
+
+  <!-- 7 tips: a clementine with its leaf -->
+  <symbol id="gi-tips" viewBox="0 0 48 48">
+    <circle class="gi-fruit" cx="24" cy="28" r="15"/>
+    <path class="gi-glint" d="M14.500 24c1-3.500 3.500-6 7-7"/>
+    <path class="gi-line" d="M24 13V9"/>
+    <path class="gi-leaf" d="M25.500 11.500C26.500 6.500 32 4 38 6 36.500 11.500 31.500 13.500 25.500 11.500z"/>
+  </symbol>
+</svg>
+
 <div class="kid-bar">
   <div data-region="gnav"></div>
-  <div data-region="themebar"></div>
+  <div data-region="jumpbar"></div>
 </div>
 <div data-region="gwelcome" class="herbarium-welcome-wrap"></div>
 <!-- Static text. The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
@@ -979,7 +1128,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
         <li>Tap <b>laptop: +1 Cookie</b>, then <b>phone: +1 Apple</b>. Nobody has synced yet.</li>
         <li>Tap <b>Sync</b> on the <b>phone</b> first, then <b>Sync</b> on the <b>laptop</b>. Where did the Cookie vote go? 😢</li>
         <li>Tap <b>Reset</b>, check the box <b>merge instead of replace</b> and repeat the steps. 🎉</li>
-        <li>Now sync in the <b>other order</b> (laptop first). Is the problem fixed? Read the red and green lines to find out why.</li>
+        <li>Now sync in the <b>other order</b> (laptop first). Is the problem fixed? Read the red and green lines to find out why. (Not quite: merging only happens when the locker's copy is the newer one, so the order still matters.)</li>
       </ol>
     </div>
     <div data-region="sim"></div>
@@ -998,8 +1147,16 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 }
 
 Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementine.sync.mergeById } });</pre>
+      <h3>The exact rules of a merge</h3>
+      <ul>
+        <li>It works <b>item by item</b>, not field by field. Two phones that both vote for the same snack still lose one vote, because the newer <i>whole item</i> wins.</li>
+        <li>If both copies of an item have the same <code>updatedAt</code>, the locker's copy wins. An item with no <code>updatedAt</code> counts as time 0, so the locker's copy wins that too. Stamp every item, <b>including new ones</b> when you add them. A stamp can be a number (<code>Date.now()</code>) or a date text.</li>
+        <li>Only a list whose items <b>all have an <code>id</code></b> is merged. Anything else at the top of the notebook (a number, a text, one object) is simply replaced by the locker's value, so an edit there is lost.</li>
+        <li>Two different <code>updatedAt</code>s exist. The notebook as a whole has one that <b>Clementine</b> sets whenever real data changes. Each item's is <b>yours</b>.</li>
+        <li>The stamps come from each device's own clock. A device whose clock is far ahead wins every comparison, so keep clocks on automatic time. The simulator uses a tidy <code>t=1, 2, 3</code> clock; real clocks are not so tidy.</li>
+      </ul>
       <h3>Deleting and syncing: hide, do not remove</h3>
-      <p><code>mergeById</code> drops deletions: an item removed on one device comes back from the other. Mark it deleted and hide it instead.</p>
+      <p><code>mergeById</code> drops deletions: an item removed on one device comes back from the other. Mark it deleted and hide it instead. Items marked like that stay in the notebook for ever, so they slowly pile up.</p>
       <div class="tip-pair">
         <div><div class="kid-group-title">❌ Not this</div><pre class="kid-code">state.snacks = state.snacks.filter((s) =&gt; s.id !== id);</pre></div>
         <div><div class="kid-group-title">✅ This</div><pre class="kid-code">snack.deleted = true;  snack.updatedAt = Date.now();
@@ -1034,7 +1191,7 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
     <p>After the 5 minute wait, it keeps trying every 5 minutes. A wrong GitHub token or wrong settings does <b>not</b> retry, because trying again cannot help. Clementine tells you what to fix instead.</p>
 
     <div class="cl-notice is-ok">
-      <b>Good to know.</b> Before the locker's copy replaces your data, Clementine keeps the old data aside. In <b>Settings</b> you will see <b>Restore previous data</b>. One tap and it is back.
+      <b>Good to know.</b> Before the locker's copy replaces your data, Clementine keeps the old data aside (one copy). In <b>Settings</b> you will see <b>Restore previous data</b>. One tap puts it back. The data you just replaced becomes the new "previous" copy, and the restored data counts as your newest edit, so it syncs up next.
     </div>
   </div></section>
 
@@ -1051,7 +1208,7 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
     <p>A <b>GitHub token</b> is a long password that lets an app use your GitHub account. Treat it like a house key.</p>
     <ul>
       <li><b>Your GitHub token stays on this device</b>, in the app's own storage. It never goes into the locker or into a backup. Clementine also hides it (<code>***</code>) if it would show up in an error message.</li>
-      <li><b>Your notebook pages marked <code>ephemeral</code> never go up either.</b> Those are the pages that stay on this device, as you learned in guide 3. Orders keeps its stock-API key on such a page.</li>
+      <li><b>Your notebook pages marked <code>ephemeral</code> never go up either.</b> Those are the pages that stay on this device, as you learned in Bigger apps. An app can keep a secret, like an API key, on such a page. It is still saved on this device as plain text, not encrypted.</li>
       <li><b>Make each GitHub token small.</b> A fine-grained one can allow <i>only</i> Gists, or only <i>one</i> repository. Then a lost one can do very little harm. If a phone is lost, delete the GitHub token on GitHub.</li>
       <li><b>Press Test connection first.</b> It checks your settings without changing any data.</li>
     </ul>
@@ -1086,7 +1243,7 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
         <tr><td>An error says 404 (GitHub file)</td><td>A wrong repository name, or a GitHub token that cannot see that repository.</td><td>❌ fix the settings</td></tr>
         <tr><td>"Apps Script returned a web page"</td><td>The script is not deployed as a Web app with access <b>Anyone</b>, or the address does not end in <code>/exec</code>.</td><td>❌ fix the deployment</td></tr>
         <tr><td>A deleted item came back</td><td>Merge drops deletions. Mark the item deleted and hide it (see the grown-up note in chapter 2).</td><td>–</td></tr>
-        <tr><td>Your edit on one device vanished</td><td>Both devices edited offline and the older one lost. Turn on <code>mergeById</code>, or use Restore previous data.</td><td>–</td></tr>
+        <tr><td>Your edit on one device vanished</td><td>Both devices edited offline, and the copy that reached the locker last (and is newer) won. <code>mergeById</code> saves edits to <i>different</i> items, but only when the locker is the newer copy. Or use Restore previous data.</td><td>–</td></tr>
       </tbody>
     </table></div>
   </div></section>
@@ -1096,7 +1253,7 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
     <h2 class="kid-h2">🧠 Remember</h2>
     <ul>
       <li>The <b>locker</b> in the sky holds a copy. Each device still works on its own copy, even offline.</li>
-      <li>The <b>newer timestamp</b> (<code>updatedAt</code>) wins. Two edits at once can lose one, unless you merge.</li>
+      <li>The <b>newer timestamp</b> (<code>updatedAt</code>) wins. Two edits at once can lose one. Merging by <code>id</code> saves edits to different items, but only when the other device uploaded first.</li>
       <li>To merge by <code>id</code>, stamp each item. Merge <b>drops deletions</b>, so hide items instead of removing them.</li>
       <li>When the network fails, sync <b>retries</b> with longer waits. A wrong GitHub token does not retry.</li>
       <li>A GitHub token lives <b>only on this device</b>. Keep it small, and remember a secret Gist is not encrypted.</li>
@@ -1111,7 +1268,7 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
       <tbody>
         <tr><td>sync</td><td>keep every device's copy the same, through the locker</td><td>Settings → Sync (no code needed)</td></tr>
         <tr><td>timestamp</td><td>the time of the last change, newer wins</td><td><code>updatedAt</code></td></tr>
-        <tr><td>merge</td><td>join two lists by <code>id</code> and keep both edits</td><td><code>sync: { merge: Clementine.sync.mergeById }</code></td></tr>
+        <tr><td>merge</td><td>when the locker is newer, unite two lists by <code>id</code>: for each item the newer one wins</td><td><code>sync: { merge: Clementine.sync.mergeById }</code></td></tr>
         <tr><td>hide, do not remove</td><td>a merge cannot carry a deletion</td><td><code>snack.deleted = true</code></td></tr>
         <tr><td>retry</td><td>try again: 5 s, 15 s, 1 min, 5 min, then every 5 min</td><td>automatic</td></tr>
         <tr><td>ephemeral</td><td>pages that stay on this device</td><td><code>persist: { ephemeral: ["ui"] }</code></td></tr>
@@ -3197,7 +3354,7 @@ const HERBARIUM_GUIDES = [
     sub: "Notebook, artist and buttons",
     pitch: "Build a real app, one small piece at a time. You will meet the one big idea behind Clementine: a notebook, an artist and a few buttons.",
     need: "Nothing. Start here!",
-    learn: ["The four building blocks: state, render, html and actions", "How a tap becomes a change on the screen", "How to build and test a real app: Snack Votes"],
+    learn: ["The four building blocks: state, render, html and actions", "How a tap becomes a change on the screen", "Where a button's name tags go: data-* and ctx.data", "How to build and test a real app: Snack Votes"],
     build: "Snack Votes, where friends add snacks and vote for their favourite" },
   { n: 2, id: "herbarium-2-looks", key: "looks", emoji: "🎨", title: "Looks", file: "herbarium-2-looks.html", length: "medium",
     sub: "Ready-made looks and colours",
@@ -3209,8 +3366,8 @@ const HERBARIUM_GUIDES = [
     sub: "Frames, forms and pop-ups",
     pitch: "Real apps are bigger than Snack Votes. Put several frames on one page, forms in pop-ups, and notes that stay on one device.",
     need: "Basics and Looks",
-    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A peek inside the Deadlines app", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
-    build: "Tiny Chores, a pocket-sized Deadlines, and Chores: the same idea split into files" },
+    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A tour of Chores, a small app with three frames and a pop-up form", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
+    build: "Tiny Chores, and Chores: the same idea split into files" },
   { n: 4, id: "herbarium-4-tests", key: "tests", emoji: "🤖", title: "Tests", file: "herbarium-4-tests.html", length: "long",
     sub: "Robots that check your app",
     pitch: "Teach a robot to use your app and warn you when something breaks. You can run real tests right on the page.",
@@ -3221,8 +3378,8 @@ const HERBARIUM_GUIDES = [
     sub: "Build your own components",
     pitch: "A component is a small function that turns data into a piece of page. Build three of your own.",
     need: "Basics and Looks",
-    learn: ["A range meter, adapted from the Orders app, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app"],
-    build: "A range meter, a smart arrow and a star rating" },
+    learn: ["A range meter, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app", "Props, and what a sprout is", "Sprouts Nursery versus an app, and how to move a sprout into your app"],
+    build: "A range meter, a smart arrow and a star rating, then a collapsible-panel sprout you can move into an app" },
   { n: 6, id: "herbarium-6-sync", key: "sync", emoji: "☁️", title: "Sync", file: "herbarium-6-sync.html", length: "long",
     sub: "Share data between devices",
     pitch: "Use your app on your phone and your laptop with a shared locker in the cloud, and learn who wins when two devices disagree.",
@@ -3233,7 +3390,7 @@ const HERBARIUM_GUIDES = [
     sub: "Clever tricks",
     pitch: "A cookbook of small tricks to come back to. Where it helps, a tip shows what not to do next to what to do instead.",
     need: "Basics",
-    learn: ["Eighteen tips you can filter by topic: notebook, screen, and build and ship", "Do this, not that"],
+    learn: ["Twenty-one tips you can filter by topic: notebook, screen, and build and ship", "Do this, not that"],
     build: "Nothing: this one is a cookbook" }
 ];
 const HERBARIUM_LAST = HERBARIUM_GUIDES.length - 1;
@@ -3290,6 +3447,37 @@ function herbariumEmbed(guide, selector, options, setup) {
   return app;
 }
 
+/* The picture of a guide (a symbol of top.html). Home is key "home"; the others use their own key. */
+function guideIcon(key) {
+  return Clementine.html.raw('<svg class="gi" aria-hidden="true" focusable="false"><use href="#gi-' + key + '"/></svg>');
+}
+
+/* The chapters of a guide are its h2.kid-h2 headings in body.html. Give each one an id (made from its words, once)
+   and list them for the "Jump to" box. Nothing to maintain per guide: a new chapter shows up by itself. */
+function guideChapters(app) {
+  const used = {};
+  return Array.from(app.root.querySelectorAll("h2.kid-h2")).map((h) => {
+    if (!h.id) {
+      const slug = h.textContent.replace(/^\s*\d+\.\s*/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "chapter";
+      let id = "ch-" + slug, n = 2;
+      while (document.getElementById(id) || used[id]) id = "ch-" + slug + "-" + n++;
+      h.id = id;
+    }
+    used[h.id] = true;
+    return { id: h.id, title: h.textContent.trim() };
+  });
+}
+
+/* Scroll to a chapter. The sticky bar would cover its top, so tell the CSS how tall the bar is right now. */
+function jumpToChapter(id) {
+  const target = document.getElementById(id), bar = document.querySelector(".kid-bar");
+  if (!target) return;
+  document.documentElement.style.setProperty("--kid-bar-h", (bar ? bar.offsetHeight : 0) + 12 + "px");
+  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  if (window.history && history.replaceState) history.replaceState(null, "", "#" + id);
+}
+
 /* Create a guide app. `opts` is what you would give Clementine.createApp, plus `guide: <number>`.
    The id, name and shell come from HERBARIUM_GUIDES. The theme bar, the guide strip, the Previous/Next footer and
    the colour actions are added for you. Your own render regions and actions are merged in. */
@@ -3303,15 +3491,18 @@ function herbariumApp(opts) {
 
   const shared = {
     render: {
-      // The palette bar reads the theme, which is not part of "state", so onStart repaints it when the theme changes.
-      themebar({ html, app }) {
-        const t = app.theme.get();
-        return html`<div class="cl-row cl-between">
-          <div class="cl-seg" role="group" aria-label="Colour mode">
-            ${["auto", "light", "dark"].map((m) => html`<button type="button" data-action="kid.mode" data-mode="${m}" aria-pressed="${String(t.mode === m)}">${m}</button>`)}
-          </div>
-          <div class="cl-chips" role="group" aria-label="Palette">
-            ${Clementine.paletteNames.map((p) => html`<button type="button" class="cl-chip" data-action="kid.palette" data-name="${p}" aria-pressed="${String(t.palette === p)}">${p}</button>`)}
+      // The bar under the guide strip: jump to a chapter. (Palette and light/dark are Clementine's own: the header
+      // button and Settings.) The chapter list is read from the page, so it needs no repainting for the theme.
+      jumpbar({ html, app }) {
+        const chapters = guideChapters(app);
+        if (chapters.length < 3) return "";
+        return html`<div class="kid-controls">
+          <div class="cl-field kid-jump">
+            <label class="cl-sr-only" for="kid-jump">Jump to a chapter</label>
+            <select id="kid-jump" data-action="kid.jump">
+              <option value="">📑 Jump to…</option>
+              ${chapters.map((c) => html`<option value="${c.id}">${c.title}</option>`)}
+            </select>
           </div>
         </div>`;
       },
@@ -3319,7 +3510,7 @@ function herbariumApp(opts) {
       gwelcome({ html }) {
         if (!here.pitch || !showWelcome) return "";
         return html`<section class="cl-card"><div class="cl-card-body kid-prose">
-          <h2 class="kid-h1">${here.emoji} Guide ${here.n}: ${here.title}</h2>
+          <h2 class="kid-h1">${guideIcon(here.key)} ${here.title}</h2>
           <p class="kid-pitch">${here.pitch}</p>
           <div class="cl-grid herbarium-welcome">
             <div class="kid-box-note"><b>You will learn</b><ul>${here.learn.map((l) => html`<li>${l}</li>`)}</ul></div>
@@ -3332,7 +3523,7 @@ function herbariumApp(opts) {
       gnav({ html }) {
         return html`<nav class="herbarium-nav" aria-label="Clementine Herbarium guides">
           <a class="herbarium-brand" href="${HERBARIUM_GUIDES[0].file}" aria-current="${String(here.n === 0)}">Clementine Herbarium</a>
-          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="Guide ${g.n}: ${g.title}" aria-current="${g.n === here.n ? "page" : "false"}"><span aria-hidden="true">${g.emoji}</span> ${g.n}</a></li>`)}</ol>
+          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="${g.title}" aria-current="${g.n === here.n ? "page" : "false"}">${guideIcon(g.key)} ${g.n}</a></li>`)}</ol>
         </nav>`;
       },
       // Previous / Next at the bottom of every guide.
@@ -3341,20 +3532,19 @@ function herbariumApp(opts) {
         const prev = HERBARIUM_GUIDES[here.n - 1], next = HERBARIUM_GUIDES[here.n + 1];
         return html`<nav class="herbarium-foot cl-row cl-between" aria-label="Previous and next guide">
           <a class="cl-btn" href="${prev.file}">← ${prev.n === 0 ? "Home" : prev.title}</a>
-          ${next ? html`<a class="cl-btn cl-btn-primary" href="${next.file}">${next.emoji} ${next.title} →</a>`
-                 : html`<a class="cl-btn cl-btn-primary" href="${HERBARIUM_GUIDES[0].file}">🍊 Back to the map →</a>`}
+          ${next ? html`<a class="cl-btn cl-btn-primary" href="${next.file}">${guideIcon(next.key)} ${next.title} →</a>`
+                 : html`<a class="cl-btn cl-btn-primary" href="${HERBARIUM_GUIDES[0].file}">${guideIcon("home")} Back to the map →</a>`}
         </nav>`;
       }
     },
     actions: {
-      "kid.mode": ({ app, data }) => app.theme.set({ mode: data.mode }),
-      "kid.palette": ({ app, data }) => app.theme.set({ palette: data.name })
+      "kid.jump": ({ el, value }) => { if (value) jumpToChapter(value); el.value = ""; }
     }
   };
 
   options.id = here.id;
   options.name = "Clementine Herbarium: " + here.title;
-  options.shell = { logo: "🍊", version: here.n ? "guide " + here.n : "home" };
+  options.shell = { logo: guideIcon(here.key) };
   options.sync = false;
   options.render = Object.assign({}, shared.render, opts.render);
   options.actions = Object.assign({}, shared.actions, opts.actions);
@@ -3364,9 +3554,9 @@ function herbariumApp(opts) {
   };
   return Clementine.createApp(options);
 }
-/* Clementine Herbarium, guide 6: Sync. How cloud sync works (with a simulator that calls the real Clementine.mergeById),
+/* Clementine Herbarium, Sync. How cloud sync works (with a simulator that calls the real Clementine.mergeById),
    the three lockers (providers), and how to keep secrets safe. It is itself a Clementine app; all its state is
-   device-local ("ephemeral"). The theme bar, the welcome box and Previous/Next come from herbarium.js. */
+   device-local ("ephemeral"). The jump bar, the welcome box and Previous/Next come from herbarium.js. */
 
 const freshSim = () => ({
   clock: 1,
@@ -3387,7 +3577,7 @@ function simSync(sim, who) {
       sim.clock += 1;
       dev.items = Clementine.clone(merged); dev.at = sim.clock;
       cloud.items = Clementine.clone(merged); cloud.at = sim.clock;
-      say("good", `${name} synced: the locker was newer, so the two copies were MERGED. Both edits survive! (t=${sim.clock})`);
+      say("good", `${name} synced: the locker was newer, so the two copies were MERGED item by item. Edits to different items both survive! (t=${sim.clock})`);
     } else {
       const lost = dev.items.filter((it) => { const c = cloud.items.find((x) => x.id === it.id); return !c || it.votes > c.votes; }).map((it) => it.name);
       dev.items = Clementine.clone(cloud.items); dev.at = cloud.at;
@@ -3414,7 +3604,7 @@ const PROVIDERS = {
     steps: [
       "On github.com open Settings, then Developer settings, then Fine-grained tokens, then Generate new token.",
       "Give the GitHub token only one permission: Gists, Read and write (an account permission).",
-      "In your app open Settings, then Sync, and choose GitHub Gist. Paste the GitHub token. Leave Gist id empty. Tap Connect and sync.",
+      "In your app open Settings, then Sync, and choose GitHub Gist. Paste the GitHub token. Leave Gist id empty. Tap Test connection, then Connect and sync.",
       "Clementine creates a secret Gist and remembers its id.",
       "On your other devices choose GitHub Gist too. Paste the same GitHub token and fill in the Gist id. It is the last part of the Gist's web address."
     ],
@@ -3431,12 +3621,12 @@ const PROVIDERS = {
       "Make a fine-grained GitHub token for that one repository only, with Contents: Read and write.",
       "In your app open Settings, then Sync, and choose GitHub repository file.",
       "Fill in the owner, the repository name and the GitHub token. You can also set the path (default clementine-<app>.json) and the branch.",
-      "Tap Test connection, then connect. The file is created on the first sync."
+      "Tap Test connection first, then connect. The file is created on the first sync."
     ],
     holds: () => SAMPLE_DOC(),
     holdsNote: "The same JSON, saved as a commit named \"Clementine sync: <app>\".",
     conflict: "Noticed, and it is atomic. GitHub refuses an upload that is based on an old version of the file (its sha). Clementine then reads the file again and reconciles once.",
-    watch: ["A 404 error can mean a wrong repository name, or a GitHub token that cannot see it.", "Many syncs mean many commits. That is the price of the history."]
+    watch: ["A 404 error can mean a wrong repository name, or a GitHub token that cannot see it.", "Many uploads mean many commits. That is the price of the history."]
   },
   gsheets: {
     emoji: "📊", name: "Google Sheets", badge: "you may already have it",

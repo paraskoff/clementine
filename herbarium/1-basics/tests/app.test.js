@@ -11,7 +11,7 @@ const texts = (app, sel) => app.$$(sel).map((x) => x.textContent);
 describe("Herbarium 1: Basics", () => {
   it("renders the guide with the diagrams and the tutorial steps", () => {
     const app = start();
-    expect(app.$$("svg.dg").length).toBe(2);
+    expect(app.$$("svg.dg").length).toBe(3);
     expect(app.$$("h3").filter((h) => /^Step \d/.test(h.textContent)).length).toBe(7);
     expect(app.$$("ol.journey > li").length).toBe(6);
   });
@@ -71,12 +71,113 @@ describe("Herbarium 1: Basics", () => {
     expect(root.children.length).toBe(0);
   });
 
-  it("palette chips change the theme (the playground does not fight them)", async () => {
+  it("chapter 5 explains ctx.data: the three stages, camelCase, the four meanings and the tags Clementine knows", () => {
     const app = start();
-    click(app.$('[data-action="kid.palette"][data-name="mint"]'));
+    const heads = app.$$("h2.kid-h2").map((h) => h.textContent);
+    expect(heads.slice(0, 6).map((t) => t.replace(/\s+/g, " "))).toEqual([
+      "1. What is Clementine?", "2. The one big idea", "3. The four building blocks", "4. What happens when you tap a button?",
+      "5. Where does ctx.data come from?", "6. Build Snack Votes"]);
+    const text = app.root.textContent;
+    expect(text).toContain('data-panel="${p.name}"');
+    expect(text).toContain('data-panel="vitals"');
+    expect(text).toContain('{ action: "panel.toggle", panel: "vitals" }');
+    expect(text).toContain("data.panelId");
+    expect(text).toContain("Everything in the backpack is text");
+    expect(text).toContain('The four meanings of "data"');
+    expect(text).toContain("data-panel is not magic");
+    const reserved = app.$$("table").map((t) => t.textContent).find((t) => t.includes("What Clementine does with it"));
+    ["data-action", "data-id", "data-on", "data-confirm", "data-danger", "data-native", "data-region", "data-keep", "data-key"]
+      .forEach((a) => expect(reserved).toContain(a));
+  });
+
+  it("the backpack lab shows the tag of the tapped button and flips only that panel", async () => {
+    const app = start();
+    const lab = "#tag-root ";
+    expect(app.$(lab + '[data-region="backpack"]').textContent).toContain("Tap a panel button");
+    click(app.$(lab + '[data-action="panel.toggle"][data-panel="vitals"]'));
     await tick();
-    expect(app.theme.get().palette).toBe("mint");
-    expect(document.documentElement.getAttribute("data-palette")).toBe("mint");
+    const pack = JSON.parse(app.$(lab + '[data-region="backpack"]').textContent);
+    expect(pack).toEqual({ action: "panel.toggle", panel: "vitals" });
+    expect(JSON.parse(app.$(lab + '[data-region="notes"]').textContent).collapsed).toEqual({ vitals: true, labs: true });
+    click(app.$(lab + '[data-action="panel.toggle"][data-panel="labs"]'));
+    await tick();
+    expect(JSON.parse(app.$(lab + '[data-region="notes"]').textContent).collapsed).toEqual({ vitals: true, labs: false });
+    expect(app.state.ui).toBe(undefined);          // the lab never reached the guide itself
+  });
+
+  it("the live state box shows a snack named like HTML as plain text (html escapes it)", async () => {
+    const app = start();
+    type(app.$("#pg-snack-name"), "<b>HACKED</b>");
+    submit(app.$("#pg-root form"));
+    await tick();
+    const box = app.$('#pg-root [data-region="state"]');
+    expect(box.querySelector("b")).toBe(null);
+    expect(box.textContent).toContain("<b>HACKED</b>");
+  });
+
+  it("is honest about render returning nothing and about which data- tags it lists", () => {
+    const app = start();
+    const text = app.root.textContent;
+    expect(text).toContain("leaves the frame as it was");
+    expect(text).not.toContain("returns nothing leaves the frame empty");
+    expect(text).toContain("the ones you will use");
+    expect(text).not.toContain("Here are all of them");
+    expect(text).toContain("chapter 6 (Step 2)");
+  });
+
+  it("teaches the whole action bag and which event runs which element", () => {
+    const app = start();
+    const text = app.root.textContent;
+    ["value", "el, event", "app, toast, confirm, t", "data.action"].forEach((w) => expect(text).toContain(w));
+    expect(text).toContain("Which action runs when?");
+    expect(text).toContain("on every key you type");
+    expect(text).toContain("let go");
+    expect(text).toContain("An action receives one object, called ctx");
+    expect(text).not.toContain("some people write");
+  });
+
+  it("explains how an app works offline and where the notebook is filed", () => {
+    const app = start();
+    const text = app.root.textContent;
+    expect(text).toContain("How can an app work with no internet?");
+    expect(text).toContain("snack-votes:clementine:data");
+  });
+
+  it("answers the questions beginners asked, in the problems section", () => {
+    const app = start();
+    const q = app.$$("details.cl-notice summary").map((d) => d.textContent);
+    expect(q.some((t) => t.includes("Where does ctx.data come from?"))).toBe(true);
+    expect(q.some((t) => t.includes("data-panel"))).toBe(true);
+    expect(q.some((t) => t.includes("props"))).toBe(true);
+    expect(q.some((t) => t.includes("ephemeral"))).toBe(true);
+  });
+
+  it("leaves colours to Clementine, and the header logo is the picture of this guide, with no "guide 1" chip", async () => {
+    const app = start();
+    expect(app.$('select[data-action="kid.palette"]')).toBe(null);
+    expect(app.$('[data-action="kid.mode"]')).toBe(null);
+    expect(app.$$('[data-action="theme.toggle"]').length).toBe(1);          // the header's own button
+    expect(app.$(".cl-logo use").getAttribute("href")).toBe("#gi-basics");
+    expect(app.$(".cl-ver")).toBe(null);
+    expect(app.$(".herbarium-brand")).not.toBe(null);                         // the small Herbarium mark stays
+    click(app.$('[data-action="theme.toggle"]'));
+    await tick();
+    expect(document.documentElement.getAttribute("data-theme")).toBe(app.theme.get().resolved);
+  });
+
+  it("the Jump box lists every chapter, each with an id, and scrolls to the one you pick", async () => {
+    const app = start();
+    const heads = app.$$("h2.kid-h2");
+    expect(heads.every((h) => h.id)).toBe(true);
+    const options = app.$$('select[data-action="kid.jump"] option').filter((o) => o.value);
+    expect(options.map((o) => o.value)).toEqual(heads.map((h) => h.id));
+    const target = heads[2];
+    let scrolled = null;
+    target.scrollIntoView = () => { scrolled = target.id; };
+    change(app.$('select[data-action="kid.jump"]'), target.id);
+    await tick();
+    expect(scrolled).toBe(target.id);
+    expect(app.$('select[data-action="kid.jump"]').value).toBe("");
   });
 
   it("has the Herbarium header strip, the welcome box and links to the neighbouring guides", () => {
@@ -85,7 +186,7 @@ describe("Herbarium 1: Basics", () => {
     expect(app.$$(".herbarium-nav ol a").length).toBe(7);
     const hrefs = app.$$(".herbarium-foot a").map((a) => a.getAttribute("href"));
     expect(hrefs).toEqual(["index.html", "herbarium-2-looks.html"]);
-    expect(app.$(".kid-h1").textContent).toContain("Guide 1: Basics");
+    expect(app.$(".kid-h1").textContent).toContain("Basics");
     expect(app.$$(".herbarium-welcome > div").length).toBe(3);
   });
 

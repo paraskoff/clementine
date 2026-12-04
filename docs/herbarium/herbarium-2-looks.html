@@ -804,6 +804,10 @@ html[data-palette="clementine"][data-theme="light"] {
 
 .kid-bar { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--bg); padding: 8px 0 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
 .kid-bar .cl-row { gap: 10px; }
+.kid-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.kid-controls .cl-field { flex: 1 1 100%; min-width: 0; }
+.kid-controls select { width: 100%; }
+.kid-h2 { scroll-margin-top: var(--kid-bar-h, 130px); }
 .kid-prose > * + * { margin-top: 10px; }
 .kid-prose h3 { margin-top: 18px; }
 .kid-prose ul, .kid-prose ol { padding-left: 1.3em; }
@@ -885,6 +889,69 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 .dg-frame rect { fill: var(--surface); stroke: var(--warn-b); stroke-width: 2; }
 .dg-frame text { fill: var(--warn); }
 .dg-dashed rect { stroke-dasharray: 8 5; }
+
+/* ===== Botanical look =====
+   Everything below is drawn with the paint pots (colour variables), so every palette and dark mode follows.
+   The pictures of the guides are the symbols in top.html. */
+
+/* the picture set */
+.gi { width: 1.35em; height: 1.35em; vertical-align: -0.3em; flex: none; overflow: visible; }
+.gi-leaf { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 2.5; stroke-linejoin: round; }
+.gi-petal { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 2.5; stroke-linejoin: round; }
+.gi-fruit { fill: var(--primary); stroke: var(--primary); stroke-width: 2.5; stroke-linejoin: round; }
+.gi-fruit-soft { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 2.5; }
+.gi-glass { fill: var(--surface); stroke: var(--text-2); stroke-width: 2.5; }
+.gi-line { fill: none; stroke: var(--ok); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.gi-root { fill: none; stroke: var(--warn); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.gi-ink { fill: none; stroke: var(--text-2); stroke-width: 2.5; stroke-linecap: round; }
+.gi-ink-thin { fill: none; stroke: var(--primary); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.gi-glint { fill: none; stroke: var(--primary-contrast); stroke-width: 2.5; stroke-linecap: round; opacity: 0.8; }
+.herbarium-nav li .gi { width: 1.5em; height: 1.5em; }
+.herbarium-nav .gi [class] { stroke-width: 3.6; }
+.herbarium-nav .gi .gi-ink-thin { stroke-width: 2.4; }
+
+/* diagrams: leaf-green stems with leaf-shaped arrow heads, softly wobbly lines, rounder boxes */
+.dg rect { rx: 16px; ry: 16px; filter: url(#dg-wobble); stroke-linejoin: round; }
+.dg-frame rect { rx: 8px; ry: 8px; }
+.dg-line { stroke: var(--ok); stroke-linecap: round; stroke-linejoin: round; filter: url(#dg-wobble); }
+.dg-head { fill: var(--ok); d: path("M0 5C2 1 6 0.500 10 5 6 9.500 2 9 0 5z"); }
+
+/* a sprig, used as a divider under chapter titles and as a corner mark. It is a mask, so its colour is a paint pot. */
+.kid-h2::after, .kid-h1::after {
+  content: ""; display: block; width: 120px; height: 14px; margin-top: 6px; background: var(--ok); opacity: 0.8;
+  -webkit-mask: var(--sprig) no-repeat left center / contain; mask: var(--sprig) no-repeat left center / contain;
+}
+:root {
+  --sprig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M2 7H118' stroke='black' stroke-width='1.600' stroke-linecap='round' fill='none'/%3E%3Cpath d='M22 7C26 1 32 1 35 3 32 8 27 9 22 7zM22 7C26 13 32 13 35 11 32 6 27 5 22 7zM52 7C56 1 62 1 65 3 62 8 57 9 52 7zM52 7C56 13 62 13 65 11 62 6 57 5 52 7zM82 7C86 1 92 1 95 3 92 8 87 9 82 7zM82 7C86 13 92 13 95 11 92 6 87 5 82 7z' fill='black'/%3E%3C/svg%3E");
+  --sprig-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M3 25C8 15 14 8 25 3' stroke='black' stroke-width='1.600' stroke-linecap='round' fill='none'/%3E%3Cpath d='M9 19C5 15 6 10 9 8 13 11 13 16 9 19zM15 12C13 7 16 3 20 2 21 7 19 11 15 12zM14 15C19 14 23 16 25 20 20 22 16 20 14 15z' fill='black'/%3E%3C/svg%3E");
+}
+
+/* figures look like herbarium plates: paper, a thin inner frame, and a specimen label */
+body { counter-reset: plate; }
+.kid-figure { counter-increment: plate; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-md);
+  padding: 14px 14px 10px; box-shadow: inset 0 0 0 5px var(--surface-2), inset 0 0 0 6px var(--border); }
+.kid-figure figcaption { border-top: 1px dashed var(--border-strong); padding-top: 6px; margin-top: 8px; }
+.kid-figure figcaption::before { content: "Plate " counter(plate) " · "; color: var(--ok); font-weight: 700; font-variant: small-caps; letter-spacing: 0.04em; }
+
+/* code samples get a leaf-green spine; notices get a small sprig in the corner */
+.kid-code { border-left: 3px solid var(--ok); }
+.kid-prose .cl-notice { position: relative; padding-right: 36px; }
+.kid-prose .cl-notice::after {
+  content: ""; position: absolute; top: 6px; right: 8px; width: 24px; height: 24px; background: var(--ok); opacity: 0.35; pointer-events: none;
+  -webkit-mask: var(--sprig-corner) no-repeat center / contain; mask: var(--sprig-corner) no-repeat center / contain;
+}
+
+/* the title of a guide: its picture, then the words */
+.herbarium-welcome-wrap .kid-h1 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.herbarium-welcome-wrap .kid-h1 .gi { width: 1.6em; height: 1.6em; }
+.herbarium-welcome-wrap .kid-h1::after { flex-basis: 100%; width: auto; margin-top: 0; }
+@media (max-width: 520px) { .kid-h2::after, .kid-h1::after { width: 90px; } }
+
+/* Clementine's header logo tile shows the picture of the guide you are in (paint pots, so every palette works). */
+.cl-brand .cl-logo { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.cl-brand .cl-logo .gi { width: 28px; height: 28px; }
+.cl-brand .cl-logo .gi [class] { stroke-width: 3; }
+.cl-brand .cl-logo .gi .gi-ink-thin { stroke-width: 2; }
 /* Styles for this guide only. They use the paint pots, so every palette and dark mode works. */
 
 .kid-classes { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -917,18 +984,111 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 /* a vote bar: Clementine has none, so paint your own from the paint pots */
 .vote-bar { height: 8px; margin-top: 6px; border-radius: var(--r-pill); background: var(--primary-soft); overflow: hidden; }
 .vote-bar > i { display: block; height: 100%; background: var(--primary); border-radius: var(--r-pill); transition: width 0.25s; }
+
+/* the panel lab of chapter 9: each rule is switched on by a class, so you can see what every line does */
+.pl { margin: 0; background: var(--surface); }
+.pl-box { border: 1px solid var(--border); }
+.pl-round { border-radius: var(--r-md); }
+.pl-clip { overflow: hidden; }
+.pl-head { padding: 10px 12px; }
+.pl-flex .pl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pl-tint .pl-head { background: var(--primary-soft); border-bottom: 1px solid var(--primary-soft-b); }
+.pl-title { margin: 0; }
+.pl-body { padding: 12px; }
 </style>
 </head>
 <body>
 <div id="clementine-root"></div>
 <template id="clementine-body">
 <!-- Clementine Herbarium: the top of every guide. The bar is outside the guide's own regions' text, so nothing in it is ever retyped. -->
+
+<!-- The botanical picture set: one small drawing for each guide, plus a wobble for hand-drawn diagram lines.
+     Drawn with classes (gi-*, see herbarium.css) that use the paint pots, so every palette and dark mode works.
+     Use one with <svg class="gi"><use href="#gi-basics"/></svg>. The sprite itself takes no room. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="dg-wobble" filterUnits="userSpaceOnUse" x="-500" y="-500" width="3000" height="3000">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <!-- home: a clementine cut in half -->
+  <symbol id="gi-home" viewBox="0 0 48 48">
+    <circle class="gi-fruit-soft" cx="24" cy="25" r="18"/>
+    <circle class="gi-ink-thin" cx="24" cy="25" r="13.5"/>
+    <path class="gi-ink-thin" d="M24 25V11.5M24 25l9.5-9.5M24 25h13.5M24 25l9.5 9.5M24 25v13.5M24 25l-9.5 9.5M24 25H10.5M24 25l-9.5-9.5"/>
+    <path class="gi-leaf" d="M25 8C26 3.5 31 1.5 36 2.5 35 7.5 30.5 10 25 8z"/>
+  </symbol>
+
+  <!-- 1 basics: a seedling -->
+  <symbol id="gi-basics" viewBox="0 0 48 48">
+    <path class="gi-line" d="M24 42V24"/>
+    <path class="gi-leaf" d="M24 28C14 28 9.5 20.500 10.500 13 19 13 24 18.500 24 28z"/>
+    <path class="gi-leaf" d="M24 23.500C24 15 30 9 38.500 9 38.500 17.500 33 23.500 24 23.500z"/>
+    <path class="gi-ink" d="M12 42h24"/>
+  </symbol>
+
+  <!-- 2 looks: a blossom -->
+  <symbol id="gi-looks" viewBox="0 0 48 48">
+    <g class="gi-petal">
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(72 24 24)"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(144 24 24)"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(216 24 24)"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(288 24 24)"/>
+    </g>
+    <circle class="gi-fruit" cx="24" cy="24" r="5.500"/>
+  </symbol>
+
+  <!-- 3 bigger apps: a branch with several leaves -->
+  <symbol id="gi-bigger" viewBox="0 0 48 48">
+    <path class="gi-line" d="M6 42C18 38 29 31 41 9"/>
+    <path class="gi-leaf" d="M17.500 37C11 34.500 9.500 28 12.500 23.500 18.500 25.500 20 31.500 17.500 37z"/>
+    <path class="gi-leaf" d="M26 31.500C28 24 34 21 39 22 38 28.500 33 32.500 26 31.500z"/>
+    <path class="gi-leaf" d="M32.500 20C29 14 30 9 34.500 5.500 38.500 9.500 37.500 15.500 32.500 20z"/>
+  </symbol>
+
+  <!-- 4 tests: a leaf under a magnifying glass -->
+  <symbol id="gi-tests" viewBox="0 0 48 48">
+    <path class="gi-leaf" d="M7 35C4.500 19 14.500 7 32 6.500 33 22.500 23 35.500 7 35z"/>
+    <path class="gi-line" d="M7 35 24 17"/>
+    <circle class="gi-glass" cx="31" cy="31" r="9"/>
+    <path class="gi-ink" d="M37.500 37.500 44 44"/>
+  </symbol>
+
+  <!-- 5 components: a bud -->
+  <symbol id="gi-components" viewBox="0 0 48 48">
+    <path class="gi-line" d="M24 33v12"/>
+    <path class="gi-petal" d="M24 6C33 14 33 27 24 34 15 27 15 14 24 6z"/>
+    <path class="gi-ink-thin" d="M24 12v20"/>
+    <path class="gi-leaf" d="M24 34C15.500 34.500 11 30.500 10 24.500 17.500 24.500 22 28 24 34z"/>
+    <path class="gi-leaf" d="M24 34C32.500 34.500 37 30.500 38 24.500 30.500 24.500 26 28 24 34z"/>
+  </symbol>
+
+  <!-- 6 sync: roots drinking from a drop -->
+  <symbol id="gi-sync" viewBox="0 0 48 48">
+    <path class="gi-line" d="M24 14v10"/>
+    <path class="gi-leaf" d="M24 17C17 17 13.500 12.500 14 7.500 20.500 7.500 24 11 24 17z"/>
+    <path class="gi-root" d="M24 24c0 7-8 9-12 17M24 24c0 8 0 12 0 19M24 24c0 7 8 9 12 17"/>
+    <path class="gi-petal" d="M38.500 4C43.500 10.500 43.500 15 38.500 15 33.500 15 33.500 10.500 38.500 4z"/>
+  </symbol>
+
+  <!-- 7 tips: a clementine with its leaf -->
+  <symbol id="gi-tips" viewBox="0 0 48 48">
+    <circle class="gi-fruit" cx="24" cy="28" r="15"/>
+    <path class="gi-glint" d="M14.500 24c1-3.500 3.500-6 7-7"/>
+    <path class="gi-line" d="M24 13V9"/>
+    <path class="gi-leaf" d="M25.500 11.500C26.500 6.500 32 4 38 6 36.500 11.500 31.500 13.500 25.500 11.500z"/>
+  </symbol>
+</svg>
+
 <div class="kid-bar">
   <div data-region="gnav"></div>
-  <div data-region="themebar"></div>
+  <div data-region="jumpbar"></div>
 </div>
 <div data-region="gwelcome" class="herbarium-welcome-wrap"></div>
-<!-- Static parts of guide 2 (Looks). The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
+<!-- Static parts of Looks. The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
      The live parts (sticker lab, paint pots, tour, layout lab, Snack Votes makeover) are frames painted by app.js. -->
 <div class="cl-stack cl-stack-lg">
 
@@ -946,7 +1106,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
       <p>You choose a look with a <b>sticker</b>. You choose its colours from a <b>paint pot</b>. This guide shows you both.</p>
     </div>
     <div class="cl-notice is-ok">
-      <b>🧪 Try it.</b> This page is built with Clementine's own stickers. Tap a palette chip at the top and watch the whole page change colour.
+      <b>🧪 Try it.</b> This page is built with Clementine's own stickers. Open <b>⚙️ Settings</b> (top right), pick another palette and watch the whole page change colour.
     </div>
   </div></section>
 
@@ -956,7 +1116,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
     <p>The name of a look is called a <b>class</b>. Think of it as a <b>sticker</b> that you put on a piece of HTML:</p>
     <pre class="kid-code">&lt;button class="cl-btn"&gt;Tap me&lt;/button&gt;</pre>
     <p>Every Clementine sticker starts with <code>cl-</code>. That is a name tag. It keeps them apart from stickers you make yourself.</p>
-    <p>You already used some in guide 1: <code>cl-btn</code>, <code>cl-list</code> and <code>cl-item</code>.</p>
+    <p>You already used some in Basics: <code>cl-btn</code>, <code>cl-list</code> and <code>cl-item</code>.</p>
     <p>You can put <b>more than one sticker</b> on the same thing. The first says <i>what it is</i>. The next ones change <i>how it looks</i>.</p>
 
     <h3>The Sticker Lab</h3>
@@ -969,7 +1129,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
     </div>
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: why does the later sticker win?</b></summary>
-      <p>Both rules have the same weight, so the one written <i>later</i> in the CSS file wins. In Clementine's CSS, <code>cl-btn-danger</code> comes after <code>cl-btn-primary</code>, and <code>cl-btn-ghost</code> comes after both. The size stickers do not clash with the colour stickers, because they change other things.</p>
+      <p>Both rules have the same weight, so the one written <i>later</i> in the CSS file wins. (Only rules of equal weight are decided by order: a <code>:hover</code> rule is stronger than a plain class.) Each sticker only wins the things it <b>sets</b>. <code>cl-btn-primary</code> and <code>cl-btn-danger</code> both set the background and the text colour, so the later one, <code>cl-btn-danger</code>, wins both. <code>cl-btn-ghost</code> sets only the background, the border and the shadow, so next to <code>primary</code> it leaves the white text of <code>primary</code> on a see-through background, which is almost invisible. The size stickers do not clash with the colour stickers, because they change other things.</p>
     </details>
   </div></section>
 
@@ -981,7 +1141,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
     <p>The button is <b>never painted orange</b>. It is painted with <b>the star colour</b>, a paint pot named <code>--primary</code>:</p>
     <pre class="kid-code">.cl-btn-primary { background: var(--primary); }</pre>
     <p><code>var(--primary)</code> means <i>dip into the <code>--primary</code> pot</i>. Each palette fills the pots with its own colours. Swap the palette and everything painted from that pot changes together.</p>
-    <p>Dark mode is one more set of fills. Tap <b>dark</b> at the top and the pots fill with dark colours. <b>auto</b> follows your device.</p>
+    <p>Dark mode is one more set of fills. Tap the <b>◐</b> button at the top right and the pots fill with dark colours. In <b>⚙️ Settings</b> you can also pick <b>auto</b>, which follows your device.</p>
     <div class="cl-notice is-ok">
       <b>🧪 Try it.</b> The pots below show the colours of the palette you picked. Change the palette or the mode and watch them change.
     </div>
@@ -1007,6 +1167,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
       <b>🧪 Try it.</b> Pick a layout and watch the four boxes move.
     </div>
     <div data-region="layout"></div>
+    <p>A few more helpers you will meet: <code>cl-center</code> centres text, <code>cl-stack-lg</code> is a <code>cl-stack</code> with a bigger gap, <code>cl-mt</code> and <code>cl-mb</code> add space above and below, <code>cl-hide-sm</code> hides a thing on <b>small</b> screens (under 640px wide) and <code>cl-hide-lg</code> hides it on wide ones.</p>
   </div></section>
 
   <!-- ============================================================ 6 -->
@@ -1042,7 +1203,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
       <pre class="kid-code">&lt;button data-action="snack.add"&gt;+&lt;/button&gt;</pre>
     </div>
     <div class="cl-notice is-ok">
-      <b>Good to know.</b> Give it a name, and a screen reader can say what it does. You did both in guide 1.
+      <b>Good to know.</b> Give it a name, and a screen reader can say what it does. You did both in Basics.
       <pre class="kid-code">&lt;button data-action="snack.add" aria-label="Add a snack"&gt;+&lt;/button&gt;
 
 &lt;label class="cl-sr-only" for="snack-name"&gt;Snack&lt;/label&gt;
@@ -1060,7 +1221,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
       <div class="kid-good"><b>✅ Paint pot</b><br><code>background: var(--primary-soft);</code><br>Follows the palette.</div>
     </div>
     <div class="cl-notice is-ok">
-      <b>🧪 Try it.</b> Tap <b>dark</b> at the top. The fixed box stays bright and glaring. The pot box goes dark with the rest of the page.
+      <b>🧪 Try it.</b> Tap the <b>◐</b> button at the top right. The fixed box stays bright and glaring. The pot box goes dark with the rest of the page.
     </div>
 
     <h3>Rule 2: use the right pot for the job</h3>
@@ -1072,19 +1233,81 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 
     <h3>Rule 3: make it easy to tap</h3>
     <p>Fingers are fat! <code>--tap</code> is a size variable. It is <b>44px</b>, the size of a finger-sized <b>tap target</b>.</p>
-    <p><code>cl-btn</code>, <code>cl-btn-icon</code>, <code>cl-check</code> and text boxes in a <code>cl-field</code> are at least 44px tall. Two kinds are smaller on purpose: <code>cl-btn-sm</code> and the buttons of a <code>cl-seg</code> are 38px, and a <code>cl-chip</code> is 36px.</p>
+    <p><code>cl-btn</code>, <code>cl-btn-icon</code>, <code>cl-check</code> and text boxes in a <code>cl-field</code> are at least 44px tall. Three kinds are smaller on purpose: <code>cl-btn-sm</code> and the buttons of a <code>cl-seg</code> are 38px, and a <code>cl-chip</code> and a <code>cl-swatch</code> are 36px.</p>
     <div class="cl-notice is-warn">
       <b>⚠️ Rule.</b> Use the small ones only when there is air around them. Never squash a button below 44px with your own CSS.
     </div>
 
     <h3>Rule 4: readability is checked for you</h3>
-    <p>Pastel colours can be too pale to read. So Clementine runs a <b>test</b> on every palette, in light <i>and</i> dark mode. A palette whose text is hard to read does not get in.</p>
+    <p>Pastel colours can be too pale to read. So Clementine runs a <b>test</b> on every palette, in light <i>and</i> dark mode. A palette whose text is hard to read does not get in. The test asks for text at least <b>4.5 to 1</b> against its background, and for the borders of text boxes and buttons (the <code>--control</code> pot) at least <b>3 to 1</b>.</p>
   </div></section>
 
   <!-- ============================================================ 9 -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
-    <h2 class="kid-h2">9. Make Snack Votes prettier</h2>
-    <p>Remember Snack Votes from guide 1? Let's dress it up with <b>three small changes</b>:</p>
+    <h2 class="kid-h2">9. Build a panel: borders, flexbox and paint pots</h2>
+    <p>Sooner or later you need a look nobody has made for you: a <b>panel</b> with a title strip on top, a button in the corner and a body underneath. Panels like this hold settings, vitals, folded sections and more. Let's build one from nothing, and learn the three big CSS ideas on the way: the <b>box</b>, <b>clipping</b> and <b>flexbox</b>.</p>
+
+    <h3>Which tool first?</h3>
+    <p>Before you write any CSS, ask these questions in this order:</p>
+    <div class="kid-table"><table>
+      <thead><tr><th>Ask</th><th>If yes</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><b>1. Does Clementine already have a sticker?</b></td><td>Use the <code>cl-</code> class. Done.</td><td><code>cl-card</code>, <code>cl-btn</code>, <code>cl-row</code></td></tr>
+        <tr><td><b>2. Do I only need another colour, border or size?</b></td><td>Use a <b>paint pot</b> in your own small rule.</td><td><code>border: 1px solid var(--border)</code></td></tr>
+        <tr><td><b>3. Is it a shape nobody has made?</b></td><td>Write <b>custom CSS</b>, with your own class name and only paint pots for colour.</td><td><code>.panel</code>, <code>.panel-head</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>A panel header is question 3: Clementine has <code>cl-card</code>, but no strip with a title and a button on it. So you write a little CSS. You still use stickers inside it (<code>cl-btn</code>) and pots for every colour.</p>
+
+    <h3>Step 1: plain HTML first</h3>
+    <p>Forget the looks. Just say what the pieces are:</p>
+    <pre class="kid-code">&lt;section class="panel"&gt;
+  &lt;header class="panel-head"&gt;
+    &lt;h4 class="panel-title"&gt;Vitals&lt;/h4&gt;
+    &lt;button type="button" class="cl-btn cl-btn-sm"&gt;Fold&lt;/button&gt;
+  &lt;/header&gt;
+  &lt;div class="panel-body"&gt;Pulse 62, temperature 36.6.&lt;/div&gt;
+&lt;/section&gt;</pre>
+    <p>It is a <code>section</code> with a header and a body. Without CSS the title and the button simply sit one under the other. That is how HTML works: every block starts on a new line.</p>
+
+    <h3>Step 2: the box</h3>
+    <p>Every piece of a page is a <b>box</b>, made of layers: the <b>content</b> in the middle, then <b>padding</b> (breathing room inside), then a <b>border</b> (the line), then a <b>margin</b> (space outside). To make a panel look like a panel, give it a border and a background, and round its corners:</p>
+    <pre class="kid-code">.panel { background: var(--surface);
+         border: 1px solid var(--border);
+         border-radius: var(--r-md); }</pre>
+    <p>Notice there is no colour code in sight. <code>--surface</code> and <code>--border</code> are paint pots, so the panel follows every palette and dark mode.</p>
+
+    <h3>Step 3: clipping the corners</h3>
+    <p>Here is a trap. Give the <b>header</b> a background, and its square corners poke out over the panel's rounded corners. The cure is one line on the panel: <code>overflow: hidden</code>. It means "anything that sticks out of this box is cut off".</p>
+    <pre class="kid-code">.panel { overflow: hidden; }          <span class="c">/* the header's corners are trimmed to match */</span>
+.panel-head { background: var(--primary-soft);
+              border-bottom: 1px solid var(--primary-soft-b); }</pre>
+
+    <h3>Step 4: put things in a row with flexbox</h3>
+    <p>Old tutorials use <code>float: left</code> to put things side by side. Do not copy them: floats were never meant for layout, and they cause strange bugs. The modern tool is <b>flexbox</b>. A few lines on the <b>parent</b> are enough:</p>
+    <pre class="kid-code">.panel-head { display: flex;                      <span class="c">/* the children now sit in a row */</span>
+              align-items: center;                <span class="c">/* centred top to bottom */</span>
+              justify-content: space-between;     <span class="c">/* first at one end, last at the other */</span>
+              gap: 8px; }</pre>
+    <p>Think of the row as a road. <code>justify-content</code> decides how things spread <b>along</b> the road. <code>align-items</code> decides how they line up <b>across</b> it. Clementine's own <code>cl-row</code> and <code>cl-between</code> from chapter 5 are just this, ready-made. Write your own flex rule when the sticker is not enough.</p>
+    <div class="cl-notice">
+      <b>Good to know.</b> Spare room can be given away. A title with <code>flex: 1</code> grows to fill the row and pushes every button to the right.
+    </div>
+
+    <h3>🧪 The panel lab</h3>
+    <div class="cl-notice is-ok">
+      <b>🧪 Try it.</b> Everything starts switched off, like the plain HTML. Switch on the ideas one at a time and watch the panel and the CSS grow. Then switch on <b>Rounded corners</b> and <b>Header colour</b> but leave <b>Clip</b> off, and look at the corners.
+    </div>
+    <div data-region="panel-lab"></div>
+    <div class="cl-notice is-warn">
+      <b>⚠️ Rule.</b> Give your own classes their own name (<code>panel</code>, not <code>card</code>) and never reuse the <code>cl-</code> prefix. That prefix belongs to Clementine, and a clash would change stickers you did not mean to touch. For every colour, use a paint pot.
+    </div>
+  </div></section>
+
+  <!-- ============================================================ 10 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">10. Make Snack Votes prettier</h2>
+    <p>Remember Snack Votes from Basics? Let's dress it up with <b>three small changes</b>:</p>
     <ol>
       <li>A <b>notice</b> that shows the total votes (<code>cl-notice</code>).</li>
       <li>The <b>leader</b> gets a glowing row (<code>is-flash</code>) and a badge (<code>cl-badge-warn</code>).</li>
@@ -1092,6 +1315,9 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
     </ol>
     <div class="cl-notice is-ok">
       <b>🧪 Try it.</b> Check <b>Dress it up</b> to compare. Then check <b>Pretend nobody has voted yet</b> and look at the bars.
+    </div>
+    <div class="cl-notice">
+      <b>Good to know.</b> This makeover is for the English-only Snack Votes that you built in Basics. In the finished version with languages (Bigger apps), the words come from <code>t("...")</code>, so there you would keep <code>t</code> for the vote count and the Remove button.
     </div>
     <div data-region="snackdemo"></div>
   </div></section>
@@ -1103,10 +1329,13 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
       <thead><tr><th>What you see</th><th>Probably…</th></tr></thead>
       <tbody>
         <tr><td>My button looks plain</td><td>The sticker has a typo, or you forgot <code>cl-btn</code>. Clementine prints no error for a wrong sticker.</td></tr>
-        <tr><td>Two colour stickers, and only one shows</td><td>They fight over the background. The one written later in the CSS wins: <code>cl-btn-ghost</code> comes after <code>cl-btn-danger</code>, and that comes after <code>cl-btn-primary</code>.</td></tr>
+        <tr><td>Two colour stickers, and only one shows</td><td>They both set the background. For the things both set, the one written later in the CSS wins: <code>cl-btn-danger</code> comes after <code>cl-btn-primary</code>. <code>cl-btn-ghost</code> sets only the background, border and shadow, so it does not change the text colour.</td></tr>
         <tr><td>My colour stays bright in dark mode</td><td>You used a fixed colour like <code>#ffe7cc</code>. Dip into a paint pot instead, like <code>var(--primary-soft)</code>.</td></tr>
-        <tr><td><code>cl-grow</code> does nothing</td><td>It only works inside a <code>cl-row</code>. In a <code>cl-stack</code> or a <code>cl-grid</code> there is nothing to grow into.</td></tr>
-        <tr><td>The vote bar is full at 0 votes, or the width says NaN</td><td>The total is 0, and 0 divided by 0 is not a number. Use <code>total ? ... : 0</code> as in chapter 9.</td></tr>
+        <tr><td><code>cl-grow</code> does nothing</td><td>It only works inside a row of boxes: a <code>cl-row</code>, or a <code>cl-item</code> in a list. In a <code>cl-stack</code> or a <code>cl-grid</code> there is nothing to grow into.</td></tr>
+        <tr><td>The header's square corners stick out of my rounded panel</td><td>Add <code>overflow: hidden</code> to the panel, so anything that sticks out is cut off.</td></tr>
+        <tr><td>My title and my button sit one under the other</td><td>The header is not a row yet. Add <code>display: flex</code> to the header (the parent), with <code>justify-content: space-between</code>.</td></tr>
+        <tr><td>My own panel looks wrong in dark mode</td><td>Somewhere there is a fixed colour like <code>#fff</code>. Swap it for a paint pot such as <code>var(--surface)</code>.</td></tr>
+        <tr><td>The vote bar is full at 0 votes, or the width says NaN</td><td>The total is 0, and 0 divided by 0 is not a number. Use <code>total ? ... : 0</code> as in chapter 10.</td></tr>
         <tr><td>A long name pushes the buttons off the screen</td><td>Add <code>cl-wrap</code> or <code>cl-truncate</code> to the name (chapter 6).</td></tr>
         <tr><td>My new palette is missing from the chips</td><td>List <code>themes/plum.css</code> (your file name) in <code>core/order.txt</code>, then run <code>./test.sh</code>.</td></tr>
       </tbody>
@@ -1122,6 +1351,8 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
       <li>Fingers are fat. A <b>tap target</b> is 44px, so do not squash your buttons.</li>
       <li>Give every thing without words a name: <code>aria-label</code> or <code>cl-sr-only</code>.</li>
       <li>The artist still does the drawing. Stickers only tell it what each thing looks like.</li>
+          <li>Pick your tool in this order: a <b>sticker</b> if there is one, then a <b>paint pot</b>, then your own small CSS with your own class names.</li>
+      <li>A box has <b>content, padding, border and margin</b>. <code>overflow: hidden</code> trims what sticks out. <b>Flexbox</b> (<code>display: flex</code> on the parent) puts things in a row. Skip floats.</li>
     </ul>
   </div></section>
 
@@ -1138,9 +1369,12 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
         <tr><td>Layout</td><td>where things sit</td><td><code>cl-stack</code> <code>cl-stack-lg</code> <code>cl-row</code> <code>cl-between</code> <code>cl-grow</code> <code>cl-grid</code> <code>cl-mt</code> <code>cl-mb</code></td></tr>
         <tr><td>Buttons</td><td>things you tap</td><td><code>cl-btn</code> + <code>cl-btn-primary</code> <code>cl-btn-danger</code> <code>cl-btn-ghost</code> <code>cl-btn-sm</code> <code>cl-btn-icon</code> <code>cl-btn-block</code></td></tr>
         <tr><td>Content</td><td>cards, lists and rows</td><td><code>cl-card</code> (<code>cl-card-head</code> <code>cl-card-body</code> <code>is-alert</code>) <code>cl-list</code> <code>cl-item</code> (<code>cl-item-main</code> <code>cl-item-title</code> <code>cl-item-meta</code> <code>is-done</code> <code>is-flash</code>) <code>cl-empty</code> <code>cl-section-title</code></td></tr>
+        <tr><td>Your own CSS</td><td>sticker first, paint pot second, custom class last</td><td><code>.panel { border: 1px solid var(--border); }</code></td></tr>
+        <tr><td>display: flex</td><td>puts the children of a box in a row</td><td><code>display: flex; justify-content: space-between;</code></td></tr>
+        <tr><td>overflow: hidden</td><td>cuts off anything that sticks out of the box</td><td><code>.panel { overflow: hidden; }</code></td></tr>
         <tr><td>Forms</td><td>boxes you type in or pick from</td><td><code>cl-field</code> (<code>has-error</code>) <code>cl-field-hint</code> <code>cl-field-error</code> <code>cl-input</code> <code>cl-check</code> <code>cl-seg</code> <code>cl-chips</code> <code>cl-chip</code></td></tr>
         <tr><td>Status</td><td>small signals</td><td><code>cl-badge</code> (<code>-primary</code> <code>-ok</code> <code>-warn</code> <code>-danger</code>) <code>cl-dot</code> (<code>is-ok</code> <code>is-busy</code> <code>is-error</code>) <code>cl-notice</code> (<code>is-ok</code> <code>is-warn</code> <code>is-danger</code>) <code>cl-muted</code></td></tr>
-        <tr><td>Pop-ups</td><td>windows and messages; guide 3 shows how to use them</td><td><code>cl-backdrop</code> <code>cl-modal</code> (<code>cl-modal-head</code> <code>cl-modal-body</code> <code>cl-modal-foot</code> <code>cl-modal-lg</code>) <code>cl-toast</code></td></tr>
+        <tr><td>Pop-ups</td><td>windows and messages; Bigger apps shows how to use them</td><td><code>cl-backdrop</code> <code>cl-modal</code> (<code>cl-modal-head</code> <code>cl-modal-body</code> <code>cl-modal-foot</code> <code>cl-modal-lg</code>) <code>cl-toast</code></td></tr>
         <tr><td>Small helpers</td><td>icons, silent labels, long words, centring</td><td><code>cl-icon</code> <code>cl-sr-only</code> <code>cl-truncate</code> <code>cl-wrap</code> <code>cl-center</code> <code>cl-hide-sm</code></td></tr>
       </tbody>
     </table></div>
@@ -1150,7 +1384,8 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">🏆 Challenges</h2>
     <ol>
-      <li><b>Easy:</b> in the Sticker Lab, check <code>primary</code>, <code>danger</code> and <code>ghost</code> together. Which one wins the colour, and why?</li>
+      <li><b>Medium:</b> design on paper first. A window has a title bar with a title on the left and two small buttons on the right, a body, and a thin footer strip. Draw the boxes, say which are rows, then build it with <code>display: flex</code> and only paint pots for colour.</li>
+      <li><b>Easy:</b> in the Sticker Lab, check <code>primary</code>, <code>danger</code> and <code>ghost</code> together. Which one wins the background, which one wins the text colour, and why?</li>
       <li><b>Easy:</b> open <code>apps/snack-votes/manifest.json</code> and set <code>"palette": "mint"</code>. Build again!</li>
       <li><b>Medium:</b> show a <code>cl-badge-ok</code> "new!" badge for a snack with 0 votes. Add a snack and check that its vote bar stays empty.</li>
       <li><b>Hard:</b> write your own <code>.my-banner</code> in <code>app.css</code> with <code>var(--primary-soft)</code>, <code>var(--primary)</code> and <code>var(--primary-soft-b)</code>. Check it in dark mode.</li>
@@ -3228,7 +3463,7 @@ const HERBARIUM_GUIDES = [
     sub: "Notebook, artist and buttons",
     pitch: "Build a real app, one small piece at a time. You will meet the one big idea behind Clementine: a notebook, an artist and a few buttons.",
     need: "Nothing. Start here!",
-    learn: ["The four building blocks: state, render, html and actions", "How a tap becomes a change on the screen", "How to build and test a real app: Snack Votes"],
+    learn: ["The four building blocks: state, render, html and actions", "How a tap becomes a change on the screen", "Where a button's name tags go: data-* and ctx.data", "How to build and test a real app: Snack Votes"],
     build: "Snack Votes, where friends add snacks and vote for their favourite" },
   { n: 2, id: "herbarium-2-looks", key: "looks", emoji: "🎨", title: "Looks", file: "herbarium-2-looks.html", length: "medium",
     sub: "Ready-made looks and colours",
@@ -3240,8 +3475,8 @@ const HERBARIUM_GUIDES = [
     sub: "Frames, forms and pop-ups",
     pitch: "Real apps are bigger than Snack Votes. Put several frames on one page, forms in pop-ups, and notes that stay on one device.",
     need: "Basics and Looks",
-    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A peek inside the Deadlines app", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
-    build: "Tiny Chores, a pocket-sized Deadlines, and Chores: the same idea split into files" },
+    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A tour of Chores, a small app with three frames and a pop-up form", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
+    build: "Tiny Chores, and Chores: the same idea split into files" },
   { n: 4, id: "herbarium-4-tests", key: "tests", emoji: "🤖", title: "Tests", file: "herbarium-4-tests.html", length: "long",
     sub: "Robots that check your app",
     pitch: "Teach a robot to use your app and warn you when something breaks. You can run real tests right on the page.",
@@ -3252,8 +3487,8 @@ const HERBARIUM_GUIDES = [
     sub: "Build your own components",
     pitch: "A component is a small function that turns data into a piece of page. Build three of your own.",
     need: "Basics and Looks",
-    learn: ["A range meter, adapted from the Orders app, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app"],
-    build: "A range meter, a smart arrow and a star rating" },
+    learn: ["A range meter, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app", "Props, and what a sprout is", "Sprouts Nursery versus an app, and how to move a sprout into your app"],
+    build: "A range meter, a smart arrow and a star rating, then a collapsible-panel sprout you can move into an app" },
   { n: 6, id: "herbarium-6-sync", key: "sync", emoji: "☁️", title: "Sync", file: "herbarium-6-sync.html", length: "long",
     sub: "Share data between devices",
     pitch: "Use your app on your phone and your laptop with a shared locker in the cloud, and learn who wins when two devices disagree.",
@@ -3264,7 +3499,7 @@ const HERBARIUM_GUIDES = [
     sub: "Clever tricks",
     pitch: "A cookbook of small tricks to come back to. Where it helps, a tip shows what not to do next to what to do instead.",
     need: "Basics",
-    learn: ["Eighteen tips you can filter by topic: notebook, screen, and build and ship", "Do this, not that"],
+    learn: ["Twenty-one tips you can filter by topic: notebook, screen, and build and ship", "Do this, not that"],
     build: "Nothing: this one is a cookbook" }
 ];
 const HERBARIUM_LAST = HERBARIUM_GUIDES.length - 1;
@@ -3321,6 +3556,37 @@ function herbariumEmbed(guide, selector, options, setup) {
   return app;
 }
 
+/* The picture of a guide (a symbol of top.html). Home is key "home"; the others use their own key. */
+function guideIcon(key) {
+  return Clementine.html.raw('<svg class="gi" aria-hidden="true" focusable="false"><use href="#gi-' + key + '"/></svg>');
+}
+
+/* The chapters of a guide are its h2.kid-h2 headings in body.html. Give each one an id (made from its words, once)
+   and list them for the "Jump to" box. Nothing to maintain per guide: a new chapter shows up by itself. */
+function guideChapters(app) {
+  const used = {};
+  return Array.from(app.root.querySelectorAll("h2.kid-h2")).map((h) => {
+    if (!h.id) {
+      const slug = h.textContent.replace(/^\s*\d+\.\s*/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "chapter";
+      let id = "ch-" + slug, n = 2;
+      while (document.getElementById(id) || used[id]) id = "ch-" + slug + "-" + n++;
+      h.id = id;
+    }
+    used[h.id] = true;
+    return { id: h.id, title: h.textContent.trim() };
+  });
+}
+
+/* Scroll to a chapter. The sticky bar would cover its top, so tell the CSS how tall the bar is right now. */
+function jumpToChapter(id) {
+  const target = document.getElementById(id), bar = document.querySelector(".kid-bar");
+  if (!target) return;
+  document.documentElement.style.setProperty("--kid-bar-h", (bar ? bar.offsetHeight : 0) + 12 + "px");
+  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  if (window.history && history.replaceState) history.replaceState(null, "", "#" + id);
+}
+
 /* Create a guide app. `opts` is what you would give Clementine.createApp, plus `guide: <number>`.
    The id, name and shell come from HERBARIUM_GUIDES. The theme bar, the guide strip, the Previous/Next footer and
    the colour actions are added for you. Your own render regions and actions are merged in. */
@@ -3334,15 +3600,18 @@ function herbariumApp(opts) {
 
   const shared = {
     render: {
-      // The palette bar reads the theme, which is not part of "state", so onStart repaints it when the theme changes.
-      themebar({ html, app }) {
-        const t = app.theme.get();
-        return html`<div class="cl-row cl-between">
-          <div class="cl-seg" role="group" aria-label="Colour mode">
-            ${["auto", "light", "dark"].map((m) => html`<button type="button" data-action="kid.mode" data-mode="${m}" aria-pressed="${String(t.mode === m)}">${m}</button>`)}
-          </div>
-          <div class="cl-chips" role="group" aria-label="Palette">
-            ${Clementine.paletteNames.map((p) => html`<button type="button" class="cl-chip" data-action="kid.palette" data-name="${p}" aria-pressed="${String(t.palette === p)}">${p}</button>`)}
+      // The bar under the guide strip: jump to a chapter. (Palette and light/dark are Clementine's own: the header
+      // button and Settings.) The chapter list is read from the page, so it needs no repainting for the theme.
+      jumpbar({ html, app }) {
+        const chapters = guideChapters(app);
+        if (chapters.length < 3) return "";
+        return html`<div class="kid-controls">
+          <div class="cl-field kid-jump">
+            <label class="cl-sr-only" for="kid-jump">Jump to a chapter</label>
+            <select id="kid-jump" data-action="kid.jump">
+              <option value="">📑 Jump to…</option>
+              ${chapters.map((c) => html`<option value="${c.id}">${c.title}</option>`)}
+            </select>
           </div>
         </div>`;
       },
@@ -3350,7 +3619,7 @@ function herbariumApp(opts) {
       gwelcome({ html }) {
         if (!here.pitch || !showWelcome) return "";
         return html`<section class="cl-card"><div class="cl-card-body kid-prose">
-          <h2 class="kid-h1">${here.emoji} Guide ${here.n}: ${here.title}</h2>
+          <h2 class="kid-h1">${guideIcon(here.key)} ${here.title}</h2>
           <p class="kid-pitch">${here.pitch}</p>
           <div class="cl-grid herbarium-welcome">
             <div class="kid-box-note"><b>You will learn</b><ul>${here.learn.map((l) => html`<li>${l}</li>`)}</ul></div>
@@ -3363,7 +3632,7 @@ function herbariumApp(opts) {
       gnav({ html }) {
         return html`<nav class="herbarium-nav" aria-label="Clementine Herbarium guides">
           <a class="herbarium-brand" href="${HERBARIUM_GUIDES[0].file}" aria-current="${String(here.n === 0)}">Clementine Herbarium</a>
-          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="Guide ${g.n}: ${g.title}" aria-current="${g.n === here.n ? "page" : "false"}"><span aria-hidden="true">${g.emoji}</span> ${g.n}</a></li>`)}</ol>
+          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="${g.title}" aria-current="${g.n === here.n ? "page" : "false"}">${guideIcon(g.key)} ${g.n}</a></li>`)}</ol>
         </nav>`;
       },
       // Previous / Next at the bottom of every guide.
@@ -3372,20 +3641,19 @@ function herbariumApp(opts) {
         const prev = HERBARIUM_GUIDES[here.n - 1], next = HERBARIUM_GUIDES[here.n + 1];
         return html`<nav class="herbarium-foot cl-row cl-between" aria-label="Previous and next guide">
           <a class="cl-btn" href="${prev.file}">← ${prev.n === 0 ? "Home" : prev.title}</a>
-          ${next ? html`<a class="cl-btn cl-btn-primary" href="${next.file}">${next.emoji} ${next.title} →</a>`
-                 : html`<a class="cl-btn cl-btn-primary" href="${HERBARIUM_GUIDES[0].file}">🍊 Back to the map →</a>`}
+          ${next ? html`<a class="cl-btn cl-btn-primary" href="${next.file}">${guideIcon(next.key)} ${next.title} →</a>`
+                 : html`<a class="cl-btn cl-btn-primary" href="${HERBARIUM_GUIDES[0].file}">${guideIcon("home")} Back to the map →</a>`}
         </nav>`;
       }
     },
     actions: {
-      "kid.mode": ({ app, data }) => app.theme.set({ mode: data.mode }),
-      "kid.palette": ({ app, data }) => app.theme.set({ palette: data.name })
+      "kid.jump": ({ el, value }) => { if (value) jumpToChapter(value); el.value = ""; }
     }
   };
 
   options.id = here.id;
   options.name = "Clementine Herbarium: " + here.title;
-  options.shell = { logo: "🍊", version: here.n ? "guide " + here.n : "home" };
+  options.shell = { logo: guideIcon(here.key) };
   options.sync = false;
   options.render = Object.assign({}, shared.render, opts.render);
   options.actions = Object.assign({}, shared.actions, opts.actions);
@@ -3395,7 +3663,7 @@ function herbariumApp(opts) {
   };
   return Clementine.createApp(options);
 }
-/* Clementine Herbarium, guide 2: Looks. The static text is in body.html. The live parts (sticker lab, paint pots,
+/* Clementine Herbarium, Looks. The static text is in body.html. The live parts (sticker lab, paint pots,
    tour of ready-made looks, layout lab, Snack Votes makeover) are frames painted below. All their state is
    ephemeral (stays on this device), so nothing is saved or synced. */
 
@@ -3455,7 +3723,7 @@ const TOUR = [
   },
   {
     title: "Forms",
-    kid: "Wrap each box in a cl-field. You get a label on top, a roomy box, and room for hints and errors. You do not style the box yourself.",
+    kid: "Wrap each box in a cl-field. You get a label on top, a roomy box, and room for hints and errors. You do not style the box yourself. (A bare <input> outside a cl-field, with no cl-input, stays unstyled.)",
     demo: [
       '<div class="cl-stack">',
       '  <div class="cl-field">',
@@ -3545,7 +3813,7 @@ const SNACK_CSS = [
   '.vote-bar > i { display: block; height: 100%; background: var(--primary); border-radius: var(--r-pill); transition: width 0.25s; }'
 ].join("\n");
 
-// replaces the last return of render in apps/snack-votes/app.js. `sorted` and `html` come from guide 1.
+// replaces the last return of render in apps/snack-votes/app.js. `sorted` and `html` come from Basics.
 const SNACK_JS = [
   '    const total = sorted.reduce((n, s) => n + s.votes, 0);',
   '    const leader = total > 0 ? sorted[0].id : null;   // nobody leads at 0 votes',
@@ -3590,15 +3858,16 @@ herbariumApp({
     layout: "cl-row",
     grow: false,
     pretty: true,
-    zero: false
+    zero: false,
+    panel: { box: false, round: false, clip: false, flex: false, tint: false }
   },
-  persist: { ephemeral: ["lab", "layout", "grow", "pretty", "zero"] },
+  persist: { ephemeral: ["lab", "layout", "grow", "pretty", "zero", "panel"] },
 
   render: {
     lab({ state, html }) {
       const on = state.lab, names = { primary: "cl-btn-primary", danger: "cl-btn-danger", ghost: "cl-btn-ghost", sm: "cl-btn-sm", block: "cl-btn-block" };
       const cls = ["cl-btn"].concat(Object.keys(names).filter((k) => on[k]).map((k) => names[k])).join(" ");
-      // the colour stickers in the order they are written in Clementine's CSS: the last one wins
+      // the colour stickers in the order they are written in Clementine's CSS
       const colours = ["primary", "danger", "ghost"].filter((k) => on[k]);
       return html`<div class="kid-demo">
         <div class="cl-row">
@@ -3606,7 +3875,7 @@ herbariumApp({
         </div>
         <div><button type="button" class="${cls}">Tap me</button></div>
         <pre class="kid-code">&lt;button class="${cls}"&gt;Tap me&lt;/button&gt;</pre>
-        ${colours.length > 1 ? html`<div class="cl-notice is-warn">${colours.length} colour stickers are on, and they fight over the colour! The one written <b>later</b> in the CSS file wins, and that is <code>${colours[colours.length - 1]}</code>.</div>` : ""}
+        ${colours.length > 1 ? html`<div class="cl-notice is-warn">${colours.length} colour stickers are on, and they overlap! Each sticker wins only the things it <b>sets</b>. <code>primary</code> and <code>danger</code> both set the background and the text colour, so the later one wins both. <code>ghost</code> sets only the background, border and shadow, so with <code>primary</code> you get white text on a see-through background: switch on <code>ghost</code> and <code>primary</code> and see.</div>` : ""}
       </div>`;
     },
 
@@ -3650,6 +3919,33 @@ herbariumApp({
       </div>`;
     },
 
+    "panel-lab"({ state, html }) {
+      const f = state.panel;
+      const on = Object.keys(f).filter((k) => f[k]);
+      const cls = "pl" + on.map((k) => " pl-" + k).join("");
+      const item = (key, label) => html`<label class="cl-check"><input type="checkbox" data-action="kid.pl" data-key="${key}" ${f[key] ? "checked" : ""}> <span>${label}</span></label>`;
+      const panel = ["  background: var(--surface);"];
+      if (f.box) panel.push("  border: 1px solid var(--border);");
+      if (f.round) panel.push("  border-radius: var(--r-md);");
+      if (f.clip) panel.push("  overflow: hidden;");
+      const head = ["  padding: 10px 12px;"];
+      if (f.flex) head.push("  display: flex;", "  align-items: center;", "  justify-content: space-between;", "  gap: 8px;");
+      if (f.tint) head.push("  background: var(--primary-soft);", "  border-bottom: 1px solid var(--primary-soft-b);");
+      const css = ".panel {\n" + panel.join("\n") + "\n}\n.panel-head {\n" + head.join("\n") + "\n}";
+      const corners = f.round && f.tint && !f.clip;
+      return html`<div class="cl-stack">
+        <div class="cl-row cl-wrap">
+          ${item("box", "Border")} ${item("round", "Rounded corners")} ${item("clip", "Clip (overflow: hidden)")} ${item("flex", "Row (flexbox)")} ${item("tint", "Header colour")}
+        </div>
+        <div class="kid-demo"><div class="${cls}">
+          <div class="pl-head"><h4 class="pl-title">Vitals</h4><button type="button" class="cl-btn cl-btn-sm">Fold</button></div>
+          <div class="pl-body">Pulse 62, temperature 36.6.</div>
+        </div></div>
+        ${corners ? html`<div class="cl-notice is-warn"><b>Look at the top corners.</b> The header colour pokes out over the rounded corners. Switch on <b>Clip</b> to trim it.</div>` : ""}
+        <pre class="kid-code">${css}</pre>
+      </div>`;
+    },
+
     snackdemo({ state, html }) {
       // pretend nobody has voted: the vote bars must stay empty, not full
       const snacks = SNACKS.map((s) => Object.assign({}, s, { votes: state.zero ? 0 : s.votes }));
@@ -3671,7 +3967,7 @@ herbariumApp({
           <label class="cl-check"><input type="checkbox" data-action="kid.zero" ${state.zero ? "checked" : ""}> Pretend nobody has voted yet</label>
         </div>
         <div class="kid-demo">${state.pretty ? pretty : plain}</div>
-        <p class="cl-muted">The buttons do nothing here. Try the real ones in guide 1.</p>
+        <p class="cl-muted">The buttons do nothing here. Try the real ones in Basics.</p>
         <h3>The code</h3>
         <p>First, the artist. In <code>apps/snack-votes/app.js</code>, <b>replace the last <code>return</code></b> of <code>render</code> with this. Keep the <code>sorted</code> line above it.</p>
         <p class="kid-file">apps/snack-votes/app.js</p>
@@ -3690,6 +3986,7 @@ herbariumApp({
     "kid.grow": ({ state, value }) => { state.grow = !!value; },
     "kid.pretty": ({ state, value }) => { state.pretty = !!value; },
     "kid.zero": ({ state, value }) => { state.zero = !!value; },
+    "kid.pl": ({ state, data, value }) => { state.panel[data.key] = !!value; },
 
     // chips and segmented buttons in the tour: flip aria-pressed right on the element. Clementine only paints the look.
     "kid.toggle": ({ el }) => { el.setAttribute("aria-pressed", String(el.getAttribute("aria-pressed") !== "true")); },

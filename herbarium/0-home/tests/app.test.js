@@ -41,6 +41,34 @@ describe("Herbarium 0: Home", () => {
     expect(app.$$(".guide.is-rec").length).toBe(1);
   });
 
+  it("shows the Clementine family and how a piece travels from idea to app", () => {
+    const app = start();
+    const names = app.$$(".family > b").map((b) => b.textContent);
+    expect(names).toEqual(["Clementine", "Sour Clementine", "Clementine Herbarium", "Sprouts Nursery", "Sprouts", "Florets", "Grove", "Crate"]);
+    expect(app.$$(".family-logo").length).toBe(8);
+    expect(app.$$(".family-logo").every((i) => i.getAttribute("src").indexOf("data:image/svg") === 0 || i.getAttribute("src").indexOf("florets/") >= 0)).toBe(true);
+    const text = app.root.textContent;
+    expect(text).toContain("From a small piece to a finished app");
+    expect(text).toContain("Prototype, export, wire in, test.");
+    expect(text).not.toContain("Clementine Nursery");
+  });
+
+  it("says how the family pieces fit: core is packed into every build", () => {
+    const app = start();
+    expect(app.root.textContent).toContain("is packed into your one HTML file");
+  });
+
+  it("the sprout goal points at the Components guide", async () => {
+    const app = start();
+    click(app.$('[data-action="kid.goal"][data-name="sprout"]')); await tick();
+    expect(app.$('[data-region="goals"] a').getAttribute("href")).toBe("herbarium-5-components.html");
+  });
+
+  it("the glossary knows ctx.data, props and sprouts", () => {
+    const words = GLOSSARY.map((g) => g[0]);
+    ["ctx.data", "data-* tag", "props", "sprout", "Sprouts Nursery"].forEach((w) => expect(words).toContain(w));
+  });
+
   it("the glossary searches words and keeps the cursor in the box", async () => {
     const app = start();
     const all = app.$$(".gloss").length;

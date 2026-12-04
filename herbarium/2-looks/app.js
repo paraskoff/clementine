@@ -1,4 +1,4 @@
-/* Clementine Herbarium, guide 2: Looks. The static text is in body.html. The live parts (sticker lab, paint pots,
+/* Clementine Herbarium, Looks. The static text is in body.html. The live parts (sticker lab, paint pots,
    tour of ready-made looks, layout lab, Snack Votes makeover) are frames painted below. All their state is
    ephemeral (stays on this device), so nothing is saved or synced. */
 
@@ -58,7 +58,7 @@ const TOUR = [
   },
   {
     title: "Forms",
-    kid: "Wrap each box in a cl-field. You get a label on top, a roomy box, and room for hints and errors. You do not style the box yourself.",
+    kid: "Wrap each box in a cl-field. You get a label on top, a roomy box, and room for hints and errors. You do not style the box yourself. (A bare <input> outside a cl-field, with no cl-input, stays unstyled.)",
     demo: [
       '<div class="cl-stack">',
       '  <div class="cl-field">',
@@ -148,7 +148,7 @@ const SNACK_CSS = [
   '.vote-bar > i { display: block; height: 100%; background: var(--primary); border-radius: var(--r-pill); transition: width 0.25s; }'
 ].join("\n");
 
-// replaces the last return of render in apps/snack-votes/app.js. `sorted` and `html` come from guide 1.
+// replaces the last return of render in apps/snack-votes/app.js. `sorted` and `html` come from Basics.
 const SNACK_JS = [
   '    const total = sorted.reduce((n, s) => n + s.votes, 0);',
   '    const leader = total > 0 ? sorted[0].id : null;   // nobody leads at 0 votes',
@@ -193,15 +193,16 @@ herbariumApp({
     layout: "cl-row",
     grow: false,
     pretty: true,
-    zero: false
+    zero: false,
+    panel: { box: false, round: false, clip: false, flex: false, tint: false }
   },
-  persist: { ephemeral: ["lab", "layout", "grow", "pretty", "zero"] },
+  persist: { ephemeral: ["lab", "layout", "grow", "pretty", "zero", "panel"] },
 
   render: {
     lab({ state, html }) {
       const on = state.lab, names = { primary: "cl-btn-primary", danger: "cl-btn-danger", ghost: "cl-btn-ghost", sm: "cl-btn-sm", block: "cl-btn-block" };
       const cls = ["cl-btn"].concat(Object.keys(names).filter((k) => on[k]).map((k) => names[k])).join(" ");
-      // the colour stickers in the order they are written in Clementine's CSS: the last one wins
+      // the colour stickers in the order they are written in Clementine's CSS
       const colours = ["primary", "danger", "ghost"].filter((k) => on[k]);
       return html`<div class="kid-demo">
         <div class="cl-row">
@@ -209,7 +210,7 @@ herbariumApp({
         </div>
         <div><button type="button" class="${cls}">Tap me</button></div>
         <pre class="kid-code">&lt;button class="${cls}"&gt;Tap me&lt;/button&gt;</pre>
-        ${colours.length > 1 ? html`<div class="cl-notice is-warn">${colours.length} colour stickers are on, and they fight over the colour! The one written <b>later</b> in the CSS file wins, and that is <code>${colours[colours.length - 1]}</code>.</div>` : ""}
+        ${colours.length > 1 ? html`<div class="cl-notice is-warn">${colours.length} colour stickers are on, and they overlap! Each sticker wins only the things it <b>sets</b>. <code>primary</code> and <code>danger</code> both set the background and the text colour, so the later one wins both. <code>ghost</code> sets only the background, border and shadow, so with <code>primary</code> you get white text on a see-through background: switch on <code>ghost</code> and <code>primary</code> and see.</div>` : ""}
       </div>`;
     },
 
@@ -253,6 +254,33 @@ herbariumApp({
       </div>`;
     },
 
+    "panel-lab"({ state, html }) {
+      const f = state.panel;
+      const on = Object.keys(f).filter((k) => f[k]);
+      const cls = "pl" + on.map((k) => " pl-" + k).join("");
+      const item = (key, label) => html`<label class="cl-check"><input type="checkbox" data-action="kid.pl" data-key="${key}" ${f[key] ? "checked" : ""}> <span>${label}</span></label>`;
+      const panel = ["  background: var(--surface);"];
+      if (f.box) panel.push("  border: 1px solid var(--border);");
+      if (f.round) panel.push("  border-radius: var(--r-md);");
+      if (f.clip) panel.push("  overflow: hidden;");
+      const head = ["  padding: 10px 12px;"];
+      if (f.flex) head.push("  display: flex;", "  align-items: center;", "  justify-content: space-between;", "  gap: 8px;");
+      if (f.tint) head.push("  background: var(--primary-soft);", "  border-bottom: 1px solid var(--primary-soft-b);");
+      const css = ".panel {\n" + panel.join("\n") + "\n}\n.panel-head {\n" + head.join("\n") + "\n}";
+      const corners = f.round && f.tint && !f.clip;
+      return html`<div class="cl-stack">
+        <div class="cl-row cl-wrap">
+          ${item("box", "Border")} ${item("round", "Rounded corners")} ${item("clip", "Clip (overflow: hidden)")} ${item("flex", "Row (flexbox)")} ${item("tint", "Header colour")}
+        </div>
+        <div class="kid-demo"><div class="${cls}">
+          <div class="pl-head"><h4 class="pl-title">Vitals</h4><button type="button" class="cl-btn cl-btn-sm">Fold</button></div>
+          <div class="pl-body">Pulse 62, temperature 36.6.</div>
+        </div></div>
+        ${corners ? html`<div class="cl-notice is-warn"><b>Look at the top corners.</b> The header colour pokes out over the rounded corners. Switch on <b>Clip</b> to trim it.</div>` : ""}
+        <pre class="kid-code">${css}</pre>
+      </div>`;
+    },
+
     snackdemo({ state, html }) {
       // pretend nobody has voted: the vote bars must stay empty, not full
       const snacks = SNACKS.map((s) => Object.assign({}, s, { votes: state.zero ? 0 : s.votes }));
@@ -274,7 +302,7 @@ herbariumApp({
           <label class="cl-check"><input type="checkbox" data-action="kid.zero" ${state.zero ? "checked" : ""}> Pretend nobody has voted yet</label>
         </div>
         <div class="kid-demo">${state.pretty ? pretty : plain}</div>
-        <p class="cl-muted">The buttons do nothing here. Try the real ones in guide 1.</p>
+        <p class="cl-muted">The buttons do nothing here. Try the real ones in Basics.</p>
         <h3>The code</h3>
         <p>First, the artist. In <code>apps/snack-votes/app.js</code>, <b>replace the last <code>return</code></b> of <code>render</code> with this. Keep the <code>sorted</code> line above it.</p>
         <p class="kid-file">apps/snack-votes/app.js</p>
@@ -293,6 +321,7 @@ herbariumApp({
     "kid.grow": ({ state, value }) => { state.grow = !!value; },
     "kid.pretty": ({ state, value }) => { state.pretty = !!value; },
     "kid.zero": ({ state, value }) => { state.zero = !!value; },
+    "kid.pl": ({ state, data, value }) => { state.panel[data.key] = !!value; },
 
     // chips and segmented buttons in the tour: flip aria-pressed right on the element. Clementine only paints the look.
     "kid.toggle": ({ el }) => { el.setAttribute("aria-pressed", String(el.getAttribute("aria-pressed") !== "true")); },

@@ -13,4 +13,4 @@
   <a href="https://github.com/paraskoff/clementine/actions/workflows/ci.yml"><img src="https://github.com/paraskoff/clementine/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
-**Coming soon.** Sprouts will be a library of small, reusable components that you can drop into any Clementine app. You can already write and try your own in the [Nursery](../nursery/README.md).
+**Coming soon.** Sprouts will be a library of small, reusable components that you can drop into any Clementine app. You can already write and try your own in [Sprouts Nursery](../nursery/README.md). [Herbarium: Components](../docs/herbarium/herbarium-5-components.html) (chapters 8 and 9) shows how a sprout is built and how to move one into an app.

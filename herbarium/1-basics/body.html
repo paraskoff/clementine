@@ -1,8 +1,8 @@
-<!-- Static parts of guide 1 (Basics). The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
+<!-- Static parts of Basics. The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
      The playground is a REAL Clementine app: app.js starts it inside #pg-root (outside every frame of this
      guide, because frames are redrawn). The diagrams are inline SVG painted with paint pots (see herbarium.css), so they
-     follow the palette and dark mode. The code blocks with an id (t-*) are the tutorial: tests/app.test.js checks
-     them against herbarium/samples/snack-votes/. -->
+     follow the palette and dark mode. The code blocks with an id (t-*) are the tutorial: the English-only starting point.
+     herbarium/samples/snack-votes/ is the finished app (the same app with a second language, added in Bigger apps). -->
 <div class="cl-stack cl-stack-lg">
 
   <!-- ============================================================ 1 -->
@@ -19,6 +19,7 @@
       <div class="kid-box-note"><span class="kid-em">📦</span><b>One file</b><br>Your whole app ends up in a <b>single</b> HTML file.</div>
     </div>
     <p>You only write the interesting part: <b>what your app remembers</b>, <b>what it looks like</b> and <b>what happens when someone taps a button</b>.</p>
+    <p>How can an app work with no internet? The whole app is <b>one file</b> that opens in a browser (or on a phone, inside Crate). Your data is saved on your own device, in the browser. Nothing needs a server. Sharing the data between devices through the cloud is optional, and it comes later (Sync).</p>
   </div></section>
 
   <!-- ============================================================ 2 -->
@@ -29,7 +30,7 @@
       <ul>
         <li>📓 The <b>notebook</b> holds the facts. In code it is called <b>state</b>.</li>
         <li>🎨 The <b>artist</b> looks at the notebook and draws the screen. In code it is called <b>render</b>.</li>
-        <li>👆 The <b>buttons</b> are the only way to change the notebook. Each button's job is called an <b>action</b>.</li>
+        <li>👆 The <b>buttons</b> are how a person changes the notebook. Each button's job is called an <b>action</b>.</li>
       </ul>
     </div>
 
@@ -95,7 +96,7 @@
     <h2 class="kid-h2">3. The four building blocks</h2>
 
     <h3>1. state: the notebook</h3>
-    <p>State is a plain JavaScript object: a bag of named facts. For Snack Votes it is a list of snacks:</p>
+    <p>State is a bag of named facts, written like a plain JavaScript object. (Clementine watches it behind the scenes, so stick to plain objects, lists, text, numbers and true/false. Keep a date as text, like <code>"2026-12-03"</code>.) For Snack Votes it is a list of snacks:</p>
     <pre class="kid-code">state: { snacks: [] }
 
 <span class="c">// later, with two snacks in it:</span>
@@ -138,7 +139,7 @@
   }
 }</pre>
     <p>Notice what is <b>missing</b>. There is no "now update the screen" line. Writing in the notebook is enough, because the artist redraws by itself.</p>
-    <p>Clementine gives each action a bag of useful things. These four are enough for now:</p>
+    <p>Clementine gives each action a bag of useful things. Here is the whole bag. The first five are enough for now:</p>
     <div class="kid-table"><table>
       <thead><tr><th>You get</th><th>What it is</th></tr></thead>
       <tbody>
@@ -146,8 +147,26 @@
         <tr><td><code>id</code></td><td>whatever you wrote in the button's <code>data-id="..."</code></td></tr>
         <tr><td><code>form</code></td><td>for a <code>&lt;form&gt;</code>: everything typed in, such as <code>form.name</code></td></tr>
         <tr><td><code>formEl</code></td><td>the form itself, so you can empty it with <code>formEl.reset()</code></td></tr>
+        <tr><td><code>data</code></td><td>all the name tags of the tapped button, as one object. Chapter 5 is about it.</td></tr>
+        <tr><td><code>value</code></td><td>what the control holds: a text box gives its text, a check box gives <code>true</code> or <code>false</code></td></tr>
+        <tr><td><code>el</code>, <code>event</code></td><td>the tapped element itself, and the browser's event</td></tr>
+        <tr><td><code>app</code>, <code>toast</code>, <code>confirm</code>, <code>t</code></td><td>helpers: the app, a little message, a yes/no question, and the translator</td></tr>
       </tbody>
     </table></div>
+    <p><code>form</code> and <code>formEl</code> are filled in when the action belongs to a <code>&lt;form&gt;</code> (<code>formEl</code> is also the form around a control). <code>data</code> always includes the action's own name as <code>data.action</code>.</p>
+
+    <h3>Which action runs when?</h3>
+    <p>A tap is only one kind of event. Clementine listens for the kind that fits each element:</p>
+    <div class="kid-table"><table>
+      <thead><tr><th>The element with <code>data-action</code></th><th>The action runs when…</th></tr></thead>
+      <tbody>
+        <tr><td>a <code>&lt;form&gt;</code></td><td>the form is sent (<b>submit</b>)</td></tr>
+        <tr><td>a drop-down list, check box, radio button, slider, date, time, colour or file box</td><td>the choice is made, or the slider is let go (<b>change</b>)</td></tr>
+        <tr><td>a text box or a text area</td><td>on <b>every key</b> you type (<b>input</b>)</td></tr>
+        <tr><td>anything else: a button, a link, a box</td><td>it is tapped (<b>click</b>)</td></tr>
+      </tbody>
+    </table></div>
+    <p>Add <code>data-on="input"</code> (or <code>click</code>, <code>change</code>, <code>submit</code>, <code>keydown</code>) to choose the event yourself. If an action fires on every key and you did not expect it, a text box is the reason.</p>
   </div></section>
 
   <!-- ============================================================ 4 -->
@@ -169,7 +188,139 @@
 
   <!-- ============================================================ 5 -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
-    <h2 class="kid-h2">5. Build Snack Votes</h2>
+    <h2 class="kid-h2">5. Where does <code>ctx.data</code> come from?</h2>
+    <p>In chapter 3 an action got an <code>id</code>, and nobody asked where it came from. It came from the <b>button</b>. A button can carry <b>name tags</b>: attributes that start with <code>data-</code>. When you tap it, Clementine packs all of its tags into a <b>backpack</b> and hands the backpack to the action. In code the backpack is called <code>data</code> (An action receives one object, called <code>ctx</code>, and <code>({ state, data })</code> picks fields out of it. That is why you will also see <code>ctx.data</code>.).</p>
+
+    <h3>A tag, from the artist to the action</h3>
+    <p>Say your app has panels that can fold up, like <b>Vitals</b> and <b>Labs</b>. One action, <code>panel.toggle</code>, folds any of them. How does it know <i>which</i>? The button wears a tag with the panel's name. Follow it in three stages:</p>
+    <div class="kid-table"><table>
+      <thead><tr><th>When</th><th>What exists</th><th>What it looks like</th></tr></thead>
+      <tbody>
+        <tr><td><b>1. You write it</b><br><span class="cl-muted">in <code>render</code></span></td><td>JavaScript, with a hole</td><td><code>&lt;button data-action="panel.toggle" data-panel="${p.name}"&gt;</code></td></tr>
+        <tr><td><b>2. The artist draws it</b><br><span class="cl-muted">for the panel called "vitals"</span></td><td>plain page words on the screen, no hole</td><td><code>&lt;button data-action="panel.toggle" data-panel="vitals"&gt;</code></td></tr>
+        <tr><td><b>3. You tap it</b><br><span class="cl-muted">inside the action</span></td><td>the backpack</td><td><code>data</code> is <code>{ action: "panel.toggle", panel: "vitals" }</code>, so <code>data.panel</code> is <code>"vitals"</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>The <code>${...}</code> hole is JavaScript. It is filled in while the artist draws, so the browser never sees it. The browser only sees <code>data-panel="vitals"</code>. When you tap, Clementine copies the button's tags into the backpack, and your action reads them:</p>
+    <p class="kid-file">app.js</p>
+    <pre class="kid-code">actions: {
+  "panel.toggle": ({ state, data }) =&gt; {
+    const name = data.panel;                                   <span class="c">// "vitals" or "labs"</span>
+    state.ui.collapsed[name] = !state.ui.collapsed[name];      <span class="c">// flip that one panel</span>
+  }
+}</pre>
+    <p>The "labs" button wears <code>data-panel="labs"</code>, so tapping it flips only the labs panel. The action is the same. The <b>tag</b> says which.</p>
+
+    <figure class="kid-figure">
+      <svg class="dg" viewBox="0 0 760 360" role="img" aria-label="One tap, step by step. The notebook feeds the artist. The artist draws a page with two buttons, one for vitals and one for labs. You tap the vitals button. Clementine packs its name tags into the backpack, data. The action reads data.panel and writes in the notebook. The notebook changes, so the artist draws again.">
+        <defs><marker id="dg-arrow-5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-head" d="M0 0L10 5L0 10z"/></marker></defs>
+        <g class="dg-ok">
+          <rect x="10" y="20" width="200" height="96" rx="18"/>
+          <text x="110" y="48" font-size="16" font-weight="700" text-anchor="middle">1. 📓 state</text>
+          <text x="110" y="72" font-size="13" text-anchor="middle">ui.collapsed</text>
+          <text x="110" y="92" font-size="13" text-anchor="middle">{ vitals: false, labs: true }</text>
+        </g>
+        <g class="dg-primary">
+          <rect x="280" y="20" width="200" height="96" rx="18"/>
+          <text x="380" y="48" font-size="16" font-weight="700" text-anchor="middle">2. 🎨 render</text>
+          <text x="380" y="72" font-size="13" text-anchor="middle">draws one button per panel,</text>
+          <text x="380" y="92" font-size="13" text-anchor="middle">each with its data-panel tag</text>
+        </g>
+        <g class="dg-warn">
+          <rect x="550" y="10" width="200" height="150" rx="18"/>
+          <text x="650" y="34" font-size="14" font-weight="700" text-anchor="middle">3. the page</text>
+        </g>
+        <g class="dg-frame">
+          <rect x="566" y="46" width="168" height="44" rx="8"/>
+          <text x="650" y="73" font-size="13" text-anchor="middle">▸ Vitals  data-panel="vitals"</text>
+          <rect x="566" y="100" width="168" height="44" rx="8"/>
+          <text x="650" y="127" font-size="13" text-anchor="middle">▾ Labs  data-panel="labs"</text>
+        </g>
+        <path class="dg-line dg-line-s" d="M215 68 H274" marker-end="url(#dg-arrow-5)"/>
+        <path class="dg-line dg-line-s" d="M485 68 H544" marker-end="url(#dg-arrow-5)"/>
+        <g class="dg-danger">
+          <rect x="550" y="240" width="200" height="100" rx="18"/>
+          <text x="650" y="268" font-size="16" font-weight="700" text-anchor="middle">5. 🎒 data</text>
+          <text x="650" y="292" font-size="13" text-anchor="middle">{ action: "panel.toggle",</text>
+          <text x="650" y="312" font-size="13" text-anchor="middle">panel: "vitals" }</text>
+        </g>
+        <path class="dg-line dg-line-s" d="M650 150 V234" marker-end="url(#dg-arrow-5)"/>
+        <text x="638" y="200" font-size="14" font-weight="700" text-anchor="end">4. you tap Vitals</text>
+        <g class="dg-primary">
+          <rect x="280" y="240" width="200" height="100" rx="18"/>
+          <text x="380" y="268" font-size="16" font-weight="700" text-anchor="middle">6. 👆 action</text>
+          <text x="380" y="292" font-size="13" text-anchor="middle">panel.toggle reads</text>
+          <text x="380" y="312" font-size="13" text-anchor="middle">data.panel and flips it</text>
+        </g>
+        <path class="dg-line dg-line-s" d="M545 290 H486" marker-end="url(#dg-arrow-5)"/>
+        <path class="dg-line dg-line-s" d="M275 290 H110 V122" marker-end="url(#dg-arrow-5)"/>
+        <text x="190" y="280" font-size="14" font-weight="700" text-anchor="middle">7. write</text>
+        <text x="124" y="190" font-size="13">…then the artist draws again</text>
+      </svg>
+      <figcaption>One tap on "Vitals". The tag on the button tells the action which panel to flip. Labs stays as it was.</figcaption>
+    </figure>
+
+    <h3>Tag names: dashes become capital letters</h3>
+    <p>A tag name is lowercase words joined with dashes. In the backpack the dashes disappear and the next letter becomes a capital:</p>
+    <div class="kid-table"><table>
+      <thead><tr><th>On the button</th><th>In the backpack</th></tr></thead>
+      <tbody>
+        <tr><td><code>data-panel="vitals"</code></td><td><code>data.panel</code></td></tr>
+        <tr><td><code>data-panel-id="7"</code></td><td><code>data.panelId</code></td></tr>
+        <tr><td><code>data-sort-column="name"</code></td><td><code>data.sortColumn</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="cl-notice is-warn">
+      <b>⚠️ Careful.</b> Everything in the backpack is <b>text</b>. <code>data-votes="3"</code> gives the text <code>"3"</code>, not the number 3. Turn it into a number with <code>Number(data.votes)</code> when you need to count.
+    </div>
+    <div class="cl-notice is-ok">
+      <b>Good to know.</b> <code>id</code> from chapter 3 is just a shortcut. <code>id</code> is the same as <code>data.id</code>, the tag <code>data-id</code>.
+    </div>
+
+    <h3>🧪 Try it: the backpack, live</h3>
+    <p>Tap the panel buttons. The right side shows the backpack the action received, and the notebook it wrote in. Notice that they are <b>two different things</b>.</p>
+    <div class="kid-demo"><div id="tag-root" class="pg"></div></div>
+
+    <h3>The four meanings of "data"</h3>
+    <p>The word <b>data</b> shows up in four places in Clementine, and they are four different things. This table tells them apart:</p>
+    <div class="kid-table"><table>
+      <thead><tr><th>Name</th><th>What it is</th><th>Where it lives</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><b>state</b></td><td>the notebook: everything the app remembers</td><td>in the app, saved on your device</td><td><code>state.snacks</code></td></tr>
+        <tr><td><b>saved data, and notes for this device</b></td><td>two kinds of pages <i>inside</i> the notebook. Real data is saved, backed up and synced. A page marked <code>ephemeral</code> only says how <i>this</i> device shows things, like "is this panel folded?" (Bigger apps).</td><td>both inside <code>state</code></td><td><code>state.snacks</code> and <code>state.ui</code></td></tr>
+        <tr><td><b>ctx.data</b> (the backpack)</td><td>a copy of the tapped button's <code>data-*</code> tags</td><td>only during one tap. Never saved. Never in the notebook.</td><td><code>data.panel</code></td></tr>
+        <tr><td><b>props</b></td><td>the things you hand to a component, a function you write that draws one piece of the screen (Components)</td><td>only while that function runs</td><td><code>rangeMeter({ price, low, high })</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="cl-notice">
+      <p><b>A rule of thumb.</b> A fact that must last goes in the <b>notebook</b>. A tag that says <i>which one</i> goes on the <b>button</b> and arrives in the <b>backpack</b>. The ingredients of a drawing function are its <b>props</b>.</p>
+    </div>
+
+    <h3>Which <code>data-</code> tags does Clementine know?</h3>
+    <p>Some tags have a meaning for Clementine. Here are the ones you will use. (Clementine also uses a few inside Settings and pop-ups, like <code>data-field</code> and <code>data-shell</code>. Leave those alone.) Every other <code>data-</code> tag is <b>yours</b>.</p>
+    <div class="kid-table"><table>
+      <thead><tr><th>Tag</th><th>What Clementine does with it</th><th>Learn more</th></tr></thead>
+      <tbody>
+        <tr><td><code>data-action</code></td><td>connects the element to an action by name</td><td>chapter 3</td></tr>
+        <tr><td><code>data-id</code></td><td>arrives in the action as <code>id</code></td><td>chapter 3</td></tr>
+        <tr><td><code>data-on</code></td><td>picks which event runs the action: <code>click</code>, <code>change</code>, <code>input</code>, <code>submit</code> or <code>keydown</code></td><td>Components</td></tr>
+        <tr><td><code>data-confirm</code>, <code>data-danger</code></td><td>ask "are you sure?" first (with <code>data-danger</code>, the answer button is a red Delete)</td><td>Bigger apps</td></tr>
+        <tr><td><code>data-native</code></td><td>on a link with <code>data-action</code>: let the browser follow the link as usual. Without it, only the action runs.</td><td>here</td></tr>
+        <tr><td><code>data-region</code></td><td>names a frame</td><td>chapter 6 (Step 2)</td></tr>
+        <tr><td><code>data-keep</code></td><td>when redrawn, put this element's scroll position back</td><td>chapter 3 (grown-up note)</td></tr>
+        <tr><td><code>data-key</code></td><td>helps Clementine find the same box after a redraw, so you keep your cursor</td><td>Components</td></tr>
+        <tr><td><code>data-modal</code>, <code>data-static</code>, <code>data-keep-form</code></td><td>pop-up helpers: which pop-up to open, ignore Escape and the backdrop, and do not empty the form</td><td>Bigger apps</td></tr>
+        <tr><td><code>data-theme</code>, <code>data-palette</code></td><td>Clementine writes these on the page itself, for colours. Do not use them for your own tags.</td><td>Looks</td></tr>
+      </tbody>
+    </table></div>
+    <div class="cl-notice is-ok">
+      <b>🔍 <code>data-panel</code> is not magic.</b> If you search this guide for <code>data-panel</code> (or <code>data-col</code>, or <code>data-price</code>) you will find nothing, because <b>you invent those</b>. Any <code>data-something</code> that is not in the table above is yours. Clementine copies it into the backpack and does nothing else with it.
+    </div>
+  </div></section>
+
+  <!-- ============================================================ 6 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">6. Build Snack Votes</h2>
     <p>Let's build an app where you add snacks to a list and vote with <b>+1</b>. The most popular snack floats to the top.</p>
 
     <div class="cl-grid">
@@ -238,7 +389,7 @@
       <li><code>data-action="snack.add"</code> connects the form to an action you will write soon.</li>
       <li><code>name="name"</code> is why you can later say <code>form.name</code>.</li>
       <li><code>data-region="main"</code> marks the <b>empty frame</b> where the artist hangs the picture. If you leave it out, Clementine adds a frame called <code>main</code> for you. Writing it yourself lets you choose where it goes.</li>
-      <li>Names like <code>cl-btn</code> and <code>cl-item</code> are ready-made stickers from Clementine, so you write no CSS. Guide 2 shows them all.</li>
+      <li>Names like <code>cl-btn</code> and <code>cl-item</code> are ready-made stickers from Clementine, so you write no CSS. Looks shows them all.</li>
     </ul>
     <div class="cl-notice is-warn">
       <b>⚠️ Careful.</b> The artist replaces the whole picture in its frame. If you were halfway through typing a snack name, your half-typed word could vanish! So the form lives <i>outside</i> the frame, where nobody redraws it.
@@ -342,7 +493,7 @@
     <p>This creates <code>out/snack-votes.html</code>. Double-click that file to open it in your browser. Add a few snacks, vote, and remove one. Then <b>close the tab and open the file again</b>. Your snacks are still there, because Clementine saved the notebook for you.</p>
     <p>Try the <b>⚙️ settings</b> too. You did not build them, but they are there. Pick a different palette, or dark mode!</p>
     <div class="cl-notice is-warn">
-      <b>⚠️ Careful.</b> Keep the id. Your browser files the saved notebook under the app's id (<code>snack-votes</code>). Change the id and the app thinks it is brand new. Some browsers also treat a file in a different folder as a different place, so open the file from the same spot each time.
+      <b>⚠️ Careful.</b> Keep the id. Your browser files the saved notebook under a name made from the app's id (<code>snack-votes:clementine:data</code>). Change the id and the app thinks it is brand new. Some browsers also treat a file in a different folder as a different place, so open the file from the same spot each time.
     </div>
 
     <h3>Step 7 (bonus): Teach a robot to check your work</h3>
@@ -378,7 +529,7 @@ describe("Snack Votes", () =&gt; {
     <pre class="kid-code" id="t-run">./build.sh apps/snack-votes --tests
 ./sour/sour.sh --headless out/snack-votes.test.html</pre>
     <p>If all is well, the last lines say <code>RESULT passed=2 failed=0</code>, followed by some timing numbers.</p>
-    <p>That is all you need for now. Guide 4 (Tests) explains the recipe line by line and shows how to test almost anything.</p>
+    <p>That is all you need for now. Tests explains the recipe line by line and shows how to test almost anything.</p>
   </div></section>
 
   <!-- ============================================================ 🆘 -->
@@ -388,12 +539,29 @@ describe("Snack Votes", () =&gt; {
       <thead><tr><th>What you see</th><th>Probably…</th></tr></thead>
       <tbody>
         <tr><td>A red message: <code>Unknown action "snack.vot"</code></td><td>A typo. The name in <code>data-action</code> must match a name in <code>actions</code> <b>exactly</b>. Clementine shouts on purpose, so you notice.</td></tr>
-        <tr><td>Nothing appears on the screen</td><td>Open the browser's console (press F12) and look for a red message. Did <code>render</code> forget its <code>return</code>? A render that returns nothing leaves the frame empty. A missing <code>data-region="main"</code> is not the problem, because Clementine adds that frame itself.</td></tr>
+        <tr><td>Nothing appears on the screen</td><td>Open the browser's console (press F12) and look for a red message. Did <code>render</code> forget its <code>return</code>? A render that returns nothing leaves the frame as it was (empty, the first time). A missing <code>data-region="main"</code> is not the problem, because Clementine adds that frame itself.</td></tr>
         <tr><td>A warning: "state was modified during render"</td><td>The artist wrote in the notebook. Move that line into an action.</td></tr>
-        <tr><td>A word I typed vanished</td><td>The text box is inside a frame that gets redrawn. Move the form into <code>body.html</code>.</td></tr>
+        <tr><td>A word I typed vanished</td><td>The text box is inside a frame that gets redrawn. Move the form into <code>body.html</code> (static: no artist ever redraws it). Or keep what is typed in the notebook and show it with <code>value="..."</code>. Clementine then puts your cursor back, finding the box by its <code>id</code> or <code>data-key</code>.</td></tr>
         <tr><td>The build says the id is wrong</td><td>An id may only use <code>a-z</code>, <code>0-9</code> and <code>-</code>. It should also be the same in <code>manifest.json</code> and <code>createApp</code> (if not, the build only warns you).</td></tr>
       </tbody>
     </table></div>
+    <h3>Questions people ask</h3>
+    <details class="cl-notice">
+      <summary><b>Where does <code>ctx.data</code> come from?</b></summary>
+      <p>From the button you tapped. Clementine copies all of its <code>data-*</code> tags into one object, and hands it to the action. Dashes become capital letters, and every value is text. See chapter 5.</p>
+    </details>
+    <details class="cl-notice">
+      <summary><b>Is <code>data-panel</code> (or <code>data-col</code>) a built-in Clementine tag?</b></summary>
+      <p>No. Clementine only knows the tags in the table in chapter 5. All other <code>data-</code> tags are names you invent yourself, so they arrive in the backpack untouched.</p>
+    </details>
+    <details class="cl-notice">
+      <summary><b>Why do a panel's title and body come in as props, and not live inside the function?</b></summary>
+      <p>So one function can draw many panels. The function is the recipe card. The props are what you write on it today: "this title, this body". Components shows how to build them.</p>
+    </details>
+    <details class="cl-notice">
+      <summary><b>Why does the "folded" flag go on a page marked <code>ephemeral</code>, and not in the normal notebook?</b></summary>
+      <p>Whether a panel is folded only matters on <b>this</b> device. Real data is saved, backed up and synced to your other devices. An <code>ephemeral</code> page is kept on this device only. Bigger apps explains it.</p>
+    </details>
   </div></section>
 
   <!-- ============================================================ 🧠 -->
@@ -403,6 +571,7 @@ describe("Snack Votes", () =&gt; {
       <li>The <b>notebook</b> (state) holds the facts.</li>
       <li>The <b>artist</b> (render) only looks. It draws a brand new picture whenever the notebook changes.</li>
       <li>A <b>button's job</b> (an action) is the only thing that writes in the notebook.</li>
+      <li>A button's <b>name tags</b> (<code>data-*</code>) arrive in the action as the <b>backpack</b>, <code>data</code>. The tags that are not Clementine's own are yours to invent, and their values are text.</li>
       <li>The artist paints a <b>frame</b>. Anything you type into lives outside the frame.</li>
       <li>You <b>build</b> your files into one HTML file, and a <b>robot</b> (a test) checks that it still works.</li>
     </ul>
@@ -420,6 +589,8 @@ describe("Snack Votes", () =&gt; {
         <tr><td>action</td><td>a button's job</td><td><code>actions: { "snack.vote": ({ state, id }) =&gt; {...} }</code></td></tr>
         <tr><td>data-action</td><td>connects a button to an action</td><td><code>&lt;button data-action="snack.vote"&gt;</code></td></tr>
         <tr><td>data-id</td><td>tells the action <i>which</i> thing</td><td><code>data-id="${s.id}"</code>, then <code>({ id })</code></td></tr>
+        <tr><td>data-<i>anything</i></td><td>a name tag you invent. It arrives in the action as <code>data</code></td><td><code>data-panel="${p.name}"</code>, then <code>({ data }) =&gt; data.panel</code></td></tr>
+        <tr><td>props</td><td>what you hand to a component, a function that draws one piece</td><td><code>rangeMeter({ price, low, high })</code></td></tr>
         <tr><td>frame</td><td>the place where the artist hangs the picture</td><td><code>&lt;div data-region="main"&gt;</code></td></tr>
         <tr><td>build</td><td>pack everything into one file</td><td><code>./build.sh apps/snack-votes</code></td></tr>
         <tr><td>test</td><td>a robot that checks your app</td><td><code>./build.sh apps/snack-votes --tests</code></td></tr>
@@ -435,10 +606,11 @@ describe("Snack Votes", () =&gt; {
       <li><b>Medium:</b> add a <b>−1</b> button. It needs a new action, <code>snack.unvote</code>. Stop it going below 0.</li>
       <li><b>Medium:</b> show a total at the top: <code>${state.snacks.reduce((n, s) =&gt; n + s.votes, 0)}</code> votes altogether.</li>
       <li><b>Hard:</b> add an emoji field to the form, so each snack shows 🍪 or 🍎 next to its name.</li>
-      <li><b>Boss level:</b> add a <b>Reset all votes</b> button with <code>data-confirm="Reset every vote?"</code> and <code>data-danger</code>. Clementine then asks first, in a red box titled "Are you sure?" with a red <b>Delete</b> button, and runs your action only if you say yes. Without <code>data-danger</code> the box is titled "Please confirm" and has an OK button.</li>
+      <li><b>Medium:</b> design before you code. On paper, sketch a panel that can fold up. What does <code>state.ui</code> look like? Which <code>data-</code> tag does the button need? What does the action read from <code>data</code>? Then build it and check your sketch.</li>
+      <li><b>Boss level:</b> add a <b>Reset all votes</b> button with <code>data-confirm="Reset every vote?"</code> and <code>data-danger</code>. Clementine then asks first, in a box titled "Are you sure?" with a red <b>Delete</b> button, and runs your action only if you say yes. Without <code>data-danger</code> the box is titled "Please confirm" and has an OK button.</li>
     </ol>
     <div class="cl-notice is-ok">
-      <b>Good to know.</b> Snack Votes has one frame and no pop-ups. Guide 2 makes it pretty, and guide 3 shows bigger apps. For the full grown-up details, read the Developer Guide (<code>docs/DEVELOPER_GUIDE.md</code>) and the example apps in <code>examples/</code>.
+      <b>Good to know.</b> Snack Votes has one frame and no pop-ups. Looks makes it pretty, and Bigger apps shows how to build bigger apps. For the full grown-up details, read the Developer Guide (<code>docs/DEVELOPER_GUIDE.md</code>) and the example apps in <code>examples/</code>.
     </div>
   </div></section>
 

@@ -1,20 +1,20 @@
 <p align="center">
-  <img src="../blossoms/nursery-web.png" alt="Clementine Nursery: a greenhouse with seedlings in terracotta pots and orange trees" width="480">
+  <img src="../blossoms/nursery-web.png" alt="Sprouts Nursery: a greenhouse with seedlings in terracotta pots and orange trees" width="480">
 </p>
 
 <h1 align="center">
   <img src="../florets/nursery.svg" alt="" width="40" height="40" align="absmiddle">
-  Clementine Nursery
+  Sprouts Nursery
 </h1>
 
-<p align="center"><em>The place where Clementine components are planted, watered and picked.<br>
+<p align="center"><em>The place where Clementine sprouts (reusable components) are planted, watered and picked.<br>
 A live workbench: write a component, see it on a phone-sized screen, export it.</em></p>
 
 <p align="center">
   <a href="https://github.com/paraskoff/clementine/actions/workflows/ci.yml"><img src="https://github.com/paraskoff/clementine/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
-The Nursery is itself a Clementine app, built into **one standalone HTML file** with no external requests. Open it in a
+Sprouts Nursery is itself a Clementine app, built into **one standalone HTML file** with no external requests. Open it in a
 browser (or import the ZIP into [Crate](https://github.com/paraskoff/crate)) and you get five editors and a live preview.
 
 ## What you can do
@@ -41,7 +41,7 @@ Open `out/clementine-nursery.html`. **Keep the file name stable**: it is the app
 | **JavaScript** | `renderComponent(props)`: pure, returns an HTML string. `escapeHTML` is provided. |
 | **CSS** | The component's styles. Use Clementine tokens such as `var(--primary)` and `var(--surface)`. |
 | **Actions** | An object of handlers (`{ "grid.sort"(ctx) { … } }`) that change the test state; the preview redraws after each one. |
-| **Instance** | The JSON props passed to `renderComponent`. Change them to try other content. |
+| **Props** | The JSON props passed to `renderComponent` (the panel is titled "Component instance"). Change them to try other content. |
 | **README** | Documentation that goes into the exported package. |
 
 `Ctrl`/`Cmd` + `Enter` runs the preview immediately; otherwise it updates when you stop typing.
@@ -105,4 +105,4 @@ python3 nursery/gen-defaults.py --check    # fail if it is out of date (./test.s
 - The preview runs in a sandboxed `iframe`: it has its own origin, so a component cannot read the Nursery's page or its stored data.
 - Errors thrown inside Clementine itself while it loads are not shown in the diagnostics panel (it loads before the Nursery's files).
 
-Back to the [Clementine README](../README.md) · [Developer guide](../docs/DEVELOPER_GUIDE.md) · [Herbarium guide 5: Components](../docs/herbarium/herbarium-5-components.html)
+Back to the [Clementine README](../README.md) · [Developer guide](../docs/DEVELOPER_GUIDE.md) · [Herbarium: Components](../docs/herbarium/herbarium-5-components.html)

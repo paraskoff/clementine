@@ -804,6 +804,10 @@ html[data-palette="clementine"][data-theme="light"] {
 
 .kid-bar { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--bg); padding: 8px 0 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
 .kid-bar .cl-row { gap: 10px; }
+.kid-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.kid-controls .cl-field { flex: 1 1 100%; min-width: 0; }
+.kid-controls select { width: 100%; }
+.kid-h2 { scroll-margin-top: var(--kid-bar-h, 130px); }
 .kid-prose > * + * { margin-top: 10px; }
 .kid-prose h3 { margin-top: 18px; }
 .kid-prose ul, .kid-prose ol { padding-left: 1.3em; }
@@ -885,6 +889,69 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 .dg-frame rect { fill: var(--surface); stroke: var(--warn-b); stroke-width: 2; }
 .dg-frame text { fill: var(--warn); }
 .dg-dashed rect { stroke-dasharray: 8 5; }
+
+/* ===== Botanical look =====
+   Everything below is drawn with the paint pots (colour variables), so every palette and dark mode follows.
+   The pictures of the guides are the symbols in top.html. */
+
+/* the picture set */
+.gi { width: 1.35em; height: 1.35em; vertical-align: -0.3em; flex: none; overflow: visible; }
+.gi-leaf { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 2.5; stroke-linejoin: round; }
+.gi-petal { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 2.5; stroke-linejoin: round; }
+.gi-fruit { fill: var(--primary); stroke: var(--primary); stroke-width: 2.5; stroke-linejoin: round; }
+.gi-fruit-soft { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 2.5; }
+.gi-glass { fill: var(--surface); stroke: var(--text-2); stroke-width: 2.5; }
+.gi-line { fill: none; stroke: var(--ok); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.gi-root { fill: none; stroke: var(--warn); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.gi-ink { fill: none; stroke: var(--text-2); stroke-width: 2.5; stroke-linecap: round; }
+.gi-ink-thin { fill: none; stroke: var(--primary); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.gi-glint { fill: none; stroke: var(--primary-contrast); stroke-width: 2.5; stroke-linecap: round; opacity: 0.8; }
+.herbarium-nav li .gi { width: 1.5em; height: 1.5em; }
+.herbarium-nav .gi [class] { stroke-width: 3.6; }
+.herbarium-nav .gi .gi-ink-thin { stroke-width: 2.4; }
+
+/* diagrams: leaf-green stems with leaf-shaped arrow heads, softly wobbly lines, rounder boxes */
+.dg rect { rx: 16px; ry: 16px; filter: url(#dg-wobble); stroke-linejoin: round; }
+.dg-frame rect { rx: 8px; ry: 8px; }
+.dg-line { stroke: var(--ok); stroke-linecap: round; stroke-linejoin: round; filter: url(#dg-wobble); }
+.dg-head { fill: var(--ok); d: path("M0 5C2 1 6 0.500 10 5 6 9.500 2 9 0 5z"); }
+
+/* a sprig, used as a divider under chapter titles and as a corner mark. It is a mask, so its colour is a paint pot. */
+.kid-h2::after, .kid-h1::after {
+  content: ""; display: block; width: 120px; height: 14px; margin-top: 6px; background: var(--ok); opacity: 0.8;
+  -webkit-mask: var(--sprig) no-repeat left center / contain; mask: var(--sprig) no-repeat left center / contain;
+}
+:root {
+  --sprig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M2 7H118' stroke='black' stroke-width='1.600' stroke-linecap='round' fill='none'/%3E%3Cpath d='M22 7C26 1 32 1 35 3 32 8 27 9 22 7zM22 7C26 13 32 13 35 11 32 6 27 5 22 7zM52 7C56 1 62 1 65 3 62 8 57 9 52 7zM52 7C56 13 62 13 65 11 62 6 57 5 52 7zM82 7C86 1 92 1 95 3 92 8 87 9 82 7zM82 7C86 13 92 13 95 11 92 6 87 5 82 7z' fill='black'/%3E%3C/svg%3E");
+  --sprig-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M3 25C8 15 14 8 25 3' stroke='black' stroke-width='1.600' stroke-linecap='round' fill='none'/%3E%3Cpath d='M9 19C5 15 6 10 9 8 13 11 13 16 9 19zM15 12C13 7 16 3 20 2 21 7 19 11 15 12zM14 15C19 14 23 16 25 20 20 22 16 20 14 15z' fill='black'/%3E%3C/svg%3E");
+}
+
+/* figures look like herbarium plates: paper, a thin inner frame, and a specimen label */
+body { counter-reset: plate; }
+.kid-figure { counter-increment: plate; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-md);
+  padding: 14px 14px 10px; box-shadow: inset 0 0 0 5px var(--surface-2), inset 0 0 0 6px var(--border); }
+.kid-figure figcaption { border-top: 1px dashed var(--border-strong); padding-top: 6px; margin-top: 8px; }
+.kid-figure figcaption::before { content: "Plate " counter(plate) " · "; color: var(--ok); font-weight: 700; font-variant: small-caps; letter-spacing: 0.04em; }
+
+/* code samples get a leaf-green spine; notices get a small sprig in the corner */
+.kid-code { border-left: 3px solid var(--ok); }
+.kid-prose .cl-notice { position: relative; padding-right: 36px; }
+.kid-prose .cl-notice::after {
+  content: ""; position: absolute; top: 6px; right: 8px; width: 24px; height: 24px; background: var(--ok); opacity: 0.35; pointer-events: none;
+  -webkit-mask: var(--sprig-corner) no-repeat center / contain; mask: var(--sprig-corner) no-repeat center / contain;
+}
+
+/* the title of a guide: its picture, then the words */
+.herbarium-welcome-wrap .kid-h1 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.herbarium-welcome-wrap .kid-h1 .gi { width: 1.6em; height: 1.6em; }
+.herbarium-welcome-wrap .kid-h1::after { flex-basis: 100%; width: auto; margin-top: 0; }
+@media (max-width: 520px) { .kid-h2::after, .kid-h1::after { width: 90px; } }
+
+/* Clementine's header logo tile shows the picture of the guide you are in (paint pots, so every palette works). */
+.cl-brand .cl-logo { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.cl-brand .cl-logo .gi { width: 28px; height: 28px; }
+.cl-brand .cl-logo .gi [class] { stroke-width: 3; }
+.cl-brand .cl-logo .gi .gi-ink-thin { stroke-width: 2; }
 /* Styles that belong to this guide only. They use Clementine's colour variables, so every palette and dark mode works. */
 
 /* ---- Testing guide ---- */
@@ -952,14 +1019,96 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 <div id="clementine-root"></div>
 <template id="clementine-body">
 <!-- Clementine Herbarium: the top of every guide. The bar is outside the guide's own regions' text, so nothing in it is ever retyped. -->
+
+<!-- The botanical picture set: one small drawing for each guide, plus a wobble for hand-drawn diagram lines.
+     Drawn with classes (gi-*, see herbarium.css) that use the paint pots, so every palette and dark mode works.
+     Use one with <svg class="gi"><use href="#gi-basics"/></svg>. The sprite itself takes no room. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="dg-wobble" filterUnits="userSpaceOnUse" x="-500" y="-500" width="3000" height="3000">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <!-- home: a clementine cut in half -->
+  <symbol id="gi-home" viewBox="0 0 48 48">
+    <circle class="gi-fruit-soft" cx="24" cy="25" r="18"/>
+    <circle class="gi-ink-thin" cx="24" cy="25" r="13.5"/>
+    <path class="gi-ink-thin" d="M24 25V11.5M24 25l9.5-9.5M24 25h13.5M24 25l9.5 9.5M24 25v13.5M24 25l-9.5 9.5M24 25H10.5M24 25l-9.5-9.5"/>
+    <path class="gi-leaf" d="M25 8C26 3.5 31 1.5 36 2.5 35 7.5 30.5 10 25 8z"/>
+  </symbol>
+
+  <!-- 1 basics: a seedling -->
+  <symbol id="gi-basics" viewBox="0 0 48 48">
+    <path class="gi-line" d="M24 42V24"/>
+    <path class="gi-leaf" d="M24 28C14 28 9.5 20.500 10.500 13 19 13 24 18.500 24 28z"/>
+    <path class="gi-leaf" d="M24 23.500C24 15 30 9 38.500 9 38.500 17.500 33 23.500 24 23.500z"/>
+    <path class="gi-ink" d="M12 42h24"/>
+  </symbol>
+
+  <!-- 2 looks: a blossom -->
+  <symbol id="gi-looks" viewBox="0 0 48 48">
+    <g class="gi-petal">
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(72 24 24)"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(144 24 24)"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(216 24 24)"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(288 24 24)"/>
+    </g>
+    <circle class="gi-fruit" cx="24" cy="24" r="5.500"/>
+  </symbol>
+
+  <!-- 3 bigger apps: a branch with several leaves -->
+  <symbol id="gi-bigger" viewBox="0 0 48 48">
+    <path class="gi-line" d="M6 42C18 38 29 31 41 9"/>
+    <path class="gi-leaf" d="M17.500 37C11 34.500 9.500 28 12.500 23.500 18.500 25.500 20 31.500 17.500 37z"/>
+    <path class="gi-leaf" d="M26 31.500C28 24 34 21 39 22 38 28.500 33 32.500 26 31.500z"/>
+    <path class="gi-leaf" d="M32.500 20C29 14 30 9 34.500 5.500 38.500 9.500 37.500 15.500 32.500 20z"/>
+  </symbol>
+
+  <!-- 4 tests: a leaf under a magnifying glass -->
+  <symbol id="gi-tests" viewBox="0 0 48 48">
+    <path class="gi-leaf" d="M7 35C4.500 19 14.500 7 32 6.500 33 22.500 23 35.500 7 35z"/>
+    <path class="gi-line" d="M7 35 24 17"/>
+    <circle class="gi-glass" cx="31" cy="31" r="9"/>
+    <path class="gi-ink" d="M37.500 37.500 44 44"/>
+  </symbol>
+
+  <!-- 5 components: a bud -->
+  <symbol id="gi-components" viewBox="0 0 48 48">
+    <path class="gi-line" d="M24 33v12"/>
+    <path class="gi-petal" d="M24 6C33 14 33 27 24 34 15 27 15 14 24 6z"/>
+    <path class="gi-ink-thin" d="M24 12v20"/>
+    <path class="gi-leaf" d="M24 34C15.500 34.500 11 30.500 10 24.500 17.500 24.500 22 28 24 34z"/>
+    <path class="gi-leaf" d="M24 34C32.500 34.500 37 30.500 38 24.500 30.500 24.500 26 28 24 34z"/>
+  </symbol>
+
+  <!-- 6 sync: roots drinking from a drop -->
+  <symbol id="gi-sync" viewBox="0 0 48 48">
+    <path class="gi-line" d="M24 14v10"/>
+    <path class="gi-leaf" d="M24 17C17 17 13.500 12.500 14 7.500 20.500 7.500 24 11 24 17z"/>
+    <path class="gi-root" d="M24 24c0 7-8 9-12 17M24 24c0 8 0 12 0 19M24 24c0 7 8 9 12 17"/>
+    <path class="gi-petal" d="M38.500 4C43.500 10.500 43.500 15 38.500 15 33.500 15 33.500 10.500 38.500 4z"/>
+  </symbol>
+
+  <!-- 7 tips: a clementine with its leaf -->
+  <symbol id="gi-tips" viewBox="0 0 48 48">
+    <circle class="gi-fruit" cx="24" cy="28" r="15"/>
+    <path class="gi-glint" d="M14.500 24c1-3.500 3.500-6 7-7"/>
+    <path class="gi-line" d="M24 13V9"/>
+    <path class="gi-leaf" d="M25.500 11.500C26.500 6.500 32 4 38 6 36.500 11.500 31.500 13.500 25.500 11.500z"/>
+  </symbol>
+</svg>
+
 <div class="kid-bar">
   <div data-region="gnav"></div>
-  <div data-region="themebar"></div>
+  <div data-region="jumpbar"></div>
 </div>
 <div data-region="gwelcome" class="herbarium-welcome-wrap"></div>
-<!-- Static text of guide 4 (Tests). The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
+<!-- Static text of Tests. The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
      The playground's text area lives here, outside every frame, so a redraw never touches what you type.
-     The test in chapter 3 is the one from Basics step 7 (herbarium/samples/snack-votes/tests/app.test.js). -->
+     The test in chapter 3 is the one from Basics step 7 (the first test of herbarium/samples/snack-votes/tests/app.test.js). -->
 <div class="cl-stack cl-stack-lg">
 
   <!-- ============================================================ 1 -->
@@ -1098,7 +1247,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
     <p>Checking the <b>notebook</b> (<code>app.state.snacks[0].votes</code>) is instant. Checking the <b>screen</b> needs the <code>tick</code>.</p>
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: what is a tick?</b></summary>
-      <p>The store batches writes with a <i>microtask</i> (<code>Promise.resolve().then(flush)</code> in <code>store.js</code>), not with a timer. So <code>tick()</code> only waits for the microtasks to run. It does not wait for any fixed number of milliseconds.</p>
+      <p>The store batches writes with a <i>microtask</i> (<code>Promise.resolve().then(flush)</code> in <code>store.js</code>), not with a timer. But <code>tick()</code> waits longer than that: one animation frame plus about 8 milliseconds (at most about 50 when the browser never draws a frame). It is a short real wait, not just one turn of the microtask queue.</p>
     </details>
   </div></section>
 
@@ -1122,7 +1271,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
         <tr><td><code>await expect(promise).resolves.toBe(1)</code></td><td>a value that arrives later (a <b>promise</b>) turns out to be 1. Use <code>.rejects</code> for failures</td></tr>
       </tbody>
     </table></div>
-    <p>Three more tools help. <code>beforeEach</code> runs something before every test. <code>it.skip</code> switches one test off. <code>it.only</code> runs just that one.</p>
+    <p>Three more tools help. <code>beforeEach</code> runs something before every test (and <code>afterEach</code> after it; <code>beforeAll</code> and <code>afterAll</code> run once for a whole group). <code>it.skip</code> switches one test off. <code>it.only</code> runs just that one.</p>
     <div class="cl-notice is-warn">
       <b>Rule.</b> Each test has <b>2 seconds</b> to finish. A test that waits longer fails with a timeout message.
     </div>
@@ -1169,6 +1318,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
     </div>
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: one more fake</b></summary>
+      <p><code>fakeFetch</code> also remembers what was asked (<code>calls</code>) and lets you add an answer later with <code>on(method, url, handler)</code>. An answer can be a function, or a list of answers given one after the other. <code>fakeTimers</code> has <code>advanceAsync(ms)</code>, which lets promise code run between the timers (plain <code>advance</code> does not, so a test of <code>await fetch(...)</code> inside a timer would stall), plus <code>runAll()</code> and <code>pending</code>. <code>sleep(ms)</code> is a real wait: prefer <code>tick()</code> and <code>waitFor</code>.</p>
       <p><code>fakeHub()</code> pretends the Android hub that the Crate app (Clementine's phone app) gives to your page for saving files. Its <code>saveFile</code> is a spy. <code>fakeTimers()</code> also fakes <code>Date</code>, <code>setInterval</code> and animation frames.</p>
     </details>
   </div></section>
@@ -1180,12 +1330,12 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
       <div class="kid-box-note"><span class="kid-em">👆</span><b>Actions</b><br>Tap or submit, then check <code>app.state</code>. "Voting adds one."</div>
       <div class="kid-box-note"><span class="kid-em">🖼️</span><b>What is shown</b><br>An empty list, one item, a very long name, a hundred items.</div>
       <div class="kid-box-note"><span class="kid-em">💾</span><b>Saving</b><br>Call <code>destroy()</code> then <code>start()</code> again. Is the data still there?</div>
-      <div class="kid-box-note"><span class="kid-em">♿</span><b>Access</b><br>Buttons have labels (guide 2). Colours are easy to read: Sour has <code>expectContrast</code>.</div>
-      <div class="kid-box-note"><span class="kid-em">☁️</span><b>Sync</b><br>Test your locker code against <code>fakeFetch</code>, with good answers and bad ones (guide 6).</div>
+      <div class="kid-box-note"><span class="kid-em">♿</span><b>Access</b><br>Buttons have labels (Looks). Colours are easy to read: Sour has <code>expectContrast</code>.</div>
+      <div class="kid-box-note"><span class="kid-em">☁️</span><b>Sync</b><br>Test your locker code against <code>fakeFetch</code>, with good answers and bad ones (Sync).</div>
       <div class="kid-box-note"><span class="kid-em">💥</span><b>Edge cases</b><br>Empty text, zero, negative numbers, duplicates, only spaces.</div>
     </div>
     <div class="cl-notice is-ok">
-      <b>Good to know.</b> Plain helpers and components are the easiest things to test. Each one only looks at the data you give it, so you call it directly with plain data. You need no app and no tap. See <code>herbarium/samples/chores/tests/app.test.js</code> (<a href="herbarium-3-bigger-apps.html">guide 3</a> and <a href="herbarium-5-components.html">guide 5</a> show the app).
+      <b>Good to know.</b> Plain helpers and components are the easiest things to test. Each one only looks at the data you give it, so you call it directly with plain data. You need no app and no tap. See <code>herbarium/samples/chores/tests/app.test.js</code> (<a href="herbarium-3-bigger-apps.html">Bigger apps</a> and <a href="herbarium-5-components.html">Components</a> show the app).
     </div>
     <div class="cl-notice is-warn">
       <b>Careful.</b> Do not test everything. Test what would hurt if it broke: what people do most, and what is easy to break. A few good tests beat a mountain of boring ones.
@@ -1197,6 +1347,9 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
     <div class="cl-notice is-ok">
       <b>🧪 Try it.</b> In the playground, pick the example <b>"Test first"</b>. It starts red, and its hint tells you the tiny change that turns it green.
     </div>
+
+    <h3>What tests cannot cover</h3>
+    <p>Tests are a robot in a hidden browser, with pretend storage and a pretend internet. So they cannot tell you how things <b>look</b>, how a real phone window (a WebView) behaves, or what the real services do: the real network, a real Gist, a real GitHub file or a real Google Sheet. Sour also has no code coverage, no parallel runs and no module mocks, on purpose. Use tests for your rules and your buttons, and use your own eyes and phone for the rest.</p>
   </div></section>
 
   <!-- ============================================================ 8 -->
@@ -1209,7 +1362,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 ./build.sh apps/my-app --tests --min                        <span class="c"># also make out/my-app.min.test.html</span>
 ./sour/sour.sh --headless out/my-app.min.test.html          <span class="c"># run the minified build too</span></pre>
     <p>The <b>minified</b> build is a smaller copy of your app with comments and spaces removed. Running the same tests on it proves that shrinking changed nothing. <code>--grep</code> ignores capital letters and looks at the whole name, such as "Snack Votes › adds snacks and votes".</p>
-    <p>The <code>./test.sh</code> command is for Clementine itself. It runs <code>sour/test</code>, <code>test/</code>, <code>examples/showcase</code> and <code>examples/deadlines</code>. It does <b>not</b> run your own apps.</p>
+    <p>To run tests that are not part of an app, point Sour at a folder: <code>./sour/sour.sh my-tests/</code> bundles every <code>*.test.js</code> in it into one page. A file called <code>sour.include</code> next to the tests lists extra files (CSS or JS) to put in the page first. The <code>./test.sh</code> command is for Clementine itself. It runs the tests of Sour, of Clementine itself and of the example apps. It does <b>not</b> run your own apps.</p>
 
     <h3>Run the robot before you share</h3>
     <div class="cl-notice is-ok">
@@ -1217,6 +1370,13 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
     </div>
     <pre class="kid-code">./build.sh apps/my-app --tests
 ./sour/sour.sh --headless out/my-app.test.html</pre>
+    <p>Sour prints only the problems, then one last line, the <b>RESULT</b> line. A run with a failing test looks like this:</p>
+    <pre class="kid-code">FAIL Snack Votes › votes go up by one
+       Expected 4 to be 5
+         expected: 5
+         received: 4
+RESULT passed=1 failed=1 skipped=0 total=2 ms=412</pre>
+    <p>The exit number below comes from that last line: <code>failed=0</code> is 0, anything else is 1. A passing run prints only <code>RESULT passed=2 failed=0 ...</code>.</p>
 
     <h3>What the exit number means</h3>
     <p>When <code>sour.sh --headless</code> ends, it leaves a number behind. A script can read it to know how the run went.</p>
@@ -3370,7 +3530,7 @@ const HERBARIUM_GUIDES = [
     sub: "Notebook, artist and buttons",
     pitch: "Build a real app, one small piece at a time. You will meet the one big idea behind Clementine: a notebook, an artist and a few buttons.",
     need: "Nothing. Start here!",
-    learn: ["The four building blocks: state, render, html and actions", "How a tap becomes a change on the screen", "How to build and test a real app: Snack Votes"],
+    learn: ["The four building blocks: state, render, html and actions", "How a tap becomes a change on the screen", "Where a button's name tags go: data-* and ctx.data", "How to build and test a real app: Snack Votes"],
     build: "Snack Votes, where friends add snacks and vote for their favourite" },
   { n: 2, id: "herbarium-2-looks", key: "looks", emoji: "🎨", title: "Looks", file: "herbarium-2-looks.html", length: "medium",
     sub: "Ready-made looks and colours",
@@ -3382,8 +3542,8 @@ const HERBARIUM_GUIDES = [
     sub: "Frames, forms and pop-ups",
     pitch: "Real apps are bigger than Snack Votes. Put several frames on one page, forms in pop-ups, and notes that stay on one device.",
     need: "Basics and Looks",
-    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A peek inside the Deadlines app", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
-    build: "Tiny Chores, a pocket-sized Deadlines, and Chores: the same idea split into files" },
+    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A tour of Chores, a small app with three frames and a pop-up form", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
+    build: "Tiny Chores, and Chores: the same idea split into files" },
   { n: 4, id: "herbarium-4-tests", key: "tests", emoji: "🤖", title: "Tests", file: "herbarium-4-tests.html", length: "long",
     sub: "Robots that check your app",
     pitch: "Teach a robot to use your app and warn you when something breaks. You can run real tests right on the page.",
@@ -3394,8 +3554,8 @@ const HERBARIUM_GUIDES = [
     sub: "Build your own components",
     pitch: "A component is a small function that turns data into a piece of page. Build three of your own.",
     need: "Basics and Looks",
-    learn: ["A range meter, adapted from the Orders app, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app"],
-    build: "A range meter, a smart arrow and a star rating" },
+    learn: ["A range meter, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app", "Props, and what a sprout is", "Sprouts Nursery versus an app, and how to move a sprout into your app"],
+    build: "A range meter, a smart arrow and a star rating, then a collapsible-panel sprout you can move into an app" },
   { n: 6, id: "herbarium-6-sync", key: "sync", emoji: "☁️", title: "Sync", file: "herbarium-6-sync.html", length: "long",
     sub: "Share data between devices",
     pitch: "Use your app on your phone and your laptop with a shared locker in the cloud, and learn who wins when two devices disagree.",
@@ -3406,7 +3566,7 @@ const HERBARIUM_GUIDES = [
     sub: "Clever tricks",
     pitch: "A cookbook of small tricks to come back to. Where it helps, a tip shows what not to do next to what to do instead.",
     need: "Basics",
-    learn: ["Eighteen tips you can filter by topic: notebook, screen, and build and ship", "Do this, not that"],
+    learn: ["Twenty-one tips you can filter by topic: notebook, screen, and build and ship", "Do this, not that"],
     build: "Nothing: this one is a cookbook" }
 ];
 const HERBARIUM_LAST = HERBARIUM_GUIDES.length - 1;
@@ -3463,6 +3623,37 @@ function herbariumEmbed(guide, selector, options, setup) {
   return app;
 }
 
+/* The picture of a guide (a symbol of top.html). Home is key "home"; the others use their own key. */
+function guideIcon(key) {
+  return Clementine.html.raw('<svg class="gi" aria-hidden="true" focusable="false"><use href="#gi-' + key + '"/></svg>');
+}
+
+/* The chapters of a guide are its h2.kid-h2 headings in body.html. Give each one an id (made from its words, once)
+   and list them for the "Jump to" box. Nothing to maintain per guide: a new chapter shows up by itself. */
+function guideChapters(app) {
+  const used = {};
+  return Array.from(app.root.querySelectorAll("h2.kid-h2")).map((h) => {
+    if (!h.id) {
+      const slug = h.textContent.replace(/^\s*\d+\.\s*/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "chapter";
+      let id = "ch-" + slug, n = 2;
+      while (document.getElementById(id) || used[id]) id = "ch-" + slug + "-" + n++;
+      h.id = id;
+    }
+    used[h.id] = true;
+    return { id: h.id, title: h.textContent.trim() };
+  });
+}
+
+/* Scroll to a chapter. The sticky bar would cover its top, so tell the CSS how tall the bar is right now. */
+function jumpToChapter(id) {
+  const target = document.getElementById(id), bar = document.querySelector(".kid-bar");
+  if (!target) return;
+  document.documentElement.style.setProperty("--kid-bar-h", (bar ? bar.offsetHeight : 0) + 12 + "px");
+  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  if (window.history && history.replaceState) history.replaceState(null, "", "#" + id);
+}
+
 /* Create a guide app. `opts` is what you would give Clementine.createApp, plus `guide: <number>`.
    The id, name and shell come from HERBARIUM_GUIDES. The theme bar, the guide strip, the Previous/Next footer and
    the colour actions are added for you. Your own render regions and actions are merged in. */
@@ -3476,15 +3667,18 @@ function herbariumApp(opts) {
 
   const shared = {
     render: {
-      // The palette bar reads the theme, which is not part of "state", so onStart repaints it when the theme changes.
-      themebar({ html, app }) {
-        const t = app.theme.get();
-        return html`<div class="cl-row cl-between">
-          <div class="cl-seg" role="group" aria-label="Colour mode">
-            ${["auto", "light", "dark"].map((m) => html`<button type="button" data-action="kid.mode" data-mode="${m}" aria-pressed="${String(t.mode === m)}">${m}</button>`)}
-          </div>
-          <div class="cl-chips" role="group" aria-label="Palette">
-            ${Clementine.paletteNames.map((p) => html`<button type="button" class="cl-chip" data-action="kid.palette" data-name="${p}" aria-pressed="${String(t.palette === p)}">${p}</button>`)}
+      // The bar under the guide strip: jump to a chapter. (Palette and light/dark are Clementine's own: the header
+      // button and Settings.) The chapter list is read from the page, so it needs no repainting for the theme.
+      jumpbar({ html, app }) {
+        const chapters = guideChapters(app);
+        if (chapters.length < 3) return "";
+        return html`<div class="kid-controls">
+          <div class="cl-field kid-jump">
+            <label class="cl-sr-only" for="kid-jump">Jump to a chapter</label>
+            <select id="kid-jump" data-action="kid.jump">
+              <option value="">📑 Jump to…</option>
+              ${chapters.map((c) => html`<option value="${c.id}">${c.title}</option>`)}
+            </select>
           </div>
         </div>`;
       },
@@ -3492,7 +3686,7 @@ function herbariumApp(opts) {
       gwelcome({ html }) {
         if (!here.pitch || !showWelcome) return "";
         return html`<section class="cl-card"><div class="cl-card-body kid-prose">
-          <h2 class="kid-h1">${here.emoji} Guide ${here.n}: ${here.title}</h2>
+          <h2 class="kid-h1">${guideIcon(here.key)} ${here.title}</h2>
           <p class="kid-pitch">${here.pitch}</p>
           <div class="cl-grid herbarium-welcome">
             <div class="kid-box-note"><b>You will learn</b><ul>${here.learn.map((l) => html`<li>${l}</li>`)}</ul></div>
@@ -3505,7 +3699,7 @@ function herbariumApp(opts) {
       gnav({ html }) {
         return html`<nav class="herbarium-nav" aria-label="Clementine Herbarium guides">
           <a class="herbarium-brand" href="${HERBARIUM_GUIDES[0].file}" aria-current="${String(here.n === 0)}">Clementine Herbarium</a>
-          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="Guide ${g.n}: ${g.title}" aria-current="${g.n === here.n ? "page" : "false"}"><span aria-hidden="true">${g.emoji}</span> ${g.n}</a></li>`)}</ol>
+          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="${g.title}" aria-current="${g.n === here.n ? "page" : "false"}">${guideIcon(g.key)} ${g.n}</a></li>`)}</ol>
         </nav>`;
       },
       // Previous / Next at the bottom of every guide.
@@ -3514,20 +3708,19 @@ function herbariumApp(opts) {
         const prev = HERBARIUM_GUIDES[here.n - 1], next = HERBARIUM_GUIDES[here.n + 1];
         return html`<nav class="herbarium-foot cl-row cl-between" aria-label="Previous and next guide">
           <a class="cl-btn" href="${prev.file}">← ${prev.n === 0 ? "Home" : prev.title}</a>
-          ${next ? html`<a class="cl-btn cl-btn-primary" href="${next.file}">${next.emoji} ${next.title} →</a>`
-                 : html`<a class="cl-btn cl-btn-primary" href="${HERBARIUM_GUIDES[0].file}">🍊 Back to the map →</a>`}
+          ${next ? html`<a class="cl-btn cl-btn-primary" href="${next.file}">${guideIcon(next.key)} ${next.title} →</a>`
+                 : html`<a class="cl-btn cl-btn-primary" href="${HERBARIUM_GUIDES[0].file}">${guideIcon("home")} Back to the map →</a>`}
         </nav>`;
       }
     },
     actions: {
-      "kid.mode": ({ app, data }) => app.theme.set({ mode: data.mode }),
-      "kid.palette": ({ app, data }) => app.theme.set({ palette: data.name })
+      "kid.jump": ({ el, value }) => { if (value) jumpToChapter(value); el.value = ""; }
     }
   };
 
   options.id = here.id;
   options.name = "Clementine Herbarium: " + here.title;
-  options.shell = { logo: "🍊", version: here.n ? "guide " + here.n : "home" };
+  options.shell = { logo: guideIcon(here.key) };
   options.sync = false;
   options.render = Object.assign({}, shared.render, opts.render);
   options.actions = Object.assign({}, shared.actions, opts.actions);
@@ -3537,13 +3730,13 @@ function herbariumApp(opts) {
   };
   return Clementine.createApp(options);
 }
-/* Clementine Herbarium, guide 4: Tests. An interactive guide to testing Clementine apps with Sour.
+/* Clementine Herbarium, Tests. An interactive guide to testing Clementine apps with Sour.
    This guide is shipped as a Clementine *test build*, so the real Sour is on the page and the playground
    runs genuine tests with Sour.isolated(). tests/app.test.js starts the guide (and tests it: see there).
    All the state is device-local ("ephemeral"). */
 
 /* ==================================================================================================
-   The app the playground's examples test: Snack Votes from guide 1 (plus an optional Reset). It sorts by votes like
+   The app the playground's examples test: Snack Votes from plus an optional Reset. It sorts by votes like
    the Basics app. It has no settings shell and no saved data.
    ================================================================================================== */
 
@@ -4580,9 +4773,23 @@ describe("guide: Herbarium 4: Tests", () => {
     expect(heads.filter((x) => /^\d+\. /.test(x)).every((x) => !/[\u{1F300}-\u{1FAFF}]/u.test(x))).toBe(true);   // numbered titles carry no emoji
   });
 
+  it("covers hooks, the extra fakes, what tests cannot cover, and running a folder", () => {
+    const app = start();
+    const text = app.root.textContent;
+    ["afterEach", "beforeAll", "advanceAsync", "runAll", "on(method, url, handler)", "What tests cannot cover", "sour.include"].forEach((w) => expect(text).toContain(w));
+  });
+
+  it("shows the RESULT line and tells the truth about tick()", () => {
+    const app = start();
+    const text = app.root.textContent;
+    expect(text).toContain("RESULT passed=1 failed=1 skipped=0 total=2");
+    expect(text).toContain("one animation frame plus about 8 milliseconds");
+    expect(text).not.toContain("only waits for the microtasks");
+  });
+
   it("the shared welcome box replaces the guide's own welcome card", () => {
     const app = start();
-    expect(app.$(".herbarium-welcome-wrap").textContent).toContain("Guide 4: Tests");
+    expect(app.$(".herbarium-welcome-wrap").textContent).toContain("Tests");
     expect(app.$$(".kid-h2").map((x) => x.textContent)[0]).toBe("1. Why would anyone test?");
   });
 

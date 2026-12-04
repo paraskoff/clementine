@@ -11,27 +11,27 @@ const cards = (app) => app.$$('[data-region="tips"] .cl-card');
 describe("Herbarium 7: Tips", () => {
   it("renders every tip, with a not-this/this pair where there is one", () => {
     const app = start();
-    expect(cards(app).length).toBe(18);
-    expect(app.$$('[data-region="tips"] .tip-pair').length).toBe(5);
+    expect(cards(app).length).toBe(21);
+    expect(app.$$('[data-region="tips"] .tip-pair').length).toBe(9);
   });
 
   it("the topic filter shows only that topic", async () => {
     const app = start();
-    const counts = { screen: 6, state: 6, build: 6 };
+    const counts = { screen: 9, state: 6, build: 6 };
     for (const k of Object.keys(counts)) {
       click(app.$(`[data-action="kid.tipcat"][data-name="${k}"]`)); await tick();
       expect(cards(app).length).toBe(counts[k]);
       expect(app.$(`[data-action="kid.tipcat"][data-name="${k}"]`).getAttribute("aria-pressed")).toBe("true");
     }
     click(app.$('[data-action="kid.tipcat"][data-name="all"]')); await tick();
-    expect(cards(app).length).toBe(18);
+    expect(cards(app).length).toBe(21);
   });
 
   it("has the three new tips: thing.verb, helpers and split files, and components without writes", () => {
     const app = start();
     const titles = app.$$('[data-region="tips"] h3').map((h) => h.textContent);
     ["Name actions thing.verb", "Helpers above createApp, or split the files", "Keep components free of notebook writes"].forEach((t) => expect(titles).toContain(t));
-    expect(app.$(".herbarium-welcome").textContent).toContain("Eighteen tips");
+    expect(app.$(".herbarium-welcome").textContent).toContain("Twenty-one tips");
     expect(app.root.textContent).not.toMatch(/fifteen/i);
   });
 
@@ -44,17 +44,24 @@ describe("Herbarium 7: Tips", () => {
     expect(text).toContain("Migrate only runs");
   });
 
-  it("the search tip says why typing differs from dragging, and tips that repeat Basics point to guide 1", () => {
+  it("the search tip says why typing differs from dragging, and tips that repeat Basics point to Basics", () => {
     const app = start();
     const text = app.$('[data-region="tips"]').textContent;
     expect(text).toContain("sliders live outside frames");
-    expect(text.match(/Guide 1 /g).length).toBeGreaterThan(2);
+    expect((text.match(/\bBasics\b/g) || []).length).toBeGreaterThan(2);
   });
 
   it("never says widget and never shows an emoji in a tip title", () => {
     const app = start();
     expect(app.root.textContent.toLowerCase()).not.toContain("widget");
     expect(app.$$('[data-region="tips"] h3').some((h) => /[\u{1F300}-\u{1FAFF}]/u.test(h.textContent))).toBe(false);
+  });
+
+  it("says ephemeral keys are still saved on the device, and that a slider needs data-on to fire while dragging", () => {
+    const app = start();
+    const text = app.root.textContent;
+    expect(text).toContain("still saved on this device as plain text");
+    expect(text).toContain('data-on="input" is different');
   });
 
   it("shows the shared welcome box and ends with the standard closing sections in order", () => {

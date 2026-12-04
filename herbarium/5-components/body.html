@@ -1,21 +1,30 @@
-<!-- Static text of guide 5 (Components), plus the sliders (inputs you drag must live OUTSIDE the redrawn frames).
+<!-- Static text of Components, plus the sliders (inputs you drag must live OUTSIDE the redrawn frames).
      The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js). The live parts are the data-region frames.
-     Orders claims were checked against examples/orders/js/components.js (rangeMeter, trendArrow, priceBox), js/helpers.js
-     (dailyTrend, compactPrice) and js/icons.js (svg). Orders' rangeMeter is NOT the guide's: the differences are listed in Step 4. -->
+     The component code printed on this page is the code that runs here (rangeMeter, dailyTrend, compactPrice, svg in app.js). -->
 <div class="cl-stack cl-stack-lg">
 
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">1. What is a component?</h2>
     <p>Clementine gives you stickers for buttons, cards and lists. Sometimes you need something <b>nobody has made yet</b>.</p>
-    <p>Take a peek at the Orders app. It lives in the <code>examples/</code> folder and tracks the prices of stocks (small shares of companies). Under every price it shows a tiny meter. Here is the same meter, drawn with made-up numbers:</p>
-    <div class="kid-demo"><div class="kid-zoom" style="max-width:420px" data-region="orders-peek"></div></div>
-    <p>The dot shows where today's price sits between the <b>lowest</b> and the <b>highest</b> price of the last year. Clementine has no "range meter" sticker. So the Orders app <b>built its own</b>.</p>
+    <p>Say you are building an app that tracks the prices of stocks (small shares of companies). Under every price you want a tiny meter. Here it is, drawn with made-up numbers:</p>
+    <div class="kid-demo"><div class="kid-zoom" style="max-width:420px" data-region="meter-peek"></div></div>
+    <p>The dot shows where today's price sits between the <b>lowest</b> and the <b>highest</b> price of the last year. Clementine has no "range meter" sticker. So you <b>build your own</b>.</p>
     <div class="cl-notice">
       <p><b>A component is a function that turns data into HTML</b>, plus a little CSS.</p>
       <p>That is all. You install nothing and register nothing.</p>
     </div>
     <pre class="kid-code">data  ──▶  function  ──▶  html`...`  ──▶  looks nice on screen
 (price, low, high)   (rangeMeter)</pre>
+
+    <h3>A recipe card, not a kitchen</h3>
+    <p>Think of a component as a <b>recipe card</b>. The card says how a thing is made. It does not say what goes in <i>today</i>. The app is the kitchen: it picks a card and hands over the ingredients. Those ingredients are called <b>props</b> (short for "properties").</p>
+    <p>That is why a panel's <b>title and body come in as props</b>. The same card can then make a "Vitals" panel and a "Labs" panel. A card with its own title written into it could only ever make one.</p>
+    <p>Every component keeps the same promise, its <b>contract</b>:</p>
+    <ul>
+      <li><b>Props in, HTML out.</b> The same props always give the same picture.</li>
+      <li><b>It never writes in the notebook.</b> A button inside it only <i>names</i> an action with <code>data-action</code>, and can wear name tags such as <code>data-panel</code>. The app owns the action. <a href="herbarium-1-basics.html">Basics</a> (chapter 5) shows how those tags reach the action.</li>
+      <li><b>It assumes as little as it can about where it runs.</b> The less a component needs besides its props, the more places it works. Chapter 8 goes all the way: a <b>sprout</b> needs nothing but its props.</li>
+    </ul>
     <div class="cl-notice is-ok">
       <b>Good to know.</b> Everything marked <b>live</b> on this page really works. Drag, tap and break things. You cannot hurt anything.
     </div>
@@ -42,7 +51,7 @@
                 transform: translate(-50%, -50%);          <span class="c">/* centre the dot ON its spot */</span>
                 box-shadow: 0 0 0 1.5px var(--surface); }  <span class="c">/* a little ring so it pops */</span></pre>
     <p>Without <code>translate(-50%, -50%)</code>, the dot's <i>corner</i> sits on the spot instead of its <i>middle</i>. Every colour comes from a paint pot, so the meter works in every palette and in dark mode.</p>
-    <p class="cl-muted">This CSS is shortened. The Orders app also sets <code>min-width</code>, <code>max-width</code> and a font size.</p>
+    <p class="cl-muted">This CSS is shortened. A real app would also set <code>min-width</code>, <code>max-width</code> and a font size.</p>
 
     <h3>Step 3: Do the maths</h3>
     <p>Where does the dot go? Ask: how far along the road from low to high is today's price?</p>
@@ -55,22 +64,16 @@
 
     <h3>Step 4: Wrap it in a function</h3>
     <p>Now the component itself. This is the <b>code running on this page</b>, printed straight from the function.</p>
-    <p>It is <b>adapted from</b> the Orders app. Orders has its own <code>rangeMeter</code> in <code>examples/orders/js/components.js</code>, but it is not the same function. Four things differ:</p>
-    <ul>
-      <li>Orders draws nothing when the range is missing. Here you get the "No range to show" note.</li>
-      <li>Orders also checks with <code>typeof</code> that the numbers really are numbers.</li>
-      <li>The Orders tooltip starts with "52W range:" instead of "Range:".</li>
-      <li>Orders takes its numbers one by one, <code>rangeMeter(price, low52, high52, html)</code>, and gets <code>html</code> handed in. Here you pass one object.</li>
-    </ul>
+    <p>It takes <b>one object</b>, <code>rangeMeter({ price, low, high })</code>. When the range is missing, it gives back the "No range to show" note instead of a meter.</p>
     <div data-region="meter-code"></div>
 
     <h3>Step 5: Make it speak</h3>
     <p>A meter made of <code>&lt;div&gt;</code>s is <b>invisible to a screen reader</b>, the tool that reads a page aloud. To it, the meter is a set of empty boxes.</p>
-    <p>So you tell it what the picture <i>means</i>. <code>role="img"</code> says "treat this as one picture". <code>aria-label</code> and <code>title</code> say what it shows (<a href="herbarium-2-looks.html">guide 2</a> introduced <code>aria-label</code>). Hover over the meter below to see the tooltip.</p>
+    <p>So you tell it what the picture <i>means</i>. <code>role="img"</code> says "treat this as one picture". <code>aria-label</code> and <code>title</code> say what it shows (<a href="herbarium-2-looks.html">Looks</a> introduced <code>aria-label</code>). Hover over the meter below to see the tooltip.</p>
 
     <h3>The meter lab</h3>
     <div class="cl-notice is-ok">
-      <b>🧪 Try it.</b> Drag the sliders. The first meter has the real size, as in the Orders table. The second is zoomed.
+      <b>🧪 Try it.</b> Drag the sliders. The first meter has the real size, as in a table of prices. The second is zoomed.
     </div>
     <div class="cl-stack">
       <div class="cl-field"><label for="s-low">Lowest price: <b id="o-low">80</b></label><input id="s-low" type="range" min="0" max="200" value="80" data-action="kid.slide" data-key="low" data-on="input"></div>
@@ -84,7 +87,7 @@
 
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">3. Component 2: a smart arrow</h2>
-    <p>Next to each price, Orders shows an arrow. It points up in green when the price climbs and down in red when it falls. It shows a double arrow when the price moves fast.</p>
+    <p>Next to each price, a tracker can show an arrow. It points up in green when the price climbs and down in red when it falls. It shows a double arrow when the price moves fast.</p>
     <p>This component is again <b>a function</b>. It answers "what should I show for this number?" and gives back <b>a label, a colour class and an icon name</b>:</p>
     <div data-region="trend-code"></div>
     <p>The icons are tiny SVG drawings made of <b>one line of path data</b>. They use <code>stroke: currentColor</code>, so they take the colour of the text around them (green, red or grey). That also keeps them in step with the palette.</p>
@@ -94,7 +97,7 @@
 
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">4. Pick which event runs the action</h2>
-    <p>A range slider fires its action when you let go. Add <code>data-on="input"</code> to react while you drag. The sliders above do exactly that.</p>
+    <p>A range slider fires its action when you let go. Add <code>data-on="input"</code> to react while you drag. The sliders above do exactly that. (Every element has a default event: the table "Which action runs when?" in <a href="herbarium-1-basics.html">Basics</a> lists them.)</p>
     <pre class="kid-code">&lt;input type="range" data-action="volume" data-on="input"&gt;
 
 <span class="c">// data-on can be click, change, input, submit or keydown</span></pre>
@@ -121,13 +124,13 @@
       <li><b>Add safety belts</b> for odd data: missing, zero, huge or negative.</li>
       <li><b>Say what it means</b> (<code>role</code>, <code>aria-label</code>, <code>title</code>) when it is a picture.</li>
       <li><b>Make taps big enough.</b> Use at least <code>var(--tap)</code> (44px) for anything you press.</li>
-      <li><b>Name your CSS</b> so it cannot clash. Clementine uses <code>cl-</code>. Your app can use its own prefix (Orders uses <code>range-</code> and <code>trend-</code>).</li>
-      <li><b>Test the function.</b> It takes plain data and gives back HTML, so it is the easiest thing in your app to test (see <a href="herbarium-4-tests.html">guide 4</a>).</li>
+      <li><b>Name your CSS</b> so it cannot clash. Clementine uses <code>cl-</code>. Your app can use its own prefix (this guide uses <code>range-</code> and <code>trend-</code>).</li>
+      <li><b>Test the function.</b> It takes plain data and gives back HTML, so it is the easiest thing in your app to test (see <a href="herbarium-4-tests.html">Tests</a>).</li>
     </ol>
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: where does the CSS live?</b></summary>
       <p>In the app's own <code>app.css</code>. Clementine inlines it after its own styles, so you can reuse every variable (<code>--primary</code>, <code>--r-pill</code>, <code>--tap</code>...).</p>
-      <p>Orders keeps its meter in a named function, <code>rangeMeter</code>, and a small component called <code>priceBox</code> puts the meter under the price. Pulling markup out into a named function is a good habit once a render function grows long. <code>html.raw</code> is only for markup you wrote yourself, like the SVG helper. Never use it for text a user typed.</p>
+      <p>Keep the meter in a named function, like <code>rangeMeter</code>. A small component, say <code>priceBox</code>, can then put the meter under the price. Pulling markup out into a named function is a good habit once a render function grows long. <code>html.raw</code> is only for markup you wrote yourself, like the SVG helper. Never use it for text a user typed.</p>
     </details>
   </div></section>
 
@@ -185,7 +188,7 @@ const choreList = (chores, html) =&gt; chores.length
   : html`&lt;div class="cl-empty"&gt;Nothing to show.&lt;/div&gt;`;</pre>
     <ul>
       <li><code>summaryBox</code> is the smallest. A list of chores goes in, one notice comes out. It asks a helper, <code>summaryText</code>, for the words.</li>
-      <li><code>controlsBar</code> draws the buttons and the <b>Show finished</b> box. Its box is drawn from the notebook, so it may live in a frame (guide 3).</li>
+      <li><code>controlsBar</code> draws the buttons and the <b>Show finished</b> box. Its box is drawn from the notebook, so it may live in a frame (Bigger apps).</li>
       <li><code>choreRow</code> draws one row. Its buttons carry <code>data-action</code> and <code>data-id</code>. Delete also carries <code>data-confirm</code> and <code>data-danger</code>.</li>
       <li><code>choreList</code> uses <code>choreRow</code> for every chore. A component may use another component. It hands the pen on.</li>
     </ul>
@@ -203,7 +206,7 @@ const choreList = (chores, html) =&gt; chores.length
 
     <h3>Keep components pure</h3>
     <p>A <b>pure function</b> gives the same answer for the same data, and changes nothing else. Every component in Chores is pure.</p>
-    <p>That makes a test easy, because you need no app. You call the component with plain data and look at the markup (<a href="herbarium-4-tests.html">guide 4</a>). This test is from <code>herbarium/samples/chores/tests/app.test.js</code>:</p>
+    <p>That makes a test easy, because you need no app. You call the component with plain data and look at the markup (<a href="herbarium-4-tests.html">Tests</a>). This test is from <code>herbarium/samples/chores/tests/app.test.js</code>:</p>
     <p class="kid-file">tests/app.test.js</p>
 <pre class="kid-code" data-file="herbarium/samples/chores/tests/app.test.js" data-excerpt="true">  it("choreRow carries data-action and data-id on its buttons", () =&gt; {
     const markup = String(choreRow({ id: "c9", name: "Sweep", done: false }, html));
@@ -217,8 +220,115 @@ const choreList = (chores, html) =&gt; chores.length
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: why is <code>html</code> a parameter?</b></summary>
       <p>The components earlier in this guide read <code>Clementine.html</code> directly. Chores passes <code>html</code> in instead, so every component has the same two-part shape. A test passes <code>Clementine.html</code>.</p>
-      <p>Both ways work. Pick one and keep it in the whole app. Chapter 6 of <a href="herbarium-3-bigger-apps.html">guide 3</a> shows how Chores is split into files.</p>
+      <p>Both ways work. Pick one and keep it in the whole app. Chapter 6 of <a href="herbarium-3-bigger-apps.html">Bigger apps</a> shows how Chores is split into files.</p>
     </details>
+  </div></section>
+
+  <!-- ============================================================ 8 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">8. Inside Sprouts Nursery and inside an app</h2>
+    <p>A component that is only used in one app can lean on that app: it can be handed <code>html</code>, like <code>choreRow(chore, html)</code>. But what if you want to make a component once and use it in <b>many</b> apps? Then it must not lean on anything. A component built to travel like that is called a <b>sprout</b>.</p>
+    <p><b>Sprouts Nursery</b> is the workbench for growing sprouts. You write the component, see it live on a phone-sized screen, and export it. There is one thing to know before you start: the Nursery preview is <b>not</b> an app.</p>
+
+    <h3>Two places, two sets of tools</h3>
+    <p>The Nursery shows your sprout in a sealed box, a page inside a page (an <code>iframe</code>, sealed so that it cannot see your page or its saved data). Only Clementine's <b>colours and stickers</b> (its CSS) are in that box. Clementine's <b>code</b> is not.</p>
+    <div class="kid-table"><table>
+      <thead><tr><th></th><th>Inside Sprouts Nursery</th><th>Inside an app</th></tr></thead>
+      <tbody>
+        <tr><td><b>Where it runs</b></td><td>a sealed preview box</td><td>a normal page where Clementine is running</td></tr>
+        <tr><td><b><code>Clementine</code></b></td><td>not there</td><td>there</td></tr>
+        <tr><td><b>the <code>html</code> pen</b></td><td>not there</td><td>handed to every artist</td></tr>
+        <tr><td><b>Keeping text safe</b></td><td>you get <code>escapeHTML(value)</code></td><td><code>html</code> does it for you, or use <code>Clementine.esc(value)</code></td></tr>
+        <tr><td><b>What your function returns</b></td><td>one plain text string of HTML</td><td>a string, or <code>html`...`</code></td></tr>
+        <tr><td><b>Where the notebook is</b></td><td>a small test notebook: the <b>Props</b> tab (the props, as JSON). The <b>Actions</b> tab changes it.</td><td>your app's real <code>state</code>, with real actions</td></tr>
+        <tr><td><b>Colours and stickers</b></td><td>there (<code>cl-btn</code>, <code>var(--primary)</code>…)</td><td>there</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Write it so it works in both</h3>
+    <p>The way to be at home in both places is the contract from chapter 1, pushed all the way: <b>props in, a string out, nothing else.</b> Use ordinary template strings (the backtick kind) and <code>escapeHTML</code>. Do not use <code>html</code> and do not use <code>Clementine</code>. Here is a collapsible panel written that way. This is the code running below:</p>
+    <div data-region="sprout-code"></div>
+    <p>Look at what the function does <b>not</b> do. It does not decide which panel is open. It is told: <code>props.collapsed</code>. It does not fold itself when you tap. The button names an action and wears a <code>data-panel</code> name tag. Everything about <i>which</i> panel, and <i>what happens</i>, belongs to the app.</p>
+
+    <div class="cl-notice is-ok">
+      <b>🧪 Try it.</b> One function makes both panels. Tap their buttons. Underneath you see the <b>props</b> each panel was drawn from. The app's notebook says which are folded, and the app works out the props from it.
+    </div>
+    <div data-region="sprout-lab"></div>
+    <div data-region="sprout-props"></div>
+
+    <div class="cl-notice is-warn">
+      <b>⚠️ Careful.</b> Code that was written for an app often breaks inside the Nursery. If you see <code>html is not defined</code> or <code>Clementine is not defined</code> in the Nursery's message box, you used a tool the sealed box does not have. Swap <code>html`...`</code> for a plain template string, and put <code>escapeHTML(...)</code> around every value that came from the user.
+    </div>
+    <details class="cl-notice">
+      <summary><b>🧑‍🏫 Grown-up note: why escape by hand?</b></summary>
+      <p>The Nursery runs your function inside the preview with only <code>escapeHTML</code> available, and checks that it returns a string. When you export, the file wraps your function in a small closure that carries its own copy of <code>escapeHTML</code>. So the same source works in the preview and in your app without needing the framework at all. That is also why a sprout can be used in a page that does not run Clementine.</p>
+    </details>
+  </div></section>
+
+  <!-- ============================================================ 9 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">9. From Sprouts Nursery to your app</h2>
+    <p>You grew a sprout. How does it get into an app? Follow it step by step, with the collapsible panel:</p>
+    <ol class="journey">
+      <li><b>Grow it in Sprouts Nursery.</b> <b>JavaScript</b> holds <code>renderComponent(props)</code>. <b>CSS</b> holds its looks. <b>Actions</b> holds the jobs the buttons name, tried on the test notebook. <b>Props</b> holds example props as JSON (its panel is titled "Component instance"). <b>README</b> holds the text that is exported as the README.</li>
+      <li><b>Export it.</b> You get a ZIP: <code>components/&lt;name&gt;.js</code> (your function, wrapped as <code>MyComponents.&lt;Name&gt;.render</code>), <code>components/&lt;name&gt;.css</code>, a small demo app in <code>apps/&lt;name&gt;-demo/</code> and your README.</li>
+      <li><b>Put it in your project.</b> Copy the <code>components</code> folder in, and list its two files in your app's <code>manifest.json</code>, <b>before</b> <code>app.js</code>.</li>
+      <li><b>Hand it props.</b> In your app's <code>render</code>, work out the props from <code>state</code> and call the sprout.</li>
+      <li><b>Give its buttons their jobs.</b> Copy the handlers from the Actions tab into your app's <code>actions</code>, and point them at <i>your</i> notebook.</li>
+      <li><b>Build and test.</b> <code>./build.sh apps/your-app</code>, and a test that taps the panel (<a href="herbarium-4-tests.html">Tests</a>). A sprout is a plain function, so you can also test it on its own: call <code>MyComponents.CollapsiblePanel.render({ ... })</code> and look at the string it gives back.</li>
+    </ol>
+
+    <h3>Step 3: list the files, sprout first</h3>
+    <p class="kid-file">manifest.json</p>
+    <pre class="kid-code">"scripts": ["../../components/collapsible-panel.js", "app.js"],
+"styles":  ["../../components/collapsible-panel.css", "app.css"]</pre>
+    <p>Remember from <a href="herbarium-3-bigger-apps.html">Bigger apps</a>: a file can only use what the files <b>before</b> it made. The sprout goes first, <code>app.js</code> last. Add these two lines to the <code>scripts</code> and <code>styles</code> lists you already have. The paths assume your app is in <code>apps/&lt;your-app&gt;/</code> and the exported <code>components</code> folder sits at the top of your project: change the <code>../../</code> to match where you put it.</p>
+
+    <h3>Steps 4 and 5: props in, actions out</h3>
+    <p class="kid-file">app.js</p>
+    <pre class="kid-code">Clementine.createApp({
+  id: "patient-notes",
+  name: "Patient notes",
+  state: {
+    panels: [
+      { name: "vitals", title: "Vitals", body: "Pulse 62, temperature 36.6." },
+      { name: "labs",   title: "Labs",   body: "Everything looks normal." }
+    ],
+    ui: { collapsed: { vitals: false, labs: true } }       <span class="c">// which are folded: this device only</span>
+  },
+  persist: { ephemeral: ["ui"] },
+
+  render({ state, html }) {
+    return html`&lt;div class="cl-stack"&gt;
+      ${state.panels.map((p) =&gt; html.raw(MyComponents.CollapsiblePanel.render({
+        name: p.name, title: p.title, body: p.body,
+        collapsed: !!state.ui.collapsed[p.name]            <span class="c">// state in, props out</span>
+      })))}
+    &lt;/div&gt;`;
+  },
+
+  actions: {
+    "panel.toggle": ({ state, data }) =&gt; {                  <span class="c">// the job the button named</span>
+      state.ui.collapsed[data.panel] = !state.ui.collapsed[data.panel];
+    }
+  }
+});</pre>
+    <p>Three things are worth a second look:</p>
+    <ul>
+      <li><b><code>html.raw(...)</code> around the sprout.</b> The sprout gives back a plain string, and <code>html</code> shows plain strings as text, so you would see the tags themselves. <code>html.raw</code> says "this is page markup I trust". It is safe here only because the sprout already escaped every value it was given. A sprout that forgets <code>escapeHTML</code> and then goes through <code>html.raw</code> lets HTML typed by a user into your page, so check that every <code>${...}</code> in a sprout is wrapped in <code>escapeHTML</code>. (If the artist <i>returns</i> the sprout's string directly, with no <code>html</code> around it, no <code>raw</code> is needed.)</li>
+      <li><b>The app decides where "folded" lives.</b> In the Nursery, the Props JSON <i>was</i> the whole notebook, so the Actions tab could write <code>ctx.state.collapsed</code>. In your app the flags sit in <code>state.ui.collapsed</code>, a page that stays on this device (<a href="herbarium-3-bigger-apps.html">Bigger apps</a>), so the action reads <code>data.panel</code> to know which one to flip.</li>
+      <li><b>Handlers get a slightly different <code>ctx</code> in the Nursery.</b> In an app use <code>ctx.el</code> (the tapped element), not <code>ctx.target</code>. In the Nursery <code>data</code> leaves out <code>data-action</code>, <code>data-id</code>, <code>data-on</code> and <code>data-confirm</code>, and keeps dashes in names (<code>data["panel-id"]</code>). In an app <code>data</code> has everything, with <code>panelId</code>-style names. Handlers that only use <code>state</code>, <code>id</code> and plain one-word tags work in both.</li>
+      <li><b>Names must match.</b> The sprout's button says <code>data-action="panel.toggle"</code> and <code>data-panel</code>. Your app registers <code>"panel.toggle"</code> and reads <code>data.panel</code>. If they differ, nothing happens, or Clementine says <code>Unknown action</code>.</li>
+    </ul>
+    <div class="cl-notice">
+      <b>No sprout library yet.</b> The Sprouts folder of the Clementine family is a place for a future library of ready-made sprouts. For now, every sprout is one you grow yourself (or copy from a friend).
+    </div>
+    <div class="cl-notice">
+      <b>The exported demo app</b> already does steps 3 to 5 once, for the Nursery's starter data grid: it lists the files, maps <code>state</code> to props and copies your Actions code in. Open it as a worked example, then change the props it passes to fit your own sprout.
+    </div>
+    <div class="cl-notice is-ok">
+      <b>The whole trip in one line:</b> state ➜ <b>props</b> ➜ the sprout draws HTML with <code>data-action</code> and name tags ➜ you tap ➜ the tags arrive as <code>data</code> ➜ the action writes in the state ➜ and round it goes.
+    </div>
   </div></section>
 
   <!-- ============================================================ 🆘 -->
@@ -235,6 +345,10 @@ const choreList = (chores, html) =&gt; chores.length
         <tr><td>The screen reader says nothing about my meter</td><td>Add <code>role="img"</code> and an <code>aria-label</code> to the outer element.</td></tr>
         <tr><td>A console warning: <code>state was modified during render</code></td><td>A component (or an artist) wrote in the notebook. Move the write into an action, and let the button name it with <code>data-action</code>.</td></tr>
         <tr><td>A button inside my component does nothing</td><td>It has no <code>data-action</code>, or the name does not match an action. Add <code>data-id</code> if the action needs to know which item.</td></tr>
+        <tr><td>In Sprouts Nursery: <code>html is not defined</code> or <code>Clementine is not defined</code></td><td>Your code uses a tool that exists only in an app. The preview has just <code>escapeHTML</code>. Use a plain template string and escape values with <code>escapeHTML(...)</code>.</td></tr>
+        <tr><td>I see <code>&lt;section class=…</code> as text after adding a sprout to my app</td><td>You put the sprout's string inside <code>html`...`</code>, which shows strings as text. Wrap it: <code>html.raw(MyComponents.Panel.render(props))</code>.</td></tr>
+        <tr><td><code>MyComponents is not defined</code></td><td>The sprout's file is missing from <code>scripts</code> in <code>manifest.json</code>, or it is listed <b>after</b> <code>app.js</code>.</td></tr>
+        <tr><td>A sprout's button does nothing, or <code>Unknown action "panel.toggle"</code></td><td>Your app has no action with that exact name. Copy the handler from the Actions tab into <code>actions</code>, and read the name tags from <code>data</code> (for example <code>data.panel</code>).</td></tr>
         <tr><td>Some of my text shows as markup</td><td>Your component returned a plain string, and <code>html</code> shows strings as text. Return <code>html`...`</code> instead.</td></tr>
       </tbody>
     </table></div>
@@ -244,7 +358,9 @@ const choreList = (chores, html) =&gt; chores.length
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">🧠 Remember</h2>
     <ul>
-      <li>A <b>component</b> is a function: data goes in, a piece of page comes out.</li>
+      <li>A <b>component</b> is a function: data goes in, a piece of page comes out. The ingredients are its <b>props</b>, and the app hands them over.</li>
+      <li>A <b>sprout</b> is a component built to travel: <b>props in, a string out, nothing else</b>. Sprouts Nursery grows them, in a sealed preview with only <code>escapeHTML</code>.</li>
+      <li>To use a sprout in an app: list its files before <code>app.js</code>, turn <code>state</code> into props, wrap the string in <code>html.raw</code> inside <code>html`...`</code>, and register the actions its buttons name.</li>
       <li>Draw it in plain HTML first, and paint it with <b>paint pots</b> so every palette works.</li>
       <li>Give it <b>safety belts</b>: clamp the numbers and guard against missing data.</li>
       <li>A picture needs words for screen readers: <code>role="img"</code> and <code>aria-label</code>.</li>
@@ -268,6 +384,11 @@ const choreList = (chores, html) =&gt; chores.length
         <tr><td>paint pot</td><td>a colour variable</td><td><code>var(--primary)</code></td></tr>
         <tr><td>(data, html) =&gt; html</td><td>the shape of a component that fits in an app</td><td><code>choreRow(chore, html)</code></td></tr>
         <tr><td>pure function</td><td>same data in, same picture out, nothing else changes</td><td><code>String(choreRow(chore, html))</code> in a test</td></tr>
+        <tr><td>props</td><td>the ingredients an app hands to a component</td><td><code>renderComponent({ title, body, collapsed })</code></td></tr>
+        <tr><td>sprout</td><td>a component built to travel: props in, a string out</td><td><code>function renderComponent(props) { return `...`; }</code></td></tr>
+        <tr><td>escapeHTML</td><td>makes a value safe inside a plain string (given in Sprouts Nursery)</td><td><code>${escapeHTML(props.title)}</code></td></tr>
+        <tr><td>html.raw</td><td>"this string is page markup I trust"</td><td><code>html.raw(MyComponents.Panel.render(props))</code></td></tr>
+        <tr><td>MyComponents.Name.render</td><td>how an exported sprout is called</td><td><code>MyComponents.CollapsiblePanel.render(props)</code></td></tr>
         <tr><td>data-action, data-id</td><td>how a button inside a component reaches its action</td><td><code>data-action="chore.edit" data-id="${chore.id}"</code></td></tr>
       </tbody>
     </table></div>
@@ -280,8 +401,10 @@ const choreList = (chores, html) =&gt; chores.length
       <li><b>Easy:</b> make the meter's dot bigger. Change <code>width</code> and <code>height</code> in <code>.range-marker</code>, and keep the dot round.</li>
       <li><b>Medium:</b> turn the marker green with <code>var(--ok)</code> when the price is in the top 10% of the range. Use a class, not a fixed colour.</li>
       <li><b>Medium:</b> make the star rating remember its value. Put <code>rating</code> in a real state key, not an ephemeral one, and reload the page.</li>
-      <li><b>Hard:</b> write a test for <code>dailyTrend</code> (see <a href="herbarium-4-tests.html">guide 4</a>). Check that <code>dailyTrend(2.5).icon</code> is <code>"fastUp"</code>.</li>
+      <li><b>Hard:</b> write a test for <code>dailyTrend</code> (see <a href="herbarium-4-tests.html">Tests</a>). Check that <code>dailyTrend(2.5).icon</code> is <code>"fastUp"</code>.</li>
       <li><b>Hard:</b> build a fourth component for Chores, <code>progressBar(done, total, html)</code>, and use it in the <code>summary</code> frame. Keep it pure and add a test that calls it.</li>
+      <li><b>Medium:</b> design before you code. For a sprout called <code>statusBadge</code>, write down on paper its props (what does it need?), the <code>data-</code> tags its button should wear, and the action your app must register. Then build it in Sprouts Nursery and compare.</li>
+      <li><b>Boss level:</b> export a sprout from Sprouts Nursery, put it in a new app next to your own <code>app.js</code>, and make two copies of it behave independently, like the two panels above.</li>
       <li><b>Boss level:</b> build a <code>progressRing</code> component, a circle that fills up. Use an SVG circle with <code>stroke-dasharray</code> and <code>var(--primary)</code>.</li>
     </ol>
   </div></section>

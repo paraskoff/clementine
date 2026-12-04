@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="96" height="96" fill="none">
+  <title>Clementine Herbarium: home</title>
+  <circle fill="#fde6d3" stroke="#e87d1e" stroke-width="2.5" cx="24" cy="25" r="18"/>
+  <circle fill="none" stroke="#e87d1e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" cx="24" cy="25" r="13.5"/>
+  <path fill="none" stroke="#e87d1e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M24 25V11.5M24 25l9.5-9.5M24 25h13.5M24 25l9.5 9.5M24 25v13.5M24 25l-9.5 9.5M24 25H10.5M24 25l-9.5-9.5"/>
+  <path fill="#dfe9cf" stroke="#586e3d" stroke-width="2.5" stroke-linejoin="round" d="M25 8C26 3.5 31 1.5 36 2.5 35 7.5 30.5 10 25 8z"/>
+</svg>

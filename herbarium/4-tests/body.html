@@ -1,6 +1,6 @@
-<!-- Static text of guide 4 (Tests). The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
+<!-- Static text of Tests. The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
      The playground's text area lives here, outside every frame, so a redraw never touches what you type.
-     The test in chapter 3 is the one from Basics step 7 (herbarium/samples/snack-votes/tests/app.test.js). -->
+     The test in chapter 3 is the one from Basics step 7 (the first test of herbarium/samples/snack-votes/tests/app.test.js). -->
 <div class="cl-stack cl-stack-lg">
 
   <!-- ============================================================ 1 -->
@@ -139,7 +139,7 @@
     <p>Checking the <b>notebook</b> (<code>app.state.snacks[0].votes</code>) is instant. Checking the <b>screen</b> needs the <code>tick</code>.</p>
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: what is a tick?</b></summary>
-      <p>The store batches writes with a <i>microtask</i> (<code>Promise.resolve().then(flush)</code> in <code>store.js</code>), not with a timer. So <code>tick()</code> only waits for the microtasks to run. It does not wait for any fixed number of milliseconds.</p>
+      <p>The store batches writes with a <i>microtask</i> (<code>Promise.resolve().then(flush)</code> in <code>store.js</code>), not with a timer. But <code>tick()</code> waits longer than that: one animation frame plus about 8 milliseconds (at most about 50 when the browser never draws a frame). It is a short real wait, not just one turn of the microtask queue.</p>
     </details>
   </div></section>
 
@@ -163,7 +163,7 @@
         <tr><td><code>await expect(promise).resolves.toBe(1)</code></td><td>a value that arrives later (a <b>promise</b>) turns out to be 1. Use <code>.rejects</code> for failures</td></tr>
       </tbody>
     </table></div>
-    <p>Three more tools help. <code>beforeEach</code> runs something before every test. <code>it.skip</code> switches one test off. <code>it.only</code> runs just that one.</p>
+    <p>Three more tools help. <code>beforeEach</code> runs something before every test (and <code>afterEach</code> after it; <code>beforeAll</code> and <code>afterAll</code> run once for a whole group). <code>it.skip</code> switches one test off. <code>it.only</code> runs just that one.</p>
     <div class="cl-notice is-warn">
       <b>Rule.</b> Each test has <b>2 seconds</b> to finish. A test that waits longer fails with a timeout message.
     </div>
@@ -210,6 +210,7 @@
     </div>
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: one more fake</b></summary>
+      <p><code>fakeFetch</code> also remembers what was asked (<code>calls</code>) and lets you add an answer later with <code>on(method, url, handler)</code>. An answer can be a function, or a list of answers given one after the other. <code>fakeTimers</code> has <code>advanceAsync(ms)</code>, which lets promise code run between the timers (plain <code>advance</code> does not, so a test of <code>await fetch(...)</code> inside a timer would stall), plus <code>runAll()</code> and <code>pending</code>. <code>sleep(ms)</code> is a real wait: prefer <code>tick()</code> and <code>waitFor</code>.</p>
       <p><code>fakeHub()</code> pretends the Android hub that the Crate app (Clementine's phone app) gives to your page for saving files. Its <code>saveFile</code> is a spy. <code>fakeTimers()</code> also fakes <code>Date</code>, <code>setInterval</code> and animation frames.</p>
     </details>
   </div></section>
@@ -221,12 +222,12 @@
       <div class="kid-box-note"><span class="kid-em">👆</span><b>Actions</b><br>Tap or submit, then check <code>app.state</code>. "Voting adds one."</div>
       <div class="kid-box-note"><span class="kid-em">🖼️</span><b>What is shown</b><br>An empty list, one item, a very long name, a hundred items.</div>
       <div class="kid-box-note"><span class="kid-em">💾</span><b>Saving</b><br>Call <code>destroy()</code> then <code>start()</code> again. Is the data still there?</div>
-      <div class="kid-box-note"><span class="kid-em">♿</span><b>Access</b><br>Buttons have labels (guide 2). Colours are easy to read: Sour has <code>expectContrast</code>.</div>
-      <div class="kid-box-note"><span class="kid-em">☁️</span><b>Sync</b><br>Test your locker code against <code>fakeFetch</code>, with good answers and bad ones (guide 6).</div>
+      <div class="kid-box-note"><span class="kid-em">♿</span><b>Access</b><br>Buttons have labels (Looks). Colours are easy to read: Sour has <code>expectContrast</code>.</div>
+      <div class="kid-box-note"><span class="kid-em">☁️</span><b>Sync</b><br>Test your locker code against <code>fakeFetch</code>, with good answers and bad ones (Sync).</div>
       <div class="kid-box-note"><span class="kid-em">💥</span><b>Edge cases</b><br>Empty text, zero, negative numbers, duplicates, only spaces.</div>
     </div>
     <div class="cl-notice is-ok">
-      <b>Good to know.</b> Plain helpers and components are the easiest things to test. Each one only looks at the data you give it, so you call it directly with plain data. You need no app and no tap. See <code>herbarium/samples/chores/tests/app.test.js</code> (<a href="herbarium-3-bigger-apps.html">guide 3</a> and <a href="herbarium-5-components.html">guide 5</a> show the app).
+      <b>Good to know.</b> Plain helpers and components are the easiest things to test. Each one only looks at the data you give it, so you call it directly with plain data. You need no app and no tap. See <code>herbarium/samples/chores/tests/app.test.js</code> (<a href="herbarium-3-bigger-apps.html">Bigger apps</a> and <a href="herbarium-5-components.html">Components</a> show the app).
     </div>
     <div class="cl-notice is-warn">
       <b>Careful.</b> Do not test everything. Test what would hurt if it broke: what people do most, and what is easy to break. A few good tests beat a mountain of boring ones.
@@ -238,6 +239,9 @@
     <div class="cl-notice is-ok">
       <b>🧪 Try it.</b> In the playground, pick the example <b>"Test first"</b>. It starts red, and its hint tells you the tiny change that turns it green.
     </div>
+
+    <h3>What tests cannot cover</h3>
+    <p>Tests are a robot in a hidden browser, with pretend storage and a pretend internet. So they cannot tell you how things <b>look</b>, how a real phone window (a WebView) behaves, or what the real services do: the real network, a real Gist, a real GitHub file or a real Google Sheet. Sour also has no code coverage, no parallel runs and no module mocks, on purpose. Use tests for your rules and your buttons, and use your own eyes and phone for the rest.</p>
   </div></section>
 
   <!-- ============================================================ 8 -->
@@ -250,7 +254,7 @@
 ./build.sh apps/my-app --tests --min                        <span class="c"># also make out/my-app.min.test.html</span>
 ./sour/sour.sh --headless out/my-app.min.test.html          <span class="c"># run the minified build too</span></pre>
     <p>The <b>minified</b> build is a smaller copy of your app with comments and spaces removed. Running the same tests on it proves that shrinking changed nothing. <code>--grep</code> ignores capital letters and looks at the whole name, such as "Snack Votes › adds snacks and votes".</p>
-    <p>The <code>./test.sh</code> command is for Clementine itself. It runs <code>sour/test</code>, <code>test/</code>, <code>examples/showcase</code> and <code>examples/deadlines</code>. It does <b>not</b> run your own apps.</p>
+    <p>To run tests that are not part of an app, point Sour at a folder: <code>./sour/sour.sh my-tests/</code> bundles every <code>*.test.js</code> in it into one page. A file called <code>sour.include</code> next to the tests lists extra files (CSS or JS) to put in the page first. The <code>./test.sh</code> command is for Clementine itself. It runs the tests of Sour, of Clementine itself and of the example apps. It does <b>not</b> run your own apps.</p>
 
     <h3>Run the robot before you share</h3>
     <div class="cl-notice is-ok">
@@ -258,6 +262,13 @@
     </div>
     <pre class="kid-code">./build.sh apps/my-app --tests
 ./sour/sour.sh --headless out/my-app.test.html</pre>
+    <p>Sour prints only the problems, then one last line, the <b>RESULT</b> line. A run with a failing test looks like this:</p>
+    <pre class="kid-code">FAIL Snack Votes › votes go up by one
+       Expected 4 to be 5
+         expected: 5
+         received: 4
+RESULT passed=1 failed=1 skipped=0 total=2 ms=412</pre>
+    <p>The exit number below comes from that last line: <code>failed=0</code> is 0, anything else is 1. A passing run prints only <code>RESULT passed=2 failed=0 ...</code>.</p>
 
     <h3>What the exit number means</h3>
     <p>When <code>sour.sh --headless</code> ends, it leaves a number behind. A script can read it to know how the run went.</p>

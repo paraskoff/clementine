@@ -6,5 +6,6 @@
   "category": "Other",
   "palette": "clementine",
   "entry": "index.html",
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "i18n": { "defaultLocale": "en", "locales": ["bg"] }
 }

@@ -11,6 +11,7 @@ const GOALS = [
   { id: "big", label: "My app is getting big", rec: ["bigger"], text: "Bigger apps shows how to use several frames and put forms in pop-ups." },
   { id: "safe", label: "Make sure it never breaks", rec: ["tests"], text: "The Tests guide teaches a robot to use your app. It has a playground where you can run real tests." },
   { id: "widget", label: "Build my own widget", rec: ["looks", "components"], text: "Learn the paint pots in Looks first, then the Components guide builds a meter, an arrow and a star rating from scratch." },
+  { id: "sprout", label: "Make a component I can reuse", rec: ["components"], text: "The Components guide shows how to grow a sprout in Sprouts Nursery and move it into any app." },
   { id: "share", label: "Use it on my phone and laptop", rec: ["sync"], text: "The Sync guide covers cloud sync with a GitHub Gist, a GitHub file or Google Sheets, plus a simulator for when devices disagree." },
   { id: "broken", label: "Something is broken!", rec: ["tests"], text: "Read the \"I'm stuck\" table below, then Tests: a failing test is the robot finding the bug for you." }
 ];
@@ -32,6 +33,8 @@ const GLOSSARY = [
   ["action", "A button's job: a small function that writes in the notebook.", "basics"],
   ["data-action", "Connects a button to an action by name.", "basics"],
   ["data-id", "Tells the action which item you meant.", "basics"],
+  ["data-* tag", "A name tag on a button, like data-panel. Clementine knows a few (data-action, data-id...). Every other one you invent yourself.", "basics"],
+  ["ctx.data", "The backpack: a copy of the tapped button's data-* tags, handed to its action. Everything in it is text.", "basics"],
   ["frame", "A named place on the page (written data-region) where one artist paints.", "basics"],
   ["createApp", "The one function that starts everything.", "basics"],
   ["build", "Packs your files and Clementine into one HTML file (./build.sh).", "basics"],
@@ -41,18 +44,18 @@ const GLOSSARY = [
   ["cl-", "The name tag that every Clementine class starts with.", "looks"],
   ["paint pot", "A colour variable like --primary. Palettes fill the pots with colours.", "looks"],
   ["palette", "A set of colours. Clementine has eight: clementine, peach, butter, sage, mint, sky, lavender and rose.", "looks"],
-  ["dark mode", "A calm dark version of every palette. It switches on by itself if your phone is dark.", "looks"],
+  ["dark mode", "A calm dark version of every palette. By default it switches on by itself if your phone is dark, unless you pick light or dark in Settings.", "looks"],
   ["chip", "A little pill you switch on and off (cl-chip).", "looks"],
   ["card", "A paper-like box with a soft shadow (cl-card).", "looks"],
-  ["tap target", "The size you can press with a finger. Aim for at least 44px (--tap).", "looks"],
+  ["tap target", "The size you can press with a finger. Aim for at least 44px (--tap). A few small things, like chips, are a little smaller on purpose.", "looks"],
   ["cl-sr-only", "Invisible to eyes, but read aloud by screen readers.", "looks"],
   ["aria-label", "A hidden name for a picture or an icon-only button, for screen readers.", "looks"],
   ["cl-truncate", "Cuts a too-long word short with an ellipsis (cl-wrap lets it break instead).", "looks"],
   ["pop-up", "A window that appears over the page. In code it is called a modal. A safe home for forms, because the artist never redraws it.", "bigger"],
   ["toast", "A little message that appears and disappears by itself.", "bigger"],
   ["confirm", "A question box. It waits for yes or no, and data-confirm on a button asks it for you.", "bigger"],
-  ["persist", "The setting that says which parts of the notebook are saved, and how.", "bigger"],
-  ["ephemeral", "Notebook pages that stay on this device: never synced, never in backups.", "bigger"],
+  ["persist", "The setting that says how and where the notebook is saved: key, version, migrate and ephemeral.", "bigger"],
+  ["ephemeral", "Notebook pages that stay on this device: never synced, never in backups. (They are still saved here, as plain text.)", "bigger"],
   ["manifest", "manifest.json is the app's ID card: its name, its id and the list of its files.", "bigger"],
   ["thing.verb", "How to name an action: the thing, a dot, then the verb, like chore.save.", "bigger"],
   ["helper", "A small plain function that does one job and changes nothing else.", "bigger"],
@@ -68,6 +71,11 @@ const GLOSSARY = [
   ["headless", "Running a browser with no window. Sour uses it to run tests on your laptop.", "tests"],
   ["red / green", "A failing test is red, a passing one is green. Test-first goes red, then green.", "tests"],
   ["component", "Your own function that turns data into a piece of page, plus a little CSS.", "components"],
+  ["props", "The ingredients an app hands to a component. The same props always give the same picture.", "components"],
+  ["sprout", "A component built to travel: props in, a string of HTML out, nothing else.", "components"],
+  ["Sprouts Nursery", "The workbench for growing sprouts: write one, see it on a phone-sized screen, export it.", "components"],
+  ["escapeHTML", "The helper that makes a value safe inside a plain string. Sprouts Nursery gives it to you.", "components"],
+  ["html.raw", "Says \"this string is page markup I trust\", so html does not show it as text.", "components"],
   ["pure function", "A function that gives the same answer for the same data and changes nothing else.", "components"],
   ["clamp", "Squeezing a number into a range, like keeping a percent between 0 and 100.", "components"],
   ["sync", "Keeping one copy of your data in a locker in the cloud, so devices share it.", "sync"],
@@ -108,7 +116,7 @@ herbariumApp({
           ${GOALS.map((x) => html`<button type="button" class="cl-chip" data-action="kid.goal" data-name="${x.id}" aria-pressed="${String(x.id === state.goal)}">${x.label}</button>`)}
         </div>
         <div class="cl-notice cl-mt"><b>${g.text}</b>
-          <div class="cl-row cl-mt">${g.rec.map((id) => html`<a class="cl-btn cl-btn-primary" href="${GUIDE_BY_ID[id].href}">${GUIDE_BY_ID[id].emoji} ${GUIDE_BY_ID[id].level}. ${GUIDE_BY_ID[id].title}: ${GUIDE_BY_ID[id].sub}</a>`)}</div>
+          <div class="cl-row cl-mt">${g.rec.map((id) => html`<a class="cl-btn cl-btn-primary" href="${GUIDE_BY_ID[id].href}">${guideIcon(GUIDE_BY_ID[id].key)} ${GUIDE_BY_ID[id].level}. ${GUIDE_BY_ID[id].title}: ${GUIDE_BY_ID[id].sub}</a>`)}</div>
         </div>`;
     },
 
@@ -116,7 +124,7 @@ herbariumApp({
       const rec = GOALS.filter((x) => x.id === state.goal)[0].rec;
       return html`<div class="path">${GUIDES.map((g) => html`
         <section class="guide cl-card${state.done[g.id] ? " is-done" : ""}${rec.indexOf(g.id) >= 0 ? " is-rec" : ""}" id="guide-${g.id}">
-          <div class="lvl" aria-hidden="true">${state.done[g.id] ? "✅" : g.emoji}</div>
+          <div class="lvl" aria-hidden="true">${state.done[g.id] ? "✅" : guideIcon(g.key)}</div>
           <div class="cl-card-body kid-prose">
             <div class="cl-row cl-between">
               <span class="cl-badge cl-badge-primary">Level ${g.level}</span>

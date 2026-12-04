@@ -804,6 +804,10 @@ html[data-palette="clementine"][data-theme="light"] {
 
 .kid-bar { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--bg); padding: 8px 0 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
 .kid-bar .cl-row { gap: 10px; }
+.kid-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.kid-controls .cl-field { flex: 1 1 100%; min-width: 0; }
+.kid-controls select { width: 100%; }
+.kid-h2 { scroll-margin-top: var(--kid-bar-h, 130px); }
 .kid-prose > * + * { margin-top: 10px; }
 .kid-prose h3 { margin-top: 18px; }
 .kid-prose ul, .kid-prose ol { padding-left: 1.3em; }
@@ -885,6 +889,69 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 .dg-frame rect { fill: var(--surface); stroke: var(--warn-b); stroke-width: 2; }
 .dg-frame text { fill: var(--warn); }
 .dg-dashed rect { stroke-dasharray: 8 5; }
+
+/* ===== Botanical look =====
+   Everything below is drawn with the paint pots (colour variables), so every palette and dark mode follows.
+   The pictures of the guides are the symbols in top.html. */
+
+/* the picture set */
+.gi { width: 1.35em; height: 1.35em; vertical-align: -0.3em; flex: none; overflow: visible; }
+.gi-leaf { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 2.5; stroke-linejoin: round; }
+.gi-petal { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 2.5; stroke-linejoin: round; }
+.gi-fruit { fill: var(--primary); stroke: var(--primary); stroke-width: 2.5; stroke-linejoin: round; }
+.gi-fruit-soft { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 2.5; }
+.gi-glass { fill: var(--surface); stroke: var(--text-2); stroke-width: 2.5; }
+.gi-line { fill: none; stroke: var(--ok); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.gi-root { fill: none; stroke: var(--warn); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.gi-ink { fill: none; stroke: var(--text-2); stroke-width: 2.5; stroke-linecap: round; }
+.gi-ink-thin { fill: none; stroke: var(--primary); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.gi-glint { fill: none; stroke: var(--primary-contrast); stroke-width: 2.5; stroke-linecap: round; opacity: 0.8; }
+.herbarium-nav li .gi { width: 1.5em; height: 1.5em; }
+.herbarium-nav .gi [class] { stroke-width: 3.6; }
+.herbarium-nav .gi .gi-ink-thin { stroke-width: 2.4; }
+
+/* diagrams: leaf-green stems with leaf-shaped arrow heads, softly wobbly lines, rounder boxes */
+.dg rect { rx: 16px; ry: 16px; filter: url(#dg-wobble); stroke-linejoin: round; }
+.dg-frame rect { rx: 8px; ry: 8px; }
+.dg-line { stroke: var(--ok); stroke-linecap: round; stroke-linejoin: round; filter: url(#dg-wobble); }
+.dg-head { fill: var(--ok); d: path("M0 5C2 1 6 0.500 10 5 6 9.500 2 9 0 5z"); }
+
+/* a sprig, used as a divider under chapter titles and as a corner mark. It is a mask, so its colour is a paint pot. */
+.kid-h2::after, .kid-h1::after {
+  content: ""; display: block; width: 120px; height: 14px; margin-top: 6px; background: var(--ok); opacity: 0.8;
+  -webkit-mask: var(--sprig) no-repeat left center / contain; mask: var(--sprig) no-repeat left center / contain;
+}
+:root {
+  --sprig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M2 7H118' stroke='black' stroke-width='1.600' stroke-linecap='round' fill='none'/%3E%3Cpath d='M22 7C26 1 32 1 35 3 32 8 27 9 22 7zM22 7C26 13 32 13 35 11 32 6 27 5 22 7zM52 7C56 1 62 1 65 3 62 8 57 9 52 7zM52 7C56 13 62 13 65 11 62 6 57 5 52 7zM82 7C86 1 92 1 95 3 92 8 87 9 82 7zM82 7C86 13 92 13 95 11 92 6 87 5 82 7z' fill='black'/%3E%3C/svg%3E");
+  --sprig-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M3 25C8 15 14 8 25 3' stroke='black' stroke-width='1.600' stroke-linecap='round' fill='none'/%3E%3Cpath d='M9 19C5 15 6 10 9 8 13 11 13 16 9 19zM15 12C13 7 16 3 20 2 21 7 19 11 15 12zM14 15C19 14 23 16 25 20 20 22 16 20 14 15z' fill='black'/%3E%3C/svg%3E");
+}
+
+/* figures look like herbarium plates: paper, a thin inner frame, and a specimen label */
+body { counter-reset: plate; }
+.kid-figure { counter-increment: plate; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-md);
+  padding: 14px 14px 10px; box-shadow: inset 0 0 0 5px var(--surface-2), inset 0 0 0 6px var(--border); }
+.kid-figure figcaption { border-top: 1px dashed var(--border-strong); padding-top: 6px; margin-top: 8px; }
+.kid-figure figcaption::before { content: "Plate " counter(plate) " · "; color: var(--ok); font-weight: 700; font-variant: small-caps; letter-spacing: 0.04em; }
+
+/* code samples get a leaf-green spine; notices get a small sprig in the corner */
+.kid-code { border-left: 3px solid var(--ok); }
+.kid-prose .cl-notice { position: relative; padding-right: 36px; }
+.kid-prose .cl-notice::after {
+  content: ""; position: absolute; top: 6px; right: 8px; width: 24px; height: 24px; background: var(--ok); opacity: 0.35; pointer-events: none;
+  -webkit-mask: var(--sprig-corner) no-repeat center / contain; mask: var(--sprig-corner) no-repeat center / contain;
+}
+
+/* the title of a guide: its picture, then the words */
+.herbarium-welcome-wrap .kid-h1 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.herbarium-welcome-wrap .kid-h1 .gi { width: 1.6em; height: 1.6em; }
+.herbarium-welcome-wrap .kid-h1::after { flex-basis: 100%; width: auto; margin-top: 0; }
+@media (max-width: 520px) { .kid-h2::after, .kid-h1::after { width: 90px; } }
+
+/* Clementine's header logo tile shows the picture of the guide you are in (paint pots, so every palette works). */
+.cl-brand .cl-logo { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.cl-brand .cl-logo .gi { width: 28px; height: 28px; }
+.cl-brand .cl-logo .gi [class] { stroke-width: 3; }
+.cl-brand .cl-logo .gi .gi-ink-thin { stroke-width: 2; }
 /* Styles that belong to the home page only. They use Clementine's colour variables, so every palette and dark mode works. */
 
 /* ---- Home page ---- */
@@ -903,15 +970,101 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
 .gloss:first-child { border-top: 0; }
 .gloss b { color: var(--primary); }
 .cmd { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+
+/* the family cards */
+.family-logo { display: block; width: 56px; height: 56px; margin-bottom: 6px; }
+.family p { margin: 4px 0 0; }
 </style>
 </head>
 <body>
 <div id="clementine-root"></div>
 <template id="clementine-body">
 <!-- Clementine Herbarium: the top of every guide. The bar is outside the guide's own regions' text, so nothing in it is ever retyped. -->
+
+<!-- The botanical picture set: one small drawing for each guide, plus a wobble for hand-drawn diagram lines.
+     Drawn with classes (gi-*, see herbarium.css) that use the paint pots, so every palette and dark mode works.
+     Use one with <svg class="gi"><use href="#gi-basics"/></svg>. The sprite itself takes no room. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="dg-wobble" filterUnits="userSpaceOnUse" x="-500" y="-500" width="3000" height="3000">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <!-- home: a clementine cut in half -->
+  <symbol id="gi-home" viewBox="0 0 48 48">
+    <circle class="gi-fruit-soft" cx="24" cy="25" r="18"/>
+    <circle class="gi-ink-thin" cx="24" cy="25" r="13.5"/>
+    <path class="gi-ink-thin" d="M24 25V11.5M24 25l9.5-9.5M24 25h13.5M24 25l9.5 9.5M24 25v13.5M24 25l-9.5 9.5M24 25H10.5M24 25l-9.5-9.5"/>
+    <path class="gi-leaf" d="M25 8C26 3.5 31 1.5 36 2.5 35 7.5 30.5 10 25 8z"/>
+  </symbol>
+
+  <!-- 1 basics: a seedling -->
+  <symbol id="gi-basics" viewBox="0 0 48 48">
+    <path class="gi-line" d="M24 42V24"/>
+    <path class="gi-leaf" d="M24 28C14 28 9.5 20.500 10.500 13 19 13 24 18.500 24 28z"/>
+    <path class="gi-leaf" d="M24 23.500C24 15 30 9 38.500 9 38.500 17.500 33 23.500 24 23.500z"/>
+    <path class="gi-ink" d="M12 42h24"/>
+  </symbol>
+
+  <!-- 2 looks: a blossom -->
+  <symbol id="gi-looks" viewBox="0 0 48 48">
+    <g class="gi-petal">
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(72 24 24)"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(144 24 24)"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(216 24 24)"/>
+      <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(288 24 24)"/>
+    </g>
+    <circle class="gi-fruit" cx="24" cy="24" r="5.500"/>
+  </symbol>
+
+  <!-- 3 bigger apps: a branch with several leaves -->
+  <symbol id="gi-bigger" viewBox="0 0 48 48">
+    <path class="gi-line" d="M6 42C18 38 29 31 41 9"/>
+    <path class="gi-leaf" d="M17.500 37C11 34.500 9.500 28 12.500 23.500 18.500 25.500 20 31.500 17.500 37z"/>
+    <path class="gi-leaf" d="M26 31.500C28 24 34 21 39 22 38 28.500 33 32.500 26 31.500z"/>
+    <path class="gi-leaf" d="M32.500 20C29 14 30 9 34.500 5.500 38.500 9.500 37.500 15.500 32.500 20z"/>
+  </symbol>
+
+  <!-- 4 tests: a leaf under a magnifying glass -->
+  <symbol id="gi-tests" viewBox="0 0 48 48">
+    <path class="gi-leaf" d="M7 35C4.500 19 14.500 7 32 6.500 33 22.500 23 35.500 7 35z"/>
+    <path class="gi-line" d="M7 35 24 17"/>
+    <circle class="gi-glass" cx="31" cy="31" r="9"/>
+    <path class="gi-ink" d="M37.500 37.500 44 44"/>
+  </symbol>
+
+  <!-- 5 components: a bud -->
+  <symbol id="gi-components" viewBox="0 0 48 48">
+    <path class="gi-line" d="M24 33v12"/>
+    <path class="gi-petal" d="M24 6C33 14 33 27 24 34 15 27 15 14 24 6z"/>
+    <path class="gi-ink-thin" d="M24 12v20"/>
+    <path class="gi-leaf" d="M24 34C15.500 34.500 11 30.500 10 24.500 17.500 24.500 22 28 24 34z"/>
+    <path class="gi-leaf" d="M24 34C32.500 34.500 37 30.500 38 24.500 30.500 24.500 26 28 24 34z"/>
+  </symbol>
+
+  <!-- 6 sync: roots drinking from a drop -->
+  <symbol id="gi-sync" viewBox="0 0 48 48">
+    <path class="gi-line" d="M24 14v10"/>
+    <path class="gi-leaf" d="M24 17C17 17 13.500 12.500 14 7.500 20.500 7.500 24 11 24 17z"/>
+    <path class="gi-root" d="M24 24c0 7-8 9-12 17M24 24c0 8 0 12 0 19M24 24c0 7 8 9 12 17"/>
+    <path class="gi-petal" d="M38.500 4C43.500 10.500 43.500 15 38.500 15 33.500 15 33.500 10.500 38.500 4z"/>
+  </symbol>
+
+  <!-- 7 tips: a clementine with its leaf -->
+  <symbol id="gi-tips" viewBox="0 0 48 48">
+    <circle class="gi-fruit" cx="24" cy="28" r="15"/>
+    <path class="gi-glint" d="M14.500 24c1-3.500 3.500-6 7-7"/>
+    <path class="gi-line" d="M24 13V9"/>
+    <path class="gi-leaf" d="M25.500 11.500C26.500 6.500 32 4 38 6 36.500 11.500 31.500 13.500 25.500 11.500z"/>
+  </symbol>
+</svg>
+
 <div class="kid-bar">
   <div data-region="gnav"></div>
-  <div data-region="themebar"></div>
+  <div data-region="jumpbar"></div>
 </div>
 <div data-region="gwelcome" class="herbarium-welcome-wrap"></div>
 <!-- Home page of the Clementine Herbarium guides. The search box is static (outside every region) so typing is never interrupted. -->
@@ -944,6 +1097,100 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
     <p>Go in order the first time. Each guide builds on the one before. Check <b>"I finished this"</b> to colour in your journey.</p></div>
   <div data-region="path"></div>
 
+  <!-- ============================================================ family -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">🌳 The Clementine family: who does what</h2>
+    <p>Clementine is not one thing. It is a small family, and every member has one job. You will meet most of them in these guides.</p>
+    <div class="cl-grid">
+      <div class="kid-box-note family">
+        <img class="family-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgZmlsbD0ibm9uZSI+CiAgPGRlZnM+CiAgICAKICAgIDxyYWRpYWxHcmFkaWVudCBpZD0icmlwZS1mcnVpdC1ncmFkIiBjeD0iMzglIiBjeT0iMzQlIiByPSI2NiUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmZkMjc1IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjQ1JSIgc3RvcC1jb2xvcj0iI2Y1OGExZiIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI4NSUiIHN0b3AtY29sb3I9IiNkOTVmMGQiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2E4M2YwNCIgLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CgogICAgCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InJpcGUtbGVhZi1ncmFkIiB4MT0iMTUlIiB5MT0iODUlIiB4Mj0iODUlIiB5Mj0iMTUlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzg3YWI2MyIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI1NSUiIHN0b3AtY29sb3I9IiM2NDg3NDMiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzQ4NjYyYyIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CgogICAgCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Indhcm10aC1ncmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmZTE4YyIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjZjI4NTFkIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CgogIAogIDxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyOCIgcj0iMTE0IiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtZGFzaGFycmF5PSI0IDQiIG9wYWNpdHk9IjAuMzUiIC8+CiAgPGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI4IiByPSIxMDgiIHN0cm9rZT0iIzY0ODc0MyIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNCIgLz4KCiAgCiAgPHBhdGggZD0iTTEyOCA4NiBDMTI4IDcyLCAxMzAgNTgsIDEzNSA0NSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPgogIDxwYXRoIGQ9Ik0xMjggODYgQzEyOCA3MiwgMTMwIDU4LCAxMzUgNDUiIHN0cm9rZT0iIzc1OGY0YyIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz4KCiAgCiAgPGc+CiAgICA8cGF0aCBkPSJNMTI5IDY2IEMxMDMgNTIsIDc0IDU4LCA1NiA4MCBDODIgOTAsIDEwOCA4NSwgMTI5IDY2IFoiIGZpbGw9InVybCgjcmlwZS1sZWFmLWdyYWQpIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPgogICAgPHBhdGggZD0iTTEyNyA2NyBDMTAzIDcwLCA4MSA3NCwgNTkgNzkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz4KICA8L2c+CgogIAogIDxnPgogICAgPHBhdGggZD0iTTEzMSA2MCBDMTU1IDQ2LCAxODIgNTIsIDE5OCA3MiBDMTc0IDgyLCAxNTAgNzcsIDEzMSA2MCBaIiBmaWxsPSJ1cmwoI3JpcGUtbGVhZi1ncmFkKSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz4KICAgIDxwYXRoIGQ9Ik0xMzMgNjEgQzE1NSA2MywgMTc1IDY3LCAxOTUgNzEiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz4KICA8L2c+CgogIAogIDxwYXRoIGQ9Ik0xMjggODYKICAgICAgICAgICBDMTY1IDg2LCAxODkgMTExLCAxODcgMTQ1CiAgICAgICAgICAgQzE4NSAxNzcsIDE2MSAxOTksIDEyOCAxOTkKICAgICAgICAgICBDOTUgMTk5LCA3MSAxNzcsIDY5IDE0NQogICAgICAgICAgIEM2NyAxMTEsIDkxIDg2LCAxMjggODYgWiIgZmlsbD0idXJsKCNyaXBlLWZydWl0LWdyYWQpIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPgoKICAKICA8ZWxsaXBzZSBjeD0iMTA0IiBjeT0iMTE2IiByeD0iMTQiIHJ5PSI4LjUiIHRyYW5zZm9ybT0icm90YXRlKC0yOCAxMDQgMTE2KSIgZmlsbD0iI2ZmZjBjMiIgb3BhY2l0eT0iMC42IiAvPgogIDxjaXJjbGUgY3g9Ijk0IiBjeT0iMTMwIiByPSIzIiBmaWxsPSIjZmZmMGMyIiBvcGFjaXR5PSIwLjQ1IiAvPgoKICAKICA8ZyBmaWxsPSIjNmUyOTA0IiBvcGFjaXR5PSIwLjUiPgogICAgPGNpcmNsZSBjeD0iMTQ5IiBjeT0iMTA4IiByPSIxLjQiIC8+CiAgICA8Y2lyY2xlIGN4PSIxNjEiIGN5PSIxMTkiIHI9IjEuNSIgLz4KICAgIDxjaXJjbGUgY3g9IjE2OSIgY3k9IjEzNCIgcj0iMS40IiAvPgogICAgPGNpcmNsZSBjeD0iMTcyIiBjeT0iMTUxIiByPSIxLjUiIC8+CiAgICA8Y2lyY2xlIGN4PSIxNjIiIGN5PSIxNjgiIHI9IjEuNCIgLz4KICAgIDxjaXJjbGUgY3g9IjE0NyIgY3k9IjE4MCIgcj0iMS41IiAvPgogICAgPGNpcmNsZSBjeD0iMTI5IiBjeT0iMTg1IiByPSIxLjMiIC8+CiAgICA8Y2lyY2xlIGN4PSIxMTAiIGN5PSIxODEiIHI9IjEuNSIgLz4KICAgIDxjaXJjbGUgY3g9Ijk0IiBjeT0iMTY5IiByPSIxLjQiIC8+CiAgICA8Y2lyY2xlIGN4PSI4NSIgY3k9IjE1MiIgcj0iMS41IiAvPgogICAgPGNpcmNsZSBjeD0iMTQ1IiBjeT0iMTI4IiByPSIxLjMiIC8+CiAgICA8Y2lyY2xlIGN4PSIxNTUiIGN5PSIxNDYiIHI9IjEuNCIgLz4KICAgIDxjaXJjbGUgY3g9IjEzNyIgY3k9IjE1OCIgcj0iMS4zIiAvPgogICAgPGNpcmNsZSBjeD0iMTE4IiBjeT0iMTYyIiByPSIxLjQiIC8+CiAgICA8Y2lyY2xlIGN4PSIxMDIiIGN5PSIxNDQiIHI9IjEuMyIgLz4KICA8L2c+CgogIAogIDxnIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC4zOCI+CiAgICA8cGF0aCBkPSJNMTIwIDkyIFExMTUgOTkgMTEyIDEwNSIgLz4KICAgIDxwYXRoIGQ9Ik0xMjggOTMgTDEyOCAxMDYiIC8+CiAgICA8cGF0aCBkPSJNMTM2IDkyIFExNDEgOTkgMTQ0IDEwNSIgLz4KICA8L2c+CgogIAogIDxwYXRoIGQ9Ik0xMjggODYgTDExOCA5MiBMMTIzIDg1IEwxMTcgODEgTDEyNiA4MiBMMTI4IDc1IEwxMzAgODIgTDEzOSA4MSBMMTMzIDg1IEwxMzggOTIgWiIgZmlsbD0iIzY0ODc0MyIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz4KCiAgCiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjUgMTEyKSI+CiAgICA8cGF0aCBkPSJNMCAtOCBRMCAwIDggMCBRMCAwIDAgOCBRMCAwIC04IDAgUTAgMCAwIC04IFoiIGZpbGw9InVybCgjd2FybXRoLWdyYWQpIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPgogIDwvZz4KPC9zdmc+" alt="" width="56" height="56">
+        <b>Clementine</b>
+        <p>The <b>framework</b>: the kit your app is built with. It remembers, draws, saves and syncs. Taught in Basics, Looks and Bigger apps.</p>
+        <p class="cl-muted">folder <code>core/</code></p>
+      </div>
+      <div class="kid-box-note family">
+        <img class="family-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgZmlsbD0ibm9uZSI+CiAgPGRlZnM+CiAgICAKICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ic291ci1mcnVpdC1ncmFkIiBjeD0iMzglIiBjeT0iMzQlIiByPSI2NiUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZTNmMDhiIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjQ4JSIgc3RvcC1jb2xvcj0iI2E2Yzk1OSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI4NSUiIHN0b3AtY29sb3I9IiM2ZTk5MzgiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzRlNzMyMiIgLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CgogICAgCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNvdXItbGVhZi1ncmFkIiB4MT0iMTUlIiB5MT0iODUlIiB4Mj0iODUlIiB5Mj0iMTUlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzdmYTM1YSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI1NSUiIHN0b3AtY29sb3I9IiM1YTdkMzkiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzNkNTkyMiIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CgogICAgCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InppbmctZ3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmNWQ3NTYiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2Q5OTQxYyIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgoKICAKICA8Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjgiIHI9IjExNCIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWRhc2hhcnJheT0iNCA0IiBvcGFjaXR5PSIwLjM1IiAvPgogIDxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyOCIgcj0iMTA4IiBzdHJva2U9IiM2NDg3NDMiIHN0cm9rZS13aWR0aD0iMS41IiBvcGFjaXR5PSIwLjQiIC8+CgogIAogIDxwYXRoIGQ9Ik0xMjggODYgQzEyOCA3MiwgMTMwIDU4LCAxMzUgNDUiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz4KICA8cGF0aCBkPSJNMTI4IDg2IEMxMjggNzIsIDEzMCA1OCwgMTM1IDQ1IiBzdHJva2U9IiM3NThmNGMiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+CgogIAogIDxnPgogICAgPHBhdGggZD0iTTEyOSA2NiBDMTAzIDUyLCA3NCA1OCwgNTYgODAgQzgyIDkwLCAxMDggODUsIDEyOSA2NiBaIiBmaWxsPSJ1cmwoI3NvdXItbGVhZi1ncmFkKSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz4KICAgIDxwYXRoIGQ9Ik0xMjcgNjcgQzEwMyA3MCwgODEgNzQsIDU5IDc5IiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+CiAgPC9nPgoKICAKICA8Zz4KICAgIDxwYXRoIGQ9Ik0xMzEgNjAgQzE1NSA0NiwgMTgyIDUyLCAxOTggNzIgQzE3NCA4MiwgMTUwIDc3LCAxMzEgNjAgWiIgZmlsbD0idXJsKCNzb3VyLWxlYWYtZ3JhZCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+CiAgICA8cGF0aCBkPSJNMTMzIDYxIEMxNTUgNjMsIDE3NSA2NywgMTk1IDcxIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+CiAgPC9nPgoKICAKICA8cGF0aCBkPSJNMTI4IDg2CiAgICAgICAgICAgQzE2NCA4NiwgMTg4IDExMCwgMTg2IDE0NAogICAgICAgICAgIEMxODQgMTc2LCAxNjAgMTk4LCAxMjggMTk4CiAgICAgICAgICAgQzk2IDE5OCwgNzIgMTc2LCA3MCAxNDQKICAgICAgICAgICBDNjggMTEwLCA5MiA4NiwgMTI4IDg2IFoiIGZpbGw9InVybCgjc291ci1mcnVpdC1ncmFkKSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz4KCiAgCiAgPGVsbGlwc2UgY3g9IjEwNSIgY3k9IjExNiIgcng9IjEzIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoLTI4IDEwNSAxMTYpIiBmaWxsPSIjZjdmZmNmIiBvcGFjaXR5PSIwLjU1IiAvPgoKICAKICA8ZyBmaWxsPSIjMmU0YTEyIiBvcGFjaXR5PSIwLjYiPgogICAgPGNpcmNsZSBjeD0iMTQ4IiBjeT0iMTA4IiByPSIxLjUiIC8+CiAgICA8Y2lyY2xlIGN4PSIxNjAiIGN5PSIxMTkiIHI9IjEuNyIgLz4KICAgIDxjaXJjbGUgY3g9IjE2OCIgY3k9IjEzNCIgcj0iMS41IiAvPgogICAgPGNpcmNsZSBjeD0iMTcxIiBjeT0iMTUxIiByPSIxLjYiIC8+CiAgICA8Y2lyY2xlIGN4PSIxNjEiIGN5PSIxNjgiIHI9IjEuNSIgLz4KICAgIDxjaXJjbGUgY3g9IjE0NiIgY3k9IjE4MCIgcj0iMS42IiAvPgogICAgPGNpcmNsZSBjeD0iMTI5IiBjeT0iMTg1IiByPSIxLjQiIC8+CiAgICA8Y2lyY2xlIGN4PSIxMTAiIGN5PSIxODEiIHI9IjEuNiIgLz4KICAgIDxjaXJjbGUgY3g9Ijk0IiBjeT0iMTY5IiByPSIxLjUiIC8+CiAgICA8Y2lyY2xlIGN4PSI4NSIgY3k9IjE1MiIgcj0iMS42IiAvPgogICAgPGNpcmNsZSBjeD0iMTQ0IiBjeT0iMTI4IiByPSIxLjQiIC8+CiAgICA8Y2lyY2xlIGN4PSIxNTQiIGN5PSIxNDYiIHI9IjEuNSIgLz4KICAgIDxjaXJjbGUgY3g9IjEzNiIgY3k9IjE1OCIgcj0iMS40IiAvPgogICAgPGNpcmNsZSBjeD0iMTE3IiBjeT0iMTYyIiByPSIxLjUiIC8+CiAgICA8Y2lyY2xlIGN4PSIxMDIiIGN5PSIxNDQiIHI9IjEuNCIgLz4KICA8L2c+CgogIAogIDxnIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC40Ij4KICAgIDxwYXRoIGQ9Ik0xMjAgOTIgUTExNSA5OSAxMTIgMTA1IiAvPgogICAgPHBhdGggZD0iTTEyOCA5MyBMMTI4IDEwNiIgLz4KICAgIDxwYXRoIGQ9Ik0xMzYgOTIgUTE0MSA5OSAxNDQgMTA1IiAvPgogIDwvZz4KCiAgCiAgPHBhdGggZD0iTTEyOCA4NiBMMTE4IDkyIEwxMjMgODUgTDExNyA4MSBMMTI2IDgyIEwxMjggNzUgTDEzMCA4MiBMMTM5IDgxIEwxMzMgODUgTDEzOCA5MiBaIiBmaWxsPSIjNWE3ZDM5IiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPgoKICAKICA8ZyBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiPgogICAgPHBhdGggZD0iTTE5MiAxNjIgTDIwMiAxNTciIHN0cm9rZT0idXJsKCN6aW5nLWdyYWQpIiBzdHJva2Utd2lkdGg9IjIuNiIgLz4KICAgIDxwYXRoIGQ9Ik0xOTIgMTYyIEwyMDIgMTU3IiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS40IiAvPgogICAgPHBhdGggZD0iTTE5NSAxNzMgTDIwNiAxNzMiIHN0cm9rZT0idXJsKCN6aW5nLWdyYWQpIiBzdHJva2Utd2lkdGg9IjIuNiIgLz4KICAgIDxwYXRoIGQ9Ik0xOTUgMTczIEwyMDYgMTczIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS40IiAvPgogICAgPHBhdGggZD0iTTE4OSAxODMgTDE5OCAxODkiIHN0cm9rZT0idXJsKCN6aW5nLWdyYWQpIiBzdHJva2Utd2lkdGg9IjIuNiIgLz4KICAgIDxwYXRoIGQ9Ik0xODkgMTgzIEwxOTggMTg5IiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS40IiAvPgogIDwvZz4KPC9zdmc+" alt="" width="56" height="56">
+        <b>Sour Clementine</b>
+        <p>The <b>test robot</b>. It opens your app, taps it and checks the result. Taught in Tests.</p>
+        <p class="cl-muted">folder <code>sour/</code></p>
+      </div>
+      <div class="kid-box-note family">
+        <img class="family-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgZmlsbD0ibm9uZSI+CiAgPGRlZnM+CiAgICAKICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic2hlZXQtZ3JhZCIgeDE9IjE1JSIgeTE9IjEwJSIgeDI9Ijg1JSIgeTI9IjkwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmYmY2ZWEiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iNjUlIiBzdG9wLWNvbG9yPSIjZjBlNGNjIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNlMGNmYTkiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgoKICAgIAogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJzcGVjaW1lbi1mcnVpdCIgY3g9IjM4JSIgY3k9IjM1JSIgcj0iNjUlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmYzI2NiIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI1NSUiIHN0b3AtY29sb3I9IiNlODdkMWUiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2JkNTMwOCIgLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CgogICAgCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InByZXNzZWQtbGVhZiIgeDE9IjE1JSIgeTE9Ijg1JSIgeDI9Ijg1JSIgeTI9IjE1JSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM5NmFkNzYiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjNzY4ZjU2IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM1ODZlM2QiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgoKICAgIAogICAgPGxpbmVhckdyYWRpZW50IGlkPSJ0YXBlLWdyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2U2ZDViMyIgc3RvcC1vcGFjaXR5PSIwLjkiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTAlIiBzdG9wLWNvbG9yPSIjZDhjMjk4IiBzdG9wLW9wYWNpdHk9IjAuOTUiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2M5YjA4MiIgc3RvcC1vcGFjaXR5PSIwLjkiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KCiAgCiAgPGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI4IiByPSIxMTQiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1kYXNoYXJyYXk9IjQgNCIgb3BhY2l0eT0iMC4zNSIgLz4KICA8Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjgiIHI9IjEwOCIgc3Ryb2tlPSIjNjQ4NzQzIiBzdHJva2Utd2lkdGg9IjEuNSIgb3BhY2l0eT0iMC40IiAvPgoKICAKICA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtMyAxMjggMTI4KSI+CiAgICAKICAgIDxyZWN0IHg9IjY1IiB5PSI0NSIgd2lkdGg9IjEzMCIgaGVpZ2h0PSIxNzAiIHJ4PSI1IiBmaWxsPSIjM2IyYzFlIiBvcGFjaXR5PSIwLjE2IiAvPgoKICAgIAogICAgPHJlY3QgeD0iNjIiIHk9IjQyIiB3aWR0aD0iMTMwIiBoZWlnaHQ9IjE3MCIgcng9IjUiIGZpbGw9InVybCgjc2hlZXQtZ3JhZCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyLjYiIC8+CgogICAgCiAgICA8cmVjdCB4PSI2OSIgeT0iNDkiIHdpZHRoPSIxMTYiIGhlaWdodD0iMTU2IiByeD0iMiIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjEiIG9wYWNpdHk9IjAuNDUiIC8+CgogICAgCiAgICA8cGF0aCBkPSJNMTI2IDE1NCBDMTI0IDEyOCwgMTIxIDk4LCAxMTQgNjYiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz4KICAgIDxwYXRoIGQ9Ik0xMjYgMTU0IEMxMjQgMTI4LCAxMjEgOTgsIDExNCA2NiIgc3Ryb2tlPSIjN2M4YzU4IiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPgoKICAgIAogICAgPGc+CiAgICAgIDxwYXRoIGQ9Ik0xMjAgOTYgQzEwMCA4OCwgODIgOTYsIDc0IDExNCBDOTIgMTIwLCAxMDggMTE0LCAxMjAgOTYgWiIgZmlsbD0idXJsKCNwcmVzc2VkLWxlYWYpIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz4KICAgICAgPHBhdGggZD0iTTExOSA5NyBDMTAyIDEwMiwgODggMTA3LCA3NiAxMTMiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz4KICAgIDwvZz4KCiAgICAKICAgIDxnPgogICAgICA8cGF0aCBkPSJNMTE4IDgyIEMxMzYgNjgsIDE1NiA3MCwgMTcyIDgyIEMxNTYgOTQsIDEzNiA5NCwgMTE4IDgyIFoiIGZpbGw9InVybCgjcHJlc3NlZC1sZWFmKSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+CiAgICAgIDxwYXRoIGQ9Ik0xMTkgODIgQzEzNyA4MSwgMTU0IDgxLCAxNzAgODIiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz4KICAgIDwvZz4KCiAgICAKICAgIDxnPgogICAgICA8Y2lyY2xlIGN4PSIxNDQiIGN5PSIxMjIiIHI9IjI0IiBmaWxsPSJ1cmwoI3NwZWNpbWVuLWZydWl0KSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIuMiIgLz4KICAgICAgCiAgICAgIDxlbGxpcHNlIGN4PSIxMzUiIGN5PSIxMTMiIHJ4PSI2IiByeT0iNCIgdHJhbnNmb3JtPSJyb3RhdGUoLTI1IDEzNSAxMTMpIiBmaWxsPSIjZmZlM2IzIiBvcGFjaXR5PSIwLjUiIC8+CiAgICAgIDxnIGZpbGw9IiM2ZTMyMDYiIG9wYWNpdHk9IjAuNTUiPgogICAgICAgIDxjaXJjbGUgY3g9IjE1MiIgY3k9IjExMiIgcj0iMSIgLz4KICAgICAgICA8Y2lyY2xlIGN4PSIxNTgiIGN5PSIxMjAiIHI9IjEuMSIgLz4KICAgICAgICA8Y2lyY2xlIGN4PSIxNTUiIGN5PSIxMzEiIHI9IjEiIC8+CiAgICAgICAgPGNpcmNsZSBjeD0iMTQ2IiBjeT0iMTM2IiByPSIxIiAvPgogICAgICAgIDxjaXJjbGUgY3g9IjEzNiIgY3k9IjEzMiIgcj0iMSIgLz4KICAgICAgICA8Y2lyY2xlIGN4PSIxNDgiIGN5PSIxMjMiIHI9IjAuOSIgLz4KICAgICAgPC9nPgogICAgICAKICAgICAgPHBhdGggZD0iTTEzNyA5OSBMMTM0IDEwMyBNMTM3IDk5IEwxNDIgMTAyIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+CiAgICA8L2c+CgogICAgCiAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg5NCAxNDIpIj4KICAgICAgPGVsbGlwc2UgY3g9IjAiIGN5PSItNyIgcng9IjMuMiIgcnk9IjYiIGZpbGw9IiNmZmZkZjciIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjQiIC8+CiAgICAgIDxlbGxpcHNlIGN4PSI2LjUiIGN5PSItMiIgcng9IjMuMiIgcnk9IjYiIHRyYW5zZm9ybT0icm90YXRlKDcyIDYuNSAtMikiIGZpbGw9IiNmZmZkZjciIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjQiIC8+CiAgICAgIDxlbGxpcHNlIGN4PSI0IiBjeT0iNS41IiByeD0iMy4yIiByeT0iNiIgdHJhbnNmb3JtPSJyb3RhdGUoMTQ0IDQgNS41KSIgZmlsbD0iI2ZmZmRmNyIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjEuNCIgLz4KICAgICAgPGVsbGlwc2UgY3g9Ii00IiBjeT0iNS41IiByeD0iMy4yIiByeT0iNiIgdHJhbnNmb3JtPSJyb3RhdGUoLTE0NCAtNCA1LjUpIiBmaWxsPSIjZmZmZGY3IiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS40IiAvPgogICAgICA8ZWxsaXBzZSBjeD0iLTYuNSIgY3k9Ii0yIiByeD0iMy4yIiByeT0iNiIgdHJhbnNmb3JtPSJyb3RhdGUoLTcyIC02LjUgLTIpIiBmaWxsPSIjZmZmZGY3IiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS40IiAvPgogICAgICA8Y2lyY2xlIGN4PSIwIiBjeT0iMCIgcj0iMi40IiBmaWxsPSIjZTZhODMyIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS4xIiAvPgogICAgPC9nPgoKICAgIAogICAgPHJlY3QgeD0iMTEyIiB5PSIxMDkiIHdpZHRoPSIyNCIgaGVpZ2h0PSI2IiByeD0iMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTE0IDEyNCAxMTIpIiBmaWxsPSJ1cmwoI3RhcGUtZ3JhZCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjEiIC8+CiAgICA8cmVjdCB4PSIxMTQiIHk9IjEzOCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjYiIHJ4PSIxIiB0cmFuc2Zvcm09InJvdGF0ZSgxMCAxMjYgMTQxKSIgZmlsbD0idXJsKCN0YXBlLWdyYWQpIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS4xIiAvPgoKICAgIAogICAgPGc+CiAgICAgIDxyZWN0IHg9IjExOCIgeT0iMTY4IiB3aWR0aD0iNjAiIGhlaWdodD0iMzAiIHJ4PSIxLjUiIGZpbGw9IiNmY2Y5ZjIiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjUiIC8+CiAgICAgIAogICAgICA8bGluZSB4MT0iMTI0IiB5MT0iMTc2IiB4Mj0iMTcxIiB5Mj0iMTc2IiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNzUiIC8+CiAgICAgIDxsaW5lIHgxPSIxMjQiIHkxPSIxODMiIHgyPSIxNjIiIHkyPSIxODMiIHN0cm9rZT0iIzY0ODc0MyIgc3Ryb2tlLXdpZHRoPSIxLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC44IiAvPgogICAgICA8bGluZSB4MT0iMTI0IiB5MT0iMTkwIiB4Mj0iMTUyIiB5Mj0iMTkwIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNTUiIC8+CiAgICA8L2c+CiAgPC9nPgo8L3N2Zz4=" alt="" width="56" height="56">
+        <b>Clementine Herbarium</b>
+        <p>These <b>guides</b>: pressed pages that teach one idea at a time, with live playgrounds.</p>
+        <p class="cl-muted">folder <code>herbarium/</code></p>
+      </div>
+      <div class="kid-box-note family">
+        <img class="family-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgZmlsbD0ibm9uZSI+CiAgPGRlZnM+CiAgICAKICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iZnJ1aXQtZ3JhZCIgY3g9IjM4JSIgY3k9IjM1JSIgcj0iNjUlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmYzE1ZSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI1MCUiIHN0b3AtY29sb3I9IiNmMjg1MWQiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2M5NTcwOCIgLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CgogICAgCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImxlYWYtZ3JhZCIgeDE9IjE1JSIgeTE9Ijg1JSIgeDI9Ijg1JSIgeTI9IjE1JSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM4N2FiNjMiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjNjQ4NzQzIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM0ODY2MmMiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgoKICAgIAogICAgPGxpbmVhckdyYWRpZW50IGlkPSJwb3QtZ3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZTA4YjYzIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjQwJSIgc3RvcC1jb2xvcj0iI2M4NmQ0NCIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjOWU0YzI4IiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KCiAgICAKICAgIDxsaW5lYXJHcmFkaWVudCBpZD0icmltLWdyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ViOTg3MSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI0NSUiIHN0b3AtY29sb3I9IiNkNDc2NGMiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2E4NTMyZCIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgoKICAKICA8Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjgiIHI9IjExNCIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWRhc2hhcnJheT0iNCA0IiBvcGFjaXR5PSIwLjM1IiAvPgogIDxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyOCIgcj0iMTA4IiBzdHJva2U9IiM2NDg3NDMiIHN0cm9rZS13aWR0aD0iMS41IiBvcGFjaXR5PSIwLjQiIC8+CgogIAogIDxwYXRoIGQ9Ik0xMjggMTEyIEMxMjggOTIsIDEyNyA3MiwgMTI4IDQ4IiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMy40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+CiAgPHBhdGggZD0iTTEyOCAxMTIgQzEyOCA5MiwgMTI3IDcyLCAxMjggNDgiIHN0cm9rZT0iIzZiOGE0NyIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz4KCiAgCiAgPGc+CiAgICA8cGF0aCBkPSJNMTI4IDc0IEMxMDQgNjIsIDc4IDY4LCA2MiA4OCBDODYgOTYsIDExMCA5MiwgMTI4IDc0IFoiIGZpbGw9InVybCgjbGVhZi1ncmFkKSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz4KICAgIDxwYXRoIGQ9Ik0xMjYgNzUgQzEwNCA3OCwgODQgODIsIDY1IDg3IiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+CiAgPC9nPgoKICAKICA8Zz4KICAgIDxwYXRoIGQ9Ik0xMjggNjQgQzE1MiA1MCwgMTc4IDU2LCAxOTQgNzYgQzE3MCA4NCwgMTQ2IDgwLCAxMjggNjQgWiIgZmlsbD0idXJsKCNsZWFmLWdyYWQpIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPgogICAgPHBhdGggZD0iTTEzMCA2NSBDMTUyIDY3LCAxNzIgNzAsIDE5MSA3NSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPgogIDwvZz4KCiAgCiAgPHBhdGggZD0iTTg0IDE0OAogICAgICAgICAgIEM4MiAxMTgsIDEwMiAxMDAsIDEyOCAxMDAKICAgICAgICAgICBDMTU0IDEwMCwgMTc0IDExOCwgMTcyIDE0OAogICAgICAgICAgIFoiIGZpbGw9InVybCgjZnJ1aXQtZ3JhZCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyLjgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+CgogIAogIDxlbGxpcHNlIGN4PSIxMDciIGN5PSIxMjMiIHJ4PSIxMSIgcnk9IjciIHRyYW5zZm9ybT0icm90YXRlKC0yNSAxMDcgMTIzKSIgZmlsbD0iI2ZmZTBhMyIgb3BhY2l0eT0iMC41IiAvPgogIDxnIGZpbGw9IiM2ZTMyMDYiIG9wYWNpdHk9IjAuNTUiPgogICAgPGNpcmNsZSBjeD0iMTQ1IiBjeT0iMTE2IiByPSIxLjMiIC8+CiAgICA8Y2lyY2xlIGN4PSIxNTQiIGN5PSIxMjYiIHI9IjEuNCIgLz4KICAgIDxjaXJjbGUgY3g9IjE1OSIgY3k9IjEzOCIgcj0iMS4yIiAvPgogICAgPGNpcmNsZSBjeD0iMTQwIiBjeT0iMTMyIiByPSIxLjMiIC8+CiAgICA8Y2lyY2xlIGN4PSIxMjIiIGN5PSIxMzkiIHI9IjEuMiIgLz4KICAgIDxjaXJjbGUgY3g9Ijk5IiBjeT0iMTM3IiByPSIxLjMiIC8+CiAgPC9nPgoKICAKICA8cGF0aCBkPSJNMTI4IDEwMiBMMTIwIDEwNyBNMTI4IDEwMiBMMTM2IDEwNyBNMTI4IDEwMiBMMTI4IDExMCIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz4KCiAgCiAgPHBhdGggZD0iTTgyIDE2MiBMOTIgMjEyIEM5MyAyMTcsIDk3IDIyMCwgMTAyIDIyMCBMMTU0IDIyMCBDMTU5IDIyMCwgMTYzIDIxNywgMTY0IDIxMiBMMTc0IDE2MiBaIiBmaWxsPSJ1cmwoI3BvdC1ncmFkKSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz4KCiAgCiAgPHBhdGggZD0iTTk4IDE3MiBMMTA0IDIxMSIgc3Ryb2tlPSIjZjJhOTg1IiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjQ1IiAvPgogIDxwYXRoIGQ9Ik0xNTAgMTcyIEwxNDUgMjExIiBzdHJva2U9IiM2ZTJlMTQiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjM1IiAvPgoKICAKICA8cmVjdCB4PSI3NCIgeT0iMTQ2IiB3aWR0aD0iMTA4IiBoZWlnaHQ9IjE3IiByeD0iNSIgZmlsbD0idXJsKCNyaW0tZ3JhZCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyLjgiIC8+CgogIAogIDxsaW5lIHgxPSI4MSIgeTE9IjE1MC41IiB4Mj0iMTc1IiB5Mj0iMTUwLjUiIHN0cm9rZT0iI2Y3Yjc5NyIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC42NSIgLz4KPC9zdmc+" alt="" width="56" height="56">
+        <b>Sprouts Nursery</b>
+        <p>The <b>workbench</b> for growing a sprout: write it, see it on a phone-sized screen, export it. Taught in Components.</p>
+        <p class="cl-muted">folder <code>nursery/</code></p>
+      </div>
+      <div class="kid-box-note family">
+        <img class="family-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgZmlsbD0ibm9uZSI+CiAgPGRlZnM+CiAgICAKICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic3Byb3V0LWxlYWYtYnJpZ2h0IiB4MT0iMTUlIiB5MT0iODUlIiB4Mj0iODUlIiB5Mj0iMTUlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2E4Y2M3YSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI1NSUiIHN0b3AtY29sb3I9IiM3Y2EzNTIiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzU4N2QzNCIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CgogICAgCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNwcm91dC1sZWFmLXNvZnQiIHgxPSIyMCUiIHkxPSI4NSUiIHgyPSI4MCUiIHkyPSIxNSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjYjhkOThjIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjYwJSIgc3RvcC1jb2xvcj0iIzhiYjM2MCIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjNjQ4NzQzIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KCiAgICAKICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ic2VlZC1ncmFkIiBjeD0iMzUlIiBjeT0iMzUlIiByPSI2NSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmZlNGEzIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iI2YyYTk0OSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjYzk3NDE4IiAvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KCiAgICAKICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic29pbC1ncmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM4YzY4NDkiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjNmI0ZDMzIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM0ZDM1MjIiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KCiAgCiAgPGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI4IiByPSIxMTQiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1kYXNoYXJyYXk9IjQgNCIgb3BhY2l0eT0iMC4zNSIgLz4KICA8Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjgiIHI9IjEwOCIgc3Ryb2tlPSIjNjQ4NzQzIiBzdHJva2Utd2lkdGg9IjEuNSIgb3BhY2l0eT0iMC40IiAvPgoKICAKICA8ZyBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNTUiPgogICAgPHBhdGggZD0iTTEyOCAxNjggQzEyNiAxODIsIDExOCAxOTIsIDExMiAyMDIiIC8+CiAgICA8cGF0aCBkPSJNMTI4IDE2OCBDMTMxIDE4NCwgMTM4IDE5NCwgMTQ0IDIwNCIgLz4KICAgIDxwYXRoIGQ9Ik0xMjMgMTgyIEMxMTUgMTg2LCAxMDggMTkwLCAxMDMgMTk1IiAvPgogICAgPHBhdGggZD0iTTEzMiAxODQgQzE0MCAxODgsIDE0NiAxOTIsIDE1MSAxOTYiIC8+CiAgICA8cGF0aCBkPSJNMTI4IDE3OCBDMTI4IDE5MCwgMTI3IDIwMCwgMTI3IDIwOCIgLz4KICA8L2c+CgogIAogIDxwYXRoIGQ9Ik02MiAxNzIKICAgICAgICAgICBDNzYgMTU0LCAxMDAgMTQ4LCAxMjggMTQ4CiAgICAgICAgICAgQzE1NiAxNDgsIDE4MCAxNTQsIDE5NCAxNzIKICAgICAgICAgICBDMTc0IDE3NywgMTUyIDE3OSwgMTI4IDE3OQogICAgICAgICAgIEMxMDQgMTc5LCA4MiAxNzcsIDYyIDE3MiBaIiBmaWxsPSJ1cmwoI3NvaWwtZ3JhZCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+CgogIAogIDxnIGZpbGw9IiMzYjJjMWUiIG9wYWNpdHk9IjAuNDUiPgogICAgPGNpcmNsZSBjeD0iOTIiIGN5PSIxNjQiIHI9IjEuNiIgLz4KICAgIDxjaXJjbGUgY3g9IjEwNiIgY3k9IjE1OSIgcj0iMS4zIiAvPgogICAgPGNpcmNsZSBjeD0iMTQ4IiBjeT0iMTYwIiByPSIxLjUiIC8+CiAgICA8Y2lyY2xlIGN4PSIxNjQiIGN5PSIxNjYiIHI9IjEuNCIgLz4KICAgIDxjaXJjbGUgY3g9IjExOCIgY3k9IjE2OSIgcj0iMS4yIiAvPgogICAgPGNpcmNsZSBjeD0iMTQwIiBjeT0iMTY4IiByPSIxLjMiIC8+CiAgPC9nPgoKICAKICA8Zz4KICAgIDxwYXRoIGQ9Ik0xMjcgMTU0IEMxMTcgMTU0LCAxMTAgMTQ4LCAxMTIgMTQxIEMxMTYgMTM4LCAxMjMgMTQyLCAxMjcgMTUwIFoiIGZpbGw9InVybCgjc2VlZC1ncmFkKSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+CiAgICA8cGF0aCBkPSJNMTI5IDE1NCBDMTM5IDE1NCwgMTQ2IDE0OCwgMTQ0IDE0MSBDMTQwIDEzOCwgMTMzIDE0MiwgMTI5IDE1MCBaIiBmaWxsPSJ1cmwoI3NlZWQtZ3JhZCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPgogIDwvZz4KCiAgCiAgPHBhdGggZD0iTTEyOCAxNTIgQzEyOCAxMzAsIDEyNiAxMDYsIDEyOSA3NCIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPgogIDxwYXRoIGQ9Ik0xMjggMTUyIEMxMjggMTMwLCAxMjYgMTA2LCAxMjkgNzQiIHN0cm9rZT0iIzhiYjM2MCIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz4KCiAgCiAgPGc+CiAgICA8cGF0aCBkPSJNMTI3IDEyNCBDMTA4IDExOCwgOTAgMTIyLCA3OCAxMzQgQzk0IDE0MCwgMTEyIDEzNiwgMTI3IDEyNCBaIiBmaWxsPSJ1cmwoI3Nwcm91dC1sZWFmLXNvZnQpIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMi4zIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPgogICAgPHBhdGggZD0iTTEyNSAxMjUgQzEwOCAxMjcsIDk0IDEzMCwgODEgMTMzIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+CiAgPC9nPgoKICAKICA8Zz4KICAgIDxwYXRoIGQ9Ik0xMjggMTE4IEMxNDcgMTEyLCAxNjUgMTE2LCAxNzcgMTI4IEMxNjEgMTM0LCAxNDMgMTMwLCAxMjggMTE4IFoiIGZpbGw9InVybCgjc3Byb3V0LWxlYWYtc29mdCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyLjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+CiAgICA8cGF0aCBkPSJNMTMwIDExOSBDMTQ3IDEyMSwgMTYxIDEyNCwgMTc0IDEyNyIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPgogIDwvZz4KCiAgCiAgPGc+CiAgICA8cGF0aCBkPSJNMTI4IDk2IEMxMDYgNzYsIDc2IDc0LCA1OCA5MiBDODAgMTA2LCAxMDggMTA2LCAxMjggOTYgWiIgZmlsbD0idXJsKCNzcHJvdXQtbGVhZi1icmlnaHQpIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPgogICAgPHBhdGggZD0iTTEyNiA5NiBDMTA0IDkyLCA4MiA5MSwgNjEgOTIiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz4KICA8L2c+CgogIAogIDxnPgogICAgPHBhdGggZD0iTTEyOCA4NiBDMTUwIDY0LCAxODAgNjIsIDE5OCA4MCBDMTc2IDk0LCAxNDggOTQsIDEyOCA4NiBaIiBmaWxsPSJ1cmwoI3Nwcm91dC1sZWFmLWJyaWdodCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+CiAgICA8cGF0aCBkPSJNMTMwIDg2IEMxNTIgODEsIDE3NCA4MCwgMTk1IDgwIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+CiAgPC9nPgoKICAKICA8cGF0aCBkPSJNMTI5IDc2IEMxMjUgNjQsIDEzMCA1MiwgMTM2IDQ4IEMxMzggNTYsIDEzNSA2OCwgMTI5IDc2IFoiIGZpbGw9InVybCgjc3Byb3V0LWxlYWYtYnJpZ2h0KSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz4KPC9zdmc+" alt="" width="56" height="56">
+        <b>Sprouts</b>
+        <p>Ready-made <b>components</b> you can plant in any app. A sprout needs only its props. <i>Coming soon.</i></p>
+        <p class="cl-muted">folder <code>sprouts/</code></p>
+      </div>
+      <div class="kid-box-note family">
+        <img class="family-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgZmlsbD0ibm9uZSI+CiAgPGRlZnM+CiAgICAKICAgIDxsaW5lYXJHcmFkaWVudCBpZD0icGV0YWwtZ3JhZCIgeDE9IjIwJSIgeTE9IjEwJSIgeDI9IjgwJSIgeTI9IjkwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmZmZlZjkiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iNjUlIiBzdG9wLWNvbG9yPSIjZjdlZGQ0IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNlM2QyYWIiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgoKICAgIAogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJzdGFtZW4tZ3JhZCIgY3g9IjQwJSIgY3k9IjQwJSIgcj0iNjAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmZTA3ZCIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI2MCUiIHN0b3AtY29sb3I9IiNmMjliMjQiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2M5NjgwYyIgLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CgogICAgCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJ1ZC1ncmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmZmZiZjAiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjZjJkZmMyIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNhNWJmN2EiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgoKICAgIAogICAgPGxpbmVhckdyYWRpZW50IGlkPSJmbG9yZXQtbGVhZi1ncmFkIiB4MT0iMTUlIiB5MT0iODUlIiB4Mj0iODUlIiB5Mj0iMTUlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzg3YWI2MyIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI1NSUiIHN0b3AtY29sb3I9IiM2NDg3NDMiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzQ4NjYyYyIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgoKICAKICA8Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjgiIHI9IjExNCIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWRhc2hhcnJheT0iNCA0IiBvcGFjaXR5PSIwLjM1IiAvPgogIDxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyOCIgcj0iMTA4IiBzdHJva2U9IiM2NDg3NDMiIHN0cm9rZS13aWR0aD0iMS41IiBvcGFjaXR5PSIwLjQiIC8+CgogIAogIDxwYXRoIGQ9Ik03NCAyMDIgQzkyIDE3OCwgMTA4IDE1MiwgMTI4IDExOCIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPgogIDxwYXRoIGQ9Ik03NCAyMDIgQzkyIDE3OCwgMTA4IDE1MiwgMTI4IDExOCIgc3Ryb2tlPSIjNzU4ZjRjIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPgoKICAKICA8cGF0aCBkPSJNMTA0IDE1OCBDODggMTUyLCA3NiAxNDQsIDY2IDEzMiIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPgogIDxwYXRoIGQ9Ik0xMTQgMTQyIEMxMzQgMTQ0LCAxNTIgMTQ2LCAxNzAgMTQ0IiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+CgogIAogIAogIDxnPgogICAgPHBhdGggZD0iTTk2IDE3MiBDNzQgMTc2LCA1NCAxNzAsIDQ0IDE1NCBDNjQgMTQ4LCA4NCAxNTQsIDk2IDE3MiBaIiBmaWxsPSJ1cmwoI2Zsb3JldC1sZWFmLWdyYWQpIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPgogICAgPHBhdGggZD0iTTk0IDE3MSBDNzYgMTY2LCA2MCAxNjEsIDQ3IDE1NSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjEuMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPgogIDwvZz4KCiAgCiAgPGc+CiAgICA8cGF0aCBkPSJNMTA2IDExMiBDODYgOTIsIDY2IDg2LCA0OCA5NiBDNTggMTE0LCA3OCAxMjIsIDEwNiAxMTIgWiIgZmlsbD0idXJsKCNmbG9yZXQtbGVhZi1ncmFkKSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz4KICAgIDxwYXRoIGQ9Ik0xMDQgMTExIEM4NCAxMDUsIDY3IDEwMCwgNTEgOTciIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz4KICA8L2c+CgogIAogIDxnPgogICAgPHBhdGggZD0iTTE0MiAxNTQgQzE2NCAxNjYsIDE4NiAxNjYsIDIwNCAxNTQgQzE5MCAxMzgsIDE2OCAxMzgsIDE0MiAxNTQgWiIgZmlsbD0idXJsKCNmbG9yZXQtbGVhZi1ncmFkKSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz4KICAgIDxwYXRoIGQ9Ik0xNDQgMTU0IEMxNjUgMTU0LCAxODQgMTU0LCAyMDEgMTU0IiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+CiAgPC9nPgoKICAKICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2NCAxMjgpIHJvdGF0ZSgtMzIpIj4KICAgIDxwYXRoIGQ9Ik0wIC0xOCBDOSAtMTAsIDEwIDQsIDUgMTEgTC01IDExIEMtMTAgNCwgLTkgLTEwLCAwIC0xOCBaIiBmaWxsPSJ1cmwoI2J1ZC1ncmFkKSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz4KICAgIAogICAgPHBhdGggZD0iTTAgLTE3IFEyIC00IDAgOSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjEuMSIgb3BhY2l0eT0iMC41IiAvPgogICAgCiAgICA8cGF0aCBkPSJNLTYgOSBMLTMgMTUgTDAgMTEgTDMgMTUgTDYgOSBaIiBmaWxsPSIjNjQ4NzQzIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPgogIDwvZz4KCiAgCiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTc0IDEzNCkgc2NhbGUoMC42OCkiPgogICAgCiAgICA8ZyBmaWxsPSJ1cmwoI3BldGFsLWdyYWQpIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICAgICAgPHBhdGggZD0iTTAgLTggQy0xMSAtMjYsIC0xMCAtNDQsIDAgLTQ4IEMxMCAtNDQsIDExIC0yNiwgMCAtOCBaIiAvPgogICAgICA8cGF0aCBkPSJNMCAtOCBDLTExIC0yNiwgLTEwIC00NCwgMCAtNDggQzEwIC00NCwgMTEgLTI2LCAwIC04IFoiIHRyYW5zZm9ybT0icm90YXRlKDcyKSIgLz4KICAgICAgPHBhdGggZD0iTTAgLTggQy0xMSAtMjYsIC0xMCAtNDQsIDAgLTQ4IEMxMCAtNDQsIDExIC0yNiwgMCAtOCBaIiB0cmFuc2Zvcm09InJvdGF0ZSgxNDQpIiAvPgogICAgICA8cGF0aCBkPSJNMCAtOCBDLTExIC0yNiwgLTEwIC00NCwgMCAtNDggQzEwIC00NCwgMTEgLTI2LCAwIC04IFoiIHRyYW5zZm9ybT0icm90YXRlKDIxNikiIC8+CiAgICAgIDxwYXRoIGQ9Ik0wIC04IEMtMTEgLTI2LCAtMTAgLTQ0LCAwIC00OCBDMTAgLTQ0LCAxMSAtMjYsIDAgLTggWiIgdHJhbnNmb3JtPSJyb3RhdGUoMjg4KSIgLz4KICAgIDwvZz4KICAgIAogICAgPGcgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgICAgPGxpbmUgeDE9IjAiIHkxPSIwIiB4Mj0iLTkiIHkyPSItMTEiIC8+CiAgICAgIDxsaW5lIHgxPSIwIiB5MT0iMCIgeDI9IjEwIiB5Mj0iLTkiIC8+CiAgICAgIDxsaW5lIHgxPSIwIiB5MT0iMCIgeDI9IjgiIHkyPSIxMSIgLz4KICAgICAgPGxpbmUgeDE9IjAiIHkxPSIwIiB4Mj0iLTEwIiB5Mj0iOSIgLz4KICAgICAgPGxpbmUgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9Ii0xNCIgLz4KICAgIDwvZz4KICAgIDxnIGZpbGw9InVybCgjc3RhbWVuLWdyYWQpIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS4zIj4KICAgICAgPGNpcmNsZSBjeD0iLTkiIGN5PSItMTEiIHI9IjIuNiIgLz4KICAgICAgPGNpcmNsZSBjeD0iMTAiIGN5PSItOSIgcj0iMi42IiAvPgogICAgICA8Y2lyY2xlIGN4PSI4IiBjeT0iMTEiIHI9IjIuNiIgLz4KICAgICAgPGNpcmNsZSBjeD0iLTEwIiBjeT0iOSIgcj0iMi42IiAvPgogICAgICA8Y2lyY2xlIGN4PSIwIiBjeT0iLTE0IiByPSIyLjYiIC8+CiAgICAgIDxjaXJjbGUgY3g9IjAiIGN5PSIwIiByPSI1IiBmaWxsPSIjOWNjMjZiIiAvPgogICAgPC9nPgogIDwvZz4KCiAgCiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTMyIDk4KSI+CiAgICAKICAgIDxnIGZpbGw9InVybCgjcGV0YWwtZ3JhZCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgICA8cGF0aCBkPSJNMCAtOSBDLTEzIC0yOCwgLTExIC00OCwgMCAtNTMgQzExIC00OCwgMTMgLTI4LCAwIC05IFoiIC8+CiAgICAgIDxwYXRoIGQ9Ik0wIC05IEMtMTMgLTI4LCAtMTEgLTQ4LCAwIC01MyBDMTEgLTQ4LCAxMyAtMjgsIDAgLTkgWiIgdHJhbnNmb3JtPSJyb3RhdGUoNzIpIiAvPgogICAgICA8cGF0aCBkPSJNMCAtOSBDLTEzIC0yOCwgLTExIC00OCwgMCAtNTMgQzExIC00OCwgMTMgLTI4LCAwIC05IFoiIHRyYW5zZm9ybT0icm90YXRlKDE0NCkiIC8+CiAgICAgIDxwYXRoIGQ9Ik0wIC05IEMtMTMgLTI4LCAtMTEgLTQ4LCAwIC01MyBDMTEgLTQ4LCAxMyAtMjgsIDAgLTkgWiIgdHJhbnNmb3JtPSJyb3RhdGUoMjE2KSIgLz4KICAgICAgPHBhdGggZD0iTTAgLTkgQy0xMyAtMjgsIC0xMSAtNDgsIDAgLTUzIEMxMSAtNDgsIDEzIC0yOCwgMCAtOSBaIiB0cmFuc2Zvcm09InJvdGF0ZSgyODgpIiAvPgogICAgPC9nPgoKICAgIAogICAgPGcgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjEuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjM1Ij4KICAgICAgPGxpbmUgeDE9IjAiIHkxPSItMTUiIHgyPSIwIiB5Mj0iLTQwIiAvPgogICAgICA8bGluZSB4MT0iMCIgeTE9Ii0xNSIgeDI9IjAiIHkyPSItNDAiIHRyYW5zZm9ybT0icm90YXRlKDcyKSIgLz4KICAgICAgPGxpbmUgeDE9IjAiIHkxPSItMTUiIHgyPSIwIiB5Mj0iLTQwIiB0cmFuc2Zvcm09InJvdGF0ZSgxNDQpIiAvPgogICAgICA8bGluZSB4MT0iMCIgeTE9Ii0xNSIgeDI9IjAiIHkyPSItNDAiIHRyYW5zZm9ybT0icm90YXRlKDIxNikiIC8+CiAgICAgIDxsaW5lIHgxPSIwIiB5MT0iLTE1IiB4Mj0iMCIgeTI9Ii00MCIgdHJhbnNmb3JtPSJyb3RhdGUoMjg4KSIgLz4KICAgIDwvZz4KCiAgICAKICAgIDxnIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICAgIDxsaW5lIHgxPSIwIiB5MT0iMCIgeDI9Ii00IiB5Mj0iLTE2IiAvPgogICAgICA8bGluZSB4MT0iMCIgeTE9IjAiIHgyPSI3IiB5Mj0iLTE0IiAvPgogICAgICA8bGluZSB4MT0iMCIgeTE9IjAiIHgyPSIxNSIgeTI9Ii00IiAvPgogICAgICA8bGluZSB4MT0iMCIgeTE9IjAiIHgyPSIxMyIgeTI9IjkiIC8+CiAgICAgIDxsaW5lIHgxPSIwIiB5MT0iMCIgeDI9IjMiIHkyPSIxNiIgLz4KICAgICAgPGxpbmUgeDE9IjAiIHkxPSIwIiB4Mj0iLTEwIiB5Mj0iMTIiIC8+CiAgICAgIDxsaW5lIHgxPSIwIiB5MT0iMCIgeDI9Ii0xNSIgeTI9Ii0yIiAvPgogICAgPC9nPgoKICAgIAogICAgPGcgZmlsbD0idXJsKCNzdGFtZW4tZ3JhZCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjMiPgogICAgICA8Y2lyY2xlIGN4PSItNCIgY3k9Ii0xNiIgcj0iMi43IiAvPgogICAgICA8Y2lyY2xlIGN4PSI3IiBjeT0iLTE0IiByPSIyLjciIC8+CiAgICAgIDxjaXJjbGUgY3g9IjE1IiBjeT0iLTQiIHI9IjIuNyIgLz4KICAgICAgPGNpcmNsZSBjeD0iMTMiIGN5PSI5IiByPSIyLjciIC8+CiAgICAgIDxjaXJjbGUgY3g9IjMiIGN5PSIxNiIgcj0iMi43IiAvPgogICAgICA8Y2lyY2xlIGN4PSItMTAiIGN5PSIxMiIgcj0iMi43IiAvPgogICAgICA8Y2lyY2xlIGN4PSItMTUiIGN5PSItMiIgcj0iMi43IiAvPgogICAgICAKICAgICAgPGNpcmNsZSBjeD0iMCIgY3k9IjAiIHI9IjUuNSIgZmlsbD0iIzhmYjg1YyIgLz4KICAgIDwvZz4KICA8L2c+Cjwvc3ZnPg==" alt="" width="56" height="56">
+        <b>Florets</b>
+        <p>Tiny <b>SVG pictures</b> you paste straight into your page. <i>Coming soon.</i></p>
+        <p class="cl-muted">folder <code>florets/</code></p>
+      </div>
+      <div class="kid-box-note family">
+        <img class="family-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgZmlsbD0ibm9uZSI+CiAgPGRlZnM+CiAgICAKICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY2Fub3B5LWJhY2siIHgxPSIyMCUiIHkxPSIxMCUiIHgyPSI4MCUiIHkyPSI5MCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjOTZiODcyIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM2YjhlNDciIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgoKICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY2Fub3B5LWZyb250IiB4MT0iMjUlIiB5MT0iMTAlIiB4Mj0iNzUlIiB5Mj0iOTAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzg3YWI2MyIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI1NSUiIHN0b3AtY29sb3I9IiM2NDg3NDMiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzQ4NjYyYyIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CgogICAgCiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImNsZW1lbnRpbmUtZG90IiBjeD0iMzUlIiBjeT0iMzUlIiByPSI2NSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmZjOTY2IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iI2YyODUxZCIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjYzk1NzA4IiAvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KCiAgICAKICAgIDxsaW5lYXJHcmFkaWVudCBpZD0idHJ1bmstZ3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjOWM4MjY1IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjUwJSIgc3RvcC1jb2xvcj0iIzdkNjQ0OSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjNWU0OTMzIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KCiAgICAKICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iaGlsbC1ncmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNkOWMzOWUiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2I4OWI2ZSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CgogICAgCiAgICA8Y2xpcFBhdGggaWQ9ImJhZGdlLWNsaXAiPgogICAgICA8Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjgiIHI9IjEwNiIgLz4KICAgIDwvY2xpcFBhdGg+CiAgPC9kZWZzPgoKICAKICA8Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjgiIHI9IjExNCIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWRhc2hhcnJheT0iNCA0IiBvcGFjaXR5PSIwLjM1IiAvPgogIDxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyOCIgcj0iMTA4IiBzdHJva2U9IiM2NDg3NDMiIHN0cm9rZS13aWR0aD0iMS41IiBvcGFjaXR5PSIwLjQiIC8+CgogIAogIDxnIGNsaXAtcGF0aD0idXJsKCNiYWRnZS1jbGlwKSI+CiAgICAKICAgIDxwYXRoIGQ9Ik0xOCAxOTIgUTc4IDE2OCAxNDggMTg2IFQyNDAgMTgyIEwyNDAgMjQwIEwxOCAyNDAgWiIgZmlsbD0iI2U2ZDViOCIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIiIG9wYWNpdHk9IjAuNzUiIC8+CgogICAgCiAgICA8Zz4KICAgICAgPHBhdGggZD0iTTY4IDE4NCBMNjggMTQyIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iNS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+CiAgICAgIDxwYXRoIGQ9Ik02OCAxODQgTDY4IDE0MiIgc3Ryb2tlPSIjODU2YjRmIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPgogICAgICA8cGF0aCBkPSJNMzYgMTM0IEMzMiAxMDgsIDUyIDkyLCA3MiA5NSBDOTIgOTIsIDEwOCAxMTAsIDEwMiAxMzQgQzk2IDE0NiwgNDIgMTQ2LCAzNiAxMzQgWiIgZmlsbD0idXJsKCNjYW5vcHktYmFjaykiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+CiAgICAgIAogICAgICA8Y2lyY2xlIGN4PSI1NiIgY3k9IjExNiIgcj0iNSIgZmlsbD0idXJsKCNjbGVtZW50aW5lLWRvdCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjUiIC8+CiAgICAgIDxjaXJjbGUgY3g9Ijc4IiBjeT0iMTEyIiByPSI0LjgiIGZpbGw9InVybCgjY2xlbWVudGluZS1kb3QpIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS41IiAvPgogICAgICA8Y2lyY2xlIGN4PSI2NyIgY3k9IjEyOCIgcj0iNSIgZmlsbD0idXJsKCNjbGVtZW50aW5lLWRvdCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjUiIC8+CiAgICA8L2c+CgogICAgCiAgICA8Zz4KICAgICAgPHBhdGggZD0iTTE4OCAxODQgTDE4OCAxNDQiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSI1LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz4KICAgICAgPHBhdGggZD0iTTE4OCAxODQgTDE4OCAxNDQiIHN0cm9rZT0iIzg1NmI0ZiIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz4KICAgICAgPHBhdGggZD0iTTE1NCAxMzYgQzE1MCAxMTIsIDE2OCA5NSwgMTg4IDk4IEMyMDggOTUsIDIyNCAxMTIsIDIxOCAxMzYgQzIxMiAxNDgsIDE2MCAxNDgsIDE1NCAxMzYgWiIgZmlsbD0idXJsKCNjYW5vcHktYmFjaykiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+CiAgICAgIAogICAgICA8Y2lyY2xlIGN4PSIxNzciIGN5PSIxMTYiIHI9IjQuOCIgZmlsbD0idXJsKCNjbGVtZW50aW5lLWRvdCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjUiIC8+CiAgICAgIDxjaXJjbGUgY3g9IjE5OSIgY3k9IjExOSIgcj0iNSIgZmlsbD0idXJsKCNjbGVtZW50aW5lLWRvdCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjUiIC8+CiAgICAgIDxjaXJjbGUgY3g9IjE4NyIgY3k9IjEzMSIgcj0iNC42IiBmaWxsPSJ1cmwoI2NsZW1lbnRpbmUtZG90KSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjEuNSIgLz4KICAgIDwvZz4KCiAgICAKICAgIDxwYXRoIGQ9Ik0xNiAxOTYgUTEyOCAxNzIgMjQwIDE5NiBMMjQwIDI0MiBMMTYgMjQyIFoiIGZpbGw9InVybCgjaGlsbC1ncmFkKSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIuNCIgLz4KCiAgICAKICAgIDxnIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC41NSI+CiAgICAgIDxwYXRoIGQ9Ik01MiAxOTIgTDQ5IDE4NiBNNTUgMTkyIEw1OCAxODYiIC8+CiAgICAgIDxwYXRoIGQ9Ik0yMDIgMTkyIEwxOTkgMTg2IE0yMDUgMTkyIEwyMDggMTg2IiAvPgogICAgICA8cGF0aCBkPSJNODggMjA1IFExMjggMTk4IDE2OCAyMDUiIC8+CiAgICA8L2c+CgogICAgCiAgICA8Zz4KICAgICAgCiAgICAgIDxwYXRoIGQ9Ik0xMTQgMTk4IEMxMjAgMTg0LCAxMjIgMTYyLCAxMjIgMTM0IEwxMzQgMTM0IEMxMzQgMTYyLCAxMzYgMTg0LCAxNDIgMTk4IEMxMzQgMTk1LCAxMjIgMTk1LCAxMTQgMTk4IFoiIGZpbGw9InVybCgjdHJ1bmstZ3JhZCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+CiAgICAgIAogICAgICA8cGF0aCBkPSJNMTI2IDE1MiBMMTI2IDE4NCBNMTMxIDE2MiBMMTMxIDE4OCIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjUiIC8+CgogICAgICAKICAgICAgPHBhdGggZD0iTTEyOCA1MAogICAgICAgICAgICAgICBDMTUyIDUwLCAxNzAgNjQsIDE3NCA4MgogICAgICAgICAgICAgICBDMTg4IDkwLCAxOTIgMTEyLCAxODAgMTI4CiAgICAgICAgICAgICAgIEMxNzAgMTQyLCAxNDggMTQ0LCAxMjggMTQyCiAgICAgICAgICAgICAgIEMxMDggMTQ0LCA4NiAxNDIsIDc2IDEyOAogICAgICAgICAgICAgICBDNjQgMTEyLCA2OCA5MCwgODIgODIKICAgICAgICAgICAgICAgQzg2IDY0LCAxMDQgNTAsIDEyOCA1MCBaIiBmaWxsPSJ1cmwoI2Nhbm9weS1mcm9udCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyLjgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+CgogICAgICAKICAgICAgPHBhdGggZD0iTTk2IDc4IEMxMTAgNjgsIDEyNiA2OCwgMTM4IDc0IiBzdHJva2U9IiNhOWNjODUiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNiIgLz4KICAgICAgPHBhdGggZD0iTTg0IDEwNCBDOTQgOTgsIDEwNCA5OCwgMTEyIDEwMyIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjQ1IiAvPgogICAgICA8cGF0aCBkPSJNMTQ0IDk2IEMxNTQgOTAsIDE2NCA5MSwgMTcyIDk3IiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNDUiIC8+CiAgICAgIDxwYXRoIGQ9Ik0xMTQgMTIyIEMxMjQgMTE3LCAxMzQgMTE3LCAxNDQgMTIyIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNDUiIC8+CgogICAgICAKICAgICAgPGcgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjEuOCI+CiAgICAgICAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iODIiIHI9IjcuNSIgZmlsbD0idXJsKCNjbGVtZW50aW5lLWRvdCkiIC8+CiAgICAgICAgPGNpcmNsZSBjeD0iMTQ1IiBjeT0iNzkiIHI9IjciIGZpbGw9InVybCgjY2xlbWVudGluZS1kb3QpIiAvPgogICAgICAgIDxjaXJjbGUgY3g9Ijk0IiBjeT0iMTEyIiByPSI3LjUiIGZpbGw9InVybCgjY2xlbWVudGluZS1kb3QpIiAvPgogICAgICAgIDxjaXJjbGUgY3g9IjEyOCIgY3k9IjEwMyIgcj0iOCIgZmlsbD0idXJsKCNjbGVtZW50aW5lLWRvdCkiIC8+CiAgICAgICAgPGNpcmNsZSBjeD0iMTYxIiBjeT0iMTExIiByPSI3LjUiIGZpbGw9InVybCgjY2xlbWVudGluZS1kb3QpIiAvPgogICAgICAgIDxjaXJjbGUgY3g9IjExMiIgY3k9IjEyOSIgcj0iNi44IiBmaWxsPSJ1cmwoI2NsZW1lbnRpbmUtZG90KSIgLz4KICAgICAgICA8Y2lyY2xlIGN4PSIxNDYiIGN5PSIxMjgiIHI9IjciIGZpbGw9InVybCgjY2xlbWVudGluZS1kb3QpIiAvPgogICAgICA8L2c+CgogICAgICAKICAgICAgPGcgZmlsbD0iI2ZmZjJjYyIgb3BhY2l0eT0iMC43Ij4KICAgICAgICA8Y2lyY2xlIGN4PSIxMDcuNSIgY3k9Ijc5LjUiIHI9IjIiIC8+CiAgICAgICAgPGNpcmNsZSBjeD0iMTQyLjUiIGN5PSI3Ni41IiByPSIxLjgiIC8+CiAgICAgICAgPGNpcmNsZSBjeD0iOTEuNSIgY3k9IjEwOS41IiByPSIyIiAvPgogICAgICAgIDxjaXJjbGUgY3g9IjEyNS41IiBjeT0iMTAwLjUiIHI9IjIuMiIgLz4KICAgICAgICA8Y2lyY2xlIGN4PSIxNTguNSIgY3k9IjEwOC41IiByPSIyIiAvPgogICAgICAgIDxjaXJjbGUgY3g9IjEwOS44IiBjeT0iMTI2LjgiIHI9IjEuNyIgLz4KICAgICAgICA8Y2lyY2xlIGN4PSIxNDMuOCIgY3k9IjEyNS44IiByPSIxLjgiIC8+CiAgICAgIDwvZz4KICAgIDwvZz4KICA8L2c+Cjwvc3ZnPg==" alt="" width="56" height="56">
+        <b>Grove</b>
+        <p>A collection of finished <b>apps</b>, grown with all of the above. <i>Coming soon.</i></p>
+        <p class="cl-muted">folder <code>grove/</code></p>
+      </div>
+      <div class="kid-box-note family">
+        <img class="family-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgZmlsbD0ibm9uZSI+CiAgPGRlZnM+CiAgICAKICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iY3JhdGUtZnJ1aXQtZ3JhZCIgY3g9IjM4JSIgY3k9IjM1JSIgcj0iNjUlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmZDI3NSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI1MCUiIHN0b3AtY29sb3I9IiNmNThhMWYiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2M5NTcwOCIgLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CgogICAgCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNyYXRlLWxlYWYtZ3JhZCIgeDE9IjE1JSIgeTE9Ijg1JSIgeDI9Ijg1JSIgeTI9IjE1JSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM4N2FiNjMiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjNjQ4NzQzIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM0ODY2MmMiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgoKICAgIAogICAgPGxpbmVhckdyYWRpZW50IGlkPSJ3b29kLWZyb250IiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNlYmQ1YjMiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTAlIiBzdG9wLWNvbG9yPSIjZGVjMDk1IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNjY2E5NzgiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgoKICAgIAogICAgPGxpbmVhckdyYWRpZW50IGlkPSJ3b29kLXNpZGUiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2NmYTk3OCIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjYjU4ZDViIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KCiAgICAKICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY3JhdGUtaW50ZXJpb3IiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzdkNWQzYiIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjNGYzNzIwIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KCiAgICAKICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ibWV0YWwtYnJhY2tldCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZDRkMWM5IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjUwJSIgc3RvcC1jb2xvcj0iI2I1YjBhNiIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjOGY4YTgwIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CgogIAogIDxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyOCIgcj0iMTE0IiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtZGFzaGFycmF5PSI0IDQiIG9wYWNpdHk9IjAuMzUiIC8+CiAgPGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI4IiByPSIxMDgiIHN0cm9rZT0iIzY0ODc0MyIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNCIgLz4KCiAgCiAgPHBhdGggZD0iTTU4IDEyNCBMMTA2IDEwOCBMMTk4IDEyNCBMMTk4IDE4NCBMMTA2IDIwMiBMNTggMTg0IFoiIGZpbGw9InVybCgjY3JhdGUtaW50ZXJpb3IpIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPgoKICAKICA8ZyBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMi4yIj4KICAgIAogICAgPGNpcmNsZSBjeD0iODIiIGN5PSIxMTIiIHI9IjE5IiBmaWxsPSJ1cmwoI2NyYXRlLWZydWl0LWdyYWQpIiAvPgogICAgCiAgICA8Y2lyY2xlIGN4PSIxMjgiIGN5PSI5NiIgcj0iMjIiIGZpbGw9InVybCgjY3JhdGUtZnJ1aXQtZ3JhZCkiIC8+CiAgICAKICAgIDxjaXJjbGUgY3g9IjE2OCIgY3k9IjExMCIgcj0iMTkiIGZpbGw9InVybCgjY3JhdGUtZnJ1aXQtZ3JhZCkiIC8+CiAgPC9nPgoKICAKICA8Zz4KICAgIDxwYXRoIGQ9Ik0xMjggNzYgQzEyOCA2NiwgMTMwIDU3LCAxMzMgNDkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+CiAgICAKICAgIDxwYXRoIGQ9Ik0xMjkgNjMgQzExMSA1MywgOTMgNTcsIDgyIDcxIEM5OCA3NywgMTE1IDc0LCAxMjkgNjMgWiIgZmlsbD0idXJsKCNjcmF0ZS1sZWFmLWdyYWQpIiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMi4xIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPgogICAgPHBhdGggZD0iTTEyNyA2NCBDMTEyIDY2LCA5OCA2OCwgODQgNzEiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIxLjEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz4KICAgIAogICAgPHBhdGggZD0iTTEzMSA1OSBDMTQ4IDQ5LCAxNjYgNTMsIDE3NiA2NiBDMTYwIDczLCAxNDQgNzAsIDEzMSA1OSBaIiBmaWxsPSJ1cmwoI2NyYXRlLWxlYWYtZ3JhZCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyLjEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+CiAgICA8cGF0aCBkPSJNMTMzIDYwIEMxNDggNjEsIDE2MSA2MywgMTc0IDY2IiBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+CiAgPC9nPgoKICAKICA8Zz4KICAgIDxwYXRoIGQ9Ik02OCAxMDYgQzU0IDk4LCA0MiAxMDMsIDM3IDExNSBDNDkgMTE4LCA2MCAxMTUsIDY4IDEwNiBaIiBmaWxsPSJ1cmwoI2NyYXRlLWxlYWYtZ3JhZCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPgogIDwvZz4KCiAgCiAgPGc+CiAgICA8cGF0aCBkPSJNMTgyIDEwNCBDMTk2IDk2LCAyMDggMTAxLCAyMTMgMTEzIEMyMDEgMTE2LCAxOTAgMTEzLCAxODIgMTA0IFoiIGZpbGw9InVybCgjY3JhdGUtbGVhZi1ncmFkKSIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+CiAgPC9nPgoKICAKICA8ZyBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMi40Ij4KICAgIDxjaXJjbGUgY3g9Ijc2IiBjeT0iMTI2IiByPSIyMCIgZmlsbD0idXJsKCNjcmF0ZS1mcnVpdC1ncmFkKSIgLz4KICAgIDxjaXJjbGUgY3g9IjExMSIgY3k9IjEyMiIgcj0iMjIiIGZpbGw9InVybCgjY3JhdGUtZnJ1aXQtZ3JhZCkiIC8+CiAgICA8Y2lyY2xlIGN4PSIxNDgiIGN5PSIxMjMiIHI9IjIxIiBmaWxsPSJ1cmwoI2NyYXRlLWZydWl0LWdyYWQpIiAvPgogICAgPGNpcmNsZSBjeD0iMTgwIiBjeT0iMTI3IiByPSIxOSIgZmlsbD0idXJsKCNjcmF0ZS1mcnVpdC1ncmFkKSIgLz4KICA8L2c+CgogIAogIDxnIGZpbGw9IiNmZmYwYzIiIG9wYWNpdHk9IjAuNTUiPgogICAgPGVsbGlwc2UgY3g9IjEyMSIgY3k9Ijg4IiByeD0iNiIgcnk9IjMuNSIgdHJhbnNmb3JtPSJyb3RhdGUoLTI1IDEyMSA4OCkiIC8+CiAgICA8ZWxsaXBzZSBjeD0iMTAzIiBjeT0iMTE0IiByeD0iNiIgcnk9IjMuNSIgdHJhbnNmb3JtPSJyb3RhdGUoLTI1IDEwMyAxMTQpIiAvPgogICAgPGVsbGlwc2UgY3g9IjE0MSIgY3k9IjExNSIgcng9IjUuNSIgcnk9IjMuMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTI1IDE0MSAxMTUpIiAvPgogICAgPGVsbGlwc2UgY3g9IjcwIiBjeT0iMTE4IiByeD0iNSIgcnk9IjMiIHRyYW5zZm9ybT0icm90YXRlKC0yNSA3MCAxMTgpIiAvPgogICAgPGVsbGlwc2UgY3g9IjE3NCIgY3k9IjExOSIgcng9IjQuNSIgcnk9IjIuOCIgdHJhbnNmb3JtPSJyb3RhdGUoLTI1IDE3NCAxMTkpIiAvPgogIDwvZz4KICA8ZyBmaWxsPSIjNmUyOTA0IiBvcGFjaXR5PSIwLjUiPgogICAgPGNpcmNsZSBjeD0iMTM2IiBjeT0iOTYiIHI9IjEuMiIgLz4KICAgIDxjaXJjbGUgY3g9IjExOSIgY3k9IjEyMyIgcj0iMS4yIiAvPgogICAgPGNpcmNsZSBjeD0iMTU1IiBjeT0iMTI0IiByPSIxLjIiIC8+CiAgICA8Y2lyY2xlIGN4PSI4MyIgY3k9IjEyNyIgcj0iMS4xIiAvPgogIDwvZz4KCiAgCiAgPGc+CiAgICA8cGF0aCBkPSJNMTM0IDEzMiBDMTQ4IDEzNCwgMTYxIDE0MiwgMTY3IDE1NCBDMTUzIDE1MywgMTQxIDE0NSwgMTM0IDEzMiBaIiBmaWxsPSJ1cmwoI2NyYXRlLWxlYWYtZ3JhZCkiIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyLjEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+CiAgICA8cGF0aCBkPSJNMTM2IDEzNCBDMTQ3IDE0MCwgMTU2IDE0NiwgMTY1IDE1MiIgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjEuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPgogIDwvZz4KCiAgCiAgCiAgPGcgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgICAKICAgIDxwb2x5Z29uIHBvaW50cz0iNTQsMTI0IDk4LDE0MiA5OCwxNjIgNTQsMTQ0IiBmaWxsPSJ1cmwoI3dvb2Qtc2lkZSkiIC8+CiAgICAKICAgIDxwb2x5Z29uIHBvaW50cz0iNTQsMTUxIDk4LDE2OSA5OCwxODkgNTQsMTcxIiBmaWxsPSJ1cmwoI3dvb2Qtc2lkZSkiIC8+CiAgICAKICAgIDxwb2x5Z29uIHBvaW50cz0iNTYsMTcyIDk4LDE5MCA5OCwxOTYgNTYsMTc4IiBmaWxsPSIjOWM3NTQ4IiAvPgogIDwvZz4KCiAgCiAgPGcgc3Ryb2tlPSIjM2IyYzFlIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgICAKICAgIDxwb2x5Z29uIHBvaW50cz0iMTA0LDE0MiAyMDAsMTI2IDIwMCwxNDYgMTA0LDE2MiIgZmlsbD0idXJsKCN3b29kLWZyb250KSIgLz4KICAgIAogICAgPHBvbHlnb24gcG9pbnRzPSIxMDQsMTY5IDIwMCwxNTMgMjAwLDE3MyAxMDQsMTg5IiBmaWxsPSJ1cmwoI3dvb2QtZnJvbnQpIiAvPgogICAgCiAgICA8cG9seWdvbiBwb2ludHM9IjEwNCwxOTAgMTk4LDE3NCAxOTgsMTgwIDEwNCwxOTYiIGZpbGw9IiNiODkwNWUiIC8+CiAgPC9nPgoKICAKICA8ZyBzdHJva2U9IiMzYjJjMWUiIHN0cm9rZS13aWR0aD0iMS4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuMzgiPgogICAgPGxpbmUgeDE9IjExNCIgeTE9IjE1MCIgeDI9IjE0OCIgeTI9IjE0NCIgLz4KICAgIDxsaW5lIHgxPSIxNjIiIHkxPSIxNDEiIHgyPSIxOTAiIHkyPSIxMzYiIC8+CiAgICA8bGluZSB4MT0iMTEyIiB5MT0iMTc4IiB4Mj0iMTU2IiB5Mj0iMTcwIiAvPgogICAgPGxpbmUgeDE9IjYyIiB5MT0iMTM2IiB4Mj0iODgiIHkyPSIxNDciIC8+CiAgICA8bGluZSB4MT0iNjIiIHkxPSIxNjMiIHgyPSI4NiIgeTI9IjE3MyIgLz4KICA8L2c+CgogIAogIDxnIHN0cm9rZT0iIzNiMmMxZSIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgCiAgICA8cG9seWdvbiBwb2ludHM9Ijk2LDE0MCAxMDYsMTQwIDEwNiwxOTcgOTYsMTk3IiBmaWxsPSJ1cmwoI21ldGFsLWJyYWNrZXQpIiAvPgogICAgCiAgICA8cG9seWdvbiBwb2ludHM9IjUyLDEyMyA1OCwxMjUgNTgsMTc5IDUyLDE3NyIgZmlsbD0idXJsKCNtZXRhbC1icmFja2V0KSIgLz4KICAgIAogICAgPHBvbHlnb24gcG9pbnRzPSIxOTYsMTI1IDIwMiwxMjQgMjAyLDE3OSAxOTYsMTgwIiBmaWxsPSJ1cmwoI21ldGFsLWJyYWNrZXQpIiAvPgogIDwvZz4KCiAgCiAgPGcgZmlsbD0iIzNiMmMxZSI+CiAgICA8Y2lyY2xlIGN4PSIxMDEiIGN5PSIxNDgiIHI9IjEuNSIgLz4KICAgIDxjaXJjbGUgY3g9IjEwMSIgY3k9IjE1NiIgcj0iMS41IiAvPgogICAgPGNpcmNsZSBjeD0iMTAxIiBjeT0iMTc1IiByPSIxLjUiIC8+CiAgICA8Y2lyY2xlIGN4PSIxMDEiIGN5PSIxODMiIHI9IjEuNSIgLz4KICAgIDxjaXJjbGUgY3g9IjE5OSIgY3k9IjEzNCIgcj0iMS4zIiAvPgogICAgPGNpcmNsZSBjeD0iMTk5IiBjeT0iMTYyIiByPSIxLjMiIC8+CiAgPC9nPgo8L3N2Zz4=" alt="" width="56" height="56">
+        <b>Crate</b>
+        <p>The <b>Android app</b> that runs your one-file apps on a phone.</p>
+        <p class="cl-muted">folder <code>crate/</code></p>
+      </div>
+    </div>
+
+    <p>One more thing about how they fit: when you <b>build</b> an app, Clementine (<code>core/</code>) is packed <i>into</i> your one HTML file, so the app needs nothing else. Sour then tests that built file, and Crate imports it to run on a phone.</p>
+
+    <h3>From a small piece to a finished app</h3>
+    <p>A sprout is a piece. An app is the whole dish. This is how a piece travels from idea to app:</p>
+    <figure class="kid-figure">
+      <svg class="dg" viewBox="0 0 760 150" role="img" aria-label="Four steps. First, prototype a component in Sprouts Nursery. Second, export it as a sprout. Third, wire it into your app through manifest.json and app.js. Fourth, test the app with Sour.">
+        <defs><marker id="dg-arrow-8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-head" d="M0 0L10 5L0 10z"/></marker></defs>
+        <g class="dg-ok">
+          <rect x="6" y="20" width="146" height="110" rx="18"/>
+          <text x="79" y="52" font-size="15" font-weight="700" text-anchor="middle">1. Prototype</text>
+          <text x="79" y="76" font-size="13" text-anchor="middle">grow it in</text>
+          <text x="79" y="96" font-size="13" text-anchor="middle">Sprouts Nursery</text>
+        </g>
+        <g class="dg-primary">
+          <rect x="205" y="20" width="146" height="110" rx="18"/>
+          <text x="278" y="52" font-size="15" font-weight="700" text-anchor="middle">2. Export</text>
+          <text x="278" y="76" font-size="13" text-anchor="middle">a sprout: its JS,</text>
+          <text x="278" y="96" font-size="13" text-anchor="middle">CSS and a demo</text>
+        </g>
+        <g class="dg-warn">
+          <rect x="404" y="20" width="146" height="110" rx="18"/>
+          <text x="477" y="52" font-size="15" font-weight="700" text-anchor="middle">3. Wire it in</text>
+          <text x="477" y="76" font-size="12" text-anchor="middle">manifest.json lists it,</text>
+          <text x="477" y="96" font-size="12" text-anchor="middle">app.js hands it props</text>
+        </g>
+        <g class="dg-danger">
+          <rect x="603" y="20" width="146" height="110" rx="18"/>
+          <text x="676" y="52" font-size="15" font-weight="700" text-anchor="middle">4. Test</text>
+          <text x="676" y="76" font-size="13" text-anchor="middle">Sour taps the</text>
+          <text x="676" y="96" font-size="13" text-anchor="middle">finished app</text>
+        </g>
+        <path class="dg-line dg-line-s" d="M156 75 H198" marker-end="url(#dg-arrow-8)"/>
+        <path class="dg-line dg-line-s" d="M355 75 H397" marker-end="url(#dg-arrow-8)"/>
+        <path class="dg-line dg-line-s" d="M554 75 H596" marker-end="url(#dg-arrow-8)"/>
+      </svg>
+      <figcaption>Prototype, export, wire in, test. Components walks through steps 1 to 3 and Tests through step 4.</figcaption>
+    </figure>
+  </div></section>
+
   <!-- ============================================================ quick start -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">⚡ Quick start: your first app in 5 steps</h2>
@@ -953,7 +1200,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
       <li><b>Change it.</b> Edit <code>app.js</code> (notebook, artist and buttons' jobs) and <code>body.html</code> (the form). Add your own looks in <code>app.css</code>.</li>
       <li><b>Build it.</b> <code>./build.sh apps/my-app</code> packs everything into one file: <code>out/my-app.html</code>.</li>
       <li><b>Open it.</b> Double-click <code>out/my-app.html</code>. Your app runs in the browser. Close the tab and open it again. Your data is still there.</li>
-      <li><b>Test it.</b> <code>./build.sh apps/my-app --tests</code> then <code>./sour/sour.sh --headless out/my-app.test.html</code>. (Guide 4 explains it.)</li>
+      <li><b>Test it.</b> <code>./build.sh apps/my-app --tests</code> then <code>./sour/sour.sh --headless out/my-app.test.html</code>. (Tests explains it.)</li>
     </ol>
   </div></section>
 
@@ -994,7 +1241,7 @@ ol.journey li:not(:last-child)::after { content: "▼"; position: absolute; left
       <li><a href="../kitchen-sink.html">Kitchen sink</a>: every ready-made look in every palette (<code>docs/kitchen-sink.html</code>).</li>
       <li><a href="../../sour/README.md">Sour reference</a>: the test framework (<code>sour/README.md</code>).</li>
       <li><a href="../../README.md">README</a>: commands and layout.</li>
-      <li>Examples to read: <code>examples/showcase</code> (a small app using every feature), <code>examples/deadlines</code> (many frames and pop-ups), <code>examples/orders</code> (custom components).</li>
+      <li>Examples to read: <code>examples/showcase</code> (a small app using every feature) and <code>herbarium/samples/chores</code> (many frames and a pop-up form).</li>
     </ul>
     <p class="cl-muted">These guides are themselves Clementine apps. Their source is in <code>herbarium/</code> (the folders that start with a number, and <code>shared/</code>), so you can read how they are made.</p>
   </div></section>
@@ -3067,7 +3314,7 @@ const HERBARIUM_GUIDES = [
     sub: "Notebook, artist and buttons",
     pitch: "Build a real app, one small piece at a time. You will meet the one big idea behind Clementine: a notebook, an artist and a few buttons.",
     need: "Nothing. Start here!",
-    learn: ["The four building blocks: state, render, html and actions", "How a tap becomes a change on the screen", "How to build and test a real app: Snack Votes"],
+    learn: ["The four building blocks: state, render, html and actions", "How a tap becomes a change on the screen", "Where a button's name tags go: data-* and ctx.data", "How to build and test a real app: Snack Votes"],
     build: "Snack Votes, where friends add snacks and vote for their favourite" },
   { n: 2, id: "herbarium-2-looks", key: "looks", emoji: "🎨", title: "Looks", file: "herbarium-2-looks.html", length: "medium",
     sub: "Ready-made looks and colours",
@@ -3079,8 +3326,8 @@ const HERBARIUM_GUIDES = [
     sub: "Frames, forms and pop-ups",
     pitch: "Real apps are bigger than Snack Votes. Put several frames on one page, forms in pop-ups, and notes that stay on one device.",
     need: "Basics and Looks",
-    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A peek inside the Deadlines app", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
-    build: "Tiny Chores, a pocket-sized Deadlines, and Chores: the same idea split into files" },
+    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A tour of Chores, a small app with three frames and a pop-up form", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
+    build: "Tiny Chores, and Chores: the same idea split into files" },
   { n: 4, id: "herbarium-4-tests", key: "tests", emoji: "🤖", title: "Tests", file: "herbarium-4-tests.html", length: "long",
     sub: "Robots that check your app",
     pitch: "Teach a robot to use your app and warn you when something breaks. You can run real tests right on the page.",
@@ -3091,8 +3338,8 @@ const HERBARIUM_GUIDES = [
     sub: "Build your own components",
     pitch: "A component is a small function that turns data into a piece of page. Build three of your own.",
     need: "Basics and Looks",
-    learn: ["A range meter, adapted from the Orders app, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app"],
-    build: "A range meter, a smart arrow and a star rating" },
+    learn: ["A range meter, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app", "Props, and what a sprout is", "Sprouts Nursery versus an app, and how to move a sprout into your app"],
+    build: "A range meter, a smart arrow and a star rating, then a collapsible-panel sprout you can move into an app" },
   { n: 6, id: "herbarium-6-sync", key: "sync", emoji: "☁️", title: "Sync", file: "herbarium-6-sync.html", length: "long",
     sub: "Share data between devices",
     pitch: "Use your app on your phone and your laptop with a shared locker in the cloud, and learn who wins when two devices disagree.",
@@ -3103,7 +3350,7 @@ const HERBARIUM_GUIDES = [
     sub: "Clever tricks",
     pitch: "A cookbook of small tricks to come back to. Where it helps, a tip shows what not to do next to what to do instead.",
     need: "Basics",
-    learn: ["Eighteen tips you can filter by topic: notebook, screen, and build and ship", "Do this, not that"],
+    learn: ["Twenty-one tips you can filter by topic: notebook, screen, and build and ship", "Do this, not that"],
     build: "Nothing: this one is a cookbook" }
 ];
 const HERBARIUM_LAST = HERBARIUM_GUIDES.length - 1;
@@ -3160,6 +3407,37 @@ function herbariumEmbed(guide, selector, options, setup) {
   return app;
 }
 
+/* The picture of a guide (a symbol of top.html). Home is key "home"; the others use their own key. */
+function guideIcon(key) {
+  return Clementine.html.raw('<svg class="gi" aria-hidden="true" focusable="false"><use href="#gi-' + key + '"/></svg>');
+}
+
+/* The chapters of a guide are its h2.kid-h2 headings in body.html. Give each one an id (made from its words, once)
+   and list them for the "Jump to" box. Nothing to maintain per guide: a new chapter shows up by itself. */
+function guideChapters(app) {
+  const used = {};
+  return Array.from(app.root.querySelectorAll("h2.kid-h2")).map((h) => {
+    if (!h.id) {
+      const slug = h.textContent.replace(/^\s*\d+\.\s*/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "chapter";
+      let id = "ch-" + slug, n = 2;
+      while (document.getElementById(id) || used[id]) id = "ch-" + slug + "-" + n++;
+      h.id = id;
+    }
+    used[h.id] = true;
+    return { id: h.id, title: h.textContent.trim() };
+  });
+}
+
+/* Scroll to a chapter. The sticky bar would cover its top, so tell the CSS how tall the bar is right now. */
+function jumpToChapter(id) {
+  const target = document.getElementById(id), bar = document.querySelector(".kid-bar");
+  if (!target) return;
+  document.documentElement.style.setProperty("--kid-bar-h", (bar ? bar.offsetHeight : 0) + 12 + "px");
+  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  if (window.history && history.replaceState) history.replaceState(null, "", "#" + id);
+}
+
 /* Create a guide app. `opts` is what you would give Clementine.createApp, plus `guide: <number>`.
    The id, name and shell come from HERBARIUM_GUIDES. The theme bar, the guide strip, the Previous/Next footer and
    the colour actions are added for you. Your own render regions and actions are merged in. */
@@ -3173,15 +3451,18 @@ function herbariumApp(opts) {
 
   const shared = {
     render: {
-      // The palette bar reads the theme, which is not part of "state", so onStart repaints it when the theme changes.
-      themebar({ html, app }) {
-        const t = app.theme.get();
-        return html`<div class="cl-row cl-between">
-          <div class="cl-seg" role="group" aria-label="Colour mode">
-            ${["auto", "light", "dark"].map((m) => html`<button type="button" data-action="kid.mode" data-mode="${m}" aria-pressed="${String(t.mode === m)}">${m}</button>`)}
-          </div>
-          <div class="cl-chips" role="group" aria-label="Palette">
-            ${Clementine.paletteNames.map((p) => html`<button type="button" class="cl-chip" data-action="kid.palette" data-name="${p}" aria-pressed="${String(t.palette === p)}">${p}</button>`)}
+      // The bar under the guide strip: jump to a chapter. (Palette and light/dark are Clementine's own: the header
+      // button and Settings.) The chapter list is read from the page, so it needs no repainting for the theme.
+      jumpbar({ html, app }) {
+        const chapters = guideChapters(app);
+        if (chapters.length < 3) return "";
+        return html`<div class="kid-controls">
+          <div class="cl-field kid-jump">
+            <label class="cl-sr-only" for="kid-jump">Jump to a chapter</label>
+            <select id="kid-jump" data-action="kid.jump">
+              <option value="">📑 Jump to…</option>
+              ${chapters.map((c) => html`<option value="${c.id}">${c.title}</option>`)}
+            </select>
           </div>
         </div>`;
       },
@@ -3189,7 +3470,7 @@ function herbariumApp(opts) {
       gwelcome({ html }) {
         if (!here.pitch || !showWelcome) return "";
         return html`<section class="cl-card"><div class="cl-card-body kid-prose">
-          <h2 class="kid-h1">${here.emoji} Guide ${here.n}: ${here.title}</h2>
+          <h2 class="kid-h1">${guideIcon(here.key)} ${here.title}</h2>
           <p class="kid-pitch">${here.pitch}</p>
           <div class="cl-grid herbarium-welcome">
             <div class="kid-box-note"><b>You will learn</b><ul>${here.learn.map((l) => html`<li>${l}</li>`)}</ul></div>
@@ -3202,7 +3483,7 @@ function herbariumApp(opts) {
       gnav({ html }) {
         return html`<nav class="herbarium-nav" aria-label="Clementine Herbarium guides">
           <a class="herbarium-brand" href="${HERBARIUM_GUIDES[0].file}" aria-current="${String(here.n === 0)}">Clementine Herbarium</a>
-          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="Guide ${g.n}: ${g.title}" aria-current="${g.n === here.n ? "page" : "false"}"><span aria-hidden="true">${g.emoji}</span> ${g.n}</a></li>`)}</ol>
+          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="${g.title}" aria-current="${g.n === here.n ? "page" : "false"}">${guideIcon(g.key)} ${g.n}</a></li>`)}</ol>
         </nav>`;
       },
       // Previous / Next at the bottom of every guide.
@@ -3211,20 +3492,19 @@ function herbariumApp(opts) {
         const prev = HERBARIUM_GUIDES[here.n - 1], next = HERBARIUM_GUIDES[here.n + 1];
         return html`<nav class="herbarium-foot cl-row cl-between" aria-label="Previous and next guide">
           <a class="cl-btn" href="${prev.file}">← ${prev.n === 0 ? "Home" : prev.title}</a>
-          ${next ? html`<a class="cl-btn cl-btn-primary" href="${next.file}">${next.emoji} ${next.title} →</a>`
-                 : html`<a class="cl-btn cl-btn-primary" href="${HERBARIUM_GUIDES[0].file}">🍊 Back to the map →</a>`}
+          ${next ? html`<a class="cl-btn cl-btn-primary" href="${next.file}">${guideIcon(next.key)} ${next.title} →</a>`
+                 : html`<a class="cl-btn cl-btn-primary" href="${HERBARIUM_GUIDES[0].file}">${guideIcon("home")} Back to the map →</a>`}
         </nav>`;
       }
     },
     actions: {
-      "kid.mode": ({ app, data }) => app.theme.set({ mode: data.mode }),
-      "kid.palette": ({ app, data }) => app.theme.set({ palette: data.name })
+      "kid.jump": ({ el, value }) => { if (value) jumpToChapter(value); el.value = ""; }
     }
   };
 
   options.id = here.id;
   options.name = "Clementine Herbarium: " + here.title;
-  options.shell = { logo: "🍊", version: here.n ? "guide " + here.n : "home" };
+  options.shell = { logo: guideIcon(here.key) };
   options.sync = false;
   options.render = Object.assign({}, shared.render, opts.render);
   options.actions = Object.assign({}, shared.actions, opts.actions);
@@ -3247,6 +3527,7 @@ const GOALS = [
   { id: "big", label: "My app is getting big", rec: ["bigger"], text: "Bigger apps shows how to use several frames and put forms in pop-ups." },
   { id: "safe", label: "Make sure it never breaks", rec: ["tests"], text: "The Tests guide teaches a robot to use your app. It has a playground where you can run real tests." },
   { id: "widget", label: "Build my own widget", rec: ["looks", "components"], text: "Learn the paint pots in Looks first, then the Components guide builds a meter, an arrow and a star rating from scratch." },
+  { id: "sprout", label: "Make a component I can reuse", rec: ["components"], text: "The Components guide shows how to grow a sprout in Sprouts Nursery and move it into any app." },
   { id: "share", label: "Use it on my phone and laptop", rec: ["sync"], text: "The Sync guide covers cloud sync with a GitHub Gist, a GitHub file or Google Sheets, plus a simulator for when devices disagree." },
   { id: "broken", label: "Something is broken!", rec: ["tests"], text: "Read the \"I'm stuck\" table below, then Tests: a failing test is the robot finding the bug for you." }
 ];
@@ -3268,6 +3549,8 @@ const GLOSSARY = [
   ["action", "A button's job: a small function that writes in the notebook.", "basics"],
   ["data-action", "Connects a button to an action by name.", "basics"],
   ["data-id", "Tells the action which item you meant.", "basics"],
+  ["data-* tag", "A name tag on a button, like data-panel. Clementine knows a few (data-action, data-id...). Every other one you invent yourself.", "basics"],
+  ["ctx.data", "The backpack: a copy of the tapped button's data-* tags, handed to its action. Everything in it is text.", "basics"],
   ["frame", "A named place on the page (written data-region) where one artist paints.", "basics"],
   ["createApp", "The one function that starts everything.", "basics"],
   ["build", "Packs your files and Clementine into one HTML file (./build.sh).", "basics"],
@@ -3277,18 +3560,18 @@ const GLOSSARY = [
   ["cl-", "The name tag that every Clementine class starts with.", "looks"],
   ["paint pot", "A colour variable like --primary. Palettes fill the pots with colours.", "looks"],
   ["palette", "A set of colours. Clementine has eight: clementine, peach, butter, sage, mint, sky, lavender and rose.", "looks"],
-  ["dark mode", "A calm dark version of every palette. It switches on by itself if your phone is dark.", "looks"],
+  ["dark mode", "A calm dark version of every palette. By default it switches on by itself if your phone is dark, unless you pick light or dark in Settings.", "looks"],
   ["chip", "A little pill you switch on and off (cl-chip).", "looks"],
   ["card", "A paper-like box with a soft shadow (cl-card).", "looks"],
-  ["tap target", "The size you can press with a finger. Aim for at least 44px (--tap).", "looks"],
+  ["tap target", "The size you can press with a finger. Aim for at least 44px (--tap). A few small things, like chips, are a little smaller on purpose.", "looks"],
   ["cl-sr-only", "Invisible to eyes, but read aloud by screen readers.", "looks"],
   ["aria-label", "A hidden name for a picture or an icon-only button, for screen readers.", "looks"],
   ["cl-truncate", "Cuts a too-long word short with an ellipsis (cl-wrap lets it break instead).", "looks"],
   ["pop-up", "A window that appears over the page. In code it is called a modal. A safe home for forms, because the artist never redraws it.", "bigger"],
   ["toast", "A little message that appears and disappears by itself.", "bigger"],
   ["confirm", "A question box. It waits for yes or no, and data-confirm on a button asks it for you.", "bigger"],
-  ["persist", "The setting that says which parts of the notebook are saved, and how.", "bigger"],
-  ["ephemeral", "Notebook pages that stay on this device: never synced, never in backups.", "bigger"],
+  ["persist", "The setting that says how and where the notebook is saved: key, version, migrate and ephemeral.", "bigger"],
+  ["ephemeral", "Notebook pages that stay on this device: never synced, never in backups. (They are still saved here, as plain text.)", "bigger"],
   ["manifest", "manifest.json is the app's ID card: its name, its id and the list of its files.", "bigger"],
   ["thing.verb", "How to name an action: the thing, a dot, then the verb, like chore.save.", "bigger"],
   ["helper", "A small plain function that does one job and changes nothing else.", "bigger"],
@@ -3304,6 +3587,11 @@ const GLOSSARY = [
   ["headless", "Running a browser with no window. Sour uses it to run tests on your laptop.", "tests"],
   ["red / green", "A failing test is red, a passing one is green. Test-first goes red, then green.", "tests"],
   ["component", "Your own function that turns data into a piece of page, plus a little CSS.", "components"],
+  ["props", "The ingredients an app hands to a component. The same props always give the same picture.", "components"],
+  ["sprout", "A component built to travel: props in, a string of HTML out, nothing else.", "components"],
+  ["Sprouts Nursery", "The workbench for growing sprouts: write one, see it on a phone-sized screen, export it.", "components"],
+  ["escapeHTML", "The helper that makes a value safe inside a plain string. Sprouts Nursery gives it to you.", "components"],
+  ["html.raw", "Says \"this string is page markup I trust\", so html does not show it as text.", "components"],
   ["pure function", "A function that gives the same answer for the same data and changes nothing else.", "components"],
   ["clamp", "Squeezing a number into a range, like keeping a percent between 0 and 100.", "components"],
   ["sync", "Keeping one copy of your data in a locker in the cloud, so devices share it.", "sync"],
@@ -3344,7 +3632,7 @@ herbariumApp({
           ${GOALS.map((x) => html`<button type="button" class="cl-chip" data-action="kid.goal" data-name="${x.id}" aria-pressed="${String(x.id === state.goal)}">${x.label}</button>`)}
         </div>
         <div class="cl-notice cl-mt"><b>${g.text}</b>
-          <div class="cl-row cl-mt">${g.rec.map((id) => html`<a class="cl-btn cl-btn-primary" href="${GUIDE_BY_ID[id].href}">${GUIDE_BY_ID[id].emoji} ${GUIDE_BY_ID[id].level}. ${GUIDE_BY_ID[id].title}: ${GUIDE_BY_ID[id].sub}</a>`)}</div>
+          <div class="cl-row cl-mt">${g.rec.map((id) => html`<a class="cl-btn cl-btn-primary" href="${GUIDE_BY_ID[id].href}">${guideIcon(GUIDE_BY_ID[id].key)} ${GUIDE_BY_ID[id].level}. ${GUIDE_BY_ID[id].title}: ${GUIDE_BY_ID[id].sub}</a>`)}</div>
         </div>`;
     },
 
@@ -3352,7 +3640,7 @@ herbariumApp({
       const rec = GOALS.filter((x) => x.id === state.goal)[0].rec;
       return html`<div class="path">${GUIDES.map((g) => html`
         <section class="guide cl-card${state.done[g.id] ? " is-done" : ""}${rec.indexOf(g.id) >= 0 ? " is-rec" : ""}" id="guide-${g.id}">
-          <div class="lvl" aria-hidden="true">${state.done[g.id] ? "✅" : g.emoji}</div>
+          <div class="lvl" aria-hidden="true">${state.done[g.id] ? "✅" : guideIcon(g.key)}</div>
           <div class="cl-card-body kid-prose">
             <div class="cl-row cl-between">
               <span class="cl-badge cl-badge-primary">Level ${g.level}</span>

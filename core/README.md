@@ -45,7 +45,7 @@ app id, which decides where the data lives).
 
 New here (or teaching someone)? Start with Clementine Herbarium, the illustrated guides: [docs/herbarium/index.html](../docs/herbarium/index.html).
 Next: [docs/DEVELOPER_GUIDE.md](../docs/DEVELOPER_GUIDE.md) (it also says what [1.x promises](../docs/DEVELOPER_GUIDE.md#14-versioning-and-stability); releases are listed in the [changelog](../CHANGELOG.md)). A live gallery of every component in every palette and mode is in
-`../docs/kitchen-sink.html`. A complete example app is in `../examples/showcase/`. To write and preview your own components, use the [Clementine Nursery](../nursery/README.md).
+`../docs/kitchen-sink.html`. A complete example app is in `../examples/showcase/`. To write and preview your own components, use [Sprouts Nursery](../nursery/README.md).
 
 ## Commands
 

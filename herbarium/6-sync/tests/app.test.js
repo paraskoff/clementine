@@ -65,6 +65,22 @@ describe("Herbarium 6: Sync", () => {
     expect(text).toContain("deleted = true");
   });
 
+  it("states the exact merge rules, clock skew, and what Restore previous really does", () => {
+    const app = start();
+    const text = app.root.textContent;
+    ["The exact rules of a merge", "item by item", "the locker's copy wins", "all have an id", "Two different updatedAts exist", "far ahead wins every comparison",
+      "becomes the new \"previous\" copy"].forEach((w) => expect(text).toContain(w));
+  });
+
+  it("does not promise that merge rescues every lost edit", () => {
+    const app = start();
+    const text = app.root.textContent;
+    expect(text).toContain("only when the other device uploaded first");
+    expect(text).toContain("when the locker is newer, unite two lists");
+    expect(text).not.toContain("keep both edits");
+    expect(text).not.toContain("Turn on mergeById, or use Restore");
+  });
+
   it("shows the shared welcome box and ends with the standard closing sections in order", () => {
     const app = start();
     expect(app.$(".herbarium-welcome")).not.toBe(null);

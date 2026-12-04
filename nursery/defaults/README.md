@@ -28,4 +28,4 @@ The consuming app provides handlers for:
 
 Load the component script and stylesheet through the app manifest. Keep application data and action handlers in the app; the component only renders the props it receives.
 
-Dynamic values are escaped with the built-in `escapeHTML(value)` helper provided by Clementine Nursery. Define your own `escapeHTML(value)` function in the component JavaScript to override the default implementation.
+Dynamic values are escaped with the built-in `escapeHTML(value)` helper provided by Sprouts Nursery. Define your own `escapeHTML(value)` function in the component JavaScript to override the default implementation.

@@ -1,10 +1,10 @@
-/* Clementine Herbarium, guide 4: Tests. An interactive guide to testing Clementine apps with Sour.
+/* Clementine Herbarium, Tests. An interactive guide to testing Clementine apps with Sour.
    This guide is shipped as a Clementine *test build*, so the real Sour is on the page and the playground
    runs genuine tests with Sour.isolated(). tests/app.test.js starts the guide (and tests it: see there).
    All the state is device-local ("ephemeral"). */
 
 /* ==================================================================================================
-   The app the playground's examples test: Snack Votes from guide 1 (plus an optional Reset). It sorts by votes like
+   The app the playground's examples test: Snack Votes from plus an optional Reset. It sorts by votes like
    the Basics app. It has no settings shell and no saved data.
    ================================================================================================== */
 

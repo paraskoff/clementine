@@ -1,4 +1,4 @@
-<!-- Static parts of guide 2 (Looks). The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
+<!-- Static parts of Looks. The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
      The live parts (sticker lab, paint pots, tour, layout lab, Snack Votes makeover) are frames painted by app.js. -->
 <div class="cl-stack cl-stack-lg">
 
@@ -16,7 +16,7 @@
       <p>You choose a look with a <b>sticker</b>. You choose its colours from a <b>paint pot</b>. This guide shows you both.</p>
     </div>
     <div class="cl-notice is-ok">
-      <b>🧪 Try it.</b> This page is built with Clementine's own stickers. Tap a palette chip at the top and watch the whole page change colour.
+      <b>🧪 Try it.</b> This page is built with Clementine's own stickers. Open <b>⚙️ Settings</b> (top right), pick another palette and watch the whole page change colour.
     </div>
   </div></section>
 
@@ -26,7 +26,7 @@
     <p>The name of a look is called a <b>class</b>. Think of it as a <b>sticker</b> that you put on a piece of HTML:</p>
     <pre class="kid-code">&lt;button class="cl-btn"&gt;Tap me&lt;/button&gt;</pre>
     <p>Every Clementine sticker starts with <code>cl-</code>. That is a name tag. It keeps them apart from stickers you make yourself.</p>
-    <p>You already used some in guide 1: <code>cl-btn</code>, <code>cl-list</code> and <code>cl-item</code>.</p>
+    <p>You already used some in Basics: <code>cl-btn</code>, <code>cl-list</code> and <code>cl-item</code>.</p>
     <p>You can put <b>more than one sticker</b> on the same thing. The first says <i>what it is</i>. The next ones change <i>how it looks</i>.</p>
 
     <h3>The Sticker Lab</h3>
@@ -39,7 +39,7 @@
     </div>
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: why does the later sticker win?</b></summary>
-      <p>Both rules have the same weight, so the one written <i>later</i> in the CSS file wins. In Clementine's CSS, <code>cl-btn-danger</code> comes after <code>cl-btn-primary</code>, and <code>cl-btn-ghost</code> comes after both. The size stickers do not clash with the colour stickers, because they change other things.</p>
+      <p>Both rules have the same weight, so the one written <i>later</i> in the CSS file wins. (Only rules of equal weight are decided by order: a <code>:hover</code> rule is stronger than a plain class.) Each sticker only wins the things it <b>sets</b>. <code>cl-btn-primary</code> and <code>cl-btn-danger</code> both set the background and the text colour, so the later one, <code>cl-btn-danger</code>, wins both. <code>cl-btn-ghost</code> sets only the background, the border and the shadow, so next to <code>primary</code> it leaves the white text of <code>primary</code> on a see-through background, which is almost invisible. The size stickers do not clash with the colour stickers, because they change other things.</p>
     </details>
   </div></section>
 
@@ -51,7 +51,7 @@
     <p>The button is <b>never painted orange</b>. It is painted with <b>the star colour</b>, a paint pot named <code>--primary</code>:</p>
     <pre class="kid-code">.cl-btn-primary { background: var(--primary); }</pre>
     <p><code>var(--primary)</code> means <i>dip into the <code>--primary</code> pot</i>. Each palette fills the pots with its own colours. Swap the palette and everything painted from that pot changes together.</p>
-    <p>Dark mode is one more set of fills. Tap <b>dark</b> at the top and the pots fill with dark colours. <b>auto</b> follows your device.</p>
+    <p>Dark mode is one more set of fills. Tap the <b>◐</b> button at the top right and the pots fill with dark colours. In <b>⚙️ Settings</b> you can also pick <b>auto</b>, which follows your device.</p>
     <div class="cl-notice is-ok">
       <b>🧪 Try it.</b> The pots below show the colours of the palette you picked. Change the palette or the mode and watch them change.
     </div>
@@ -77,6 +77,7 @@
       <b>🧪 Try it.</b> Pick a layout and watch the four boxes move.
     </div>
     <div data-region="layout"></div>
+    <p>A few more helpers you will meet: <code>cl-center</code> centres text, <code>cl-stack-lg</code> is a <code>cl-stack</code> with a bigger gap, <code>cl-mt</code> and <code>cl-mb</code> add space above and below, <code>cl-hide-sm</code> hides a thing on <b>small</b> screens (under 640px wide) and <code>cl-hide-lg</code> hides it on wide ones.</p>
   </div></section>
 
   <!-- ============================================================ 6 -->
@@ -112,7 +113,7 @@
       <pre class="kid-code">&lt;button data-action="snack.add"&gt;+&lt;/button&gt;</pre>
     </div>
     <div class="cl-notice is-ok">
-      <b>Good to know.</b> Give it a name, and a screen reader can say what it does. You did both in guide 1.
+      <b>Good to know.</b> Give it a name, and a screen reader can say what it does. You did both in Basics.
       <pre class="kid-code">&lt;button data-action="snack.add" aria-label="Add a snack"&gt;+&lt;/button&gt;
 
 &lt;label class="cl-sr-only" for="snack-name"&gt;Snack&lt;/label&gt;
@@ -130,7 +131,7 @@
       <div class="kid-good"><b>✅ Paint pot</b><br><code>background: var(--primary-soft);</code><br>Follows the palette.</div>
     </div>
     <div class="cl-notice is-ok">
-      <b>🧪 Try it.</b> Tap <b>dark</b> at the top. The fixed box stays bright and glaring. The pot box goes dark with the rest of the page.
+      <b>🧪 Try it.</b> Tap the <b>◐</b> button at the top right. The fixed box stays bright and glaring. The pot box goes dark with the rest of the page.
     </div>
 
     <h3>Rule 2: use the right pot for the job</h3>
@@ -142,19 +143,81 @@
 
     <h3>Rule 3: make it easy to tap</h3>
     <p>Fingers are fat! <code>--tap</code> is a size variable. It is <b>44px</b>, the size of a finger-sized <b>tap target</b>.</p>
-    <p><code>cl-btn</code>, <code>cl-btn-icon</code>, <code>cl-check</code> and text boxes in a <code>cl-field</code> are at least 44px tall. Two kinds are smaller on purpose: <code>cl-btn-sm</code> and the buttons of a <code>cl-seg</code> are 38px, and a <code>cl-chip</code> is 36px.</p>
+    <p><code>cl-btn</code>, <code>cl-btn-icon</code>, <code>cl-check</code> and text boxes in a <code>cl-field</code> are at least 44px tall. Three kinds are smaller on purpose: <code>cl-btn-sm</code> and the buttons of a <code>cl-seg</code> are 38px, and a <code>cl-chip</code> and a <code>cl-swatch</code> are 36px.</p>
     <div class="cl-notice is-warn">
       <b>⚠️ Rule.</b> Use the small ones only when there is air around them. Never squash a button below 44px with your own CSS.
     </div>
 
     <h3>Rule 4: readability is checked for you</h3>
-    <p>Pastel colours can be too pale to read. So Clementine runs a <b>test</b> on every palette, in light <i>and</i> dark mode. A palette whose text is hard to read does not get in.</p>
+    <p>Pastel colours can be too pale to read. So Clementine runs a <b>test</b> on every palette, in light <i>and</i> dark mode. A palette whose text is hard to read does not get in. The test asks for text at least <b>4.5 to 1</b> against its background, and for the borders of text boxes and buttons (the <code>--control</code> pot) at least <b>3 to 1</b>.</p>
   </div></section>
 
   <!-- ============================================================ 9 -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
-    <h2 class="kid-h2">9. Make Snack Votes prettier</h2>
-    <p>Remember Snack Votes from guide 1? Let's dress it up with <b>three small changes</b>:</p>
+    <h2 class="kid-h2">9. Build a panel: borders, flexbox and paint pots</h2>
+    <p>Sooner or later you need a look nobody has made for you: a <b>panel</b> with a title strip on top, a button in the corner and a body underneath. Panels like this hold settings, vitals, folded sections and more. Let's build one from nothing, and learn the three big CSS ideas on the way: the <b>box</b>, <b>clipping</b> and <b>flexbox</b>.</p>
+
+    <h3>Which tool first?</h3>
+    <p>Before you write any CSS, ask these questions in this order:</p>
+    <div class="kid-table"><table>
+      <thead><tr><th>Ask</th><th>If yes</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><b>1. Does Clementine already have a sticker?</b></td><td>Use the <code>cl-</code> class. Done.</td><td><code>cl-card</code>, <code>cl-btn</code>, <code>cl-row</code></td></tr>
+        <tr><td><b>2. Do I only need another colour, border or size?</b></td><td>Use a <b>paint pot</b> in your own small rule.</td><td><code>border: 1px solid var(--border)</code></td></tr>
+        <tr><td><b>3. Is it a shape nobody has made?</b></td><td>Write <b>custom CSS</b>, with your own class name and only paint pots for colour.</td><td><code>.panel</code>, <code>.panel-head</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>A panel header is question 3: Clementine has <code>cl-card</code>, but no strip with a title and a button on it. So you write a little CSS. You still use stickers inside it (<code>cl-btn</code>) and pots for every colour.</p>
+
+    <h3>Step 1: plain HTML first</h3>
+    <p>Forget the looks. Just say what the pieces are:</p>
+    <pre class="kid-code">&lt;section class="panel"&gt;
+  &lt;header class="panel-head"&gt;
+    &lt;h4 class="panel-title"&gt;Vitals&lt;/h4&gt;
+    &lt;button type="button" class="cl-btn cl-btn-sm"&gt;Fold&lt;/button&gt;
+  &lt;/header&gt;
+  &lt;div class="panel-body"&gt;Pulse 62, temperature 36.6.&lt;/div&gt;
+&lt;/section&gt;</pre>
+    <p>It is a <code>section</code> with a header and a body. Without CSS the title and the button simply sit one under the other. That is how HTML works: every block starts on a new line.</p>
+
+    <h3>Step 2: the box</h3>
+    <p>Every piece of a page is a <b>box</b>, made of layers: the <b>content</b> in the middle, then <b>padding</b> (breathing room inside), then a <b>border</b> (the line), then a <b>margin</b> (space outside). To make a panel look like a panel, give it a border and a background, and round its corners:</p>
+    <pre class="kid-code">.panel { background: var(--surface);
+         border: 1px solid var(--border);
+         border-radius: var(--r-md); }</pre>
+    <p>Notice there is no colour code in sight. <code>--surface</code> and <code>--border</code> are paint pots, so the panel follows every palette and dark mode.</p>
+
+    <h3>Step 3: clipping the corners</h3>
+    <p>Here is a trap. Give the <b>header</b> a background, and its square corners poke out over the panel's rounded corners. The cure is one line on the panel: <code>overflow: hidden</code>. It means "anything that sticks out of this box is cut off".</p>
+    <pre class="kid-code">.panel { overflow: hidden; }          <span class="c">/* the header's corners are trimmed to match */</span>
+.panel-head { background: var(--primary-soft);
+              border-bottom: 1px solid var(--primary-soft-b); }</pre>
+
+    <h3>Step 4: put things in a row with flexbox</h3>
+    <p>Old tutorials use <code>float: left</code> to put things side by side. Do not copy them: floats were never meant for layout, and they cause strange bugs. The modern tool is <b>flexbox</b>. A few lines on the <b>parent</b> are enough:</p>
+    <pre class="kid-code">.panel-head { display: flex;                      <span class="c">/* the children now sit in a row */</span>
+              align-items: center;                <span class="c">/* centred top to bottom */</span>
+              justify-content: space-between;     <span class="c">/* first at one end, last at the other */</span>
+              gap: 8px; }</pre>
+    <p>Think of the row as a road. <code>justify-content</code> decides how things spread <b>along</b> the road. <code>align-items</code> decides how they line up <b>across</b> it. Clementine's own <code>cl-row</code> and <code>cl-between</code> from chapter 5 are just this, ready-made. Write your own flex rule when the sticker is not enough.</p>
+    <div class="cl-notice">
+      <b>Good to know.</b> Spare room can be given away. A title with <code>flex: 1</code> grows to fill the row and pushes every button to the right.
+    </div>
+
+    <h3>🧪 The panel lab</h3>
+    <div class="cl-notice is-ok">
+      <b>🧪 Try it.</b> Everything starts switched off, like the plain HTML. Switch on the ideas one at a time and watch the panel and the CSS grow. Then switch on <b>Rounded corners</b> and <b>Header colour</b> but leave <b>Clip</b> off, and look at the corners.
+    </div>
+    <div data-region="panel-lab"></div>
+    <div class="cl-notice is-warn">
+      <b>⚠️ Rule.</b> Give your own classes their own name (<code>panel</code>, not <code>card</code>) and never reuse the <code>cl-</code> prefix. That prefix belongs to Clementine, and a clash would change stickers you did not mean to touch. For every colour, use a paint pot.
+    </div>
+  </div></section>
+
+  <!-- ============================================================ 10 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">10. Make Snack Votes prettier</h2>
+    <p>Remember Snack Votes from Basics? Let's dress it up with <b>three small changes</b>:</p>
     <ol>
       <li>A <b>notice</b> that shows the total votes (<code>cl-notice</code>).</li>
       <li>The <b>leader</b> gets a glowing row (<code>is-flash</code>) and a badge (<code>cl-badge-warn</code>).</li>
@@ -162,6 +225,9 @@
     </ol>
     <div class="cl-notice is-ok">
       <b>🧪 Try it.</b> Check <b>Dress it up</b> to compare. Then check <b>Pretend nobody has voted yet</b> and look at the bars.
+    </div>
+    <div class="cl-notice">
+      <b>Good to know.</b> This makeover is for the English-only Snack Votes that you built in Basics. In the finished version with languages (Bigger apps), the words come from <code>t("...")</code>, so there you would keep <code>t</code> for the vote count and the Remove button.
     </div>
     <div data-region="snackdemo"></div>
   </div></section>
@@ -173,10 +239,13 @@
       <thead><tr><th>What you see</th><th>Probably…</th></tr></thead>
       <tbody>
         <tr><td>My button looks plain</td><td>The sticker has a typo, or you forgot <code>cl-btn</code>. Clementine prints no error for a wrong sticker.</td></tr>
-        <tr><td>Two colour stickers, and only one shows</td><td>They fight over the background. The one written later in the CSS wins: <code>cl-btn-ghost</code> comes after <code>cl-btn-danger</code>, and that comes after <code>cl-btn-primary</code>.</td></tr>
+        <tr><td>Two colour stickers, and only one shows</td><td>They both set the background. For the things both set, the one written later in the CSS wins: <code>cl-btn-danger</code> comes after <code>cl-btn-primary</code>. <code>cl-btn-ghost</code> sets only the background, border and shadow, so it does not change the text colour.</td></tr>
         <tr><td>My colour stays bright in dark mode</td><td>You used a fixed colour like <code>#ffe7cc</code>. Dip into a paint pot instead, like <code>var(--primary-soft)</code>.</td></tr>
-        <tr><td><code>cl-grow</code> does nothing</td><td>It only works inside a <code>cl-row</code>. In a <code>cl-stack</code> or a <code>cl-grid</code> there is nothing to grow into.</td></tr>
-        <tr><td>The vote bar is full at 0 votes, or the width says NaN</td><td>The total is 0, and 0 divided by 0 is not a number. Use <code>total ? ... : 0</code> as in chapter 9.</td></tr>
+        <tr><td><code>cl-grow</code> does nothing</td><td>It only works inside a row of boxes: a <code>cl-row</code>, or a <code>cl-item</code> in a list. In a <code>cl-stack</code> or a <code>cl-grid</code> there is nothing to grow into.</td></tr>
+        <tr><td>The header's square corners stick out of my rounded panel</td><td>Add <code>overflow: hidden</code> to the panel, so anything that sticks out is cut off.</td></tr>
+        <tr><td>My title and my button sit one under the other</td><td>The header is not a row yet. Add <code>display: flex</code> to the header (the parent), with <code>justify-content: space-between</code>.</td></tr>
+        <tr><td>My own panel looks wrong in dark mode</td><td>Somewhere there is a fixed colour like <code>#fff</code>. Swap it for a paint pot such as <code>var(--surface)</code>.</td></tr>
+        <tr><td>The vote bar is full at 0 votes, or the width says NaN</td><td>The total is 0, and 0 divided by 0 is not a number. Use <code>total ? ... : 0</code> as in chapter 10.</td></tr>
         <tr><td>A long name pushes the buttons off the screen</td><td>Add <code>cl-wrap</code> or <code>cl-truncate</code> to the name (chapter 6).</td></tr>
         <tr><td>My new palette is missing from the chips</td><td>List <code>themes/plum.css</code> (your file name) in <code>core/order.txt</code>, then run <code>./test.sh</code>.</td></tr>
       </tbody>
@@ -192,6 +261,8 @@
       <li>Fingers are fat. A <b>tap target</b> is 44px, so do not squash your buttons.</li>
       <li>Give every thing without words a name: <code>aria-label</code> or <code>cl-sr-only</code>.</li>
       <li>The artist still does the drawing. Stickers only tell it what each thing looks like.</li>
+          <li>Pick your tool in this order: a <b>sticker</b> if there is one, then a <b>paint pot</b>, then your own small CSS with your own class names.</li>
+      <li>A box has <b>content, padding, border and margin</b>. <code>overflow: hidden</code> trims what sticks out. <b>Flexbox</b> (<code>display: flex</code> on the parent) puts things in a row. Skip floats.</li>
     </ul>
   </div></section>
 
@@ -208,9 +279,12 @@
         <tr><td>Layout</td><td>where things sit</td><td><code>cl-stack</code> <code>cl-stack-lg</code> <code>cl-row</code> <code>cl-between</code> <code>cl-grow</code> <code>cl-grid</code> <code>cl-mt</code> <code>cl-mb</code></td></tr>
         <tr><td>Buttons</td><td>things you tap</td><td><code>cl-btn</code> + <code>cl-btn-primary</code> <code>cl-btn-danger</code> <code>cl-btn-ghost</code> <code>cl-btn-sm</code> <code>cl-btn-icon</code> <code>cl-btn-block</code></td></tr>
         <tr><td>Content</td><td>cards, lists and rows</td><td><code>cl-card</code> (<code>cl-card-head</code> <code>cl-card-body</code> <code>is-alert</code>) <code>cl-list</code> <code>cl-item</code> (<code>cl-item-main</code> <code>cl-item-title</code> <code>cl-item-meta</code> <code>is-done</code> <code>is-flash</code>) <code>cl-empty</code> <code>cl-section-title</code></td></tr>
+        <tr><td>Your own CSS</td><td>sticker first, paint pot second, custom class last</td><td><code>.panel { border: 1px solid var(--border); }</code></td></tr>
+        <tr><td>display: flex</td><td>puts the children of a box in a row</td><td><code>display: flex; justify-content: space-between;</code></td></tr>
+        <tr><td>overflow: hidden</td><td>cuts off anything that sticks out of the box</td><td><code>.panel { overflow: hidden; }</code></td></tr>
         <tr><td>Forms</td><td>boxes you type in or pick from</td><td><code>cl-field</code> (<code>has-error</code>) <code>cl-field-hint</code> <code>cl-field-error</code> <code>cl-input</code> <code>cl-check</code> <code>cl-seg</code> <code>cl-chips</code> <code>cl-chip</code></td></tr>
         <tr><td>Status</td><td>small signals</td><td><code>cl-badge</code> (<code>-primary</code> <code>-ok</code> <code>-warn</code> <code>-danger</code>) <code>cl-dot</code> (<code>is-ok</code> <code>is-busy</code> <code>is-error</code>) <code>cl-notice</code> (<code>is-ok</code> <code>is-warn</code> <code>is-danger</code>) <code>cl-muted</code></td></tr>
-        <tr><td>Pop-ups</td><td>windows and messages; guide 3 shows how to use them</td><td><code>cl-backdrop</code> <code>cl-modal</code> (<code>cl-modal-head</code> <code>cl-modal-body</code> <code>cl-modal-foot</code> <code>cl-modal-lg</code>) <code>cl-toast</code></td></tr>
+        <tr><td>Pop-ups</td><td>windows and messages; Bigger apps shows how to use them</td><td><code>cl-backdrop</code> <code>cl-modal</code> (<code>cl-modal-head</code> <code>cl-modal-body</code> <code>cl-modal-foot</code> <code>cl-modal-lg</code>) <code>cl-toast</code></td></tr>
         <tr><td>Small helpers</td><td>icons, silent labels, long words, centring</td><td><code>cl-icon</code> <code>cl-sr-only</code> <code>cl-truncate</code> <code>cl-wrap</code> <code>cl-center</code> <code>cl-hide-sm</code></td></tr>
       </tbody>
     </table></div>
@@ -220,7 +294,8 @@
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">🏆 Challenges</h2>
     <ol>
-      <li><b>Easy:</b> in the Sticker Lab, check <code>primary</code>, <code>danger</code> and <code>ghost</code> together. Which one wins the colour, and why?</li>
+      <li><b>Medium:</b> design on paper first. A window has a title bar with a title on the left and two small buttons on the right, a body, and a thin footer strip. Draw the boxes, say which are rows, then build it with <code>display: flex</code> and only paint pots for colour.</li>
+      <li><b>Easy:</b> in the Sticker Lab, check <code>primary</code>, <code>danger</code> and <code>ghost</code> together. Which one wins the background, which one wins the text colour, and why?</li>
       <li><b>Easy:</b> open <code>apps/snack-votes/manifest.json</code> and set <code>"palette": "mint"</code>. Build again!</li>
       <li><b>Medium:</b> show a <code>cl-badge-ok</code> "new!" badge for a snack with 0 votes. Add a snack and check that its vote bar stays empty.</li>
       <li><b>Hard:</b> write your own <code>.my-banner</code> in <code>app.css</code> with <code>var(--primary-soft)</code>, <code>var(--primary)</code> and <code>var(--primary-soft-b)</code>. Check it in dark mode.</li>

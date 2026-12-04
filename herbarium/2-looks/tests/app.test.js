@@ -19,9 +19,9 @@ describe("Herbarium 2: Looks", () => {
 
   it("uses the shared welcome box and has the standard closing sections", () => {
     const app = start();
-    expect(app.$('[data-region="gwelcome"] h2').textContent).toContain("Guide 2");
+    expect(app.$('[data-region="gwelcome"] h2').textContent).toContain("Looks");
     const h2 = app.$$("h2.kid-h2").map((h) => h.textContent);
-    expect(h2.filter((t) => /^\d+\. /.test(t)).length).toBe(9);
+    expect(h2.filter((t) => /^\d+\. /.test(t)).length).toBe(10);
     ["🆘", "🧠", "📋", "🏆"].forEach((e) => expect(h2.some((t) => t.indexOf(e) === 0)).toBe(true));
     expect(app.root.textContent).not.toMatch(/\bwe\b|region|token|widget/i);
   });
@@ -33,7 +33,7 @@ describe("Herbarium 2: Looks", () => {
     expect(app.$('[data-region="lab"] .cl-btn').className).toContain("cl-btn-primary");
     click(app.$('[data-action="kid.lab"][data-key="danger"]'));
     await tick();
-    expect(app.$('[data-region="lab"] .cl-notice').textContent).toContain("fight");
+    expect(app.$('[data-region="lab"] .cl-notice').textContent).toContain("overlap");
     click(app.$('[data-action="kid.lab"][data-key="ghost"]'));
     await tick();
     expect(app.$('[data-region="lab"] .cl-notice').textContent).toContain("ghost");
@@ -58,12 +58,69 @@ describe("Herbarium 2: Looks", () => {
     expect(app.$$('[data-action="kid.seg"]').map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "false", "true"]);
   });
 
-  it("palette chips change the theme and the paint pots follow", async () => {
+  it("chapter 9 teaches the panel: which tool first, the box, clipping and flexbox", () => {
     const app = start();
-    click(app.$('[data-action="kid.palette"][data-name="mint"]'));
+    const heads = app.$$("h2.kid-h2").map((h) => h.textContent);
+    expect(heads).toContain("9. Build a panel: borders, flexbox and paint pots");
+    expect(heads).toContain("10. Make Snack Votes prettier");
+    const text = app.root.textContent;
+    expect(text).toContain("Which tool first?");
+    expect(text).toContain("overflow: hidden");
+    expect(text).toContain("justify-content: space-between");
+    expect(text).toContain("Do not copy them");
+    expect(text).toContain("as in chapter 10");
+  });
+
+  it("the panel lab starts plain, and each switch adds one idea to the panel and to the CSS", async () => {
+    const app = start();
+    const lab = '[data-region="panel-lab"] ';
+    expect(app.$(lab + ".pl").className).toBe("pl");
+    expect(app.$(lab + "pre").textContent).not.toContain("border");
+    click(app.$(lab + '[data-key="box"]'));
     await tick();
-    expect(app.theme.get().palette).toBe("mint");
-    expect(app.$('[data-action="kid.palette"][data-name="mint"]').getAttribute("aria-pressed")).toBe("true");
+    expect(app.$(lab + ".pl").classList.contains("pl-box")).toBe(true);
+    expect(app.$(lab + "pre").textContent).toContain("border: 1px solid var(--border);");
+    click(app.$(lab + '[data-key="flex"]'));
+    await tick();
+    expect(app.$(lab + "pre").textContent).toContain("justify-content: space-between;");
+    expect(app.$(lab + '[data-key="box"]').checked).toBe(true);          // an earlier switch stays on
+  });
+
+  it("the panel lab warns when rounded corners and a header colour are on without clipping", async () => {
+    const app = start();
+    const lab = '[data-region="panel-lab"] ';
+    click(app.$(lab + '[data-key="round"]')); click(app.$(lab + '[data-key="tint"]'));
+    await tick();
+    expect(app.$(lab).textContent).toContain("The header colour pokes out");
+    click(app.$(lab + '[data-key="clip"]'));
+    await tick();
+    expect(app.$(lab).textContent).not.toContain("The header colour pokes out");
+    expect(app.$(lab + "pre").textContent).toContain("overflow: hidden;");
+  });
+
+  it("says what each button sticker wins, and that three kinds are smaller than 44px", async () => {
+    const app = start();
+    const text = app.root.textContent;
+    expect(text).toContain("sets only the background, the border and the shadow");
+    expect(text).toContain("Three kinds are smaller on purpose");
+    const lab = '[data-region="lab"] ';
+    click(app.$(lab + '[data-key="primary"]')); click(app.$(lab + '[data-key="ghost"]'));
+    await tick();
+    expect(app.$(lab).textContent).toContain("Each sticker wins only the things it sets");
+  });
+
+  it("explains the extra helper classes and the readability numbers", () => {
+    const app = start();
+    const text = app.root.textContent;
+    ["cl-hide-sm hides a thing on small screens", "4.5 to 1", "3 to 1", "a cl-row, or a cl-item in a list"].forEach((w) => expect(text).toContain(w));
+  });
+
+  it("the palette comes from Clementine's Settings and the paint pots follow", async () => {
+    const app = start();
+    app.theme.set({ palette: "mint" });
+    await tick();
+    expect(document.documentElement.getAttribute("data-palette")).toBe("mint");
+    expect(app.root.textContent).toContain("Settings");
   });
 
   it("the Snack Votes makeover can be switched off and on", async () => {

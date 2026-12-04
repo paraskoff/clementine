@@ -16,3 +16,7 @@
 .gloss:first-child { border-top: 0; }
 .gloss b { color: var(--primary); }
 .cmd { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+
+/* the family cards */
+.family-logo { display: block; width: 56px; height: 56px; margin-bottom: 6px; }
+.family p { margin: 4px 0 0; }

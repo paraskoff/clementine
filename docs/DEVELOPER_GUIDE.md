@@ -203,7 +203,7 @@ All of it lives on the global `Clementine` object.
 | `seed()` | Returns first-run data (instead of `state`). Seed data has `updatedAt = 0`, so it never overwrites cloud data. |
 | `persist` | `{ key, version, migrate, ephemeral, adapter }`, see [Saving](#saving-and-migrations). |
 | `render` | `fn(ctx)` returning `html`...``, or `{ regionName: fn }` for several regions. Returning `undefined` leaves the DOM alone. |
-| `actions` | `{ "name": fn(ctx) }`. Names with a built-in prefix (`modal.`, `theme.`, `backup.`, `sync.`, `settings.`) are reserved. |
+| `actions` | `{ "name": fn(ctx) }`. Clementine owns some names (`modal.open`, `modal.close`, `lang.set`, `theme.*`, `backup.*`, `sync.*`, `settings.open`). Reusing an exact one throws; do not start your own names with `modal.`, `theme.`, `backup.`, `sync.`, `settings.` or `lang.`. |
 | `settings` | `fn({ app, state, html, t, i18n, locale })` returning an extra block at the top of Settings. |
 | `sync` | `false` to disable, or `{ auto, merge }`, see [Sync](#6-sync). |
 | `merge` | `fn(local, incoming)` used when restoring a backup with "Merge". Default: `Clementine.sync.mergeById`. |
@@ -234,6 +234,27 @@ An action may be `async`. Errors (thrown or rejected) are shown as a toast and l
 `<form>` submits, selects/checkboxes/radios/date inputs fire on change, text inputs and textareas fire on input,
 everything else on click. `data-confirm="Question?"` asks first (add `data-danger` for a red button). An unknown
 action name is a bug and fails loudly: console, toast, and an exception.
+
+**`data-*` attributes.** Any `data-*` attribute on the element with `data-action` reaches the action in `data`
+(dashes become camelCase, and every value is a string, so use `Number(data.votes)` to count). Clementine itself reads
+these (Settings and pop-ups use a few more internally, such as `data-field` and `data-shell`; leave those alone), and every other `data-*` name is yours to invent:
+
+| Attribute | Meaning |
+|---|---|
+| `data-action` | Names the action to run. |
+| `data-id` | Arrives as `id` (the same as `data.id`). |
+| `data-on` | The event that runs the action (`click`, `change`, `input`, `submit`, `keydown`). |
+| `data-confirm`, `data-danger` | Ask first. With `data-danger` the title is "Are you sure?" and the OK button is a red Delete. |
+| `data-native` | On a link with `data-action`: let the browser follow the link too (without it, only the action runs). |
+| `data-region` | Names a frame that `render` paints. |
+| `data-keep` (`="name"`) | Restore this element's scroll position after a redraw. |
+| `data-key` | Helps Clementine find the same input again after a redraw, so focus and caret stay. |
+| `data-modal`, `data-static`, `data-keep-form` | Pop-ups: which one `modal.open` opens, ignore Escape and the backdrop, keep the form's values on close. |
+| `data-theme`, `data-palette` | Set by Clementine on `<html>`. Do not use them for your own values. |
+
+The word "data" has four meanings: `state` (the app's notebook; pages listed in `persist.ephemeral` stay on the device),
+`ctx.data` (this section: the tapped element's tags, alive for one tap), and the props you hand to a component. The
+[Herbarium](herbarium/index.html) explains the difference with a live example (Basics, chapter 5).
 
 **The app object:** `app.state`, `app.$(sel)`, `app.$$(sel)`, `app.toast`, `app.confirm`, `app.dialog`,
 `app.modal.open(id)` / `.close(id)`, `app.theme`, `app.sync`, `app.i18n`, `app.t(key, vars)`, `app.snapshot()`, `app.render()`, `app.flush()`,
@@ -431,7 +452,7 @@ payload is added to the page as `window.__CLEMENTINE_LOCALES__`; an app with no 
 
 **Not yet:** right-to-left layout (`dir` is set, the styles are not mirrored), and the text of sync providers, which stays
 English. To test a language, call `app.i18n.setLocale("bg")` in a
-Sour test (see `herbarium/samples/snack-votes-languages/tests`).
+Sour test (see `herbarium/samples/snack-votes/tests`).
 
 ### Other helpers
 
@@ -668,7 +689,7 @@ The input re-renders on each keystroke and Clementine restores focus and caret. 
 | Symptom | Likely cause |
 |---|---|
 | `Unknown action "x"` toast and console error | A typo in `data-action`, or the action is not in `actions`. |
-| `action name "x" is reserved` | Do not name actions `modal.*`, `theme.*`, `backup.*`, `sync.*`, `settings.*`. |
+| `action name "x" is reserved` | That exact action name is Clementine's. Do not start your own names with `modal.`, `theme.`, `backup.`, `sync.`, `settings.` or `lang.`. |
 | Text typed in a field vanishes | The field is inside a rendered region and not bound to state. Move the form out (static markup or modal) or bind `value`. |
 | Warning "state was modified during render" | `render` must not write state. Move the write into an action. |
 | `aria-pressed=""` or other empty attributes | Booleans interpolate as nothing. Use `String(flag)`. |

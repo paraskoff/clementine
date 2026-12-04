@@ -1,6 +1,6 @@
-/* Clementine Herbarium, guide 5: Components. Your own components: the range meter and the trend arrow (adapted from the
-   Orders app) and a star rating, plus the data-on section for sliders. It is itself a Clementine app; all its state is
-   device-local ("ephemeral"). The theme bar, the guide strip and Previous/Next come from herbarium.js. */
+/* Clementine Herbarium, Components. Your own components: the range meter and the trend arrow and a star
+   rating, plus the data-on section for sliders. It is itself a Clementine app; all its state is
+   device-local ("ephemeral"). The jump bar, the guide strip and Previous/Next come from herbarium.js. */
 
 const ICONS = {
   flat: "M5 12h14",
@@ -28,6 +28,30 @@ function rangeMeter({ price, low, high }) {
     <span>${compactPrice(high)}</span>
   </div>`;
 }
+
+/* A SPROUT: a component built to travel. Props in, one plain string out, no Clementine and no html pen. It is
+   shown in chapter 8 (printed with toString, so what you read is what runs). In Sprouts Nursery `escapeHTML` is
+   given to it; here the guide supplies the same helper. */
+function escapeHTML(value) {
+  return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function renderComponent(props) {
+  var open = !props.collapsed;
+  return `<section class="sprout-panel">
+  <button type="button" class="cl-btn cl-btn-sm" data-action="panel.toggle" data-panel="${escapeHTML(props.name)}" aria-expanded="${open}">
+    ${open ? "▾" : "▸"} ${escapeHTML(props.title)}
+  </button>
+  ${open ? `<p class="cl-muted">${escapeHTML(props.body)}</p>` : ""}
+</section>`;
+}
+
+const SPROUT_PANELS = [
+  { name: "vitals", title: "Vitals", body: "Pulse 62, temperature 36.6." },
+  { name: "labs", title: "Labs", body: "Everything looks normal." }
+];
+// the app's job: turn its notebook into props
+const sproutProps = (state) => SPROUT_PANELS.map((p) => Object.assign({}, p, { collapsed: !!state.sprout.collapsed[p.name] }));
 
 function dailyTrend(dp) {
   const v = Number(dp || 0), s = `${v >= 0 ? "+" : ""}${v.toFixed(2)}% today`;
@@ -83,13 +107,26 @@ herbariumApp({
   state: {
     meter: { low: 80, high: 160, price: 120 },
     dp: 0.8,
-    rating: 3
+    rating: 3,
+    sprout: { collapsed: { vitals: false, labs: true } }
   },
-  persist: { ephemeral: ["meter", "dp", "rating"] },
+  persist: { ephemeral: ["meter", "dp", "rating", "sprout"] },
 
   render: {
-    "orders-peek"({ html }) {
-      return html`<div class="cl-row" style="gap:14px"><b>MSFT</b>${rangeMeter({ price: 392, low: 310, high: 480 })}</div>`;
+    "meter-peek"({ html }) {
+      return html`<div class="cl-row" style="gap:14px"><b>Today</b>${rangeMeter({ price: 392, low: 310, high: 480 })}</div>`;
+    },
+
+    "sprout-code"({ html }) {
+      return html`<pre class="kid-code">${renderComponent.toString()}</pre>`;
+    },
+
+    "sprout-lab"({ state, html }) {
+      return html`<div class="kid-demo"><div class="cl-stack">${sproutProps(state).map((props) => html.raw(renderComponent(props)))}</div></div>`;
+    },
+
+    "sprout-props"({ state, html }) {
+      return html`<pre class="kid-code">${sproutProps(state).map((p) => "props: " + JSON.stringify(p)).join("\n")}</pre>`;
     },
 
     "meter-code"({ html }) {
@@ -146,7 +183,8 @@ ${TREND_HELPER_CODE}</pre>`;
       state.meter[data.key] = n;
       app.$("#o-" + data.key).textContent = String(n);
     },
-    "kid.rate": ({ state, data }) => { state.rating = Number(data.n); }
+    "kid.rate": ({ state, data }) => { state.rating = Number(data.n); },
+    "panel.toggle": ({ state, data }) => { state.sprout.collapsed[data.panel] = !state.sprout.collapsed[data.panel]; }
   },
 
   onStart(app) {
