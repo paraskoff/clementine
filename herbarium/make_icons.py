@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Redraw herbarium/<n>-<topic>/icon.png (192x192) from the botanical symbols in shared/top.html.
+"""The botanical artwork of the Herbarium, drawn once in shared/top.html (the gi-* symbols) and herbarium.css (the sprigs).
 
-The pictures on the pages use paint pots (colour variables). An app icon cannot, so this script paints the same
-drawings with fixed pressed-specimen colours on a paper card, then lets headless Chromium take the picture.
+The pictures on the pages use paint pots (colour variables). Files and app icons cannot, so this script paints the same
+drawings with fixed pressed-specimen colours:
 
-    python3 herbarium/make_icons.py            # all eight icons
-    python3 herbarium/make_icons.py basics     # one of: home basics looks bigger tests components sync tips
+    python3 herbarium/make_icons.py            # redraw all eight herbarium/<n>-<topic>/icon.png (192x192, needs Chromium)
+    python3 herbarium/make_icons.py basics     # one icon: home basics looks bigger tests components sync tips
+    python3 herbarium/make_icons.py --svg      # write the standalone SVGs to florets/herbarium/
+    python3 herbarium/make_icons.py --check    # fail if florets/herbarium/ is out of date (./test.sh does this)
 
-Needs Chromium (chromium, chromium-browser or google-chrome on the PATH). Python standard library only.
+The PNG icons need Chromium (chromium, chromium-browser or google-chrome on the PATH). Everything else is standard library.
 """
+import urllib.parse
 import os
 import re
 import shutil
@@ -33,6 +36,64 @@ STYLE = """
 .gi-ink-thin { fill: none; stroke: #e87d1e; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .gi-glint { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; opacity: 0.8; }
 """
+
+
+FLORETS = os.path.join(os.path.dirname(HERE), "florets", "herbarium")
+FILE_NAMES = {"home": "home", "basics": "basics", "looks": "looks", "bigger": "bigger-apps", "tests": "tests",
+              "components": "components", "sync": "sync", "tips": "tips"}
+
+
+def attributes_of(class_name):
+    """The declarations of one gi-* class, as SVG presentation attributes (so a pasted file leaks no CSS)."""
+    m = re.search(r"\.%s \{([^}]*)\}" % re.escape(class_name), STYLE)
+    if not m:
+        sys.exit("no style for " + class_name)
+    pairs = [d.strip().split(":", 1) for d in m.group(1).split(";") if d.strip()]
+    return " ".join('%s="%s"' % (k.strip(), v.strip()) for k, v in pairs)
+
+
+def standalone(key):
+    """One symbol as a standalone SVG file with fixed colours and no <style>."""
+    inner = re.sub(r'class="(gi-[a-z-]+)"', lambda m: attributes_of(m.group(1)), symbol(key)).strip()
+    inner = "\n".join("  " + line.strip() for line in inner.splitlines() if line.strip())
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="96" height="96" fill="none">\n'
+            '  <title>Clementine Herbarium: %s</title>\n%s\n</svg>\n') % (key, inner)
+
+
+def sprig(name, colour):
+    """A sprig divider (or corner mark), taken from the CSS data URI so the page and the file are the same drawing."""
+    with open(os.path.join(HERE, "shared", "herbarium.css"), encoding="utf-8") as f:
+        css = f.read()
+    m = re.search(r'--%s: url\("data:image/svg\+xml,([^"]+)"\)' % re.escape(name), css)
+    if not m:
+        sys.exit("no --%s in shared/herbarium.css" % name)
+    return urllib.parse.unquote(m.group(1)).replace("'black'", "'%s'" % colour).replace('"black"', '"%s"' % colour) + "\n"
+
+
+def artwork():
+    """{file name: text} for everything in florets/herbarium/."""
+    files = {FILE_NAMES[k] + ".svg": standalone(k) for k in FILE_NAMES}
+    files["sprig.svg"] = sprig("sprig", "#586e3d")
+    files["sprig-corner.svg"] = sprig("sprig-corner", "#586e3d")
+    return files
+
+
+def export_svgs(check=False):
+    stale = []
+    for name, text in artwork().items():
+        path = os.path.join(FLORETS, name)
+        old = open(path, encoding="utf-8").read() if os.path.isfile(path) else None
+        if old != text:
+            stale.append(name)
+            if not check:
+                os.makedirs(FLORETS, exist_ok=True)
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(text)
+                print("wrote", os.path.relpath(path, os.path.dirname(HERE)))
+    if check:
+        if stale:
+            sys.exit("florets/herbarium is out of date (%s). Run: python3 herbarium/make_icons.py --svg" % ", ".join(stale))
+        print("florets/herbarium is up to date")
 
 
 def symbol(key):
@@ -80,4 +141,10 @@ def main(keys):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or list(FOLDERS))
+    args = sys.argv[1:]
+    if args == ["--svg"]:
+        export_svgs()
+    elif args == ["--check"]:
+        export_svgs(check=True)
+    else:
+        main(args or list(FOLDERS))

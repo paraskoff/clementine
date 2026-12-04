@@ -947,8 +947,11 @@ body { counter-reset: plate; }
 .herbarium-welcome-wrap .kid-h1::after { flex-basis: 100%; width: auto; margin-top: 0; }
 @media (max-width: 520px) { .kid-h2::after, .kid-h1::after { width: 90px; } }
 
-/* Clementine's header shows a big logo tile. The guides keep only the small Herbarium mark of the guide strip. */
-.cl-brand .cl-logo { display: none; }
+/* Clementine's header logo tile shows the picture of the guide you are in (paint pots, so every palette works). */
+.cl-brand .cl-logo { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.cl-brand .cl-logo .gi { width: 28px; height: 28px; }
+.cl-brand .cl-logo .gi [class] { stroke-width: 3; }
+.cl-brand .cl-logo .gi .gi-ink-thin { stroke-width: 2; }
 /* Styles for this guide only. They use the paint pots, so every palette and dark mode works. */
 
 .kid-classes { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1085,7 +1088,7 @@ body { counter-reset: plate; }
   <div data-region="jumpbar"></div>
 </div>
 <div data-region="gwelcome" class="herbarium-welcome-wrap"></div>
-<!-- Static parts of guide 2 (Looks). The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
+<!-- Static parts of Looks. The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
      The live parts (sticker lab, paint pots, tour, layout lab, Snack Votes makeover) are frames painted by app.js. -->
 <div class="cl-stack cl-stack-lg">
 
@@ -1113,7 +1116,7 @@ body { counter-reset: plate; }
     <p>The name of a look is called a <b>class</b>. Think of it as a <b>sticker</b> that you put on a piece of HTML:</p>
     <pre class="kid-code">&lt;button class="cl-btn"&gt;Tap me&lt;/button&gt;</pre>
     <p>Every Clementine sticker starts with <code>cl-</code>. That is a name tag. It keeps them apart from stickers you make yourself.</p>
-    <p>You already used some in guide 1: <code>cl-btn</code>, <code>cl-list</code> and <code>cl-item</code>.</p>
+    <p>You already used some in Basics: <code>cl-btn</code>, <code>cl-list</code> and <code>cl-item</code>.</p>
     <p>You can put <b>more than one sticker</b> on the same thing. The first says <i>what it is</i>. The next ones change <i>how it looks</i>.</p>
 
     <h3>The Sticker Lab</h3>
@@ -1199,7 +1202,7 @@ body { counter-reset: plate; }
       <pre class="kid-code">&lt;button data-action="snack.add"&gt;+&lt;/button&gt;</pre>
     </div>
     <div class="cl-notice is-ok">
-      <b>Good to know.</b> Give it a name, and a screen reader can say what it does. You did both in guide 1.
+      <b>Good to know.</b> Give it a name, and a screen reader can say what it does. You did both in Basics.
       <pre class="kid-code">&lt;button data-action="snack.add" aria-label="Add a snack"&gt;+&lt;/button&gt;
 
 &lt;label class="cl-sr-only" for="snack-name"&gt;Snack&lt;/label&gt;
@@ -1303,7 +1306,7 @@ body { counter-reset: plate; }
   <!-- ============================================================ 10 -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">10. Make Snack Votes prettier</h2>
-    <p>Remember Snack Votes from guide 1? Let's dress it up with <b>three small changes</b>:</p>
+    <p>Remember Snack Votes from Basics? Let's dress it up with <b>three small changes</b>:</p>
     <ol>
       <li>A <b>notice</b> that shows the total votes (<code>cl-notice</code>).</li>
       <li>The <b>leader</b> gets a glowing row (<code>is-flash</code>) and a badge (<code>cl-badge-warn</code>).</li>
@@ -1367,7 +1370,7 @@ body { counter-reset: plate; }
         <tr><td>overflow: hidden</td><td>cuts off anything that sticks out of the box</td><td><code>.panel { overflow: hidden; }</code></td></tr>
         <tr><td>Forms</td><td>boxes you type in or pick from</td><td><code>cl-field</code> (<code>has-error</code>) <code>cl-field-hint</code> <code>cl-field-error</code> <code>cl-input</code> <code>cl-check</code> <code>cl-seg</code> <code>cl-chips</code> <code>cl-chip</code></td></tr>
         <tr><td>Status</td><td>small signals</td><td><code>cl-badge</code> (<code>-primary</code> <code>-ok</code> <code>-warn</code> <code>-danger</code>) <code>cl-dot</code> (<code>is-ok</code> <code>is-busy</code> <code>is-error</code>) <code>cl-notice</code> (<code>is-ok</code> <code>is-warn</code> <code>is-danger</code>) <code>cl-muted</code></td></tr>
-        <tr><td>Pop-ups</td><td>windows and messages; guide 3 shows how to use them</td><td><code>cl-backdrop</code> <code>cl-modal</code> (<code>cl-modal-head</code> <code>cl-modal-body</code> <code>cl-modal-foot</code> <code>cl-modal-lg</code>) <code>cl-toast</code></td></tr>
+        <tr><td>Pop-ups</td><td>windows and messages; Bigger apps shows how to use them</td><td><code>cl-backdrop</code> <code>cl-modal</code> (<code>cl-modal-head</code> <code>cl-modal-body</code> <code>cl-modal-foot</code> <code>cl-modal-lg</code>) <code>cl-toast</code></td></tr>
         <tr><td>Small helpers</td><td>icons, silent labels, long words, centring</td><td><code>cl-icon</code> <code>cl-sr-only</code> <code>cl-truncate</code> <code>cl-wrap</code> <code>cl-center</code> <code>cl-hide-sm</code></td></tr>
       </tbody>
     </table></div>
@@ -3612,7 +3615,7 @@ function herbariumApp(opts) {
       gwelcome({ html }) {
         if (!here.pitch || !showWelcome) return "";
         return html`<section class="cl-card"><div class="cl-card-body kid-prose">
-          <h2 class="kid-h1">${guideIcon(here.key)} Guide ${here.n}: ${here.title}</h2>
+          <h2 class="kid-h1">${guideIcon(here.key)} ${here.title}</h2>
           <p class="kid-pitch">${here.pitch}</p>
           <div class="cl-grid herbarium-welcome">
             <div class="kid-box-note"><b>You will learn</b><ul>${here.learn.map((l) => html`<li>${l}</li>`)}</ul></div>
@@ -3625,7 +3628,7 @@ function herbariumApp(opts) {
       gnav({ html }) {
         return html`<nav class="herbarium-nav" aria-label="Clementine Herbarium guides">
           <a class="herbarium-brand" href="${HERBARIUM_GUIDES[0].file}" aria-current="${String(here.n === 0)}">Clementine Herbarium</a>
-          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="Guide ${g.n}: ${g.title}" aria-current="${g.n === here.n ? "page" : "false"}">${guideIcon(g.key)} ${g.n}</a></li>`)}</ol>
+          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="${g.title}" aria-current="${g.n === here.n ? "page" : "false"}">${guideIcon(g.key)} ${g.n}</a></li>`)}</ol>
         </nav>`;
       },
       // Previous / Next at the bottom of every guide.
@@ -3646,7 +3649,7 @@ function herbariumApp(opts) {
 
   options.id = here.id;
   options.name = "Clementine Herbarium: " + here.title;
-  options.shell = { logo: "🍊", version: here.n ? "guide " + here.n : "home" };
+  options.shell = { logo: guideIcon(here.key) };
   options.sync = false;
   options.render = Object.assign({}, shared.render, opts.render);
   options.actions = Object.assign({}, shared.actions, opts.actions);
@@ -3656,7 +3659,7 @@ function herbariumApp(opts) {
   };
   return Clementine.createApp(options);
 }
-/* Clementine Herbarium, guide 2: Looks. The static text is in body.html. The live parts (sticker lab, paint pots,
+/* Clementine Herbarium, Looks. The static text is in body.html. The live parts (sticker lab, paint pots,
    tour of ready-made looks, layout lab, Snack Votes makeover) are frames painted below. All their state is
    ephemeral (stays on this device), so nothing is saved or synced. */
 
@@ -3806,7 +3809,7 @@ const SNACK_CSS = [
   '.vote-bar > i { display: block; height: 100%; background: var(--primary); border-radius: var(--r-pill); transition: width 0.25s; }'
 ].join("\n");
 
-// replaces the last return of render in apps/snack-votes/app.js. `sorted` and `html` come from guide 1.
+// replaces the last return of render in apps/snack-votes/app.js. `sorted` and `html` come from Basics.
 const SNACK_JS = [
   '    const total = sorted.reduce((n, s) => n + s.votes, 0);',
   '    const leader = total > 0 ? sorted[0].id : null;   // nobody leads at 0 votes',
@@ -3960,7 +3963,7 @@ herbariumApp({
           <label class="cl-check"><input type="checkbox" data-action="kid.zero" ${state.zero ? "checked" : ""}> Pretend nobody has voted yet</label>
         </div>
         <div class="kid-demo">${state.pretty ? pretty : plain}</div>
-        <p class="cl-muted">The buttons do nothing here. Try the real ones in guide 1.</p>
+        <p class="cl-muted">The buttons do nothing here. Try the real ones in Basics.</p>
         <h3>The code</h3>
         <p>First, the artist. In <code>apps/snack-votes/app.js</code>, <b>replace the last <code>return</code></b> of <code>render</code> with this. Keep the <code>sorted</code> line above it.</p>
         <p class="kid-file">apps/snack-votes/app.js</p>

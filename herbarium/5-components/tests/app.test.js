@@ -90,7 +90,7 @@ describe("Herbarium 5: Components", () => {
 
   it("the shared welcome box replaces the guide's own welcome card", () => {
     const app = start();
-    expect(app.$(".herbarium-welcome-wrap").textContent).toContain("Guide 5: Components");
+    expect(app.$(".herbarium-welcome-wrap").textContent).toContain("Components");
     expect(app.$(".herbarium-welcome-wrap").textContent).not.toContain("Orders");
   });
 

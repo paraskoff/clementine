@@ -165,7 +165,7 @@ function herbariumApp(opts) {
       gwelcome({ html }) {
         if (!here.pitch || !showWelcome) return "";
         return html`<section class="cl-card"><div class="cl-card-body kid-prose">
-          <h2 class="kid-h1">${guideIcon(here.key)} Guide ${here.n}: ${here.title}</h2>
+          <h2 class="kid-h1">${guideIcon(here.key)} ${here.title}</h2>
           <p class="kid-pitch">${here.pitch}</p>
           <div class="cl-grid herbarium-welcome">
             <div class="kid-box-note"><b>You will learn</b><ul>${here.learn.map((l) => html`<li>${l}</li>`)}</ul></div>
@@ -178,7 +178,7 @@ function herbariumApp(opts) {
       gnav({ html }) {
         return html`<nav class="herbarium-nav" aria-label="Clementine Herbarium guides">
           <a class="herbarium-brand" href="${HERBARIUM_GUIDES[0].file}" aria-current="${String(here.n === 0)}">Clementine Herbarium</a>
-          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="Guide ${g.n}: ${g.title}" aria-current="${g.n === here.n ? "page" : "false"}">${guideIcon(g.key)} ${g.n}</a></li>`)}</ol>
+          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="${g.title}" aria-current="${g.n === here.n ? "page" : "false"}">${guideIcon(g.key)} ${g.n}</a></li>`)}</ol>
         </nav>`;
       },
       // Previous / Next at the bottom of every guide.
@@ -199,7 +199,7 @@ function herbariumApp(opts) {
 
   options.id = here.id;
   options.name = "Clementine Herbarium: " + here.title;
-  options.shell = { logo: "🍊", version: here.n ? "guide " + here.n : "home" };
+  options.shell = { logo: guideIcon(here.key) };
   options.sync = false;
   options.render = Object.assign({}, shared.render, opts.render);
   options.actions = Object.assign({}, shared.actions, opts.actions);

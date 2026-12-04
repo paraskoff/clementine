@@ -947,8 +947,11 @@ body { counter-reset: plate; }
 .herbarium-welcome-wrap .kid-h1::after { flex-basis: 100%; width: auto; margin-top: 0; }
 @media (max-width: 520px) { .kid-h2::after, .kid-h1::after { width: 90px; } }
 
-/* Clementine's header shows a big logo tile. The guides keep only the small Herbarium mark of the guide strip. */
-.cl-brand .cl-logo { display: none; }
+/* Clementine's header logo tile shows the picture of the guide you are in (paint pots, so every palette works). */
+.cl-brand .cl-logo { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.cl-brand .cl-logo .gi { width: 28px; height: 28px; }
+.cl-brand .cl-logo .gi [class] { stroke-width: 3; }
+.cl-brand .cl-logo .gi .gi-ink-thin { stroke-width: 2; }
 /* Styles that belong to this guide only. They use Clementine's colour variables, so every palette and dark mode works. */
 
 .kid-group-title { margin: 14px 0 6px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); }
@@ -1060,7 +1063,7 @@ body { counter-reset: plate; }
       <p><b>A cookbook is for coming back to. You do not have to read it in order.</b></p>
       <p>Pick a topic, find a tip, copy the code. Where it helps, the tip shows what <b>not</b> to do next to what to do instead.</p>
     </div>
-    <p>A few tips are only a pointer. They send you back to guide 1, where the idea is already taught.</p>
+    <p>A few tips are only a pointer. They send you back to Basics, where the idea is already taught.</p>
   </div></section>
 
   <section class="cl-card"><div class="cl-card-body kid-prose">
@@ -3322,7 +3325,7 @@ function herbariumApp(opts) {
       gwelcome({ html }) {
         if (!here.pitch || !showWelcome) return "";
         return html`<section class="cl-card"><div class="cl-card-body kid-prose">
-          <h2 class="kid-h1">${guideIcon(here.key)} Guide ${here.n}: ${here.title}</h2>
+          <h2 class="kid-h1">${guideIcon(here.key)} ${here.title}</h2>
           <p class="kid-pitch">${here.pitch}</p>
           <div class="cl-grid herbarium-welcome">
             <div class="kid-box-note"><b>You will learn</b><ul>${here.learn.map((l) => html`<li>${l}</li>`)}</ul></div>
@@ -3335,7 +3338,7 @@ function herbariumApp(opts) {
       gnav({ html }) {
         return html`<nav class="herbarium-nav" aria-label="Clementine Herbarium guides">
           <a class="herbarium-brand" href="${HERBARIUM_GUIDES[0].file}" aria-current="${String(here.n === 0)}">Clementine Herbarium</a>
-          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="Guide ${g.n}: ${g.title}" aria-current="${g.n === here.n ? "page" : "false"}">${guideIcon(g.key)} ${g.n}</a></li>`)}</ol>
+          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="${g.title}" aria-current="${g.n === here.n ? "page" : "false"}">${guideIcon(g.key)} ${g.n}</a></li>`)}</ol>
         </nav>`;
       },
       // Previous / Next at the bottom of every guide.
@@ -3356,7 +3359,7 @@ function herbariumApp(opts) {
 
   options.id = here.id;
   options.name = "Clementine Herbarium: " + here.title;
-  options.shell = { logo: "🍊", version: here.n ? "guide " + here.n : "home" };
+  options.shell = { logo: guideIcon(here.key) };
   options.sync = false;
   options.render = Object.assign({}, shared.render, opts.render);
   options.actions = Object.assign({}, shared.actions, opts.actions);
@@ -3366,7 +3369,7 @@ function herbariumApp(opts) {
   };
   return Clementine.createApp(options);
 }
-/* Clementine Herbarium, guide 7: Tips. A cookbook of small tricks, filterable by topic. It is itself a Clementine app;
+/* Clementine Herbarium, Tips. A cookbook of small tricks, filterable by topic. It is itself a Clementine app;
    all its state is device-local ("ephemeral"). The jump bar, the welcome box and Previous/Next come from herbarium.js.
    A tip has: cat, title, text, optional file (where the code goes), bad, good, warn. A tip with no code is a pointer. */
 
@@ -3375,7 +3378,7 @@ const lines = (...a) => a.join("\n");
 
 const TIPS = [
   { cat: "screen", title: "One action for many buttons: put the name on the button",
-    text: "A button can wear its own name tag, like data-panel. The action reads it from data, so you write one action and not one per panel. Guide 1 (chapter 5) shows where data comes from.",
+    text: "A button can wear its own name tag, like data-panel. The action reads it from data, so you write one action and not one per panel. Basics (chapter 5) shows where data comes from.",
     file: "app.js",
     bad: lines('"panel.toggleVitals": ...', '"panel.toggleLabs": ...        // one action for every panel'),
     good: lines('html`<button data-action="panel.toggle" data-panel="${p.name}">`', '"panel.toggle": ({ state, data }) => { ...data.panel... }') },
@@ -3385,7 +3388,7 @@ const TIPS = [
     bad: lines('// <button data-votes="3" ...>', 'const next = data.votes + 1;          // "31"'),
     good: lines('const next = Number(data.votes) + 1;   // 4') },
   { cat: "screen", title: "A sprout is a string: escapeHTML, not html",
-    text: "Sprouts Nursery gives your component escapeHTML and nothing else: no html pen and no Clementine. In an app, wrap the sprout's string in html.raw. Guide 5 (chapters 8 and 9) explains both.",
+    text: "Sprouts Nursery gives your component escapeHTML and nothing else: no html pen and no Clementine. In an app, wrap the sprout's string in html.raw. Components (chapters 8 and 9) explains both.",
     file: "the JavaScript tab of Sprouts Nursery",
     bad: lines('return html`<b>${props.title}</b>`;', '// html is not defined'),
     good: lines('return `<b>${escapeHTML(props.title)}</b>`;') },
@@ -3395,9 +3398,9 @@ const TIPS = [
     bad: lines('html`<button aria-pressed="${on}">`', '// prints: aria-pressed=""'),
     good: lines('html`<button aria-pressed="${String(on)}">`', '// prints: aria-pressed="true"') },
   { cat: "screen", title: "The artist only looks",
-    text: "Sort a copy, never the notebook itself. Guide 1 explains why: see the Rule box in chapter 3 and the copy in step 4." },
+    text: "Sort a copy, never the notebook itself. Basics explains why: see the Rule box in chapter 3 and the copy in step 4." },
   { cat: "screen", title: "A search box that keeps your cursor",
-    text: "Put the search text in the notebook, show it with value=\"...\", and write it back on every key. A text box sends its text on every key, so the redraw always shows what you typed. Clementine then puts your cursor back. A slider is different. It changes many times a second while you drag, and a redraw would interrupt the drag. That is why sliders live outside frames (guide 5).",
+    text: "Put the search text in the notebook, show it with value=\"...\", and write it back on every key. A text box sends its text on every key, so the redraw always shows what you typed. Clementine then puts your cursor back. A slider is different. It changes many times a second while you drag, and a redraw would interrupt the drag. That is why sliders live outside frames (Components).",
     file: "app.js",
     good: lines('<input value="${state.ui.query}" data-action="search">   // inside render', '', '"search": ({ state, value }) => { state.ui.query = value; },', '', '// and list "ui" under persist: { ephemeral: ["ui"] }') },
   { cat: "screen", title: "Async actions are fine",
@@ -3405,14 +3408,14 @@ const TIPS = [
     file: "app.js, inside actions",
     good: lines('"prices.refresh": async ({ state }) => {', '  const q = await fetchQuote(symbol);   // your own function that asks the internet', '  state.quotes[symbol] = q;             // then write in the notebook', '}') },
   { cat: "screen", title: "Keep components free of notebook writes",
-    text: "A component only draws. If it writes in the notebook, Clementine warns you: state was modified during render. Let a button inside it name an action, and write there. Guide 5 has a whole chapter on putting components together.",
+    text: "A component only draws. If it writes in the notebook, Clementine warns you: state was modified during render. Let a button inside it name an action, and write there. Components has a whole chapter on putting components together.",
     file: "js/components.js, then actions",
     bad: lines('const choreRow = (chore, html) => {', '  chore.seen = true;   // a write while drawing', '  return html`<li>${chore.name}</li>`;', '};'),
     good: lines('const choreRow = (chore, html) => html`<li>${chore.name}', '  <button data-action="chore.toggle" data-id="${chore.id}">Done</button></li>`;', '', '"chore.toggle": ({ state, id }) => { /* the action writes */ },') },
   { cat: "screen", title: "Many writes, one redraw",
-    text: "Write in the notebook as many times as you like in one action. Clementine redraws once. Guide 1 shows the steps in chapter 4." },
+    text: "Write in the notebook as many times as you like in one action. Clementine redraws once. Basics shows the steps in chapter 4." },
   { cat: "state", title: "Secrets and screen-only things go in ephemeral",
-    text: "Ephemeral pages stay on this device (guide 3). They are never synced and never in backups. An API key is a good thing to keep there, and so is whether a panel is folded.",
+    text: "Ephemeral pages stay on this device (Bigger apps). They are never synced and never in backups. An API key is a good thing to keep there, and so is whether a panel is folded.",
     file: "app.js",
     bad: lines('state: { items: [], folded: { vitals: true } },', '// "folded" is synced and backed up like real data'),
     good: lines('state: { items: [], ui: { folded: { vitals: true } } },', 'persist: { ephemeral: ["ui"] }') },
@@ -3426,7 +3429,7 @@ const TIPS = [
     bad: lines('task.deadline = new Date();'),
     good: lines('task.deadline = Clementine.dates.today();                 // "2026-11-29"', 'next = Clementine.dates.add(task.deadline, 1, "months");') },
   { cat: "state", title: "Use ids, not positions",
-    text: "After sorting, the second row on the screen is not the second item in the notebook. Give every item an id and put it on the button. Guide 1 shows how, in step 5 and its grown-up note." },
+    text: "After sorting, the second row on the screen is not the second item in the notebook. Give every item an id and put it on the button. Basics shows how, in step 5 and its grown-up note." },
   { cat: "state", title: "Name actions thing.verb",
     text: "Name every action after the thing and the verb, with a dot between. The list then reads like a menu, and actions about the same thing sit together. Names that start with modal., theme., backup., sync. or settings. belong to Clementine.",
     file: "app.js, inside actions",
@@ -3437,7 +3440,7 @@ const TIPS = [
     file: "app.js",
     good: lines('persist: { key: "old_key_v1", migrate: (old) => ({ items: old.items }) }') },
   { cat: "build", title: "Helpers above createApp, or split the files",
-    text: "Put your helpers above createApp, because a file can only use what comes before it. When app.js is too long, list your files in manifest.json. Clementine joins them in that order. There are no modules, so createApp goes last. Guide 3 shows the Chores app split this way.",
+    text: "Put your helpers above createApp, because a file can only use what comes before it. When app.js is too long, list your files in manifest.json. Clementine joins them in that order. There are no modules, so createApp goes last. Bigger apps shows the Chores app split this way.",
     file: "manifest.json",
     bad: lines('"scripts": ["app.js", "js/helpers.js"]', '// Cannot access \'freshUi\' before initialization'),
     good: lines('"scripts": ["js/helpers.js", "js/components.js", "js/actions.js", "app.js"]') },
@@ -3457,7 +3460,7 @@ const TIPS = [
     file: "the terminal",
     good: lines('./build.sh apps/my-app --zip      # makes out/my-app.zip') },
   { cat: "build", title: "Read the loud errors",
-    text: "Clementine shouts on purpose. Open the console (F12) and read the first message. Guide 1's table lists the first two below. The third one appears when render names a frame that body.html does not have.",
+    text: "Clementine shouts on purpose. Open the console (F12) and read the first message. The Basics table lists the first two below. The third one appears when render names a frame that body.html does not have.",
     good: lines('Unknown action "snack.vot"   -> typo in data-action', 'state was modified during render -> move it into an action', 'render: no element with data-region="x" in body.html -> add <div data-region="x"></div> to body.html') }
 ];
 

@@ -1,4 +1,4 @@
-<!-- Static parts of guide 3 (Bigger apps). The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
+<!-- Static parts of Bigger apps. The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
      Two live parts, both outside every frame of this guide: the pop-up buttons (frame "popdemo" and the static
      #demo-modal at the bottom of this file) and Tiny Chores, a real Clementine app started in #chores-root.
      The diagram is inline SVG painted with paint pots (see herbarium.css). Every claim about Chores was checked
@@ -85,7 +85,7 @@
   <!-- ============================================================ 2 -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">2. Forms in pop-ups</h2>
-    <p>Remember the rule from guide 1: <i>a form you type into must not live in a frame.</i> Chores needs one form, for a new chore and for editing one. Where does it go?</p>
+    <p>Remember the rule from Basics: <i>a form you type into must not live in a frame.</i> Chores needs one form, for a new chore and for editing one. Where does it go?</p>
     <p>It goes into a <b>pop-up</b> (called a <b>modal</b> in code). You write a pop-up in <code>body.html</code>, next to the frames. It stays hidden until you open it:</p>
     <p class="kid-file">body.html</p>
     <pre class="kid-code">&lt;div class="cl-backdrop" id="chore-modal" aria-hidden="true"&gt;
@@ -203,7 +203,7 @@ if (await Clementine.confirm("Delete?")) { ... }   <span class="c">// this</span
     <p>An ephemeral page is still saved on this device, so "Show finished" keeps its setting after a reload. But it is <b>not</b> counted as your data. It never goes into backups and never syncs.</p>
 
     <h3>Can an input live inside a frame?</h3>
-    <p>Guide 1 said to keep typing boxes outside the frames. There is one exception: a box whose value <b>comes from the notebook</b>. Chores has one, the "Show finished" check box:</p>
+    <p>Basics said to keep typing boxes outside the frames. There is one exception: a box whose value <b>comes from the notebook</b>. Chores has one, the "Show finished" check box:</p>
     <pre class="kid-code">&lt;input type="checkbox" data-action="finished.toggle"
        ${state.ui.showDone ? "checked" : ""}&gt;</pre>
     <p>The check comes from <code>state.ui.showDone</code>. Tapping it writes back to the same page of the notebook. When the artist redraws, the box looks exactly as you left it.</p>
@@ -264,7 +264,7 @@ if (await Clementine.confirm("Delete?")) { ... }   <span class="c">// this</span
     </div>
 
     <h3>One small artist for each frame</h3>
-    <p>Give each frame its own artist, and keep the artist short. An artist reads the notebook, asks a helper which things to show, and hands them to a component (guide 5).</p>
+    <p>Give each frame its own artist, and keep the artist short. An artist reads the notebook, asks a helper which things to show, and hands them to a component (Components).</p>
     <p>If an artist grows long, pull a piece out into a component with a name. A name is easier to read than twenty lines of markup.</p>
     <p>Chores does this. Each artist in <code>app.js</code> is one line. The markup lives in <code>components.js</code>.</p>
 
@@ -273,7 +273,7 @@ if (await Clementine.confirm("Delete?")) { ... }   <span class="c">// this</span
 <pre class="kid-code" data-file="herbarium/samples/chores/app.js" data-excerpt="true">  <span class="c">// the notebook: { chores: [{ id, name, done }], ui: { showDone } }</span>
   state: { chores: [], ui: freshUi() },</pre>
     <p>Old saved data may have an old shape. That is what <code>migrate</code> is for. It sits inside <code>persist</code>, next to <code>version</code>. Clementine runs it when the saved version differs from the one in your code.</p>
-    <p>Change the shape, raise <code>version</code>, and let <code>migrate</code> turn old data into the new shape. Guide 7 has a tip about it.</p>
+    <p>Change the shape, raise <code>version</code>, and let <code>migrate</code> turn old data into the new shape. The Tips cookbook has a tip about it.</p>
 
     <h3>When to split a frame in two</h3>
     <p>Clementine redraws a frame only when its picture changed (chapter 1). So split a frame when its parts change for <b>different reasons</b>.</p>
@@ -336,7 +336,7 @@ function summaryText(chores) {
   if (done === chores.length) return `All ${done} chores done. Well done!`;
   return `${done} of ${chores.length} chores done`;
 }</pre>
-    <p><code>components.js</code> is the file from <a href="herbarium-5-components.html">guide 5</a>, chapter 7. Next comes <code>actions.js</code>: a plain object of actions, named <code>thing.verb</code>. It only <b>makes</b> the object. The app uses it later:</p>
+    <p><code>components.js</code> is the file from <a href="herbarium-5-components.html">Components</a>, chapter 7. Next comes <code>actions.js</code>: a plain object of actions, named <code>thing.verb</code>. It only <b>makes</b> the object. The app uses it later:</p>
     <p class="kid-file">js/actions.js</p>
 <pre class="kid-code" data-file="herbarium/samples/chores/js/actions.js"><span class="c">/* Actions: a button's job. Named thing.verb, so you can scan them. Only actions write to the notebook. */</span>
 
@@ -409,7 +409,7 @@ Clementine.createApp({
 
     <h3>Speaking more than one language</h3>
     <p>Friends in other countries can use your app too, if its words can change language. Clementine already knows its own words (Settings, Backup, Done…) in English and Bulgarian. <b>You</b> only translate the words of <b>your</b> app.</p>
-    <p>Put each language in its own small file, in a <code>locales</code> folder. The file name is the language's code: <code>en</code> for English, <code>bg</code> for Bulgarian. Here is the Bulgarian one from the finished <b>Snack Votes</b>, the app of guide 1 with a second language added (<code>herbarium/samples/snack-votes/</code>):</p>
+    <p>Put each language in its own small file, in a <code>locales</code> folder. The file name is the language's code: <code>en</code> for English, <code>bg</code> for Bulgarian. Here is the Bulgarian one from the finished <b>Snack Votes</b>, the app of Basics with a second language added (<code>herbarium/samples/snack-votes/</code>):</p>
     <p class="kid-file">locales/bg.json</p>
     <pre class="kid-code">{
   "meta": { "label": "Български", "direction": "ltr" },

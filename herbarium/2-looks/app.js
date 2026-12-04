@@ -1,4 +1,4 @@
-/* Clementine Herbarium, guide 2: Looks. The static text is in body.html. The live parts (sticker lab, paint pots,
+/* Clementine Herbarium, Looks. The static text is in body.html. The live parts (sticker lab, paint pots,
    tour of ready-made looks, layout lab, Snack Votes makeover) are frames painted below. All their state is
    ephemeral (stays on this device), so nothing is saved or synced. */
 
@@ -148,7 +148,7 @@ const SNACK_CSS = [
   '.vote-bar > i { display: block; height: 100%; background: var(--primary); border-radius: var(--r-pill); transition: width 0.25s; }'
 ].join("\n");
 
-// replaces the last return of render in apps/snack-votes/app.js. `sorted` and `html` come from guide 1.
+// replaces the last return of render in apps/snack-votes/app.js. `sorted` and `html` come from Basics.
 const SNACK_JS = [
   '    const total = sorted.reduce((n, s) => n + s.votes, 0);',
   '    const leader = total > 0 ? sorted[0].id : null;   // nobody leads at 0 votes',
@@ -302,7 +302,7 @@ herbariumApp({
           <label class="cl-check"><input type="checkbox" data-action="kid.zero" ${state.zero ? "checked" : ""}> Pretend nobody has voted yet</label>
         </div>
         <div class="kid-demo">${state.pretty ? pretty : plain}</div>
-        <p class="cl-muted">The buttons do nothing here. Try the real ones in guide 1.</p>
+        <p class="cl-muted">The buttons do nothing here. Try the real ones in Basics.</p>
         <h3>The code</h3>
         <p>First, the artist. In <code>apps/snack-votes/app.js</code>, <b>replace the last <code>return</code></b> of <code>render</code> with this. Keep the <code>sorted</code> line above it.</p>
         <p class="kid-file">apps/snack-votes/app.js</p>

@@ -33,16 +33,16 @@ described in the [Developer Guide](docs/DEVELOPER_GUIDE.md#14-versioning-and-sta
 
 ### Changed
 
-- **Herbarium for beginners.** Guide 1 has a new chapter on `ctx.data` and the `data-*` tags (with a live "backpack" lab, a
-  trace diagram, the four meanings of "data" and the tags Clementine reads); guide 5 explains props, sprouts, Sprouts
-  Nursery versus an app and how to move a sprout into an app; guide 2 has a panel recipe (borders, `overflow`, flexbox) with a
-  live lab; the home page has a map of the Clementine family. Guide 3 now teaches with Chores only, and the guides no
+- **Herbarium for beginners.** Basics has a new chapter on `ctx.data` and the `data-*` tags (with a live "backpack" lab, a
+  trace diagram, the four meanings of "data" and the tags Clementine reads); Components explains props, sprouts, Sprouts
+  Nursery versus an app and how to move a sprout into an app; Looks has a panel recipe (borders, `overflow`, flexbox) with a
+  live lab; the home page has a map of the Clementine family. Bigger apps now teaches with Chores only, and the guides no
   longer name the Deadlines and Orders apps. Every guide has a "Jump to"
   chapter box, and a botanical look: new guide pictures, leaf-and-stem diagrams, plate-style figures and new `icon.png`
-  files (`herbarium/make_icons.py` redraws them). Clementine Nursery is called Sprouts Nursery in the docs.
+  files (`herbarium/make_icons.py` redraws them, and exports the artwork to `florets/herbarium/`). The guides name each other by topic (Basics, Looks…), and the header logo is the picture of the guide. Clementine Nursery is called Sprouts Nursery in the docs.
 - **The Developer Guide lists the `data-*` attributes** Clementine reads, and says every other one is yours.
 - **One Snack Votes sample.** `herbarium/samples/snack-votes-languages` is now `herbarium/samples/snack-votes` (English and
-  Bulgarian); the English-only copy is gone. Guide 1 still teaches the English-only steps.
+  Bulgarian); the English-only copy is gone. Basics still teaches the English-only steps.
 
 - **`new.sh` and `test.sh` are thin wrappers too**, around `new.py` and `test.py` (Python 3.7 or newer, standard library only).
   `new.sh` writes exactly the same files as before. `herbarium/publish.sh` is now the only real shell script.

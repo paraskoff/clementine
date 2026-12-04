@@ -17,7 +17,7 @@ describe("Herbarium 3: Bigger apps", () => {
     expect(h2.filter((t) => /^\d+\. /.test(t)).length).toBe(7);
     ["🆘", "🧠", "📋", "🏆"].forEach((e) => expect(h2.some((t) => t.indexOf(e) === 0)).toBe(true));
     expect(app.root.textContent).toContain("3 frames, 1 form and 7 actions");
-    expect(app.$('[data-region="gwelcome"] h2').textContent).toContain("Guide 3");
+    expect(app.$('[data-region="gwelcome"] h2').textContent).toContain("Bigger apps");
     expect(app.root.textContent).not.toMatch(/\bwe\b|repaint|token|widget/i);
   });
 

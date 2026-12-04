@@ -1,4 +1,4 @@
-/* Clementine Herbarium, guide 1: Basics. The prose and the diagrams are static (body.html). The one live part is the
+/* Clementine Herbarium, Basics. The prose and the diagrams are static (body.html). The one live part is the
    playground in chapter 2: a REAL Clementine app (Snack Votes, as built in chapter 6) started inside #pg-root with the
    shared herbariumEmbed(), which keeps it out of the way of the guide. */
 

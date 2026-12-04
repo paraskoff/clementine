@@ -947,8 +947,11 @@ body { counter-reset: plate; }
 .herbarium-welcome-wrap .kid-h1::after { flex-basis: 100%; width: auto; margin-top: 0; }
 @media (max-width: 520px) { .kid-h2::after, .kid-h1::after { width: 90px; } }
 
-/* Clementine's header shows a big logo tile. The guides keep only the small Herbarium mark of the guide strip. */
-.cl-brand .cl-logo { display: none; }
+/* Clementine's header logo tile shows the picture of the guide you are in (paint pots, so every palette works). */
+.cl-brand .cl-logo { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.cl-brand .cl-logo .gi { width: 28px; height: 28px; }
+.cl-brand .cl-logo .gi [class] { stroke-width: 3; }
+.cl-brand .cl-logo .gi .gi-ink-thin { stroke-width: 2; }
 /* Styles that belong to this guide only. They use Clementine's colour variables, so every palette and dark mode works. */
 
 /* ---- the custom components of this guide ---- */
@@ -1070,7 +1073,7 @@ input[type="range"] { accent-color: var(--primary); width: 100%; }
   <div data-region="jumpbar"></div>
 </div>
 <div data-region="gwelcome" class="herbarium-welcome-wrap"></div>
-<!-- Static text of guide 5 (Components), plus the sliders (inputs you drag must live OUTSIDE the redrawn frames).
+<!-- Static text of Components, plus the sliders (inputs you drag must live OUTSIDE the redrawn frames).
      The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js). The live parts are the data-region frames.
      The component code printed on this page is the code that runs here (rangeMeter, dailyTrend, compactPrice, svg in app.js). -->
 <div class="cl-stack cl-stack-lg">
@@ -1094,7 +1097,7 @@ input[type="range"] { accent-color: var(--primary); width: 100%; }
     <p>Every component keeps the same promise, its <b>contract</b>:</p>
     <ul>
       <li><b>Props in, HTML out.</b> The same props always give the same picture.</li>
-      <li><b>It never writes in the notebook.</b> A button inside it only <i>names</i> an action with <code>data-action</code>, and can wear name tags such as <code>data-panel</code>. The app owns the action. <a href="herbarium-1-basics.html">Guide 1</a> (chapter 5) shows how those tags reach the action.</li>
+      <li><b>It never writes in the notebook.</b> A button inside it only <i>names</i> an action with <code>data-action</code>, and can wear name tags such as <code>data-panel</code>. The app owns the action. <a href="herbarium-1-basics.html">Basics</a> (chapter 5) shows how those tags reach the action.</li>
       <li><b>It assumes as little as it can about where it runs.</b> The less a component needs besides its props, the more places it works. Chapter 8 goes all the way: a <b>sprout</b> needs nothing but its props.</li>
     </ul>
     <div class="cl-notice is-ok">
@@ -1141,7 +1144,7 @@ input[type="range"] { accent-color: var(--primary); width: 100%; }
 
     <h3>Step 5: Make it speak</h3>
     <p>A meter made of <code>&lt;div&gt;</code>s is <b>invisible to a screen reader</b>, the tool that reads a page aloud. To it, the meter is a set of empty boxes.</p>
-    <p>So you tell it what the picture <i>means</i>. <code>role="img"</code> says "treat this as one picture". <code>aria-label</code> and <code>title</code> say what it shows (<a href="herbarium-2-looks.html">guide 2</a> introduced <code>aria-label</code>). Hover over the meter below to see the tooltip.</p>
+    <p>So you tell it what the picture <i>means</i>. <code>role="img"</code> says "treat this as one picture". <code>aria-label</code> and <code>title</code> say what it shows (<a href="herbarium-2-looks.html">Looks</a> introduced <code>aria-label</code>). Hover over the meter below to see the tooltip.</p>
 
     <h3>The meter lab</h3>
     <div class="cl-notice is-ok">
@@ -1197,7 +1200,7 @@ input[type="range"] { accent-color: var(--primary); width: 100%; }
       <li><b>Say what it means</b> (<code>role</code>, <code>aria-label</code>, <code>title</code>) when it is a picture.</li>
       <li><b>Make taps big enough.</b> Use at least <code>var(--tap)</code> (44px) for anything you press.</li>
       <li><b>Name your CSS</b> so it cannot clash. Clementine uses <code>cl-</code>. Your app can use its own prefix (this guide uses <code>range-</code> and <code>trend-</code>).</li>
-      <li><b>Test the function.</b> It takes plain data and gives back HTML, so it is the easiest thing in your app to test (see <a href="herbarium-4-tests.html">guide 4</a>).</li>
+      <li><b>Test the function.</b> It takes plain data and gives back HTML, so it is the easiest thing in your app to test (see <a href="herbarium-4-tests.html">Tests</a>).</li>
     </ol>
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: where does the CSS live?</b></summary>
@@ -1260,7 +1263,7 @@ const choreList = (chores, html) =&gt; chores.length
   : html`&lt;div class="cl-empty"&gt;Nothing to show.&lt;/div&gt;`;</pre>
     <ul>
       <li><code>summaryBox</code> is the smallest. A list of chores goes in, one notice comes out. It asks a helper, <code>summaryText</code>, for the words.</li>
-      <li><code>controlsBar</code> draws the buttons and the <b>Show finished</b> box. Its box is drawn from the notebook, so it may live in a frame (guide 3).</li>
+      <li><code>controlsBar</code> draws the buttons and the <b>Show finished</b> box. Its box is drawn from the notebook, so it may live in a frame (Bigger apps).</li>
       <li><code>choreRow</code> draws one row. Its buttons carry <code>data-action</code> and <code>data-id</code>. Delete also carries <code>data-confirm</code> and <code>data-danger</code>.</li>
       <li><code>choreList</code> uses <code>choreRow</code> for every chore. A component may use another component. It hands the pen on.</li>
     </ul>
@@ -1278,7 +1281,7 @@ const choreList = (chores, html) =&gt; chores.length
 
     <h3>Keep components pure</h3>
     <p>A <b>pure function</b> gives the same answer for the same data, and changes nothing else. Every component in Chores is pure.</p>
-    <p>That makes a test easy, because you need no app. You call the component with plain data and look at the markup (<a href="herbarium-4-tests.html">guide 4</a>). This test is from <code>herbarium/samples/chores/tests/app.test.js</code>:</p>
+    <p>That makes a test easy, because you need no app. You call the component with plain data and look at the markup (<a href="herbarium-4-tests.html">Tests</a>). This test is from <code>herbarium/samples/chores/tests/app.test.js</code>:</p>
     <p class="kid-file">tests/app.test.js</p>
 <pre class="kid-code" data-file="herbarium/samples/chores/tests/app.test.js" data-excerpt="true">  it("choreRow carries data-action and data-id on its buttons", () =&gt; {
     const markup = String(choreRow({ id: "c9", name: "Sweep", done: false }, html));
@@ -1292,7 +1295,7 @@ const choreList = (chores, html) =&gt; chores.length
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: why is <code>html</code> a parameter?</b></summary>
       <p>The components earlier in this guide read <code>Clementine.html</code> directly. Chores passes <code>html</code> in instead, so every component has the same two-part shape. A test passes <code>Clementine.html</code>.</p>
-      <p>Both ways work. Pick one and keep it in the whole app. Chapter 6 of <a href="herbarium-3-bigger-apps.html">guide 3</a> shows how Chores is split into files.</p>
+      <p>Both ways work. Pick one and keep it in the whole app. Chapter 6 of <a href="herbarium-3-bigger-apps.html">Bigger apps</a> shows how Chores is split into files.</p>
     </details>
   </div></section>
 
@@ -1347,14 +1350,14 @@ const choreList = (chores, html) =&gt; chores.length
       <li><b>Put it in your project.</b> Copy the <code>components</code> folder in, and list its two files in your app's <code>manifest.json</code>, <b>before</b> <code>app.js</code>.</li>
       <li><b>Hand it props.</b> In your app's <code>render</code>, work out the props from <code>state</code> and call the sprout.</li>
       <li><b>Give its buttons their jobs.</b> Copy the handlers from the Actions tab into your app's <code>actions</code>, and point them at <i>your</i> notebook.</li>
-      <li><b>Build and test.</b> <code>./build.sh apps/your-app</code>, and a test that taps the panel (<a href="herbarium-4-tests.html">guide 4</a>).</li>
+      <li><b>Build and test.</b> <code>./build.sh apps/your-app</code>, and a test that taps the panel (<a href="herbarium-4-tests.html">Tests</a>).</li>
     </ol>
 
     <h3>Step 3: list the files, sprout first</h3>
     <p class="kid-file">manifest.json</p>
     <pre class="kid-code">"scripts": ["../../components/collapsible-panel.js", "app.js"],
 "styles":  ["../../components/collapsible-panel.css", "app.css"]</pre>
-    <p>Remember from <a href="herbarium-3-bigger-apps.html">guide 3</a>: a file can only use what the files <b>before</b> it made. The sprout goes first, <code>app.js</code> last.</p>
+    <p>Remember from <a href="herbarium-3-bigger-apps.html">Bigger apps</a>: a file can only use what the files <b>before</b> it made. The sprout goes first, <code>app.js</code> last.</p>
 
     <h3>Steps 4 and 5: props in, actions out</h3>
     <p class="kid-file">app.js</p>
@@ -1388,7 +1391,7 @@ const choreList = (chores, html) =&gt; chores.length
     <p>Three things are worth a second look:</p>
     <ul>
       <li><b><code>html.raw(...)</code> around the sprout.</b> The sprout gives back a plain string, and <code>html</code> shows plain strings as text, so you would see the tags themselves. <code>html.raw</code> says "this is page markup I trust". It is safe here because the sprout already escaped every value it was given. (If the artist <i>returns</i> the sprout's string directly, with no <code>html</code> around it, no <code>raw</code> is needed.)</li>
-      <li><b>The app decides where "folded" lives.</b> In the Nursery, the Instance JSON <i>was</i> the whole notebook, so the Actions tab could write <code>ctx.state.collapsed</code>. In your app the flags sit in <code>state.ui.collapsed</code>, a page that stays on this device (<a href="herbarium-3-bigger-apps.html">guide 3</a>), so the action reads <code>data.panel</code> to know which one to flip.</li>
+      <li><b>The app decides where "folded" lives.</b> In the Nursery, the Instance JSON <i>was</i> the whole notebook, so the Actions tab could write <code>ctx.state.collapsed</code>. In your app the flags sit in <code>state.ui.collapsed</code>, a page that stays on this device (<a href="herbarium-3-bigger-apps.html">Bigger apps</a>), so the action reads <code>data.panel</code> to know which one to flip.</li>
       <li><b>Names must match.</b> The sprout's button says <code>data-action="panel.toggle"</code> and <code>data-panel</code>. Your app registers <code>"panel.toggle"</code> and reads <code>data.panel</code>. If they differ, nothing happens, or Clementine says <code>Unknown action</code>.</li>
     </ul>
     <div class="cl-notice">
@@ -1469,7 +1472,7 @@ const choreList = (chores, html) =&gt; chores.length
       <li><b>Easy:</b> make the meter's dot bigger. Change <code>width</code> and <code>height</code> in <code>.range-marker</code>, and keep the dot round.</li>
       <li><b>Medium:</b> turn the marker green with <code>var(--ok)</code> when the price is in the top 10% of the range. Use a class, not a fixed colour.</li>
       <li><b>Medium:</b> make the star rating remember its value. Put <code>rating</code> in a real state key, not an ephemeral one, and reload the page.</li>
-      <li><b>Hard:</b> write a test for <code>dailyTrend</code> (see <a href="herbarium-4-tests.html">guide 4</a>). Check that <code>dailyTrend(2.5).icon</code> is <code>"fastUp"</code>.</li>
+      <li><b>Hard:</b> write a test for <code>dailyTrend</code> (see <a href="herbarium-4-tests.html">Tests</a>). Check that <code>dailyTrend(2.5).icon</code> is <code>"fastUp"</code>.</li>
       <li><b>Hard:</b> build a fourth component for Chores, <code>progressBar(done, total, html)</code>, and use it in the <code>summary</code> frame. Keep it pure and add a test that calls it.</li>
       <li><b>Medium:</b> design before you code. For a sprout called <code>statusBadge</code>, write down on paper its props (what does it need?), the <code>data-</code> tags its button should wear, and the action your app must register. Then build it in Sprouts Nursery and compare.</li>
       <li><b>Boss level:</b> export a sprout from Sprouts Nursery, put it in a new app next to your own <code>app.js</code>, and make two copies of it behave independently, like the two panels above.</li>
@@ -3699,7 +3702,7 @@ function herbariumApp(opts) {
       gwelcome({ html }) {
         if (!here.pitch || !showWelcome) return "";
         return html`<section class="cl-card"><div class="cl-card-body kid-prose">
-          <h2 class="kid-h1">${guideIcon(here.key)} Guide ${here.n}: ${here.title}</h2>
+          <h2 class="kid-h1">${guideIcon(here.key)} ${here.title}</h2>
           <p class="kid-pitch">${here.pitch}</p>
           <div class="cl-grid herbarium-welcome">
             <div class="kid-box-note"><b>You will learn</b><ul>${here.learn.map((l) => html`<li>${l}</li>`)}</ul></div>
@@ -3712,7 +3715,7 @@ function herbariumApp(opts) {
       gnav({ html }) {
         return html`<nav class="herbarium-nav" aria-label="Clementine Herbarium guides">
           <a class="herbarium-brand" href="${HERBARIUM_GUIDES[0].file}" aria-current="${String(here.n === 0)}">Clementine Herbarium</a>
-          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="Guide ${g.n}: ${g.title}" aria-current="${g.n === here.n ? "page" : "false"}">${guideIcon(g.key)} ${g.n}</a></li>`)}</ol>
+          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="${g.title}" aria-current="${g.n === here.n ? "page" : "false"}">${guideIcon(g.key)} ${g.n}</a></li>`)}</ol>
         </nav>`;
       },
       // Previous / Next at the bottom of every guide.
@@ -3733,7 +3736,7 @@ function herbariumApp(opts) {
 
   options.id = here.id;
   options.name = "Clementine Herbarium: " + here.title;
-  options.shell = { logo: "🍊", version: here.n ? "guide " + here.n : "home" };
+  options.shell = { logo: guideIcon(here.key) };
   options.sync = false;
   options.render = Object.assign({}, shared.render, opts.render);
   options.actions = Object.assign({}, shared.actions, opts.actions);
@@ -3743,7 +3746,7 @@ function herbariumApp(opts) {
   };
   return Clementine.createApp(options);
 }
-/* Clementine Herbarium, guide 5: Components. Your own components: the range meter and the trend arrow and a star
+/* Clementine Herbarium, Components. Your own components: the range meter and the trend arrow and a star
    rating, plus the data-on section for sliders. It is itself a Clementine app; all its state is
    device-local ("ephemeral"). The jump bar, the guide strip and Previous/Next come from herbarium.js. */
 

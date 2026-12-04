@@ -147,5 +147,8 @@ body { counter-reset: plate; }
 .herbarium-welcome-wrap .kid-h1::after { flex-basis: 100%; width: auto; margin-top: 0; }
 @media (max-width: 520px) { .kid-h2::after, .kid-h1::after { width: 90px; } }
 
-/* Clementine's header shows a big logo tile. The guides keep only the small Herbarium mark of the guide strip. */
-.cl-brand .cl-logo { display: none; }
+/* Clementine's header logo tile shows the picture of the guide you are in (paint pots, so every palette works). */
+.cl-brand .cl-logo { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.cl-brand .cl-logo .gi { width: 28px; height: 28px; }
+.cl-brand .cl-logo .gi [class] { stroke-width: 3; }
+.cl-brand .cl-logo .gi .gi-ink-thin { stroke-width: 2; }

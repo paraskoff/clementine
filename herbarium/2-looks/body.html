@@ -1,4 +1,4 @@
-<!-- Static parts of guide 2 (Looks). The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
+<!-- Static parts of Looks. The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
      The live parts (sticker lab, paint pots, tour, layout lab, Snack Votes makeover) are frames painted by app.js. -->
 <div class="cl-stack cl-stack-lg">
 
@@ -26,7 +26,7 @@
     <p>The name of a look is called a <b>class</b>. Think of it as a <b>sticker</b> that you put on a piece of HTML:</p>
     <pre class="kid-code">&lt;button class="cl-btn"&gt;Tap me&lt;/button&gt;</pre>
     <p>Every Clementine sticker starts with <code>cl-</code>. That is a name tag. It keeps them apart from stickers you make yourself.</p>
-    <p>You already used some in guide 1: <code>cl-btn</code>, <code>cl-list</code> and <code>cl-item</code>.</p>
+    <p>You already used some in Basics: <code>cl-btn</code>, <code>cl-list</code> and <code>cl-item</code>.</p>
     <p>You can put <b>more than one sticker</b> on the same thing. The first says <i>what it is</i>. The next ones change <i>how it looks</i>.</p>
 
     <h3>The Sticker Lab</h3>
@@ -112,7 +112,7 @@
       <pre class="kid-code">&lt;button data-action="snack.add"&gt;+&lt;/button&gt;</pre>
     </div>
     <div class="cl-notice is-ok">
-      <b>Good to know.</b> Give it a name, and a screen reader can say what it does. You did both in guide 1.
+      <b>Good to know.</b> Give it a name, and a screen reader can say what it does. You did both in Basics.
       <pre class="kid-code">&lt;button data-action="snack.add" aria-label="Add a snack"&gt;+&lt;/button&gt;
 
 &lt;label class="cl-sr-only" for="snack-name"&gt;Snack&lt;/label&gt;
@@ -216,7 +216,7 @@
   <!-- ============================================================ 10 -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">10. Make Snack Votes prettier</h2>
-    <p>Remember Snack Votes from guide 1? Let's dress it up with <b>three small changes</b>:</p>
+    <p>Remember Snack Votes from Basics? Let's dress it up with <b>three small changes</b>:</p>
     <ol>
       <li>A <b>notice</b> that shows the total votes (<code>cl-notice</code>).</li>
       <li>The <b>leader</b> gets a glowing row (<code>is-flash</code>) and a badge (<code>cl-badge-warn</code>).</li>
@@ -280,7 +280,7 @@
         <tr><td>overflow: hidden</td><td>cuts off anything that sticks out of the box</td><td><code>.panel { overflow: hidden; }</code></td></tr>
         <tr><td>Forms</td><td>boxes you type in or pick from</td><td><code>cl-field</code> (<code>has-error</code>) <code>cl-field-hint</code> <code>cl-field-error</code> <code>cl-input</code> <code>cl-check</code> <code>cl-seg</code> <code>cl-chips</code> <code>cl-chip</code></td></tr>
         <tr><td>Status</td><td>small signals</td><td><code>cl-badge</code> (<code>-primary</code> <code>-ok</code> <code>-warn</code> <code>-danger</code>) <code>cl-dot</code> (<code>is-ok</code> <code>is-busy</code> <code>is-error</code>) <code>cl-notice</code> (<code>is-ok</code> <code>is-warn</code> <code>is-danger</code>) <code>cl-muted</code></td></tr>
-        <tr><td>Pop-ups</td><td>windows and messages; guide 3 shows how to use them</td><td><code>cl-backdrop</code> <code>cl-modal</code> (<code>cl-modal-head</code> <code>cl-modal-body</code> <code>cl-modal-foot</code> <code>cl-modal-lg</code>) <code>cl-toast</code></td></tr>
+        <tr><td>Pop-ups</td><td>windows and messages; Bigger apps shows how to use them</td><td><code>cl-backdrop</code> <code>cl-modal</code> (<code>cl-modal-head</code> <code>cl-modal-body</code> <code>cl-modal-foot</code> <code>cl-modal-lg</code>) <code>cl-toast</code></td></tr>
         <tr><td>Small helpers</td><td>icons, silent labels, long words, centring</td><td><code>cl-icon</code> <code>cl-sr-only</code> <code>cl-truncate</code> <code>cl-wrap</code> <code>cl-center</code> <code>cl-hide-sm</code></td></tr>
       </tbody>
     </table></div>

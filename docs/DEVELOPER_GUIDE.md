@@ -254,7 +254,7 @@ these, and every other `data-*` name is yours to invent:
 
 The word "data" has four meanings: `state` (the app's notebook; pages listed in `persist.ephemeral` stay on the device),
 `ctx.data` (this section: the tapped element's tags, alive for one tap), and the props you hand to a component. The
-[Herbarium](herbarium/index.html) explains the difference with a live example (guide 1, chapter 5).
+[Herbarium](herbarium/index.html) explains the difference with a live example (Basics, chapter 5).
 
 **The app object:** `app.state`, `app.$(sel)`, `app.$$(sel)`, `app.toast`, `app.confirm`, `app.dialog`,
 `app.modal.open(id)` / `.close(id)`, `app.theme`, `app.sync`, `app.i18n`, `app.t(key, vars)`, `app.snapshot()`, `app.render()`, `app.flush()`,

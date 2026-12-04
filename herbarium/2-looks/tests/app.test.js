@@ -19,7 +19,7 @@ describe("Herbarium 2: Looks", () => {
 
   it("uses the shared welcome box and has the standard closing sections", () => {
     const app = start();
-    expect(app.$('[data-region="gwelcome"] h2').textContent).toContain("Guide 2");
+    expect(app.$('[data-region="gwelcome"] h2').textContent).toContain("Looks");
     const h2 = app.$$("h2.kid-h2").map((h) => h.textContent);
     expect(h2.filter((t) => /^\d+\. /.test(t)).length).toBe(10);
     ["🆘", "🧠", "📋", "🏆"].forEach((e) => expect(h2.some((t) => t.indexOf(e) === 0)).toBe(true));

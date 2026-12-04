@@ -105,4 +105,4 @@ python3 nursery/gen-defaults.py --check    # fail if it is out of date (./test.s
 - The preview runs in a sandboxed `iframe`: it has its own origin, so a component cannot read the Nursery's page or its stored data.
 - Errors thrown inside Clementine itself while it loads are not shown in the diagnostics panel (it loads before the Nursery's files).
 
-Back to the [Clementine README](../README.md) · [Developer guide](../docs/DEVELOPER_GUIDE.md) · [Herbarium guide 5: Components](../docs/herbarium/herbarium-5-components.html)
+Back to the [Clementine README](../README.md) · [Developer guide](../docs/DEVELOPER_GUIDE.md) · [Herbarium: Components](../docs/herbarium/herbarium-5-components.html)

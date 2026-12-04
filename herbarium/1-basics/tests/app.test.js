@@ -114,12 +114,13 @@ describe("Herbarium 1: Basics", () => {
     expect(q.some((t) => t.includes("ephemeral"))).toBe(true);
   });
 
-  it("leaves colours to Clementine: no palette box, no second light/dark button, no big logo tile", async () => {
+  it("leaves colours to Clementine, and the header logo is the picture of this guide, with no "guide 1" chip", async () => {
     const app = start();
     expect(app.$('select[data-action="kid.palette"]')).toBe(null);
     expect(app.$('[data-action="kid.mode"]')).toBe(null);
     expect(app.$$('[data-action="theme.toggle"]').length).toBe(1);          // the header's own button
-    expect(getComputedStyle(app.$(".cl-logo")).display).toBe("none");
+    expect(app.$(".cl-logo use").getAttribute("href")).toBe("#gi-basics");
+    expect(app.$(".cl-ver")).toBe(null);
     expect(app.$(".herbarium-brand")).not.toBe(null);                         // the small Herbarium mark stays
     click(app.$('[data-action="theme.toggle"]'));
     await tick();
@@ -147,7 +148,7 @@ describe("Herbarium 1: Basics", () => {
     expect(app.$$(".herbarium-nav ol a").length).toBe(7);
     const hrefs = app.$$(".herbarium-foot a").map((a) => a.getAttribute("href"));
     expect(hrefs).toEqual(["index.html", "herbarium-2-looks.html"]);
-    expect(app.$(".kid-h1").textContent).toContain("Guide 1: Basics");
+    expect(app.$(".kid-h1").textContent).toContain("Basics");
     expect(app.$$(".herbarium-welcome > div").length).toBe(3);
   });
 

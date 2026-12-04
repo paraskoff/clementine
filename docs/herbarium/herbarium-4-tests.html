@@ -947,8 +947,11 @@ body { counter-reset: plate; }
 .herbarium-welcome-wrap .kid-h1::after { flex-basis: 100%; width: auto; margin-top: 0; }
 @media (max-width: 520px) { .kid-h2::after, .kid-h1::after { width: 90px; } }
 
-/* Clementine's header shows a big logo tile. The guides keep only the small Herbarium mark of the guide strip. */
-.cl-brand .cl-logo { display: none; }
+/* Clementine's header logo tile shows the picture of the guide you are in (paint pots, so every palette works). */
+.cl-brand .cl-logo { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.cl-brand .cl-logo .gi { width: 28px; height: 28px; }
+.cl-brand .cl-logo .gi [class] { stroke-width: 3; }
+.cl-brand .cl-logo .gi .gi-ink-thin { stroke-width: 2; }
 /* Styles that belong to this guide only. They use Clementine's colour variables, so every palette and dark mode works. */
 
 /* ---- Testing guide ---- */
@@ -1103,7 +1106,7 @@ body { counter-reset: plate; }
   <div data-region="jumpbar"></div>
 </div>
 <div data-region="gwelcome" class="herbarium-welcome-wrap"></div>
-<!-- Static text of guide 4 (Tests). The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
+<!-- Static text of Tests. The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
      The playground's text area lives here, outside every frame, so a redraw never touches what you type.
      The test in chapter 3 is the one from Basics step 7 (the first test of herbarium/samples/snack-votes/tests/app.test.js). -->
 <div class="cl-stack cl-stack-lg">
@@ -1326,12 +1329,12 @@ body { counter-reset: plate; }
       <div class="kid-box-note"><span class="kid-em">👆</span><b>Actions</b><br>Tap or submit, then check <code>app.state</code>. "Voting adds one."</div>
       <div class="kid-box-note"><span class="kid-em">🖼️</span><b>What is shown</b><br>An empty list, one item, a very long name, a hundred items.</div>
       <div class="kid-box-note"><span class="kid-em">💾</span><b>Saving</b><br>Call <code>destroy()</code> then <code>start()</code> again. Is the data still there?</div>
-      <div class="kid-box-note"><span class="kid-em">♿</span><b>Access</b><br>Buttons have labels (guide 2). Colours are easy to read: Sour has <code>expectContrast</code>.</div>
-      <div class="kid-box-note"><span class="kid-em">☁️</span><b>Sync</b><br>Test your locker code against <code>fakeFetch</code>, with good answers and bad ones (guide 6).</div>
+      <div class="kid-box-note"><span class="kid-em">♿</span><b>Access</b><br>Buttons have labels (Looks). Colours are easy to read: Sour has <code>expectContrast</code>.</div>
+      <div class="kid-box-note"><span class="kid-em">☁️</span><b>Sync</b><br>Test your locker code against <code>fakeFetch</code>, with good answers and bad ones (Sync).</div>
       <div class="kid-box-note"><span class="kid-em">💥</span><b>Edge cases</b><br>Empty text, zero, negative numbers, duplicates, only spaces.</div>
     </div>
     <div class="cl-notice is-ok">
-      <b>Good to know.</b> Plain helpers and components are the easiest things to test. Each one only looks at the data you give it, so you call it directly with plain data. You need no app and no tap. See <code>herbarium/samples/chores/tests/app.test.js</code> (<a href="herbarium-3-bigger-apps.html">guide 3</a> and <a href="herbarium-5-components.html">guide 5</a> show the app).
+      <b>Good to know.</b> Plain helpers and components are the easiest things to test. Each one only looks at the data you give it, so you call it directly with plain data. You need no app and no tap. See <code>herbarium/samples/chores/tests/app.test.js</code> (<a href="herbarium-3-bigger-apps.html">Bigger apps</a> and <a href="herbarium-5-components.html">Components</a> show the app).
     </div>
     <div class="cl-notice is-warn">
       <b>Careful.</b> Do not test everything. Test what would hurt if it broke: what people do most, and what is easy to break. A few good tests beat a mountain of boring ones.
@@ -3672,7 +3675,7 @@ function herbariumApp(opts) {
       gwelcome({ html }) {
         if (!here.pitch || !showWelcome) return "";
         return html`<section class="cl-card"><div class="cl-card-body kid-prose">
-          <h2 class="kid-h1">${guideIcon(here.key)} Guide ${here.n}: ${here.title}</h2>
+          <h2 class="kid-h1">${guideIcon(here.key)} ${here.title}</h2>
           <p class="kid-pitch">${here.pitch}</p>
           <div class="cl-grid herbarium-welcome">
             <div class="kid-box-note"><b>You will learn</b><ul>${here.learn.map((l) => html`<li>${l}</li>`)}</ul></div>
@@ -3685,7 +3688,7 @@ function herbariumApp(opts) {
       gnav({ html }) {
         return html`<nav class="herbarium-nav" aria-label="Clementine Herbarium guides">
           <a class="herbarium-brand" href="${HERBARIUM_GUIDES[0].file}" aria-current="${String(here.n === 0)}">Clementine Herbarium</a>
-          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="Guide ${g.n}: ${g.title}" aria-current="${g.n === here.n ? "page" : "false"}">${guideIcon(g.key)} ${g.n}</a></li>`)}</ol>
+          <ol>${HERBARIUM_GUIDES.slice(1).map((g) => html`<li><a href="${g.file}" title="${g.title}" aria-label="${g.title}" aria-current="${g.n === here.n ? "page" : "false"}">${guideIcon(g.key)} ${g.n}</a></li>`)}</ol>
         </nav>`;
       },
       // Previous / Next at the bottom of every guide.
@@ -3706,7 +3709,7 @@ function herbariumApp(opts) {
 
   options.id = here.id;
   options.name = "Clementine Herbarium: " + here.title;
-  options.shell = { logo: "🍊", version: here.n ? "guide " + here.n : "home" };
+  options.shell = { logo: guideIcon(here.key) };
   options.sync = false;
   options.render = Object.assign({}, shared.render, opts.render);
   options.actions = Object.assign({}, shared.actions, opts.actions);
@@ -3716,13 +3719,13 @@ function herbariumApp(opts) {
   };
   return Clementine.createApp(options);
 }
-/* Clementine Herbarium, guide 4: Tests. An interactive guide to testing Clementine apps with Sour.
+/* Clementine Herbarium, Tests. An interactive guide to testing Clementine apps with Sour.
    This guide is shipped as a Clementine *test build*, so the real Sour is on the page and the playground
    runs genuine tests with Sour.isolated(). tests/app.test.js starts the guide (and tests it: see there).
    All the state is device-local ("ephemeral"). */
 
 /* ==================================================================================================
-   The app the playground's examples test: Snack Votes from guide 1 (plus an optional Reset). It sorts by votes like
+   The app the playground's examples test: Snack Votes from plus an optional Reset. It sorts by votes like
    the Basics app. It has no settings shell and no saved data.
    ================================================================================================== */
 
@@ -4761,7 +4764,7 @@ describe("guide: Herbarium 4: Tests", () => {
 
   it("the shared welcome box replaces the guide's own welcome card", () => {
     const app = start();
-    expect(app.$(".herbarium-welcome-wrap").textContent).toContain("Guide 4: Tests");
+    expect(app.$(".herbarium-welcome-wrap").textContent).toContain("Tests");
     expect(app.$$(".kid-h2").map((x) => x.textContent)[0]).toBe("1. Why would anyone test?");
   });
 

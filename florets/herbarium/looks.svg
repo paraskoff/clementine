@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="96" height="96" fill="none">
+  <title>Clementine Herbarium: looks</title>
+  <g fill="#fde6d3" stroke="#e87d1e" stroke-width="2.5" stroke-linejoin="round">
+  <ellipse cx="24" cy="12.500" rx="6" ry="9.500"/>
+  <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(72 24 24)"/>
+  <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(144 24 24)"/>
+  <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(216 24 24)"/>
+  <ellipse cx="24" cy="12.500" rx="6" ry="9.500" transform="rotate(288 24 24)"/>
+  </g>
+  <circle fill="#e87d1e" stroke="#bd5308" stroke-width="2.5" stroke-linejoin="round" cx="24" cy="24" r="5.500"/>
+</svg>

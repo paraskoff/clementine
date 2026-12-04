@@ -44,11 +44,11 @@ describe("Herbarium 7: Tips", () => {
     expect(text).toContain("Migrate only runs");
   });
 
-  it("the search tip says why typing differs from dragging, and tips that repeat Basics point to guide 1", () => {
+  it("the search tip says why typing differs from dragging, and tips that repeat Basics point to Basics", () => {
     const app = start();
     const text = app.$('[data-region="tips"]').textContent;
     expect(text).toContain("sliders live outside frames");
-    expect(text.match(/Guide 1 /g).length).toBeGreaterThan(2);
+    expect((text.match(/\bBasics\b/g) || []).length).toBeGreaterThan(2);
   });
 
   it("never says widget and never shows an emoji in a tip title", () => {

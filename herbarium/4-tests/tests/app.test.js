@@ -104,7 +104,7 @@ describe("guide: Herbarium 4: Tests", () => {
 
   it("the shared welcome box replaces the guide's own welcome card", () => {
     const app = start();
-    expect(app.$(".herbarium-welcome-wrap").textContent).toContain("Guide 4: Tests");
+    expect(app.$(".herbarium-welcome-wrap").textContent).toContain("Tests");
     expect(app.$$(".kid-h2").map((x) => x.textContent)[0]).toBe("1. Why would anyone test?");
   });
 

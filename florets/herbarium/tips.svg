@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="96" height="96" fill="none">
+  <title>Clementine Herbarium: tips</title>
+  <circle fill="#e87d1e" stroke="#bd5308" stroke-width="2.5" stroke-linejoin="round" cx="24" cy="28" r="15"/>
+  <path fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity="0.8" d="M14.500 24c1-3.500 3.500-6 7-7"/>
+  <path fill="none" stroke="#586e3d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M24 13V9"/>
+  <path fill="#dfe9cf" stroke="#586e3d" stroke-width="2.5" stroke-linejoin="round" d="M25.500 11.500C26.500 6.500 32 4 38 6 36.500 11.500 31.500 13.500 25.500 11.500z"/>
+</svg>
