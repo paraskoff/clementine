@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    
+    <radialGradient id="eco-fruit-grad" cx="38%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffd275" />
+      <stop offset="50%" stop-color="#f58a1f" />
+      <stop offset="100%" stop-color="#c95708" />
+    </radialGradient>
+
+    
+    <radialGradient id="eco-green-fruit" cx="38%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#e3f08b" />
+      <stop offset="55%" stop-color="#96bd4d" />
+      <stop offset="100%" stop-color="#5d822a" />
+    </radialGradient>
+
+    
+    <linearGradient id="eco-leaf-grad" x1="15%" y1="85%" x2="85%" y2="15%">
+      <stop offset="0%" stop-color="#87ab63" />
+      <stop offset="55%" stop-color="#648743" />
+      <stop offset="100%" stop-color="#48662c" />
+    </linearGradient>
+
+    
+    <linearGradient id="eco-petal-grad" x1="20%" y1="10%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#fffef9" />
+      <stop offset="70%" stop-color="#f7edd4" />
+      <stop offset="100%" stop-color="#e3d2ab" />
+    </linearGradient>
+
+    
+    <linearGradient id="eco-soil-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9c7552" />
+      <stop offset="55%" stop-color="#755336" />
+      <stop offset="100%" stop-color="#4f3620" />
+    </linearGradient>
+
+    
+    <linearGradient id="bee-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffd666" />
+      <stop offset="100%" stop-color="#e08b1b" />
+    </linearGradient>
+  </defs>
+
+  
+  <circle cx="128" cy="128" r="114" stroke="#3b2c1e" stroke-width="2.4" stroke-dasharray="4 4" opacity="0.35" />
+  <circle cx="128" cy="128" r="108" stroke="#648743" stroke-width="1.5" opacity="0.4" />
+
+  
+  <g stroke="#648743" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 4" opacity="0.55">
+    <path d="M74 156 A 64 64 0 0 1 78 96" />
+    <path d="M168 84 A 64 64 0 0 1 184 152" />
+  </g>
+  
+  <path d="M74 99 L79 94 L82 101" stroke="#648743" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.65" />
+  <path d="M180 149 L184 155 L188 148" stroke="#648743" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.65" />
+
+  
+  <g stroke="#3b2c1e" stroke-width="1.6" stroke-linecap="round" opacity="0.6">
+    <path d="M110 192 C104 202, 95 208, 86 213" />
+    <path d="M124 194 C121 206, 115 214, 110 220" />
+    <path d="M134 194 C138 206, 144 214, 150 220" />
+    <path d="M148 192 C155 202, 164 208, 172 212" />
+    <path d="M128 195 L128 216" />
+  </g>
+
+  
+  <path d="M68 192
+           C86 180, 108 176, 128 176
+           C148 176, 170 180, 188 192
+           C168 197, 148 199, 128 199
+           C108 199, 88 197, 68 192 Z" fill="url(#eco-soil-grad)" stroke="#3b2c1e" stroke-width="2.4" stroke-linejoin="round" />
+
+  
+  <g>
+    <path d="M96 184 C94 170, 91 158, 84 146" stroke="#3b2c1e" stroke-width="2.6" stroke-linecap="round" />
+    
+    <path d="M88 158 C76 152, 65 154, 59 162 C69 166, 80 164, 88 158 Z" fill="url(#eco-leaf-grad)" stroke="#3b2c1e" stroke-width="1.9" stroke-linejoin="round" />
+    
+    <path d="M85 148 C93 137, 103 135, 110 140 C104 148, 94 150, 85 148 Z" fill="url(#eco-leaf-grad)" stroke="#3b2c1e" stroke-width="1.9" stroke-linejoin="round" />
+  </g>
+
+  
+  <g>
+    <path d="M158 184 C160 172, 163 162, 168 154" stroke="#3b2c1e" stroke-width="2.4" stroke-linecap="round" />
+    
+    <ellipse cx="169" cy="150" rx="5.5" ry="7.5" transform="rotate(22 169 150)" fill="url(#eco-fruit-grad)" stroke="#3b2c1e" stroke-width="1.8" />
+    <path d="M161 168 C170 163, 179 164, 184 170 C176 174, 168 173, 161 168 Z" fill="url(#eco-leaf-grad)" stroke="#3b2c1e" stroke-width="1.8" stroke-linejoin="round" />
+  </g>
+
+  
+  <path d="M128 182 C128 156, 126 130, 128 96" stroke="#3b2c1e" stroke-width="3.8" stroke-linecap="round" />
+  <path d="M128 182 C128 156, 126 130, 128 96" stroke="#758f4c" stroke-width="1.9" stroke-linecap="round" />
+
+  
+  <path d="M127 132 C108 124, 92 114, 78 98" stroke="#3b2c1e" stroke-width="2.8" stroke-linecap="round" />
+
+  
+  <path d="M128 122 C146 116, 162 110, 176 100" stroke="#3b2c1e" stroke-width="2.8" stroke-linecap="round" />
+
+  
+  
+  <g>
+    <path d="M128 96 C116 74, 118 54, 128 42 C138 54, 140 74, 128 96 Z" fill="url(#eco-leaf-grad)" stroke="#3b2c1e" stroke-width="2.3" stroke-linejoin="round" />
+    <path d="M128 94 L128 46" stroke="#3b2c1e" stroke-width="1.2" stroke-linecap="round" />
+  </g>
+
+  
+  <g>
+    <path d="M112 104 C92 88, 72 86, 56 96 C72 108, 92 110, 112 104 Z" fill="url(#eco-leaf-grad)" stroke="#3b2c1e" stroke-width="2.2" stroke-linejoin="round" />
+    <path d="M110 103 C92 99, 75 97, 59 96" stroke="#3b2c1e" stroke-width="1.1" stroke-linecap="round" />
+  </g>
+
+  
+  <g>
+    <path d="M144 102 C164 84, 184 82, 200 92 C184 104, 164 106, 144 102 Z" fill="url(#eco-leaf-grad)" stroke="#3b2c1e" stroke-width="2.2" stroke-linejoin="round" />
+    <path d="M146 101 C164 97, 181 95, 197 92" stroke="#3b2c1e" stroke-width="1.1" stroke-linecap="round" />
+  </g>
+
+  
+  <g>
+    <path d="M142 138 C162 134, 180 138, 192 148 C176 154, 158 150, 142 138 Z" fill="url(#eco-leaf-grad)" stroke="#3b2c1e" stroke-width="2.1" stroke-linejoin="round" />
+  </g>
+
+  
+  <g transform="translate(88 82) scale(0.56)">
+    <g fill="url(#eco-petal-grad)" stroke="#3b2c1e" stroke-width="3" stroke-linejoin="round">
+      <path d="M0 -8 C-11 -26, -10 -44, 0 -48 C10 -44, 11 -26, 0 -8 Z" />
+      <path d="M0 -8 C-11 -26, -10 -44, 0 -48 C10 -44, 11 -26, 0 -8 Z" transform="rotate(72)" />
+      <path d="M0 -8 C-11 -26, -10 -44, 0 -48 C10 -44, 11 -26, 0 -8 Z" transform="rotate(144)" />
+      <path d="M0 -8 C-11 -26, -10 -44, 0 -48 C10 -44, 11 -26, 0 -8 Z" transform="rotate(216)" />
+      <path d="M0 -8 C-11 -26, -10 -44, 0 -48 C10 -44, 11 -26, 0 -8 Z" transform="rotate(288)" />
+    </g>
+    <circle cx="0" cy="0" r="8" fill="#f5b335" stroke="#3b2c1e" stroke-width="2.2" />
+  </g>
+
+  
+  <g>
+    <circle cx="96" cy="122" r="14" fill="url(#eco-green-fruit)" stroke="#3b2c1e" stroke-width="2.2" />
+    <ellipse cx="91" cy="117" rx="4" ry="2.5" transform="rotate(-25 91 117)" fill="#f7ffcf" opacity="0.55" />
+  </g>
+
+  
+  <g>
+    <circle cx="156" cy="118" r="22" fill="url(#eco-fruit-grad)" stroke="#3b2c1e" stroke-width="2.5" />
+    <ellipse cx="148" cy="110" rx="6.5" ry="4" transform="rotate(-28 148 110)" fill="#fff0c2" opacity="0.6" />
+    <g fill="#6e2904" opacity="0.5">
+      <circle cx="165" cy="112" r="1.2" />
+      <circle cx="170" cy="121" r="1.3" />
+      <circle cx="163" cy="130" r="1.2" />
+      <circle cx="152" cy="127" r="1.1" />
+    </g>
+    
+    <path d="M156 97 L151 101 M156 97 L161 101 M156 97 L156 103" stroke="#3b2c1e" stroke-width="1.6" stroke-linecap="round" />
+  </g>
+
+  
+  <g transform="translate(184 64) rotate(-24)">
+    
+    <ellipse cx="-2" cy="-7" rx="6.5" ry="3.5" transform="rotate(-25 -2 -7)" fill="#fffef9" stroke="#3b2c1e" stroke-width="1.4" opacity="0.9" />
+    <ellipse cx="3" cy="-6" rx="5.5" ry="3" transform="rotate(15 3 -6)" fill="#fffef9" stroke="#3b2c1e" stroke-width="1.4" opacity="0.9" />
+    
+    <ellipse cx="0" cy="0" rx="8.5" ry="5.2" fill="url(#bee-grad)" stroke="#3b2c1e" stroke-width="1.7" />
+    
+    <path d="M-2 -4.8 L-2 4.8 M2 -4.8 L2 4.8" stroke="#3b2c1e" stroke-width="1.8" stroke-linecap="round" />
+    
+    <path d="M-8 -2 Q-12 -5 -13 -3 M-8 1 Q-12 3 -13 2" stroke="#3b2c1e" stroke-width="1.2" stroke-linecap="round" />
+  </g>
+</svg>
