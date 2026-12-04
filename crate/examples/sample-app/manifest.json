@@ -1,0 +1,9 @@
+{
+  "id": "hello-offline",
+  "name": "Hello Offline",
+  "description": "A sample imported HTML application",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "Demo",
+  "icon": "icon.png"
+}

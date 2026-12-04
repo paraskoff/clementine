@@ -12,7 +12,7 @@
 </p>
 
 Clementine is a small ecosystem for building **single-file web apps** on a laptop and running them on a phone (for example
-inside [Crate](https://github.com/paraskoff/crate)). It is made of a framework and the tools, learning materials,
+inside [Crate](crate/README.md)). It is made of a framework and the tools, learning materials,
 components, icons and apps around it.
 
 ## The parts
@@ -48,7 +48,7 @@ herbarium/  Clementine Herbarium, learning materials (README only for now; the g
 sprouts/    Clementine Sprouts, reusable UI components (README only for now)
 florets/    Clementine Florets, the SVG icons (the project logos for now)
 grove/      Clementine Grove, finished apps (README only for now)
-crate/      Crate, the Android app that runs Clementine apps (README only; the source is in its own repository)
+crate/      Crate, the Android app that runs Clementine apps (Gradle project and source)
 blossoms/   illustrations used in the READMEs (*-web.png)
 examples/   showcase (Reading List app) and its tests, the Clementine Grove guides (grove-*, grove-shared) and snack-votes
 docs/       developer guide, kitchen sink, docs/grove (the guides), Apps Script for Google Sheets sync

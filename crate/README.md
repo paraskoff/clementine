@@ -18,7 +18,7 @@ once, then import, update, export and remove apps as often as you like without r
 
 Crate is not limited to Clementine. Any self-contained HTML file, or a ZIP with an `index.html` at its root, will run.
 
-The source code lives in its own repository: [github.com/paraskoff/crate](https://github.com/paraskoff/crate).
+The source code lives in this folder, next to the rest of Clementine.
 
 ## What it does
 
@@ -38,7 +38,7 @@ Sheet over HTTPS, which is why Crate holds the INTERNET permission. Apps that ne
 Build your app as a ZIP, copy it to the phone, and import it in Crate:
 
 ```sh
-./build.sh apps/hello --zip     # in this repo: writes out/hello.zip
+./build.sh apps/hello --zip     # from the repo root: writes out/hello.zip
 ```
 
 The ZIP carries the minified `index.html`, a `manifest.json` and an icon, so Crate fills in the name and icon for you. The
@@ -48,12 +48,11 @@ build removes its own file lists (such as `scripts`) from the shipped manifest, 
 
 ## Build
 
-You need Android Studio, Android SDK Platform 35 and JDK 17. Get the source from the
-[Crate repository](https://github.com/paraskoff/crate), then:
+You need Android Studio, Android SDK Platform 35 and JDK 17. The Gradle project is this `crate/` folder, not the repo root.
 
-1. Open its folder in Android Studio and let Gradle sync.
+1. Open `crate/` in Android Studio and let Gradle sync.
 2. Connect a device or start an emulator.
-3. Choose **Build → Build APK(s)**, or run `./gradlew assembleDebug`.
+3. Choose **Build → Build APK(s)**, or run `./gradlew assembleDebug` from `crate/`.
 4. Install `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Import formats
