@@ -115,7 +115,7 @@ describe("Herbarium 5: Components", () => {
     expect(heads).toContain("8. Inside Sprouts Nursery and inside an app");
     expect(heads).toContain("9. From Sprouts Nursery to your app");
     const text = app.root.textContent;
-    expect(text).toContain("about:srcdoc");
+    expect(text).toContain("sealed so that it cannot see your page");
     expect(text).toContain("escapeHTML(value)");
     expect(text).toContain("html is not defined");
     expect(text).toContain('html.raw(MyComponents.CollapsiblePanel.render({');
@@ -132,6 +132,12 @@ describe("Herbarium 5: Components", () => {
     expect(text).toContain("Component instance");
     expect(text).not.toContain("the Instance tab");
     expect(text).toContain("In an app use ctx.el");
+  });
+
+  it("says there is no sprout library yet, how to test a sprout, and why html.raw needs a careful sprout", () => {
+    const app = start();
+    const text = app.root.textContent;
+    ["No sprout library yet", "call MyComponents.CollapsiblePanel.render", "forgets escapeHTML", "change the ../../ to match"].forEach((w) => expect(text).toContain(w));
   });
 
   it("the sprout is pure: props in, one string out, no Clementine and no html pen", () => {

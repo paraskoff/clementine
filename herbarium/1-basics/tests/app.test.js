@@ -136,6 +136,13 @@ describe("Herbarium 1: Basics", () => {
     expect(text).not.toContain("some people write");
   });
 
+  it("explains how an app works offline and where the notebook is filed", () => {
+    const app = start();
+    const text = app.root.textContent;
+    expect(text).toContain("How can an app work with no internet?");
+    expect(text).toContain("snack-votes:clementine:data");
+  });
+
   it("answers the questions beginners asked, in the problems section", () => {
     const app = start();
     const q = app.$$("details.cl-notice summary").map((d) => d.textContent);

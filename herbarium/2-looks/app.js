@@ -58,7 +58,7 @@ const TOUR = [
   },
   {
     title: "Forms",
-    kid: "Wrap each box in a cl-field. You get a label on top, a roomy box, and room for hints and errors. You do not style the box yourself.",
+    kid: "Wrap each box in a cl-field. You get a label on top, a roomy box, and room for hints and errors. You do not style the box yourself. (A bare <input> outside a cl-field, with no cl-input, stays unstyled.)",
     demo: [
       '<div class="cl-stack">',
       '  <div class="cl-field">',

@@ -1147,8 +1147,16 @@ body { counter-reset: plate; }
 }
 
 Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementine.sync.mergeById } });</pre>
+      <h3>The exact rules of a merge</h3>
+      <ul>
+        <li>It works <b>item by item</b>, not field by field. Two phones that both vote for the same snack still lose one vote, because the newer <i>whole item</i> wins.</li>
+        <li>If both copies of an item have the same <code>updatedAt</code>, the locker's copy wins. An item with no <code>updatedAt</code> counts as time 0, so the locker's copy wins that too. Stamp every item, <b>including new ones</b> when you add them. A stamp can be a number (<code>Date.now()</code>) or a date text.</li>
+        <li>Only a list whose items <b>all have an <code>id</code></b> is merged. Anything else at the top of the notebook (a number, a text, one object) is simply replaced by the locker's value, so an edit there is lost.</li>
+        <li>Two different <code>updatedAt</code>s exist. The notebook as a whole has one that <b>Clementine</b> sets whenever real data changes. Each item's is <b>yours</b>.</li>
+        <li>The stamps come from each device's own clock. A device whose clock is far ahead wins every comparison, so keep clocks on automatic time. The simulator uses a tidy <code>t=1, 2, 3</code> clock; real clocks are not so tidy.</li>
+      </ul>
       <h3>Deleting and syncing: hide, do not remove</h3>
-      <p><code>mergeById</code> drops deletions: an item removed on one device comes back from the other. Mark it deleted and hide it instead.</p>
+      <p><code>mergeById</code> drops deletions: an item removed on one device comes back from the other. Mark it deleted and hide it instead. Items marked like that stay in the notebook for ever, so they slowly pile up.</p>
       <div class="tip-pair">
         <div><div class="kid-group-title">❌ Not this</div><pre class="kid-code">state.snacks = state.snacks.filter((s) =&gt; s.id !== id);</pre></div>
         <div><div class="kid-group-title">✅ This</div><pre class="kid-code">snack.deleted = true;  snack.updatedAt = Date.now();
@@ -1183,7 +1191,7 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
     <p>After the 5 minute wait, it keeps trying every 5 minutes. A wrong GitHub token or wrong settings does <b>not</b> retry, because trying again cannot help. Clementine tells you what to fix instead.</p>
 
     <div class="cl-notice is-ok">
-      <b>Good to know.</b> Before the locker's copy replaces your data, Clementine keeps the old data aside. In <b>Settings</b> you will see <b>Restore previous data</b>. One tap and it is back.
+      <b>Good to know.</b> Before the locker's copy replaces your data, Clementine keeps the old data aside (one copy). In <b>Settings</b> you will see <b>Restore previous data</b>. One tap puts it back. The data you just replaced becomes the new "previous" copy, and the restored data counts as your newest edit, so it syncs up next.
     </div>
   </div></section>
 
@@ -3596,7 +3604,7 @@ const PROVIDERS = {
     steps: [
       "On github.com open Settings, then Developer settings, then Fine-grained tokens, then Generate new token.",
       "Give the GitHub token only one permission: Gists, Read and write (an account permission).",
-      "In your app open Settings, then Sync, and choose GitHub Gist. Paste the GitHub token. Leave Gist id empty. Tap Connect and sync.",
+      "In your app open Settings, then Sync, and choose GitHub Gist. Paste the GitHub token. Leave Gist id empty. Tap Test connection, then Connect and sync.",
       "Clementine creates a secret Gist and remembers its id.",
       "On your other devices choose GitHub Gist too. Paste the same GitHub token and fill in the Gist id. It is the last part of the Gist's web address."
     ],
@@ -3613,7 +3621,7 @@ const PROVIDERS = {
       "Make a fine-grained GitHub token for that one repository only, with Contents: Read and write.",
       "In your app open Settings, then Sync, and choose GitHub repository file.",
       "Fill in the owner, the repository name and the GitHub token. You can also set the path (default clementine-<app>.json) and the branch.",
-      "Tap Test connection, then connect. The file is created on the first sync."
+      "Tap Test connection first, then connect. The file is created on the first sync."
     ],
     holds: () => SAMPLE_DOC(),
     holdsNote: "The same JSON, saved as a commit named \"Clementine sync: <app>\".",

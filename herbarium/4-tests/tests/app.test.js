@@ -102,6 +102,12 @@ describe("guide: Herbarium 4: Tests", () => {
     expect(heads.filter((x) => /^\d+\. /.test(x)).every((x) => !/[\u{1F300}-\u{1FAFF}]/u.test(x))).toBe(true);   // numbered titles carry no emoji
   });
 
+  it("covers hooks, the extra fakes, what tests cannot cover, and running a folder", () => {
+    const app = start();
+    const text = app.root.textContent;
+    ["afterEach", "beforeAll", "advanceAsync", "runAll", "on(method, url, handler)", "What tests cannot cover", "sour.include"].forEach((w) => expect(text).toContain(w));
+  });
+
   it("shows the RESULT line and tells the truth about tick()", () => {
     const app = start();
     const text = app.root.textContent;

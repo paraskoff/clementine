@@ -452,7 +452,7 @@ payload is added to the page as `window.__CLEMENTINE_LOCALES__`; an app with no 
 
 **Not yet:** right-to-left layout (`dir` is set, the styles are not mirrored), and the text of sync providers, which stays
 English. To test a language, call `app.i18n.setLocale("bg")` in a
-Sour test (see `herbarium/samples/snack-votes-languages/tests`).
+Sour test (see `herbarium/samples/snack-votes/tests`).
 
 ### Other helpers
 

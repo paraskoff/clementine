@@ -48,7 +48,7 @@ const PROVIDERS = {
     steps: [
       "On github.com open Settings, then Developer settings, then Fine-grained tokens, then Generate new token.",
       "Give the GitHub token only one permission: Gists, Read and write (an account permission).",
-      "In your app open Settings, then Sync, and choose GitHub Gist. Paste the GitHub token. Leave Gist id empty. Tap Connect and sync.",
+      "In your app open Settings, then Sync, and choose GitHub Gist. Paste the GitHub token. Leave Gist id empty. Tap Test connection, then Connect and sync.",
       "Clementine creates a secret Gist and remembers its id.",
       "On your other devices choose GitHub Gist too. Paste the same GitHub token and fill in the Gist id. It is the last part of the Gist's web address."
     ],
@@ -65,7 +65,7 @@ const PROVIDERS = {
       "Make a fine-grained GitHub token for that one repository only, with Contents: Read and write.",
       "In your app open Settings, then Sync, and choose GitHub repository file.",
       "Fill in the owner, the repository name and the GitHub token. You can also set the path (default clementine-<app>.json) and the branch.",
-      "Tap Test connection, then connect. The file is created on the first sync."
+      "Tap Test connection first, then connect. The file is created on the first sync."
     ],
     holds: () => SAMPLE_DOC(),
     holdsNote: "The same JSON, saved as a commit named \"Clementine sync: <app>\".",

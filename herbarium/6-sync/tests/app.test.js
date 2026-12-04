@@ -65,6 +65,13 @@ describe("Herbarium 6: Sync", () => {
     expect(text).toContain("deleted = true");
   });
 
+  it("states the exact merge rules, clock skew, and what Restore previous really does", () => {
+    const app = start();
+    const text = app.root.textContent;
+    ["The exact rules of a merge", "item by item", "the locker's copy wins", "all have an id", "Two different updatedAts exist", "far ahead wins every comparison",
+      "becomes the new \"previous\" copy"].forEach((w) => expect(text).toContain(w));
+  });
+
   it("does not promise that merge rescues every lost edit", () => {
     const app = start();
     const text = app.root.textContent;

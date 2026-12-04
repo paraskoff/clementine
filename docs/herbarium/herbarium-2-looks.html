@@ -1167,6 +1167,7 @@ body { counter-reset: plate; }
       <b>🧪 Try it.</b> Pick a layout and watch the four boxes move.
     </div>
     <div data-region="layout"></div>
+    <p>A few more helpers you will meet: <code>cl-center</code> centres text, <code>cl-stack-lg</code> is a <code>cl-stack</code> with a bigger gap, <code>cl-mt</code> and <code>cl-mb</code> add space above and below, <code>cl-hide-sm</code> hides a thing on <b>small</b> screens (under 640px wide) and <code>cl-hide-lg</code> hides it on wide ones.</p>
   </div></section>
 
   <!-- ============================================================ 6 -->
@@ -1238,7 +1239,7 @@ body { counter-reset: plate; }
     </div>
 
     <h3>Rule 4: readability is checked for you</h3>
-    <p>Pastel colours can be too pale to read. So Clementine runs a <b>test</b> on every palette, in light <i>and</i> dark mode. A palette whose text is hard to read does not get in.</p>
+    <p>Pastel colours can be too pale to read. So Clementine runs a <b>test</b> on every palette, in light <i>and</i> dark mode. A palette whose text is hard to read does not get in. The test asks for text at least <b>4.5 to 1</b> against its background, and for the borders of text boxes and buttons (the <code>--control</code> pot) at least <b>3 to 1</b>.</p>
   </div></section>
 
   <!-- ============================================================ 9 -->
@@ -1330,7 +1331,7 @@ body { counter-reset: plate; }
         <tr><td>My button looks plain</td><td>The sticker has a typo, or you forgot <code>cl-btn</code>. Clementine prints no error for a wrong sticker.</td></tr>
         <tr><td>Two colour stickers, and only one shows</td><td>They both set the background. For the things both set, the one written later in the CSS wins: <code>cl-btn-danger</code> comes after <code>cl-btn-primary</code>. <code>cl-btn-ghost</code> sets only the background, border and shadow, so it does not change the text colour.</td></tr>
         <tr><td>My colour stays bright in dark mode</td><td>You used a fixed colour like <code>#ffe7cc</code>. Dip into a paint pot instead, like <code>var(--primary-soft)</code>.</td></tr>
-        <tr><td><code>cl-grow</code> does nothing</td><td>It only works inside a <code>cl-row</code>. In a <code>cl-stack</code> or a <code>cl-grid</code> there is nothing to grow into.</td></tr>
+        <tr><td><code>cl-grow</code> does nothing</td><td>It only works inside a row of boxes: a <code>cl-row</code>, or a <code>cl-item</code> in a list. In a <code>cl-stack</code> or a <code>cl-grid</code> there is nothing to grow into.</td></tr>
         <tr><td>The header's square corners stick out of my rounded panel</td><td>Add <code>overflow: hidden</code> to the panel, so anything that sticks out is cut off.</td></tr>
         <tr><td>My title and my button sit one under the other</td><td>The header is not a row yet. Add <code>display: flex</code> to the header (the parent), with <code>justify-content: space-between</code>.</td></tr>
         <tr><td>My own panel looks wrong in dark mode</td><td>Somewhere there is a fixed colour like <code>#fff</code>. Swap it for a paint pot such as <code>var(--surface)</code>.</td></tr>
@@ -3722,7 +3723,7 @@ const TOUR = [
   },
   {
     title: "Forms",
-    kid: "Wrap each box in a cl-field. You get a label on top, a roomy box, and room for hints and errors. You do not style the box yourself.",
+    kid: "Wrap each box in a cl-field. You get a label on top, a roomy box, and room for hints and errors. You do not style the box yourself. (A bare <input> outside a cl-field, with no cl-input, stays unstyled.)",
     demo: [
       '<div class="cl-stack">',
       '  <div class="cl-field">',

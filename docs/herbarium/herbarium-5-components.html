@@ -1172,7 +1172,7 @@ input[type="range"] { accent-color: var(--primary); width: 100%; }
 
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">4. Pick which event runs the action</h2>
-    <p>A range slider fires its action when you let go. Add <code>data-on="input"</code> to react while you drag. The sliders above do exactly that.</p>
+    <p>A range slider fires its action when you let go. Add <code>data-on="input"</code> to react while you drag. The sliders above do exactly that. (Every element has a default event: the table "Which action runs when?" in <a href="herbarium-1-basics.html">Basics</a> lists them.)</p>
     <pre class="kid-code">&lt;input type="range" data-action="volume" data-on="input"&gt;
 
 <span class="c">// data-on can be click, change, input, submit or keydown</span></pre>
@@ -1306,7 +1306,7 @@ const choreList = (chores, html) =&gt; chores.length
     <p><b>Sprouts Nursery</b> is the workbench for growing sprouts. You write the component, see it live on a phone-sized screen, and export it. There is one thing to know before you start: the Nursery preview is <b>not</b> an app.</p>
 
     <h3>Two places, two sets of tools</h3>
-    <p>The Nursery shows your sprout in a sealed box, a page inside a page (an <code>iframe</code> with <code>about:srcdoc</code> as its address). Only Clementine's <b>colours and stickers</b> (its CSS) are in that box. Clementine's <b>code</b> is not.</p>
+    <p>The Nursery shows your sprout in a sealed box, a page inside a page (an <code>iframe</code>, sealed so that it cannot see your page or its saved data). Only Clementine's <b>colours and stickers</b> (its CSS) are in that box. Clementine's <b>code</b> is not.</p>
     <div class="kid-table"><table>
       <thead><tr><th></th><th>Inside Sprouts Nursery</th><th>Inside an app</th></tr></thead>
       <tbody>
@@ -1350,14 +1350,14 @@ const choreList = (chores, html) =&gt; chores.length
       <li><b>Put it in your project.</b> Copy the <code>components</code> folder in, and list its two files in your app's <code>manifest.json</code>, <b>before</b> <code>app.js</code>.</li>
       <li><b>Hand it props.</b> In your app's <code>render</code>, work out the props from <code>state</code> and call the sprout.</li>
       <li><b>Give its buttons their jobs.</b> Copy the handlers from the Actions tab into your app's <code>actions</code>, and point them at <i>your</i> notebook.</li>
-      <li><b>Build and test.</b> <code>./build.sh apps/your-app</code>, and a test that taps the panel (<a href="herbarium-4-tests.html">Tests</a>).</li>
+      <li><b>Build and test.</b> <code>./build.sh apps/your-app</code>, and a test that taps the panel (<a href="herbarium-4-tests.html">Tests</a>). A sprout is a plain function, so you can also test it on its own: call <code>MyComponents.CollapsiblePanel.render({ ... })</code> and look at the string it gives back.</li>
     </ol>
 
     <h3>Step 3: list the files, sprout first</h3>
     <p class="kid-file">manifest.json</p>
     <pre class="kid-code">"scripts": ["../../components/collapsible-panel.js", "app.js"],
 "styles":  ["../../components/collapsible-panel.css", "app.css"]</pre>
-    <p>Remember from <a href="herbarium-3-bigger-apps.html">Bigger apps</a>: a file can only use what the files <b>before</b> it made. The sprout goes first, <code>app.js</code> last.</p>
+    <p>Remember from <a href="herbarium-3-bigger-apps.html">Bigger apps</a>: a file can only use what the files <b>before</b> it made. The sprout goes first, <code>app.js</code> last. Add these two lines to the <code>scripts</code> and <code>styles</code> lists you already have. The paths assume your app is in <code>apps/&lt;your-app&gt;/</code> and the exported <code>components</code> folder sits at the top of your project: change the <code>../../</code> to match where you put it.</p>
 
     <h3>Steps 4 and 5: props in, actions out</h3>
     <p class="kid-file">app.js</p>
@@ -1390,11 +1390,14 @@ const choreList = (chores, html) =&gt; chores.length
 });</pre>
     <p>Three things are worth a second look:</p>
     <ul>
-      <li><b><code>html.raw(...)</code> around the sprout.</b> The sprout gives back a plain string, and <code>html</code> shows plain strings as text, so you would see the tags themselves. <code>html.raw</code> says "this is page markup I trust". It is safe here because the sprout already escaped every value it was given. (If the artist <i>returns</i> the sprout's string directly, with no <code>html</code> around it, no <code>raw</code> is needed.)</li>
+      <li><b><code>html.raw(...)</code> around the sprout.</b> The sprout gives back a plain string, and <code>html</code> shows plain strings as text, so you would see the tags themselves. <code>html.raw</code> says "this is page markup I trust". It is safe here only because the sprout already escaped every value it was given. A sprout that forgets <code>escapeHTML</code> and then goes through <code>html.raw</code> lets HTML typed by a user into your page, so check that every <code>${...}</code> in a sprout is wrapped in <code>escapeHTML</code>. (If the artist <i>returns</i> the sprout's string directly, with no <code>html</code> around it, no <code>raw</code> is needed.)</li>
       <li><b>The app decides where "folded" lives.</b> In the Nursery, the Props JSON <i>was</i> the whole notebook, so the Actions tab could write <code>ctx.state.collapsed</code>. In your app the flags sit in <code>state.ui.collapsed</code>, a page that stays on this device (<a href="herbarium-3-bigger-apps.html">Bigger apps</a>), so the action reads <code>data.panel</code> to know which one to flip.</li>
       <li><b>Handlers get a slightly different <code>ctx</code> in the Nursery.</b> In an app use <code>ctx.el</code> (the tapped element), not <code>ctx.target</code>. In the Nursery <code>data</code> leaves out <code>data-action</code>, <code>data-id</code>, <code>data-on</code> and <code>data-confirm</code>, and keeps dashes in names (<code>data["panel-id"]</code>). In an app <code>data</code> has everything, with <code>panelId</code>-style names. Handlers that only use <code>state</code>, <code>id</code> and plain one-word tags work in both.</li>
       <li><b>Names must match.</b> The sprout's button says <code>data-action="panel.toggle"</code> and <code>data-panel</code>. Your app registers <code>"panel.toggle"</code> and reads <code>data.panel</code>. If they differ, nothing happens, or Clementine says <code>Unknown action</code>.</li>
     </ul>
+    <div class="cl-notice">
+      <b>No sprout library yet.</b> The Sprouts folder of the Clementine family is a place for a future library of ready-made sprouts. For now, every sprout is one you grow yourself (or copy from a friend).
+    </div>
     <div class="cl-notice">
       <b>The exported demo app</b> already does steps 3 to 5 once, for the Nursery's starter data grid: it lists the files, maps <code>state</code> to props and copies your Actions code in. Open it as a worked example, then change the props it passes to fit your own sprout.
     </div>

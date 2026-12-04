@@ -1271,7 +1271,7 @@ body { counter-reset: plate; }
         <tr><td><code>await expect(promise).resolves.toBe(1)</code></td><td>a value that arrives later (a <b>promise</b>) turns out to be 1. Use <code>.rejects</code> for failures</td></tr>
       </tbody>
     </table></div>
-    <p>Three more tools help. <code>beforeEach</code> runs something before every test. <code>it.skip</code> switches one test off. <code>it.only</code> runs just that one.</p>
+    <p>Three more tools help. <code>beforeEach</code> runs something before every test (and <code>afterEach</code> after it; <code>beforeAll</code> and <code>afterAll</code> run once for a whole group). <code>it.skip</code> switches one test off. <code>it.only</code> runs just that one.</p>
     <div class="cl-notice is-warn">
       <b>Rule.</b> Each test has <b>2 seconds</b> to finish. A test that waits longer fails with a timeout message.
     </div>
@@ -1318,6 +1318,7 @@ body { counter-reset: plate; }
     </div>
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: one more fake</b></summary>
+      <p><code>fakeFetch</code> also remembers what was asked (<code>calls</code>) and lets you add an answer later with <code>on(method, url, handler)</code>. An answer can be a function, or a list of answers given one after the other. <code>fakeTimers</code> has <code>advanceAsync(ms)</code>, which lets promise code run between the timers (plain <code>advance</code> does not, so a test of <code>await fetch(...)</code> inside a timer would stall), plus <code>runAll()</code> and <code>pending</code>. <code>sleep(ms)</code> is a real wait: prefer <code>tick()</code> and <code>waitFor</code>.</p>
       <p><code>fakeHub()</code> pretends the Android hub that the Crate app (Clementine's phone app) gives to your page for saving files. Its <code>saveFile</code> is a spy. <code>fakeTimers()</code> also fakes <code>Date</code>, <code>setInterval</code> and animation frames.</p>
     </details>
   </div></section>
@@ -1346,6 +1347,9 @@ body { counter-reset: plate; }
     <div class="cl-notice is-ok">
       <b>🧪 Try it.</b> In the playground, pick the example <b>"Test first"</b>. It starts red, and its hint tells you the tiny change that turns it green.
     </div>
+
+    <h3>What tests cannot cover</h3>
+    <p>Tests are a robot in a hidden browser, with pretend storage and a pretend internet. So they cannot tell you how things <b>look</b>, how a real phone window (a WebView) behaves, or what the real services do: the real network, a real Gist, a real GitHub file or a real Google Sheet. Sour also has no code coverage, no parallel runs and no module mocks, on purpose. Use tests for your rules and your buttons, and use your own eyes and phone for the rest.</p>
   </div></section>
 
   <!-- ============================================================ 8 -->
@@ -1358,7 +1362,7 @@ body { counter-reset: plate; }
 ./build.sh apps/my-app --tests --min                        <span class="c"># also make out/my-app.min.test.html</span>
 ./sour/sour.sh --headless out/my-app.min.test.html          <span class="c"># run the minified build too</span></pre>
     <p>The <b>minified</b> build is a smaller copy of your app with comments and spaces removed. Running the same tests on it proves that shrinking changed nothing. <code>--grep</code> ignores capital letters and looks at the whole name, such as "Snack Votes › adds snacks and votes".</p>
-    <p>The <code>./test.sh</code> command is for Clementine itself. It runs the tests of Sour, of Clementine itself and of the example apps. It does <b>not</b> run your own apps.</p>
+    <p>To run tests that are not part of an app, point Sour at a folder: <code>./sour/sour.sh my-tests/</code> bundles every <code>*.test.js</code> in it into one page. A file called <code>sour.include</code> next to the tests lists extra files (CSS or JS) to put in the page first. The <code>./test.sh</code> command is for Clementine itself. It runs the tests of Sour, of Clementine itself and of the example apps. It does <b>not</b> run your own apps.</p>
 
     <h3>Run the robot before you share</h3>
     <div class="cl-notice is-ok">
@@ -4767,6 +4771,12 @@ describe("guide: Herbarium 4: Tests", () => {
     expect(at("Quick quiz")).toBe(at("🆘") - 1);
     expect(heads.slice(at("🆘"))).toEqual(["🆘 When something goes wrong", "🧠 Remember", "📋 Cheat sheet", "🏆 Challenges"]);
     expect(heads.filter((x) => /^\d+\. /.test(x)).every((x) => !/[\u{1F300}-\u{1FAFF}]/u.test(x))).toBe(true);   // numbered titles carry no emoji
+  });
+
+  it("covers hooks, the extra fakes, what tests cannot cover, and running a folder", () => {
+    const app = start();
+    const text = app.root.textContent;
+    ["afterEach", "beforeAll", "advanceAsync", "runAll", "on(method, url, handler)", "What tests cannot cover", "sour.include"].forEach((w) => expect(text).toContain(w));
   });
 
   it("shows the RESULT line and tells the truth about tick()", () => {

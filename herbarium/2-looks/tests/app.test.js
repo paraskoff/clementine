@@ -109,6 +109,12 @@ describe("Herbarium 2: Looks", () => {
     expect(app.$(lab).textContent).toContain("Each sticker wins only the things it sets");
   });
 
+  it("explains the extra helper classes and the readability numbers", () => {
+    const app = start();
+    const text = app.root.textContent;
+    ["cl-hide-sm hides a thing on small screens", "4.5 to 1", "3 to 1", "a cl-row, or a cl-item in a list"].forEach((w) => expect(text).toContain(w));
+  });
+
   it("the palette comes from Clementine's Settings and the paint pots follow", async () => {
     const app = start();
     app.theme.set({ palette: "mint" });

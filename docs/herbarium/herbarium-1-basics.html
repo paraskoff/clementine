@@ -1094,6 +1094,7 @@ body { counter-reset: plate; }
       <div class="kid-box-note"><span class="kid-em">📦</span><b>One file</b><br>Your whole app ends up in a <b>single</b> HTML file.</div>
     </div>
     <p>You only write the interesting part: <b>what your app remembers</b>, <b>what it looks like</b> and <b>what happens when someone taps a button</b>.</p>
+    <p>How can an app work with no internet? The whole app is <b>one file</b> that opens in a browser (or on a phone, inside Crate). Your data is saved on your own device, in the browser. Nothing needs a server. Sharing the data between devices through the cloud is optional, and it comes later (Sync).</p>
   </div></section>
 
   <!-- ============================================================ 2 -->
@@ -1567,7 +1568,7 @@ body { counter-reset: plate; }
     <p>This creates <code>out/snack-votes.html</code>. Double-click that file to open it in your browser. Add a few snacks, vote, and remove one. Then <b>close the tab and open the file again</b>. Your snacks are still there, because Clementine saved the notebook for you.</p>
     <p>Try the <b>⚙️ settings</b> too. You did not build them, but they are there. Pick a different palette, or dark mode!</p>
     <div class="cl-notice is-warn">
-      <b>⚠️ Careful.</b> Keep the id. Your browser files the saved notebook under the app's id (<code>snack-votes</code>). Change the id and the app thinks it is brand new. Some browsers also treat a file in a different folder as a different place, so open the file from the same spot each time.
+      <b>⚠️ Careful.</b> Keep the id. Your browser files the saved notebook under a name made from the app's id (<code>snack-votes:clementine:data</code>). Change the id and the app thinks it is brand new. Some browsers also treat a file in a different folder as a different place, so open the file from the same spot each time.
     </div>
 
     <h3>Step 7 (bonus): Teach a robot to check your work</h3>

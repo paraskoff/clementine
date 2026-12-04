@@ -53,6 +53,11 @@ describe("Herbarium 0: Home", () => {
     expect(text).not.toContain("Clementine Nursery");
   });
 
+  it("says how the family pieces fit: core is packed into every build", () => {
+    const app = start();
+    expect(app.root.textContent).toContain("is packed into your one HTML file");
+  });
+
   it("the sprout goal points at the Components guide", async () => {
     const app = start();
     click(app.$('[data-action="kid.goal"][data-name="sprout"]')); await tick();
