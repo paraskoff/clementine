@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f2ee">
+  <meta name="color-scheme" content="light dark">
+  <title>Crate — Compatibility Starter</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f2ee;
+      --surface: #fffdfa;
+      --surface-2: #f1ebe4;
+      --text: #29231f;
+      --muted: #756b63;
+      --border: #dfd3c8;
+      --accent: #d95727;
+      --accent-hover: #bd451b;
+      --danger: #b42318;
+      --success: #18794e;
+      --shadow: 0 12px 36px rgba(40, 25, 15, .14);
+      --radius: 18px;
+      --space: 16px;
+      --z-dropdown: 100;
+      --z-backdrop: 900;
+      --z-modal: 1000;
+      --z-toast: 1100;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #171513;
+      --surface: #24201d;
+      --surface-2: #302a25;
+      --text: #f5eee8;
+      --muted: #b7aaa0;
+      --border: #51463e;
+      --accent: #f07849;
+      --accent-hover: #ff9165;
+      --danger: #ff8178;
+      --success: #66d19e;
+      --shadow: 0 12px 36px rgba(0, 0, 0, .42);
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      margin: 0; min-height: 100vh; min-height: 100dvh;
+      background: var(--bg); color: var(--text);
+      line-height: 1.5; -webkit-text-size-adjust: 100%;
+      overscroll-behavior-y: contain;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { touch-action: manipulation; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      outline-offset: 2px;
+    }
+    .app-shell {
+      width: min(100%, 920px); margin-inline: auto;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:12px; min-width:0; }
+    .brand-mark { width:42px; height:42px; display:grid; place-items:center; border-radius:13px; background:var(--accent); color:white; font-weight:800; }
+    h1 { font-size:clamp(1.35rem, 5vw, 1.8rem); margin:0; letter-spacing:-.03em; }
+    .subtitle { color:var(--muted); font-size:.88rem; margin-top:2px; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:9px; margin-bottom:20px; }
+    .button {
+      border:1px solid var(--border); background:var(--surface); color:var(--text);
+      border-radius:12px; padding:11px 15px; min-height:44px; cursor:pointer;
+      font-weight:650; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    }
+    .button:hover { border-color:var(--accent); }
+    .button.primary { color:#fff; background:var(--accent); border-color:var(--accent); }
+    .button.primary:hover { background:var(--accent-hover); }
+    .button.ghost { background:transparent; }
+    .button.danger { color:var(--danger); }
+    .button.small { min-height:36px; padding:7px 11px; font-size:.9rem; }
+    .button:disabled { opacity:.55; cursor:not-allowed; }
+    .panel {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); padding:clamp(16px, 4vw, 24px); box-shadow:0 2px 10px rgba(40,25,15,.035);
+    }
+    .panel-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    h2 { margin:0; font-size:1.15rem; }
+    .muted { color:var(--muted); }
+    .demo-list { display:grid; gap:10px; }
+    .demo-item { display:flex; align-items:center; gap:12px; padding:13px; border:1px solid var(--border); border-radius:13px; background:var(--surface-2); }
+    .demo-item .grow { flex:1; min-width:0; }
+    .demo-item strong { display:block; overflow-wrap:anywhere; }
+    .demo-item small { color:var(--muted); }
+    .check { width:21px; height:21px; accent-color:var(--accent); flex:none; }
+    .empty { color:var(--muted); text-align:center; padding:28px 12px; border:1px dashed var(--border); border-radius:14px; }
+    .help-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:16px; }
+    .help-card { background:var(--surface-2); border-radius:13px; padding:14px; }
+    .help-card strong { display:block; margin-bottom:4px; }
+    .help-card p { margin:0; color:var(--muted); font-size:.9rem; }
+    .field { display:grid; gap:7px; margin-bottom:16px; }
+    .field label { font-weight:650; }
+    .field input, .field textarea, .field select {
+      width:100%; min-width:0; color:var(--text); background:var(--surface);
+      border:1px solid var(--border); border-radius:12px; padding:12px 13px;
+    }
+    .field textarea { min-height:104px; resize:vertical; }
+    .field-hint { color:var(--muted); font-size:.82rem; }
+    .modal-backdrop {
+      position:fixed; inset:0; z-index:var(--z-backdrop);
+      display:none; align-items:flex-start; justify-content:center;
+      padding:16px; padding-top:max(16px, env(safe-area-inset-top));
+      padding-bottom:max(16px, env(safe-area-inset-bottom));
+      overflow-y:auto; -webkit-overflow-scrolling:touch;
+      background:rgba(18,13,10,.58);
+    }
+    .modal-backdrop.open { display:flex; }
+    .modal {
+      position:relative; z-index:var(--z-modal); width:100%; max-width:560px;
+      margin:auto 0; background:var(--surface); color:var(--text);
+      border:1px solid var(--border); border-radius:20px;
+      box-shadow:var(--shadow); overflow:hidden;
+    }
+    .modal-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 20px; border-bottom:1px solid var(--border); }
+    .modal-header h2 { font-size:1.25rem; }
+    .icon-button { width:42px; height:42px; border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--text); font-size:1.4rem; cursor:pointer; }
+    .modal-body { padding:20px; }
+    .modal-footer { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; padding:15px 20px; border-top:1px solid var(--border); background:var(--surface-2); }
+    .toast-region { position:fixed; z-index:var(--z-toast); left:16px; right:16px; bottom:max(16px, env(safe-area-inset-bottom)); display:grid; justify-items:center; pointer-events:none; }
+    .toast { max-width:560px; width:fit-content; padding:11px 15px; border-radius:12px; background:var(--text); color:var(--surface); box-shadow:var(--shadow); opacity:0; transform:translateY(8px); transition:opacity .18s, transform .18s; }
+    .toast.show { opacity:1; transform:translateY(0); }
+    .footer-note { margin-top:20px; text-align:center; color:var(--muted); font-size:.82rem; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    @media (max-width:520px) {
+      .app-shell { padding-left:12px; padding-right:12px; }
+      .toolbar .button { flex:1 1 calc(50% - 9px); }
+      .help-grid { grid-template-columns:1fr; }
+      .modal-backdrop { padding-left:10px; padding-right:10px; }
+      .modal { border-radius:16px; }
+      .modal-header, .modal-body { padding:16px; }
+      .modal-footer { padding:13px 16px; }
+      .modal-footer .button { flex:1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior:auto !important; transition:none !important; animation:none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">H</div>
+        <div>
+          <h1>Compatibility Starter</h1>
+          <div class="subtitle">A single-file Crate app foundation</div>
+        </div>
+      </div>
+      <button class="button ghost small" id="theme-toggle" type="button" aria-label="Toggle color theme">◐ Theme</button>
+    </header>
+
+    <nav class="toolbar" aria-label="Application actions">
+      <button class="button primary" type="button" data-action="new-item">＋ New item</button>
+      <button class="button" type="button" data-action="export">↓ Export data</button>
+      <button class="button" type="button" data-action="import">↑ Import data</button>
+      <button class="button" type="button" data-action="reset">Reset demo</button>
+      <input class="sr-only" id="import-file" type="file" accept="application/json,.json">
+    </nav>
+
+    <section class="panel" aria-labelledby="items-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="items-title">Example items</h2>
+          <div class="muted" id="item-count">0 items</div>
+        </div>
+        <span class="muted" id="storage-status" aria-live="polite">Local storage ready</span>
+      </div>
+      <div class="demo-list" id="item-list"></div>
+    </section>
+
+    <section class="help-grid" aria-label="Template capabilities">
+      <article class="help-card"><strong>Responsive layout</strong><p>Natural document flow, safe-area padding and small-screen rules.</p></article>
+      <article class="help-card"><strong>Modal foundation</strong><p>Scrollable backdrop with independent header, body and footer.</p></article>
+      <article class="help-card"><strong>Local data</strong><p>Versioned JSON storage with guarded reads and writes.</p></article>
+      <article class="help-card"><strong>Backup and restore</strong><p>Export a JSON backup or import a previously exported file.</p></article>
+      <article class="help-card"><strong>Offline-first</strong><p>No external libraries, fonts, images or network requests.</p></article>
+      <article class="help-card"><strong>Debugging</strong><p>Optional console diagnostics and a visible runtime indicator.</p></article>
+    </section>
+
+    <p class="footer-note">Starter template · No external dependencies · Works as a standalone HTML file</p>
+  </main>
+
+  <div class="modal-backdrop" id="item-backdrop" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description">
+      <header class="modal-header">
+        <h2 id="modal-title">New item</h2>
+        <button class="icon-button" type="button" data-action="close-modal" aria-label="Close dialog">×</button>
+      </header>
+      <form id="item-form">
+        <div class="modal-body">
+          <p class="sr-only" id="modal-description">Create an example item.</p>
+          <div class="field">
+            <label for="item-name">Name *</label>
+            <input id="item-name" name="name" type="text" maxlength="120" required placeholder="e.g. Prepare quarterly report">
+          </div>
+          <div class="field">
+            <label for="item-notes">Notes</label>
+            <textarea id="item-notes" name="notes" maxlength="2000" placeholder="Optional details"></textarea>
+            <div class="field-hint">This is sample content. Replace it with your application's fields.</div>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button class="button" type="button" data-action="close-modal">Cancel</button>
+          <button class="button primary" type="submit">Save item</button>
+        </footer>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast-region" aria-live="polite" aria-atomic="true"><div class="toast" id="toast"></div></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // ---------------------------------------------------------------------
+    // CONFIGURATION: change APP_ID when adapting this template for a new app.
+    // Keep it stable across updates so the app can find its existing data.
+    // ---------------------------------------------------------------------
+    const APP_ID = "crate-compatibility-starter";
+    const DATA_KEY = `${APP_ID}:data`;
+    const THEME_KEY = `${APP_ID}:theme`;
+    const DATA_VERSION = 1;
+    const DEBUG = true;
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+    const state = {
+      items: [],
+      lastFocusedElement: null,
+      toastTimer: null
+    };
+
+    function log(...args) {
+      if (DEBUG) console.info(`[${APP_ID}]`, ...args);
+    }
+
+    function showToast(message) {
+      const toast = $("#toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function safeRead(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw === null) return fallback;
+        return JSON.parse(raw);
+      } catch (error) {
+        console.error(`[${APP_ID}] Could not read localStorage key "${key}"`, error);
+        $("#storage-status").textContent = "Storage read error";
+        return fallback;
+      }
+    }
+
+    function safeWrite(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        $("#storage-status").textContent = "Saved locally";
+        return true;
+      } catch (error) {
+        console.error(`[${APP_ID}] Could not write localStorage key "${key}"`, error);
+        $("#storage-status").textContent = "Storage write error";
+        showToast("Could not save. Export your data or free storage space.");
+        return false;
+      }
+    }
+
+    function normalizeData(candidate) {
+      if (!candidate || typeof candidate !== "object" || !Array.isArray(candidate.items)) {
+        throw new Error("The selected file does not contain a valid items array.");
+      }
+      return candidate.items
+        .filter(item => item && typeof item === "object" && typeof item.name === "string")
+        .map(item => ({
+          id: typeof item.id === "string" ? item.id : makeId(),
+          name: item.name.slice(0, 120),
+          notes: typeof item.notes === "string" ? item.notes.slice(0, 2000) : "",
+          createdAt: typeof item.createdAt === "string" ? item.createdAt : new Date().toISOString()
+        }));
+    }
+
+    function makeId() {
+      if (crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+      return `id-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function persist() {
+      return safeWrite(DATA_KEY, { version: DATA_VERSION, items: state.items });
+    }
+
+    function load() {
+      const saved = safeRead(DATA_KEY, null);
+      if (!saved) {
+        state.items = [
+          { id: makeId(), name: "Explore the starter template", notes: "Open the source and replace this example with your own app.", createdAt: new Date().toISOString() },
+          { id: makeId(), name: "Test on an Android WebView", notes: "Check dialogs, keyboard, storage and scrolling.", createdAt: new Date().toISOString() }
+        ];
+        persist();
+        return;
+      }
+      try {
+        if (saved.version !== DATA_VERSION) {
+          log("Stored data version differs from current version; applying basic normalization.");
+        }
+        state.items = normalizeData(saved);
+      } catch (error) {
+        console.error(`[${APP_ID}] Stored data is invalid`, error);
+        state.items = [];
+        showToast("Saved data could not be read. Import a backup if available.");
+      }
+    }
+
+    function render() {
+      const list = $("#item-list");
+      list.replaceChildren();
+      $("#item-count").textContent = `${state.items.length} ${state.items.length === 1 ? "item" : "items"}`;
+
+      if (!state.items.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "No items yet. Choose “New item” to add one.";
+        list.append(empty);
+        return;
+      }
+
+      for (const item of state.items) {
+        const row = document.createElement("article");
+        row.className = "demo-item";
+
+        const mark = document.createElement("input");
+        mark.type = "checkbox";
+        mark.className = "check";
+        mark.disabled = true;
+        mark.setAttribute("aria-label", "Example item");
+
+        const content = document.createElement("div");
+        content.className = "grow";
+        const title = document.createElement("strong");
+        title.textContent = item.name;
+        const notes = document.createElement("small");
+        notes.textContent = item.notes || "No notes";
+        content.append(title, notes);
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "button small danger";
+        remove.dataset.action = "delete-item";
+        remove.dataset.id = item.id;
+        remove.textContent = "Delete";
+        remove.setAttribute("aria-label", `Delete ${item.name}`);
+
+        row.append(mark, content, remove);
+        list.append(row);
+      }
+    }
+
+    function openModal() {
+      const backdrop = $("#item-backdrop");
+      state.lastFocusedElement = document.activeElement;
+      backdrop.classList.add("open");
+      backdrop.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      $("#item-form").reset();
+      // Delay focus slightly so WebView has completed the overlay layout.
+      requestAnimationFrame(() => $("#item-name").focus());
+      log("Modal opened");
+    }
+
+    function closeModal() {
+      const backdrop = $("#item-backdrop");
+      backdrop.classList.remove("open");
+      backdrop.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === "function") {
+        state.lastFocusedElement.focus();
+      }
+      log("Modal closed");
+    }
+
+    function exportData() {
+      const payload = {
+        appId: APP_ID,
+        version: DATA_VERSION,
+        exportedAt: new Date().toISOString(),
+        items: state.items
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `${APP_ID}-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      // Delay revocation to accommodate WebView download handling.
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast("Backup export requested.");
+      log("Export requested");
+    }
+
+    async function importData(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const imported = normalizeData(parsed);
+        if (!confirm(`Replace the current ${state.items.length} items with ${imported.length} imported items?`)) return;
+        state.items = imported;
+        if (persist()) {
+          render();
+          showToast("Data imported successfully.");
+        }
+      } catch (error) {
+        console.error(`[${APP_ID}] Import failed`, error);
+        showToast(`Import failed: ${error.message}`);
+      } finally {
+        $("#import-file").value = "";
+      }
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      safeWrite(THEME_KEY, theme);
+      const meta = $('meta[name="theme-color"]');
+      if (meta) meta.content = theme === "dark" ? "#171513" : "#f5f2ee";
+    }
+
+    function initTheme() {
+      const stored = safeRead(THEME_KEY, null);
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      applyTheme(stored || (prefersDark ? "dark" : "light"));
+    }
+
+    // One delegated listener supports both static and dynamically created buttons.
+    document.addEventListener("click", event => {
+      const target = event.target instanceof Element ? event.target : null;
+      const actionElement = target && target.closest("[data-action]");
+      if (!actionElement) return;
+
+      const action = actionElement.dataset.action;
+      log("Action:", action);
+
+      switch (action) {
+        case "new-item":
+          openModal();
+          break;
+        case "close-modal":
+          closeModal();
+          break;
+        case "delete-item": {
+          const id = actionElement.dataset.id;
+          state.items = state.items.filter(item => item.id !== id);
+          if (persist()) render();
+          break;
+        }
+        case "export":
+          exportData();
+          break;
+        case "import":
+          $("#import-file").click();
+          break;
+        case "reset":
+          if (confirm("Reset the demo items? This replaces the current items.")) {
+            state.items = [];
+            persist();
+            render();
+            showToast("Demo data reset.");
+          }
+          break;
+      }
+    });
+
+    $("#item-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const formData = new FormData(event.currentTarget);
+      const name = String(formData.get("name") || "").trim();
+      const notes = String(formData.get("notes") || "").trim();
+      if (!name) {
+        $("#item-name").focus();
+        showToast("Please enter a name.");
+        return;
+      }
+      state.items.unshift({ id: makeId(), name, notes, createdAt: new Date().toISOString() });
+      if (persist()) {
+        render();
+        closeModal();
+        showToast("Item saved.");
+      }
+    });
+
+    $("#import-file").addEventListener("change", event => {
+      const file = event.target.files && event.target.files[0];
+      importData(file);
+    });
+
+    $("#theme-toggle").addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+
+    // Close on backdrop tap, not when a click originates inside the dialog.
+    $("#item-backdrop").addEventListener("click", event => {
+      if (event.target === event.currentTarget) closeModal();
+    });
+
+    // Escape is supported by browsers and most WebViews with a hardware keyboard.
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && $("#item-backdrop").classList.contains("open")) closeModal();
+    });
+
+    window.addEventListener("error", event => {
+      console.error(`[${APP_ID}] Runtime error`, event.message, event.filename, event.lineno);
+    });
+    window.addEventListener("unhandledrejection", event => {
+      console.error(`[${APP_ID}] Unhandled promise rejection`, event.reason);
+    });
+
+    initTheme();
+    load();
+    render();
+    log("Application initialized", { userAgent: navigator.userAgent, viewport: `${innerWidth}x${innerHeight}` });
+  })();
+  </script>
+</body>
+</html>

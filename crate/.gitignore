@@ -1,0 +1,72 @@
+
+# ==================================================
+# Gradle
+# ==================================================
+.gradle/
+build/
+**/build/
+release/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Kotlin
+.kotlin/
+
+# ==================================================
+# Android Studio / IntelliJ IDEA
+# ==================================================
+.idea/
+
+*.iml
+*.ipr
+*.iws
+
+# ==================================================
+# Android build artifacts
+# ==================================================
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# ==================================================
+# Signing credentials and secrets
+# ==================================================
+*.jks
+*.keystore
+key.properties
+keystore.properties
+secrets.properties
+local-secrets.properties
+
+# ==================================================
+# Google / Firebase configuration
+# Ignore only if these files should not be shared.
+# ==================================================
+google-services.json
+
+# ==================================================
+# OS-generated files
+# ==================================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==================================================
+# Logs and temporary files
+# ==================================================
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# ==================================================
+# Generated reports
+# ==================================================
+/app/reports/
+/app/build/reports/
