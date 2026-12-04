@@ -22,3 +22,7 @@
 .star[aria-pressed="true"] { color: var(--warn); }
 
 input[type="range"] { accent-color: var(--primary); width: 100%; }
+
+/* the collapsible panel sprout of chapter 8 */
+.sprout-panel { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); padding: 8px 12px; }
+.sprout-panel p { margin: 6px 0 2px; }

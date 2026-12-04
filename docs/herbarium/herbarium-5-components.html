@@ -973,6 +973,10 @@ body { counter-reset: plate; }
 .star[aria-pressed="true"] { color: var(--warn); }
 
 input[type="range"] { accent-color: var(--primary); width: 100%; }
+
+/* the collapsible panel sprout of chapter 8 */
+.sprout-panel { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); padding: 8px 12px; }
+.sprout-panel p { margin: 6px 0 2px; }
 </style>
 </head>
 <body>
@@ -1083,6 +1087,16 @@ input[type="range"] { accent-color: var(--primary); width: 100%; }
     </div>
     <pre class="kid-code">data  ──▶  function  ──▶  html`...`  ──▶  looks nice on screen
 (price, low, high)   (rangeMeter)</pre>
+
+    <h3>A recipe card, not a kitchen</h3>
+    <p>Think of a component as a <b>recipe card</b>. The card says how a thing is made. It does not say what goes in <i>today</i>. The app is the kitchen: it picks a card and hands over the ingredients. Those ingredients are called <b>props</b> (short for "properties").</p>
+    <p>That is why a panel's <b>title and body come in as props</b>. The same card can then make a "Vitals" panel and a "Labs" panel. A card with its own title written into it could only ever make one.</p>
+    <p>Every component keeps the same promise, its <b>contract</b>:</p>
+    <ul>
+      <li><b>Props in, HTML out.</b> The same props always give the same picture.</li>
+      <li><b>It never writes in the notebook.</b> A button inside it only <i>names</i> an action with <code>data-action</code>, and can wear name tags such as <code>data-panel</code>. The app owns the action. <a href="herbarium-1-basics.html">Guide 1</a> (chapter 5) shows how those tags reach the action.</li>
+      <li><b>It assumes as little as it can about where it runs.</b> The less a component needs besides its props, the more places it works. Chapter 8 goes all the way: a <b>sprout</b> needs nothing but its props.</li>
+    </ul>
     <div class="cl-notice is-ok">
       <b>Good to know.</b> Everything marked <b>live</b> on this page really works. Drag, tap and break things. You cannot hurt anything.
     </div>
@@ -1282,6 +1296,109 @@ const choreList = (chores, html) =&gt; chores.length
     </details>
   </div></section>
 
+  <!-- ============================================================ 8 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">8. Inside Sprouts Nursery and inside an app</h2>
+    <p>A component that is only used in one app can lean on that app: it can be handed <code>html</code>, like <code>choreRow(chore, html)</code>. But what if you want to make a component once and use it in <b>many</b> apps? Then it must not lean on anything. A component built to travel like that is called a <b>sprout</b>.</p>
+    <p><b>Sprouts Nursery</b> is the workbench for growing sprouts. You write the component, see it live on a phone-sized screen, and export it. There is one thing to know before you start: the Nursery preview is <b>not</b> an app.</p>
+
+    <h3>Two places, two sets of tools</h3>
+    <p>The Nursery shows your sprout in a sealed box, a page inside a page (an <code>iframe</code> with <code>about:srcdoc</code> as its address). Only Clementine's <b>colours and stickers</b> (its CSS) are in that box. Clementine's <b>code</b> is not.</p>
+    <div class="kid-table"><table>
+      <thead><tr><th></th><th>Inside Sprouts Nursery</th><th>Inside an app</th></tr></thead>
+      <tbody>
+        <tr><td><b>Where it runs</b></td><td>a sealed preview box</td><td>a normal page where Clementine is running</td></tr>
+        <tr><td><b><code>Clementine</code></b></td><td>not there</td><td>there</td></tr>
+        <tr><td><b>the <code>html</code> pen</b></td><td>not there</td><td>handed to every artist</td></tr>
+        <tr><td><b>Keeping text safe</b></td><td>you get <code>escapeHTML(value)</code></td><td><code>html</code> does it for you, or use <code>Clementine.esc(value)</code></td></tr>
+        <tr><td><b>What your function returns</b></td><td>one plain text string of HTML</td><td>a string, or <code>html`...`</code></td></tr>
+        <tr><td><b>Where the notebook is</b></td><td>a small test notebook: the <b>Instance</b> tab (the props, as JSON). The <b>Actions</b> tab changes it.</td><td>your app's real <code>state</code>, with real actions</td></tr>
+        <tr><td><b>Colours and stickers</b></td><td>there (<code>cl-btn</code>, <code>var(--primary)</code>…)</td><td>there</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Write it so it works in both</h3>
+    <p>The way to be at home in both places is the contract from chapter 1, pushed all the way: <b>props in, a string out, nothing else.</b> Use ordinary template strings (the backtick kind) and <code>escapeHTML</code>. Do not use <code>html</code> and do not use <code>Clementine</code>. Here is a collapsible panel written that way. This is the code running below:</p>
+    <div data-region="sprout-code"></div>
+    <p>Look at what the function does <b>not</b> do. It does not decide which panel is open. It is told: <code>props.collapsed</code>. It does not fold itself when you tap. The button names an action and wears a <code>data-panel</code> name tag. Everything about <i>which</i> panel, and <i>what happens</i>, belongs to the app.</p>
+
+    <div class="cl-notice is-ok">
+      <b>🧪 Try it.</b> One function makes both panels. Tap their buttons. Underneath you see the <b>props</b> each panel was drawn from. The app's notebook says which are folded, and the app works out the props from it.
+    </div>
+    <div data-region="sprout-lab"></div>
+    <div data-region="sprout-props"></div>
+
+    <div class="cl-notice is-warn">
+      <b>⚠️ Careful.</b> Code that was written for an app often breaks inside the Nursery. If you see <code>html is not defined</code> or <code>Clementine is not defined</code> in the Nursery's message box, you used a tool the sealed box does not have. Swap <code>html`...`</code> for a plain template string, and put <code>escapeHTML(...)</code> around every value that came from the user.
+    </div>
+    <details class="cl-notice">
+      <summary><b>🧑‍🏫 Grown-up note: why escape by hand?</b></summary>
+      <p>The Nursery runs your function inside the preview with only <code>escapeHTML</code> available, and checks that it returns a string. When you export, the file wraps your function in a small closure that carries its own copy of <code>escapeHTML</code>. So the same source works in the preview and in your app without needing the framework at all. That is also why a sprout can be used in a page that does not run Clementine.</p>
+    </details>
+  </div></section>
+
+  <!-- ============================================================ 9 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">9. From Sprouts Nursery to your app</h2>
+    <p>You grew a sprout. How does it get into an app? Follow it step by step, with the collapsible panel:</p>
+    <ol class="journey">
+      <li><b>Grow it in Sprouts Nursery.</b> <b>JavaScript</b> holds <code>renderComponent(props)</code>. <b>CSS</b> holds its looks. <b>Instance</b> holds example props as JSON. <b>Actions</b> holds the jobs the buttons name, tried on the test notebook.</li>
+      <li><b>Export it.</b> You get a ZIP: <code>components/&lt;name&gt;.js</code> (your function, wrapped as <code>MyComponents.&lt;Name&gt;.render</code>), <code>components/&lt;name&gt;.css</code>, a small demo app in <code>apps/&lt;name&gt;-demo/</code> and your README.</li>
+      <li><b>Put it in your project.</b> Copy the <code>components</code> folder in, and list its two files in your app's <code>manifest.json</code>, <b>before</b> <code>app.js</code>.</li>
+      <li><b>Hand it props.</b> In your app's <code>render</code>, work out the props from <code>state</code> and call the sprout.</li>
+      <li><b>Give its buttons their jobs.</b> Copy the handlers from the Actions tab into your app's <code>actions</code>, and point them at <i>your</i> notebook.</li>
+      <li><b>Build and test.</b> <code>./build.sh apps/your-app</code>, and a test that taps the panel (<a href="herbarium-4-tests.html">guide 4</a>).</li>
+    </ol>
+
+    <h3>Step 3: list the files, sprout first</h3>
+    <p class="kid-file">manifest.json</p>
+    <pre class="kid-code">"scripts": ["../../components/collapsible-panel.js", "app.js"],
+"styles":  ["../../components/collapsible-panel.css", "app.css"]</pre>
+    <p>Remember from <a href="herbarium-3-bigger-apps.html">guide 3</a>: a file can only use what the files <b>before</b> it made. The sprout goes first, <code>app.js</code> last.</p>
+
+    <h3>Steps 4 and 5: props in, actions out</h3>
+    <p class="kid-file">app.js</p>
+    <pre class="kid-code">Clementine.createApp({
+  id: "patient-notes",
+  name: "Patient notes",
+  state: {
+    panels: [
+      { name: "vitals", title: "Vitals", body: "Pulse 62, temperature 36.6." },
+      { name: "labs",   title: "Labs",   body: "Everything looks normal." }
+    ],
+    ui: { collapsed: { vitals: false, labs: true } }       <span class="c">// which are folded: this device only</span>
+  },
+  persist: { ephemeral: ["ui"] },
+
+  render({ state, html }) {
+    return html`&lt;div class="cl-stack"&gt;
+      ${state.panels.map((p) =&gt; html.raw(MyComponents.CollapsiblePanel.render({
+        name: p.name, title: p.title, body: p.body,
+        collapsed: !!state.ui.collapsed[p.name]            <span class="c">// state in, props out</span>
+      })))}
+    &lt;/div&gt;`;
+  },
+
+  actions: {
+    "panel.toggle": ({ state, data }) =&gt; {                  <span class="c">// the job the button named</span>
+      state.ui.collapsed[data.panel] = !state.ui.collapsed[data.panel];
+    }
+  }
+});</pre>
+    <p>Three things are worth a second look:</p>
+    <ul>
+      <li><b><code>html.raw(...)</code> around the sprout.</b> The sprout gives back a plain string, and <code>html</code> shows plain strings as text, so you would see the tags themselves. <code>html.raw</code> says "this is page markup I trust". It is safe here because the sprout already escaped every value it was given. (If the artist <i>returns</i> the sprout's string directly, with no <code>html</code> around it, no <code>raw</code> is needed.)</li>
+      <li><b>The app decides where "folded" lives.</b> In the Nursery, the Instance JSON <i>was</i> the whole notebook, so the Actions tab could write <code>ctx.state.collapsed</code>. In your app the flags sit in <code>state.ui.collapsed</code>, a page that stays on this device (<a href="herbarium-3-bigger-apps.html">guide 3</a>), so the action reads <code>data.panel</code> to know which one to flip.</li>
+      <li><b>Names must match.</b> The sprout's button says <code>data-action="panel.toggle"</code> and <code>data-panel</code>. Your app registers <code>"panel.toggle"</code> and reads <code>data.panel</code>. If they differ, nothing happens, or Clementine says <code>Unknown action</code>.</li>
+    </ul>
+    <div class="cl-notice">
+      <b>The exported demo app</b> already does steps 3 to 5 once, for the Nursery's starter data grid: it lists the files, maps <code>state</code> to props and copies your Actions code in. Open it as a worked example, then change the props it passes to fit your own sprout.
+    </div>
+    <div class="cl-notice is-ok">
+      <b>The whole trip in one line:</b> state ➜ <b>props</b> ➜ the sprout draws HTML with <code>data-action</code> and name tags ➜ you tap ➜ the tags arrive as <code>data</code> ➜ the action writes in the state ➜ and round it goes.
+    </div>
+  </div></section>
+
   <!-- ============================================================ 🆘 -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">🆘 When something goes wrong</h2>
@@ -1296,6 +1413,10 @@ const choreList = (chores, html) =&gt; chores.length
         <tr><td>The screen reader says nothing about my meter</td><td>Add <code>role="img"</code> and an <code>aria-label</code> to the outer element.</td></tr>
         <tr><td>A console warning: <code>state was modified during render</code></td><td>A component (or an artist) wrote in the notebook. Move the write into an action, and let the button name it with <code>data-action</code>.</td></tr>
         <tr><td>A button inside my component does nothing</td><td>It has no <code>data-action</code>, or the name does not match an action. Add <code>data-id</code> if the action needs to know which item.</td></tr>
+        <tr><td>In Sprouts Nursery: <code>html is not defined</code> or <code>Clementine is not defined</code></td><td>Your code uses a tool that exists only in an app. The preview has just <code>escapeHTML</code>. Use a plain template string and escape values with <code>escapeHTML(...)</code>.</td></tr>
+        <tr><td>I see <code>&lt;section class=…</code> as text after adding a sprout to my app</td><td>You put the sprout's string inside <code>html`...`</code>, which shows strings as text. Wrap it: <code>html.raw(MyComponents.Panel.render(props))</code>.</td></tr>
+        <tr><td><code>MyComponents is not defined</code></td><td>The sprout's file is missing from <code>scripts</code> in <code>manifest.json</code>, or it is listed <b>after</b> <code>app.js</code>.</td></tr>
+        <tr><td>A sprout's button does nothing, or <code>Unknown action "panel.toggle"</code></td><td>Your app has no action with that exact name. Copy the handler from the Actions tab into <code>actions</code>, and read the name tags from <code>data</code> (for example <code>data.panel</code>).</td></tr>
         <tr><td>Some of my text shows as markup</td><td>Your component returned a plain string, and <code>html</code> shows strings as text. Return <code>html`...`</code> instead.</td></tr>
       </tbody>
     </table></div>
@@ -1305,7 +1426,9 @@ const choreList = (chores, html) =&gt; chores.length
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">🧠 Remember</h2>
     <ul>
-      <li>A <b>component</b> is a function: data goes in, a piece of page comes out.</li>
+      <li>A <b>component</b> is a function: data goes in, a piece of page comes out. The ingredients are its <b>props</b>, and the app hands them over.</li>
+      <li>A <b>sprout</b> is a component built to travel: <b>props in, a string out, nothing else</b>. Sprouts Nursery grows them, in a sealed preview with only <code>escapeHTML</code>.</li>
+      <li>To use a sprout in an app: list its files before <code>app.js</code>, turn <code>state</code> into props, wrap the string in <code>html.raw</code> inside <code>html`...`</code>, and register the actions its buttons name.</li>
       <li>Draw it in plain HTML first, and paint it with <b>paint pots</b> so every palette works.</li>
       <li>Give it <b>safety belts</b>: clamp the numbers and guard against missing data.</li>
       <li>A picture needs words for screen readers: <code>role="img"</code> and <code>aria-label</code>.</li>
@@ -1329,6 +1452,11 @@ const choreList = (chores, html) =&gt; chores.length
         <tr><td>paint pot</td><td>a colour variable</td><td><code>var(--primary)</code></td></tr>
         <tr><td>(data, html) =&gt; html</td><td>the shape of a component that fits in an app</td><td><code>choreRow(chore, html)</code></td></tr>
         <tr><td>pure function</td><td>same data in, same picture out, nothing else changes</td><td><code>String(choreRow(chore, html))</code> in a test</td></tr>
+        <tr><td>props</td><td>the ingredients an app hands to a component</td><td><code>renderComponent({ title, body, collapsed })</code></td></tr>
+        <tr><td>sprout</td><td>a component built to travel: props in, a string out</td><td><code>function renderComponent(props) { return `...`; }</code></td></tr>
+        <tr><td>escapeHTML</td><td>makes a value safe inside a plain string (given in Sprouts Nursery)</td><td><code>${escapeHTML(props.title)}</code></td></tr>
+        <tr><td>html.raw</td><td>"this string is page markup I trust"</td><td><code>html.raw(MyComponents.Panel.render(props))</code></td></tr>
+        <tr><td>MyComponents.Name.render</td><td>how an exported sprout is called</td><td><code>MyComponents.CollapsiblePanel.render(props)</code></td></tr>
         <tr><td>data-action, data-id</td><td>how a button inside a component reaches its action</td><td><code>data-action="chore.edit" data-id="${chore.id}"</code></td></tr>
       </tbody>
     </table></div>
@@ -1343,6 +1471,8 @@ const choreList = (chores, html) =&gt; chores.length
       <li><b>Medium:</b> make the star rating remember its value. Put <code>rating</code> in a real state key, not an ephemeral one, and reload the page.</li>
       <li><b>Hard:</b> write a test for <code>dailyTrend</code> (see <a href="herbarium-4-tests.html">guide 4</a>). Check that <code>dailyTrend(2.5).icon</code> is <code>"fastUp"</code>.</li>
       <li><b>Hard:</b> build a fourth component for Chores, <code>progressBar(done, total, html)</code>, and use it in the <code>summary</code> frame. Keep it pure and add a test that calls it.</li>
+      <li><b>Medium:</b> design before you code. For a sprout called <code>statusBadge</code>, write down on paper its props (what does it need?), the <code>data-</code> tags its button should wear, and the action your app must register. Then build it in Sprouts Nursery and compare.</li>
+      <li><b>Boss level:</b> export a sprout from Sprouts Nursery, put it in a new app next to your own <code>app.js</code>, and make two copies of it behave independently, like the two panels above.</li>
       <li><b>Boss level:</b> build a <code>progressRing</code> component, a circle that fills up. Use an SVG circle with <code>stroke-dasharray</code> and <code>var(--primary)</code>.</li>
     </ol>
   </div></section>
@@ -3437,8 +3567,8 @@ const HERBARIUM_GUIDES = [
     sub: "Build your own components",
     pitch: "A component is a small function that turns data into a piece of page. Build three of your own.",
     need: "Basics and Looks",
-    learn: ["A range meter, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app"],
-    build: "A range meter, a smart arrow and a star rating" },
+    learn: ["A range meter, step by step", "A smart arrow and a star rating", "Sliders that react while you drag (data-on)", "The component checklist", "Putting components together in a small app", "Props, and what a sprout is", "Sprouts Nursery versus an app, and how to move a sprout into your app"],
+    build: "A range meter, a smart arrow and a star rating, then a collapsible-panel sprout you can move into an app" },
   { n: 6, id: "herbarium-6-sync", key: "sync", emoji: "☁️", title: "Sync", file: "herbarium-6-sync.html", length: "long",
     sub: "Share data between devices",
     pitch: "Use your app on your phone and your laptop with a shared locker in the cloud, and learn who wins when two devices disagree.",
@@ -3652,6 +3782,30 @@ function rangeMeter({ price, low, high }) {
   </div>`;
 }
 
+/* A SPROUT: a component built to travel. Props in, one plain string out, no Clementine and no html pen. It is
+   shown in chapter 8 (printed with toString, so what you read is what runs). In Sprouts Nursery `escapeHTML` is
+   given to it; here the guide supplies the same helper. */
+function escapeHTML(value) {
+  return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function renderComponent(props) {
+  var open = !props.collapsed;
+  return `<section class="sprout-panel">
+  <button type="button" class="cl-btn cl-btn-sm" data-action="panel.toggle" data-panel="${escapeHTML(props.name)}" aria-expanded="${open}">
+    ${open ? "▾" : "▸"} ${escapeHTML(props.title)}
+  </button>
+  ${open ? `<p class="cl-muted">${escapeHTML(props.body)}</p>` : ""}
+</section>`;
+}
+
+const SPROUT_PANELS = [
+  { name: "vitals", title: "Vitals", body: "Pulse 62, temperature 36.6." },
+  { name: "labs", title: "Labs", body: "Everything looks normal." }
+];
+// the app's job: turn its notebook into props
+const sproutProps = (state) => SPROUT_PANELS.map((p) => Object.assign({}, p, { collapsed: !!state.sprout.collapsed[p.name] }));
+
 function dailyTrend(dp) {
   const v = Number(dp || 0), s = `${v >= 0 ? "+" : ""}${v.toFixed(2)}% today`;
   if (v >= 2) return { label: `Surge: ${s}`, cls: "is-up", icon: "fastUp" };
@@ -3706,13 +3860,26 @@ herbariumApp({
   state: {
     meter: { low: 80, high: 160, price: 120 },
     dp: 0.8,
-    rating: 3
+    rating: 3,
+    sprout: { collapsed: { vitals: false, labs: true } }
   },
-  persist: { ephemeral: ["meter", "dp", "rating"] },
+  persist: { ephemeral: ["meter", "dp", "rating", "sprout"] },
 
   render: {
     "meter-peek"({ html }) {
       return html`<div class="cl-row" style="gap:14px"><b>Today</b>${rangeMeter({ price: 392, low: 310, high: 480 })}</div>`;
+    },
+
+    "sprout-code"({ html }) {
+      return html`<pre class="kid-code">${renderComponent.toString()}</pre>`;
+    },
+
+    "sprout-lab"({ state, html }) {
+      return html`<div class="kid-demo"><div class="cl-stack">${sproutProps(state).map((props) => html.raw(renderComponent(props)))}</div></div>`;
+    },
+
+    "sprout-props"({ state, html }) {
+      return html`<pre class="kid-code">${sproutProps(state).map((p) => "props: " + JSON.stringify(p)).join("\n")}</pre>`;
     },
 
     "meter-code"({ html }) {
@@ -3769,7 +3936,8 @@ ${TREND_HELPER_CODE}</pre>`;
       state.meter[data.key] = n;
       app.$("#o-" + data.key).textContent = String(n);
     },
-    "kid.rate": ({ state, data }) => { state.rating = Number(data.n); }
+    "kid.rate": ({ state, data }) => { state.rating = Number(data.n); },
+    "panel.toggle": ({ state, data }) => { state.sprout.collapsed[data.panel] = !state.sprout.collapsed[data.panel]; }
   },
 
   onStart(app) {

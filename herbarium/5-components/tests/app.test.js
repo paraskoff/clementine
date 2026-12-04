@@ -59,12 +59,13 @@ describe("Herbarium 5: Components", () => {
     expect(heads.slice(0, first).every((x, i) => x.indexOf((i + 1) + ". ") === 0 && !/[\u{1F300}-\u{1FAFF}]/u.test(x))).toBe(true);
   });
 
-  it("the last numbered chapter is 'Putting components together' and shows the real Chores files", () => {
+  it("'Putting components together' shows the real Chores files and comes before the two sprout chapters", () => {
     const app = start();
     const heads = app.$$(".kid-h2").map((x) => x.textContent);
     const numbered = heads.filter((x) => /^\d+\. /.test(x));
-    expect(numbered[numbered.length - 1]).toBe("7. Putting components together");
-    expect(heads.indexOf("7. Putting components together")).toBe(heads.indexOf("🆘 When something goes wrong") - 1);
+    expect(numbered[numbered.length - 1]).toBe("9. From Sprouts Nursery to your app");
+    expect(heads.indexOf("7. Putting components together")).toBe(heads.indexOf("8. Inside Sprouts Nursery and inside an app") - 1);
+    expect(heads.indexOf("9. From Sprouts Nursery to your app")).toBe(heads.indexOf("🆘 When something goes wrong") - 1);
     const files = app.$$("pre[data-file]").map((p) => p.getAttribute("data-file"));
     expect(files).toContain("herbarium/samples/chores/js/components.js");
     expect(app.root.textContent).toContain("const choreRow = (chore, html)");
@@ -97,6 +98,56 @@ describe("Herbarium 5: Components", () => {
     const app = start();
     expect(app.$$(".kid-h2").map((x) => x.textContent)).toContain("4. Pick which event runs the action");
     expect(app.$$('input[type="range"][data-on="input"]').length).toBe(4);
+  });
+
+  it("explains props and the component contract in chapter 1", () => {
+    const app = start();
+    const text = app.root.textContent;
+    expect(text).toContain("A recipe card, not a kitchen");
+    expect(text).toContain("title and body come in as props");
+    expect(text).toContain("Props in, HTML out.");
+    expect(text).toContain("It never writes in the notebook.");
+  });
+
+  it("chapters 8 and 9 compare Sprouts Nursery with an app, and show how to move a sprout into one", () => {
+    const app = start();
+    const heads = app.$$(".kid-h2").map((x) => x.textContent);
+    expect(heads).toContain("8. Inside Sprouts Nursery and inside an app");
+    expect(heads).toContain("9. From Sprouts Nursery to your app");
+    const text = app.root.textContent;
+    expect(text).toContain("about:srcdoc");
+    expect(text).toContain("escapeHTML(value)");
+    expect(text).toContain("html is not defined");
+    expect(text).toContain('html.raw(MyComponents.CollapsiblePanel.render({');
+    expect(text).toContain('"../../components/collapsible-panel.js", "app.js"');
+    expect(text).toContain("MyComponents.<Name>.render");
+    expect(text).not.toContain("Clementine Nursery");
+    expect(app.$$("ol.journey > li").length).toBe(6);
+  });
+
+  it("the sprout is pure: props in, one string out, no Clementine and no html pen", () => {
+    const app = start();
+    const code = app.$('[data-region="sprout-code"]').textContent;
+    expect(code).toContain("function renderComponent(props)");
+    expect(code).not.toMatch(/Clementine|html`/);
+    expect(app.$$('[data-region="sprout-lab"] .sprout-panel').length).toBe(2);
+    const props = app.$('[data-region="sprout-props"]').textContent;
+    expect(props).toContain('"name":"vitals"');
+    expect(props).toContain('"collapsed":true');          // labs starts folded
+  });
+
+  it("two panels from one sprout fold independently, each from its own data-panel tag", async () => {
+    const app = start();
+    const panel = (n) => app.$('[data-region="sprout-lab"] [data-panel="' + n + '"]');
+    expect(panel("labs").getAttribute("aria-expanded")).toBe("false");
+    click(panel("labs"));
+    await tick();
+    expect(panel("labs").getAttribute("aria-expanded")).toBe("true");
+    expect(panel("vitals").getAttribute("aria-expanded")).toBe("true");
+    click(panel("vitals"));
+    await tick();
+    expect(panel("vitals").getAttribute("aria-expanded")).toBe("false");
+    expect(panel("labs").getAttribute("aria-expanded")).toBe("true");
   });
 
   it("has the Herbarium header strip and links to the neighbouring guides", () => {
