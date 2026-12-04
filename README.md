@@ -21,7 +21,7 @@ components, icons and apps around it.
 |---|---|---|
 | [`/core`](core/README.md) | **Clementine** | Core single-file web app framework |
 | [`/sour`](sour/README.md) | **Sour Clementine** | Testing framework |
-| [`/herbarium`](herbarium/README.md) | **Clementine Herbarium** | Interactive learning materials (coming soon; today these are the Clementine Grove guides in [`docs/grove/`](docs/grove/grove-0-home.html), to be renamed) |
+| [`/herbarium`](herbarium/README.md) | **Clementine Herbarium** | Interactive learning materials: illustrated guides for beginners, with sample apps (published in [`docs/herbarium/`](docs/herbarium/index.html)) |
 | [`/nursery`](nursery/README.md) | **Clementine Nursery** | Interactive component builder and designer |
 | [`/sprouts`](sprouts/README.md) | **Clementine Sprouts** | Reusable UI components (coming soon) |
 | [`/florets`](florets/README.md) | **Clementine Florets** | Inline SVG icon collection, with a clementine floret as the emblem (coming soon) |
@@ -30,28 +30,27 @@ components, icons and apps around it.
 ## Start here
 
 - New to Clementine? Read the [core README](core/README.md): quick start, the build and test commands, and the project layout.
-- Learning? Open the [Grove guides](docs/grove/grove-0-home.html) in a browser.
+- Learning? Open the [Herbarium guides](docs/herbarium/index.html) in a browser.
 - Building components? Use the [Nursery](nursery/README.md).
 
 ## Layout
 
 ```
 build.sh new.sh test.sh template.html     tooling (thin wrappers; the code is build.py, new.py and test.py)
-grove-publish.sh                          refreshes the published Grove guides in docs/grove/
 core/       Clementine, the framework: order.txt (load order), lib/, ui/, data/, css/, themes/, locales/, assets/
 dist/       clementine.css, clementine.js (generated; committed for pasting into any page)
 templates/  the app that new.sh copies (app/), and the files that --i18n lays over it (app-i18n/)
 sour/       Sour Clementine, the test framework (sour.js, sour.py and its sour.sh wrapper, runner page, self-tests)
 test/       Clementine's own tests
 nursery/    Clementine Nursery, the component workbench (an app; see nursery/README.md)
-herbarium/  Clementine Herbarium, learning materials (README only for now; the guides are in examples/ and docs/grove/)
+herbarium/  Clementine Herbarium, learning materials: the guides (<n>-<topic>), shared/, samples/ and publish.sh (refreshes docs/herbarium/)
 sprouts/    Clementine Sprouts, reusable UI components (README only for now)
 florets/    Clementine Florets, the SVG icons (the project logos for now)
 grove/      Clementine Grove, finished apps (README only for now)
 crate/      Crate, the Android app that runs Clementine apps (Gradle project and source)
 blossoms/   illustrations used in the READMEs (*-web.png)
-examples/   showcase (Reading List app) and its tests, the Clementine Grove guides (grove-*, grove-shared) and snack-votes
-docs/       developer guide, kitchen sink, docs/grove (the guides), Apps Script for Google Sheets sync
+examples/   showcase (Reading List app) and its tests, Deadlines and Orders
+docs/       developer guide, kitchen sink, docs/herbarium (the published guides), Apps Script for Google Sheets sync
 apps/       your apps (any folder works: build.sh takes a path)
 out/        build output (git-ignored)
 ```

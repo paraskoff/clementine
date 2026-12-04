@@ -1,0 +1,23 @@
+{
+  "id": "herbarium-1-basics",
+  "name": "Clementine Herbarium: Basics",
+  "description": "Interactive kids guide to the Clementine basics: state, render, html and actions, the tap journey, building Snack Votes and its first test.",
+  "version": "1.0.0",
+  "category": "Demo",
+  "palette": "clementine",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "scripts": [
+    "../shared/herbarium.js",
+    "app.js"
+  ],
+  "styles": [
+    "../shared/herbarium.css",
+    "app.css"
+  ],
+  "body": [
+    "../shared/top.html",
+    "body.html",
+    "../shared/bottom.html"
+  ]
+}

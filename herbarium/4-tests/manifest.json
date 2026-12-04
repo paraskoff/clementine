@@ -1,0 +1,23 @@
+{
+  "id": "herbarium-4-tests",
+  "name": "Clementine Herbarium: Tests",
+  "description": "Guide 4 of Clementine Herbarium: teach a robot to check your app with Sour, with a playground that runs real tests.",
+  "version": "1.0.0",
+  "category": "Demo",
+  "palette": "clementine",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "scripts": [
+    "../shared/herbarium.js",
+    "app.js"
+  ],
+  "styles": [
+    "../shared/herbarium.css",
+    "app.css"
+  ],
+  "body": [
+    "../shared/top.html",
+    "body.html",
+    "../shared/bottom.html"
+  ]
+}

@@ -52,7 +52,7 @@ jobs:
       - name: Sour's own tests
         run: ./sour/sour.sh --headless sour/test
 
-  # Clementine: the framework suites, every example app (also minified) and every Clementine Grove guide.
+  # Clementine: the framework suites, every example app (also minified) and every Clementine Herbarium guide.
   clementine:
     name: Clementine
     runs-on: ubuntu-latest

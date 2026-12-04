@@ -12,6 +12,8 @@ manifest.json may list the files an app is made of, in order. Every list is opti
   "scripts": ["js/helpers.js", "js/meter.js", "app.js"]    (default: ["app.js"])
   "styles":  ["app.css"]                                    (default: ["app.css"] if it exists)
   "body":    ["body.html"]                                  (default: ["body.html"])
+In body HTML, <img src="inline:../../blossoms/x-web.png"> (and in CSS, url(inline:...)) is replaced by a data: URI of that
+file (png, jpg, webp, gif, svg), so the page stays a single file.
 Paths are relative to the app directory and may point outside it (for example "../shared/shared.js").
 An app can offer several languages with an "i18n" block (see "Localization" in docs/DEVELOPER_GUIDE.md):
   "i18n": { "defaultLocale": "en", "locales": ["bg", "de"], "dir": "locales" }
@@ -43,6 +45,7 @@ import sys
 if sys.version_info < (3, 7):   # say it plainly instead of failing with a traceback
     sys.exit("build: Python 3.7 or newer is needed (this is %d.%d)" % sys.version_info[:2])
 
+import base64
 import json
 import os
 import re
@@ -309,6 +312,30 @@ def parse_args(argv):
     return o
 
 
+MIME_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
+              ".gif": "image/gif", ".svg": "image/svg+xml"}
+INLINE_REF = re.compile(r'\b(src|href)="inline:([^"]+)"|\burl\(\s*(["\']?)inline:([^)"\']+)\3\s*\)')
+
+
+def inline_images(text, base_dir, what):
+    """Replace src="inline:PATH" (and href=) in body HTML, and url(inline:PATH) in CSS, by a data: URI of the image, so the
+    page stays one file. PATH is relative to the file that holds it and may leave the app folder; png, jpg, webp, gif and
+    svg are known."""
+    def swap(m):
+        ref = m.group(2) or m.group(4)
+        path = os.path.normpath(os.path.join(base_dir, ref))
+        mime = MIME_TYPES.get(os.path.splitext(path)[1].lower())
+        if mime is None:
+            die('%s: cannot inline "%s" (known image types: %s)' % (what, ref, ", ".join(sorted(MIME_TYPES))))
+        if not os.path.isfile(path):
+            die('%s: cannot inline "%s": no such file' % (what, ref))
+        with open(path, "rb") as f:
+            data = base64.b64encode(f.read()).decode("ascii")
+        uri = "data:%s;base64,%s" % (mime, data)
+        return '%s="%s"' % (m.group(1), uri) if m.group(1) else 'url("%s")' % uri
+    return INLINE_REF.sub(swap, text)
+
+
 # ------------------------------------------------------------------ the app
 class App:
     """An app directory: its manifest and the ordered lists of files it is made of."""
@@ -364,6 +391,22 @@ class App:
 
     def text(self, paths):
         return "".join(with_newline(read_text(p)) for p in paths)
+
+    def body_text(self, minify=False):
+        """The body files joined, with src="inline:..." images turned into data: URIs."""
+        parts = []
+        for p in self.body:
+            text = inline_images(read_text(p), os.path.dirname(p), self.label(p))
+            parts.append(min_html(text) if minify else with_newline(text))
+        return "".join(parts)
+
+    def style_text(self, minify=False):
+        """The style files joined, with url(inline:...) images turned into data: URIs."""
+        parts = []
+        for p in self.styles:
+            text = inline_images(read_text(p), os.path.dirname(p), self.label(p))
+            parts.append(min_css(text) if minify else with_newline(text))
+        return "".join(parts)
 
 
 # ------------------------------------------------------------------ the framework
@@ -631,8 +674,8 @@ def run(opts):
     os.makedirs(out, exist_ok=True)
     title = "<title>%s</title>\n" % html_escape(name)
     stamp = "<!-- Built with Clementine %s (build %s) -->\n" % (version, fw.build_id)
-    app_css = app.text(app.styles)
-    body = app.text(app.body)
+    app_css = app.style_text()
+    body = app.body_text()
     template = os.path.join(HERE, "template.html")
 
     def page(test, css, tests_html):
@@ -679,8 +722,8 @@ def run(opts):
     if opts.min:
         fw_css_min, fw_js_min = min_css(fw.css), min_js(fw.js)
         script_min = "".join(min_js(read_text(p)) for p in app.scripts)
-        body_min = "".join(min_html(read_text(p)) for p in app.body)
-        css_min = "".join(min_css(read_text(p)) for p in app.styles)
+        body_min = app.body_text(minify=True)
+        css_min = app.style_text(minify=True)
         write_text(min_path, splice(template, {
             "<!--CLEMENTINE:TITLE-->": title,
             "<!--CLEMENTINE:STAMP-->": stamp,

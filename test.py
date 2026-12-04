@@ -10,7 +10,8 @@ What runs, in this order:
   1. the framework is rebuilt (dist/)
   2. the Python tests in test/*_test.py (build, test runner, scaffolding, guide code samples)
   3. Sour's own tests (sour/test) and Clementine's own tests (test)
-  4. every example app that has a tests/ folder: examples/<name>/tests. Deadlines, Chores and Orders are
+  4. every app that has a tests/ folder: examples/<name>, herbarium/<n>-<topic> (the guides) and
+     herbarium/samples/<name>. Deadlines, Chores and Orders are
      also built shaken and minified, and the tests run against both builds.
      The scaffolds of ./new.sh (plain and --i18n) are built and tested too.
 --verbose and --grep are passed on to Sour.
@@ -20,6 +21,7 @@ import sys
 if sys.version_info < (3, 7):   # say it plainly instead of failing with a traceback
     sys.exit("test: Python 3.7 or newer is needed (this is %d.%d)" % sys.version_info[:2])
 
+import json
 import os
 import subprocess
 import tempfile
@@ -30,7 +32,7 @@ PY = sys.executable
 # Apps that are also built with --shake and --min, and tested in both builds.
 SHAKEN_AND_MINIFIED = ("deadlines", "chores", "orders")
 # Apps whose tests run beside the page's own content, so only the tests named like this are selected.
-GREP_FOR = {"grove-4-tests": "guide"}
+GREP_FOR = {"herbarium-4-tests": "guide"}
 
 
 class Usage(Exception):
@@ -91,11 +93,8 @@ def plan(root, verbose=False, grep=""):
         Step("sour/test", [sour_cmd("sour/test", verbose, grep)]),
         Step("test", [sour_cmd("test", verbose, grep)]),
     ]
-    examples = os.path.join(root, "examples")
-    for name in sorted(os.listdir(examples)):
-        app = os.path.join("examples", name)
-        if not os.path.isdir(os.path.join(root, app, "tests")):
-            continue
+    for app in app_dirs_with_tests(root):
+        name = app_id(root, app)
         if name in SHAKEN_AND_MINIFIED:
             steps.append(Step(app, [("quiet", build_cmd(app, "--tests", "--min", "--shake")),
                                     sour_cmd("out/%s.test.html" % name, verbose, grep)]))
@@ -107,6 +106,26 @@ def plan(root, verbose=False, grep=""):
     steps.append(Step("nursery", [("quiet", build_cmd("nursery", "--tests")), sour_cmd("out/clementine-nursery.test.html", verbose, grep)]))
     steps.append(Step("new.sh (a new app builds and passes its own tests)", [("scaffold", verbose, grep)]))
     return steps
+
+
+def app_dirs_with_tests(root):
+    """Relative paths of every app that has a tests/ folder: examples/*, herbarium/* (the guides) and herbarium/samples/*."""
+    found = []
+    for parent in ("examples", "herbarium", os.path.join("herbarium", "samples")):
+        base = os.path.join(root, parent)
+        for name in sorted(os.listdir(base)):
+            if os.path.isdir(os.path.join(base, name, "tests")):
+                found.append("%s/%s" % (parent.replace(os.sep, "/"), name))
+    return found
+
+
+def app_id(root, app):
+    """The id build.py names the output after: the manifest's "id", else the folder name."""
+    try:
+        with open(os.path.join(root, app, "manifest.json"), encoding="utf-8") as f:
+            return json.load(f).get("id") or os.path.basename(app)
+    except (OSError, ValueError):
+        return os.path.basename(app)
 
 
 def run_command(cmd):
