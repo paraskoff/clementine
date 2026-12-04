@@ -71,12 +71,44 @@ describe("Herbarium 1: Basics", () => {
     expect(root.children.length).toBe(0);
   });
 
-  it("palette chips change the theme (the playground does not fight them)", async () => {
+  it("the palette box changes the theme (the playground does not fight it)", async () => {
     const app = start();
-    click(app.$('[data-action="kid.palette"][data-name="mint"]'));
+    change(app.$('select[data-action="kid.palette"]'), "mint");
     await tick();
     expect(app.theme.get().palette).toBe("mint");
     expect(document.documentElement.getAttribute("data-palette")).toBe("mint");
+    expect(app.$('select[data-action="kid.palette"]').value).toBe("mint");
+  });
+
+  it("one button flips light and dark, and says which one is on", async () => {
+    const app = start();
+    app.theme.set({ mode: "light" });
+    await tick();
+    const btn = () => app.$('[data-action="kid.mode"]');
+    expect(btn().getAttribute("aria-pressed")).toBe("false");
+    click(btn());
+    await tick();
+    expect(app.theme.get().resolved).toBe("dark");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(btn().getAttribute("aria-pressed")).toBe("true");
+    click(btn());
+    await tick();
+    expect(app.theme.get().resolved).toBe("light");
+  });
+
+  it("the Jump box lists every chapter, each with an id, and scrolls to the one you pick", async () => {
+    const app = start();
+    const heads = app.$$("h2.kid-h2");
+    expect(heads.every((h) => h.id)).toBe(true);
+    const options = app.$$('select[data-action="kid.jump"] option').filter((o) => o.value);
+    expect(options.map((o) => o.value)).toEqual(heads.map((h) => h.id));
+    const target = heads[2];
+    let scrolled = null;
+    target.scrollIntoView = () => { scrolled = target.id; };
+    change(app.$('select[data-action="kid.jump"]'), target.id);
+    await tick();
+    expect(scrolled).toBe(target.id);
+    expect(app.$('select[data-action="kid.jump"]').value).toBe("");
   });
 
   it("has the Herbarium header strip, the welcome box and links to the neighbouring guides", () => {

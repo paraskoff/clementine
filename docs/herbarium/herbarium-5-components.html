@@ -804,6 +804,13 @@ html[data-palette="clementine"][data-theme="light"] {
 
 .kid-bar { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--bg); padding: 8px 0 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
 .kid-bar .cl-row { gap: 10px; }
+.kid-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.kid-controls .cl-field { flex: 1 1 130px; min-width: 0; }
+.kid-controls .kid-palette { flex: 0 1 150px; }
+.kid-controls .kid-mode { flex: 0 0 auto; }
+@media (max-width: 520px) { .kid-controls .kid-mode-t { display: none; } .kid-controls .kid-jump { flex-basis: 90px; } .kid-controls .kid-palette { flex-basis: 110px; } }
+.kid-controls select { width: 100%; }
+.kid-h2 { scroll-margin-top: var(--kid-bar-h, 130px); }
 .kid-prose > * + * { margin-top: 10px; }
 .kid-prose h3 { margin-top: 18px; }
 .kid-prose ul, .kid-prose ol { padding-left: 1.3em; }
@@ -3360,6 +3367,32 @@ function herbariumEmbed(guide, selector, options, setup) {
   return app;
 }
 
+/* The chapters of a guide are its h2.kid-h2 headings in body.html. Give each one an id (made from its words, once)
+   and list them for the "Jump to" box. Nothing to maintain per guide: a new chapter shows up by itself. */
+function guideChapters(app) {
+  const used = {};
+  return Array.from(app.root.querySelectorAll("h2.kid-h2")).map((h) => {
+    if (!h.id) {
+      const slug = h.textContent.replace(/^\s*\d+\.\s*/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "chapter";
+      let id = "ch-" + slug, n = 2;
+      while (document.getElementById(id) || used[id]) id = "ch-" + slug + "-" + n++;
+      h.id = id;
+    }
+    used[h.id] = true;
+    return { id: h.id, title: h.textContent.trim() };
+  });
+}
+
+/* Scroll to a chapter. The sticky bar would cover its top, so tell the CSS how tall the bar is right now. */
+function jumpToChapter(id) {
+  const target = document.getElementById(id), bar = document.querySelector(".kid-bar");
+  if (!target) return;
+  document.documentElement.style.setProperty("--kid-bar-h", (bar ? bar.offsetHeight : 0) + 12 + "px");
+  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  if (window.history && history.replaceState) history.replaceState(null, "", "#" + id);
+}
+
 /* Create a guide app. `opts` is what you would give Clementine.createApp, plus `guide: <number>`.
    The id, name and shell come from HERBARIUM_GUIDES. The theme bar, the guide strip, the Previous/Next footer and
    the colour actions are added for you. Your own render regions and actions are merged in. */
@@ -3373,16 +3406,25 @@ function herbariumApp(opts) {
 
   const shared = {
     render: {
-      // The palette bar reads the theme, which is not part of "state", so onStart repaints it when the theme changes.
+      // The controls row: jump to a chapter, pick a palette, flip light/dark. The theme is not part of "state",
+      // so onStart repaints this region when the theme changes.
       themebar({ html, app }) {
-        const t = app.theme.get();
-        return html`<div class="cl-row cl-between">
-          <div class="cl-seg" role="group" aria-label="Colour mode">
-            ${["auto", "light", "dark"].map((m) => html`<button type="button" data-action="kid.mode" data-mode="${m}" aria-pressed="${String(t.mode === m)}">${m}</button>`)}
+        const t = app.theme.get(), dark = t.resolved === "dark", chapters = guideChapters(app);
+        return html`<div class="kid-controls">
+          ${chapters.length >= 3 ? html`<div class="cl-field kid-jump">
+            <label class="cl-sr-only" for="kid-jump">Jump to a chapter</label>
+            <select id="kid-jump" data-action="kid.jump">
+              <option value="">📑 Jump to…</option>
+              ${chapters.map((c) => html`<option value="${c.id}">${c.title}</option>`)}
+            </select>
+          </div>` : ""}
+          <div class="cl-field kid-palette">
+            <label class="cl-sr-only" for="kid-palette">Palette</label>
+            <select id="kid-palette" data-action="kid.palette">
+              ${Clementine.paletteNames.map((p) => html`<option value="${p}" ${t.palette === p ? "selected" : ""}>🎨 ${p}</option>`)}
+            </select>
           </div>
-          <div class="cl-chips" role="group" aria-label="Palette">
-            ${Clementine.paletteNames.map((p) => html`<button type="button" class="cl-chip" data-action="kid.palette" data-name="${p}" aria-pressed="${String(t.palette === p)}">${p}</button>`)}
-          </div>
+          <button type="button" class="cl-btn kid-mode" data-action="kid.mode" aria-pressed="${String(dark)}" aria-label="Dark mode">${dark ? "🌙" : "☀️"}<span class="kid-mode-t"> ${dark ? "Dark" : "Light"}</span></button>
         </div>`;
       },
       // The welcome box at the top of a guide: what you will learn, what you need, what you will build.
@@ -3417,8 +3459,9 @@ function herbariumApp(opts) {
       }
     },
     actions: {
-      "kid.mode": ({ app, data }) => app.theme.set({ mode: data.mode }),
-      "kid.palette": ({ app, data }) => app.theme.set({ palette: data.name })
+      "kid.mode": ({ app }) => app.theme.toggle(),                  // light <-> dark (the first tap leaves "auto")
+      "kid.palette": ({ app, value }) => app.theme.set({ palette: value }),
+      "kid.jump": ({ el, value }) => { if (value) jumpToChapter(value); el.value = ""; }
     }
   };
 

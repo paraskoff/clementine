@@ -58,12 +58,12 @@ describe("Herbarium 2: Looks", () => {
     expect(app.$$('[data-action="kid.seg"]').map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "false", "true"]);
   });
 
-  it("palette chips change the theme and the paint pots follow", async () => {
+  it("the palette box changes the theme and the paint pots follow", async () => {
     const app = start();
-    click(app.$('[data-action="kid.palette"][data-name="mint"]'));
+    change(app.$('select[data-action="kid.palette"]'), "mint");
     await tick();
     expect(app.theme.get().palette).toBe("mint");
-    expect(app.$('[data-action="kid.palette"][data-name="mint"]').getAttribute("aria-pressed")).toBe("true");
+    expect(app.$('select[data-action="kid.palette"]').value).toBe("mint");
   });
 
   it("the Snack Votes makeover can be switched off and on", async () => {
