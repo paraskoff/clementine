@@ -1,4 +1,11 @@
-# Sour
+<p align="center">
+  <img src="../blossoms/sour-web.png" alt="Sour: a green, unripe sour citrus fruit with two leaves" width="480">
+</p>
+
+<h1 align="center">
+  <img src="../florets/sour.svg" alt="" width="40" height="40" align="absmiddle">
+  Sour Clementine
+</h1>
 
 A small test framework that runs in a browser page: no Node, no install, no build step. Write tests, bundle them with
 `sour.sh` (a thin wrapper around `sour.py`: Python 3, standard library only), and look at the result in a browser, headless on a laptop, or on a phone inside a WebView.

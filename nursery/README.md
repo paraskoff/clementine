@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">
-  <img src="../blossoms/nursery.svg" alt="" width="40" height="40" align="absmiddle">
+  <img src="../florets/nursery.svg" alt="" width="40" height="40" align="absmiddle">
   Clementine Nursery
 </h1>
 
@@ -65,7 +65,7 @@ files" in the [developer guide](../docs/DEVELOPER_GUIDE.md)). A file can only us
 
 | File | What it does |
 |---|---|
-| `body.html` | The header (with the Nursery logo, inlined from `blossoms/nursery.svg`), the five editor panels and the preview |
+| `body.html` | The header (with the Nursery logo, inlined from `florets/nursery.svg`), the five editor panels and the preview |
 | `css/studio.css`, `theme-bridge.css`, `editor.css` | Layout, the bridge to Clementine's colour tokens, and the editor tabs |
 | `js/boot.js` | Shows start-up errors in the diagnostics panel |
 | `js/defaults.js` | **Generated**: the starter component (see below) |

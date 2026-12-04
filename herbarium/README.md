@@ -2,7 +2,10 @@
   <img src="../blossoms/herbarium-web.png" alt="Clementine Herbarium: a botanical plate of a clementine branch with flowers, fruit and segments" width="480">
 </p>
 
-<h1 align="center">Clementine Herbarium</h1>
+<h1 align="center">
+  <img src="../florets/herbarium.svg" alt="" width="40" height="40" align="absmiddle">
+  Clementine Herbarium
+</h1>
 
 <p align="center"><em>Interactive learning materials for Clementine.</em></p>
 
