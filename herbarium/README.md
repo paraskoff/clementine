@@ -35,7 +35,7 @@ The guides are Clementine apps. Their source is in `herbarium/<n>-<topic>/` (and
 - Shared code, styles and the list of guides live in `herbarium/shared/`. Each guide's `manifest.json` lists the shared
   files it includes before its own `app.js`, `app.css` and `body.html` (see "Splitting an app into several files" in the
   developer guide), so nothing is generated or copied: edit a file once and every guide follows.
-- Every guide has the same top bar (Jump to a chapter, palette, light/dark). The chapter list is read from the page's `h2.kid-h2` headings, so a new chapter shows up by itself.
+- Every guide has a "Jump to a chapter" box under the guide strip (palette and light/dark are Clementine's own header button and Settings). The chapter list is read from the page's `h2.kid-h2` headings, so a new chapter shows up by itself.
 - The botanical pictures are one sprite in `herbarium/shared/top.html` (the `gi-*` symbols). `python3 herbarium/make_icons.py` redraws each guide's `icon.png` from them (needs Chromium).
 - `./herbarium/publish.sh` builds every guide and copies the pages to `docs/herbarium/`. The tests guide is published as a test build,
   because it has Sour on the page.

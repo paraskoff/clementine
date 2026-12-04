@@ -146,25 +146,19 @@ function herbariumApp(opts) {
 
   const shared = {
     render: {
-      // The controls row: jump to a chapter, pick a palette, flip light/dark. The theme is not part of "state",
-      // so onStart repaints this region when the theme changes.
-      themebar({ html, app }) {
-        const t = app.theme.get(), dark = t.resolved === "dark", chapters = guideChapters(app);
+      // The bar under the guide strip: jump to a chapter. (Palette and light/dark are Clementine's own: the header
+      // button and Settings.) The chapter list is read from the page, so it needs no repainting for the theme.
+      jumpbar({ html, app }) {
+        const chapters = guideChapters(app);
+        if (chapters.length < 3) return "";
         return html`<div class="kid-controls">
-          ${chapters.length >= 3 ? html`<div class="cl-field kid-jump">
+          <div class="cl-field kid-jump">
             <label class="cl-sr-only" for="kid-jump">Jump to a chapter</label>
             <select id="kid-jump" data-action="kid.jump">
               <option value="">📑 Jump to…</option>
               ${chapters.map((c) => html`<option value="${c.id}">${c.title}</option>`)}
             </select>
-          </div>` : ""}
-          <div class="cl-field kid-palette">
-            <label class="cl-sr-only" for="kid-palette">Palette</label>
-            <select id="kid-palette" data-action="kid.palette">
-              ${Clementine.paletteNames.map((p) => html`<option value="${p}" ${t.palette === p ? "selected" : ""}>🎨 ${p}</option>`)}
-            </select>
           </div>
-          <button type="button" class="cl-btn kid-mode" data-action="kid.mode" aria-pressed="${String(dark)}" aria-label="Dark mode">${dark ? "🌙" : "☀️"}<span class="kid-mode-t"> ${dark ? "Dark" : "Light"}</span></button>
         </div>`;
       },
       // The welcome box at the top of a guide: what you will learn, what you need, what you will build.
@@ -199,8 +193,6 @@ function herbariumApp(opts) {
       }
     },
     actions: {
-      "kid.mode": ({ app }) => app.theme.toggle(),                  // light <-> dark (the first tap leaves "auto")
-      "kid.palette": ({ app, value }) => app.theme.set({ palette: value }),
       "kid.jump": ({ el, value }) => { if (value) jumpToChapter(value); el.value = ""; }
     }
   };

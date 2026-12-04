@@ -1,6 +1,6 @@
 /* Clementine Herbarium, guide 6: Sync. How cloud sync works (with a simulator that calls the real Clementine.mergeById),
    the three lockers (providers), and how to keep secrets safe. It is itself a Clementine app; all its state is
-   device-local ("ephemeral"). The theme bar, the welcome box and Previous/Next come from herbarium.js. */
+   device-local ("ephemeral"). The jump bar, the welcome box and Previous/Next come from herbarium.js. */
 
 const freshSim = () => ({
   clock: 1,

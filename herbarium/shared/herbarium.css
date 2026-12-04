@@ -5,10 +5,7 @@
 .kid-bar { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--bg); padding: 8px 0 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
 .kid-bar .cl-row { gap: 10px; }
 .kid-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.kid-controls .cl-field { flex: 1 1 130px; min-width: 0; }
-.kid-controls .kid-palette { flex: 0 1 150px; }
-.kid-controls .kid-mode { flex: 0 0 auto; }
-@media (max-width: 520px) { .kid-controls .kid-mode-t { display: none; } .kid-controls .kid-jump { flex-basis: 90px; } .kid-controls .kid-palette { flex-basis: 110px; } }
+.kid-controls .cl-field { flex: 1 1 100%; min-width: 0; }
 .kid-controls select { width: 100%; }
 .kid-h2 { scroll-margin-top: var(--kid-bar-h, 130px); }
 .kid-prose > * + * { margin-top: 10px; }
@@ -149,3 +146,6 @@ body { counter-reset: plate; }
 .herbarium-welcome-wrap .kid-h1 .gi { width: 1.6em; height: 1.6em; }
 .herbarium-welcome-wrap .kid-h1::after { flex-basis: 100%; width: auto; margin-top: 0; }
 @media (max-width: 520px) { .kid-h2::after, .kid-h1::after { width: 90px; } }
+
+/* Clementine's header shows a big logo tile. The guides keep only the small Herbarium mark of the guide strip. */
+.cl-brand .cl-logo { display: none; }

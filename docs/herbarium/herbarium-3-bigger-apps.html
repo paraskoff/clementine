@@ -805,10 +805,7 @@ html[data-palette="clementine"][data-theme="light"] {
 .kid-bar { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--bg); padding: 8px 0 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
 .kid-bar .cl-row { gap: 10px; }
 .kid-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.kid-controls .cl-field { flex: 1 1 130px; min-width: 0; }
-.kid-controls .kid-palette { flex: 0 1 150px; }
-.kid-controls .kid-mode { flex: 0 0 auto; }
-@media (max-width: 520px) { .kid-controls .kid-mode-t { display: none; } .kid-controls .kid-jump { flex-basis: 90px; } .kid-controls .kid-palette { flex-basis: 110px; } }
+.kid-controls .cl-field { flex: 1 1 100%; min-width: 0; }
 .kid-controls select { width: 100%; }
 .kid-h2 { scroll-margin-top: var(--kid-bar-h, 130px); }
 .kid-prose > * + * { margin-top: 10px; }
@@ -949,6 +946,9 @@ body { counter-reset: plate; }
 .herbarium-welcome-wrap .kid-h1 .gi { width: 1.6em; height: 1.6em; }
 .herbarium-welcome-wrap .kid-h1::after { flex-basis: 100%; width: auto; margin-top: 0; }
 @media (max-width: 520px) { .kid-h2::after, .kid-h1::after { width: 90px; } }
+
+/* Clementine's header shows a big logo tile. The guides keep only the small Herbarium mark of the guide strip. */
+.cl-brand .cl-logo { display: none; }
 /* the live demo (a real Clementine app in #chores-root) */
 .pg.cl-app { min-height: 0; padding: 0; margin: 0; }
 .d3-tag { margin: 0 0 4px; font-size: 0.8rem; color: var(--text-2); }
@@ -1046,7 +1046,7 @@ body { counter-reset: plate; }
 
 <div class="kid-bar">
   <div data-region="gnav"></div>
-  <div data-region="themebar"></div>
+  <div data-region="jumpbar"></div>
 </div>
 <div data-region="gwelcome" class="herbarium-welcome-wrap"></div>
 <!-- Static parts of guide 3 (Bigger apps). The shared welcome box comes from HERBARIUM_GUIDES (shared/herbarium.js).
@@ -3808,25 +3808,19 @@ function herbariumApp(opts) {
 
   const shared = {
     render: {
-      // The controls row: jump to a chapter, pick a palette, flip light/dark. The theme is not part of "state",
-      // so onStart repaints this region when the theme changes.
-      themebar({ html, app }) {
-        const t = app.theme.get(), dark = t.resolved === "dark", chapters = guideChapters(app);
+      // The bar under the guide strip: jump to a chapter. (Palette and light/dark are Clementine's own: the header
+      // button and Settings.) The chapter list is read from the page, so it needs no repainting for the theme.
+      jumpbar({ html, app }) {
+        const chapters = guideChapters(app);
+        if (chapters.length < 3) return "";
         return html`<div class="kid-controls">
-          ${chapters.length >= 3 ? html`<div class="cl-field kid-jump">
+          <div class="cl-field kid-jump">
             <label class="cl-sr-only" for="kid-jump">Jump to a chapter</label>
             <select id="kid-jump" data-action="kid.jump">
               <option value="">📑 Jump to…</option>
               ${chapters.map((c) => html`<option value="${c.id}">${c.title}</option>`)}
             </select>
-          </div>` : ""}
-          <div class="cl-field kid-palette">
-            <label class="cl-sr-only" for="kid-palette">Palette</label>
-            <select id="kid-palette" data-action="kid.palette">
-              ${Clementine.paletteNames.map((p) => html`<option value="${p}" ${t.palette === p ? "selected" : ""}>🎨 ${p}</option>`)}
-            </select>
           </div>
-          <button type="button" class="cl-btn kid-mode" data-action="kid.mode" aria-pressed="${String(dark)}" aria-label="Dark mode">${dark ? "🌙" : "☀️"}<span class="kid-mode-t"> ${dark ? "Dark" : "Light"}</span></button>
         </div>`;
       },
       // The welcome box at the top of a guide: what you will learn, what you need, what you will build.
@@ -3861,8 +3855,6 @@ function herbariumApp(opts) {
       }
     },
     actions: {
-      "kid.mode": ({ app }) => app.theme.toggle(),                  // light <-> dark (the first tap leaves "auto")
-      "kid.palette": ({ app, value }) => app.theme.set({ palette: value }),
       "kid.jump": ({ el, value }) => { if (value) jumpToChapter(value); el.value = ""; }
     }
   };

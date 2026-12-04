@@ -114,29 +114,16 @@ describe("Herbarium 1: Basics", () => {
     expect(q.some((t) => t.includes("ephemeral"))).toBe(true);
   });
 
-  it("the palette box changes the theme (the playground does not fight it)", async () => {
+  it("leaves colours to Clementine: no palette box, no second light/dark button, no big logo tile", async () => {
     const app = start();
-    change(app.$('select[data-action="kid.palette"]'), "mint");
+    expect(app.$('select[data-action="kid.palette"]')).toBe(null);
+    expect(app.$('[data-action="kid.mode"]')).toBe(null);
+    expect(app.$$('[data-action="theme.toggle"]').length).toBe(1);          // the header's own button
+    expect(getComputedStyle(app.$(".cl-logo")).display).toBe("none");
+    expect(app.$(".herbarium-brand")).not.toBe(null);                         // the small Herbarium mark stays
+    click(app.$('[data-action="theme.toggle"]'));
     await tick();
-    expect(app.theme.get().palette).toBe("mint");
-    expect(document.documentElement.getAttribute("data-palette")).toBe("mint");
-    expect(app.$('select[data-action="kid.palette"]').value).toBe("mint");
-  });
-
-  it("one button flips light and dark, and says which one is on", async () => {
-    const app = start();
-    app.theme.set({ mode: "light" });
-    await tick();
-    const btn = () => app.$('[data-action="kid.mode"]');
-    expect(btn().getAttribute("aria-pressed")).toBe("false");
-    click(btn());
-    await tick();
-    expect(app.theme.get().resolved).toBe("dark");
-    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-    expect(btn().getAttribute("aria-pressed")).toBe("true");
-    click(btn());
-    await tick();
-    expect(app.theme.get().resolved).toBe("light");
+    expect(document.documentElement.getAttribute("data-theme")).toBe(app.theme.get().resolved);
   });
 
   it("the Jump box lists every chapter, each with an id, and scrolls to the one you pick", async () => {

@@ -1,6 +1,6 @@
 /* Clementine Herbarium, guide 5: Components. Your own components: the range meter and the trend arrow and a star
    rating, plus the data-on section for sliders. It is itself a Clementine app; all its state is
-   device-local ("ephemeral"). The theme bar, the guide strip and Previous/Next come from herbarium.js. */
+   device-local ("ephemeral"). The jump bar, the guide strip and Previous/Next come from herbarium.js. */
 
 const ICONS = {
   flat: "M5 12h14",

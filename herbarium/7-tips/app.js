@@ -1,5 +1,5 @@
 /* Clementine Herbarium, guide 7: Tips. A cookbook of small tricks, filterable by topic. It is itself a Clementine app;
-   all its state is device-local ("ephemeral"). The theme bar, the welcome box and Previous/Next come from herbarium.js.
+   all its state is device-local ("ephemeral"). The jump bar, the welcome box and Previous/Next come from herbarium.js.
    A tip has: cat, title, text, optional file (where the code goes), bad, good, warn. A tip with no code is a pointer. */
 
 const TIP_CATS = [["all", "All"], ["state", "Notebook"], ["screen", "Screen"], ["build", "Build and ship"]];

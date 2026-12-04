@@ -98,12 +98,12 @@ describe("Herbarium 2: Looks", () => {
     expect(app.$(lab + "pre").textContent).toContain("overflow: hidden;");
   });
 
-  it("the palette box changes the theme and the paint pots follow", async () => {
+  it("the palette comes from Clementine's Settings and the paint pots follow", async () => {
     const app = start();
-    change(app.$('select[data-action="kid.palette"]'), "mint");
+    app.theme.set({ palette: "mint" });
     await tick();
-    expect(app.theme.get().palette).toBe("mint");
-    expect(app.$('select[data-action="kid.palette"]').value).toBe("mint");
+    expect(document.documentElement.getAttribute("data-palette")).toBe("mint");
+    expect(app.root.textContent).toContain("Settings");
   });
 
   it("the Snack Votes makeover can be switched off and on", async () => {
