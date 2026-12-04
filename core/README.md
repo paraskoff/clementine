@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../resources/core-web.png" alt="Clementine: a segment of clementine" width="480">
+  <img src="../blossoms/core-web.png" alt="Clementine: a segment of clementine" width="480">
 </p>
 
 <h1 align="center">Clementine</h1>

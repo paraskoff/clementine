@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../resources/herbarium-web.png" alt="Clementine Herbarium: a botanical plate of a clementine branch with flowers, fruit and segments" width="480">
+  <img src="../blossoms/herbarium-web.png" alt="Clementine Herbarium: a botanical plate of a clementine branch with flowers, fruit and segments" width="480">
 </p>
 
 <h1 align="center">Clementine Herbarium</h1>
