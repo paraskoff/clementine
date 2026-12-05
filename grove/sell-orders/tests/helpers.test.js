@@ -1,4 +1,4 @@
-// Run:  ./build.sh examples/orders --tests && ./sour/sour.sh --headless out/orders.test.html
+// Run:  ./build.sh grove/sell-orders --tests && ./sour/sour.sh --headless out/sell-orders.test.html
 // These call the pure helpers (js/helpers.js) and one component directly. No app, no notebook, no network.
 describe("Orders: helpers (plain functions, called directly)", () => {
   it("isValidQuote wants a number and no error", () => {

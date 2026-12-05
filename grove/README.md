@@ -13,6 +13,11 @@
   <a href="https://github.com/paraskoff/clementine/actions/workflows/ci.yml"><img src="https://github.com/paraskoff/clementine/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
-**Coming soon.** The Grove will hold complete single-file apps built with [Clementine](../core/README.md), ready to open in a browser or import into [Crate](https://github.com/paraskoff/crate).
+Complete single-file apps built with [Clementine](../core/README.md), ready to open in a browser or import into [Crate](../crate/README.md).
 
-Until then, see the [examples](../examples) for working apps, and the [Herbarium](../herbarium/README.md) for how to build your own.
+| App | What it does |
+|---|---|
+| [Deadlines](deadlines/README.md) | Projects, recurring tasks and an overview of approaching deadlines. |
+| [Sell Orders](sell-orders/README.md) | Track how close your stocks are to their sell-at prices. |
+
+Build one with `./build.sh grove/deadlines` (or `grove/sell-orders`). To learn how to build your own, see the [Herbarium](../herbarium/README.md); the [showcase](../docs/examples/showcase) is a small app that uses every framework feature.

@@ -12,7 +12,7 @@
 </p>
 
 A small framework for **single-file web apps** that you build on a laptop and run on a phone (for example inside
-[Crate](https://github.com/paraskoff/crate), the Android app that hosts them). You write the data, markup and actions; Clementine provides saving, light/dark themes with pastel palettes, modals,
+[Crate](../crate/README.md), the Android app that hosts them). You write the data, markup and actions; Clementine provides saving, light/dark themes with pastel palettes, modals,
 toasts, backup and restore, optional cloud sync (Google Sheets, GitHub file, GitHub Gist), a settings screen, and a test
 framework called **Sour**.
 
@@ -40,12 +40,12 @@ Clementine.createApp({
 ./test.sh                       # all tests, headless
 ```
 
-Open `out/hello.html` in a browser, or send the ZIP to your phone and import it in [Crate](https://github.com/paraskoff/crate). **Keep the file name stable** (it becomes the
+Open `out/hello.html` in a browser, or send the ZIP to your phone and import it in [Crate](../crate/README.md). **Keep the file name stable** (it becomes the
 app id, which decides where the data lives).
 
 New here (or teaching someone)? Start with Clementine Herbarium, the illustrated guides: [docs/herbarium/index.html](../docs/herbarium/index.html).
 Next: [docs/DEVELOPER_GUIDE.md](../docs/DEVELOPER_GUIDE.md) (it also says what [1.x promises](../docs/DEVELOPER_GUIDE.md#14-versioning-and-stability); releases are listed in the [changelog](../CHANGELOG.md)). A live gallery of every component in every palette and mode is in
-`../docs/kitchen-sink.html`. A complete example app is in `../examples/showcase/`. To write and preview your own components, use [Sprouts Nursery](../nursery/README.md).
+`../docs/kitchen-sink.html`. A complete example app is in `../docs/examples/showcase/`. To write and preview your own components, use [Sprouts Nursery](../nursery/README.md).
 
 ## Commands
 
@@ -61,11 +61,9 @@ Next: [docs/DEVELOPER_GUIDE.md](../docs/DEVELOPER_GUIDE.md) (it also says what [
 | `./build.sh --kitchen-sink` | Regenerate `docs/kitchen-sink.html` |
 | `./sour/sour.sh [--headless] <test-dir or page.html>` | Run tests ([sour/README.md](../sour/README.md)) |
 | `./test.sh [--verbose] [--grep TEXT]` | Rebuild `dist/`, then run every suite headless: the Python tests, Sour's and Clementine's own tests, every example app that has a `tests/` folder, every guide, and a freshly scaffolded app |
-| `./herbarium/publish.sh` | Build every Clementine Herbarium guide and copy the pages to `docs/herbarium/` |
 
 `build.sh`, `sour/sour.sh`, `new.sh` and `test.sh` are thin wrappers: the work is done by `build.py`, `sour/sour.py`, `new.py` and
-`test.py` (Python 3.7 or newer, standard library only; no `zip` command needed either). Only `herbarium/publish.sh` is a real shell
-script (POSIX `sh`, it runs under `dash`).
+`test.py` (Python 3.7 or newer, standard library only; no `zip` command needed either).
 Build output is deterministic: the same sources give the same bytes.
 An app can list several JS, CSS and body files in `manifest.json`: see "Splitting an app into several files" in the
 [developer guide](../docs/DEVELOPER_GUIDE.md).

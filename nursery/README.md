@@ -15,7 +15,7 @@ A live workbench: write a component, see it on a phone-sized screen, export it.<
 </p>
 
 Sprouts Nursery is itself a Clementine app, built into **one standalone HTML file** with no external requests. Open it in a
-browser (or import the ZIP into [Crate](https://github.com/paraskoff/crate)) and you get five editors and a live preview.
+browser (or import the ZIP into [Crate](../crate/README.md)) and you get five editors and a live preview.
 
 ## What you can do
 

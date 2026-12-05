@@ -39,8 +39,8 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(names[2:4], ["sour/test", "test"])
         self.assertTrue(names[-1].startswith("new.sh"))
 
-    def test_deadlines_chores_and_orders_are_also_tested_shaken_and_minified(self):
-        for name in ("examples/deadlines", "herbarium/samples/chores", "examples/orders"):
+    def test_deadlines_chores_and_sell_orders_are_also_tested_shaken_and_minified(self):
+        for name in ("grove/deadlines", "herbarium/samples/chores", "grove/sell-orders"):
             plain, minified = self.by_name[name], self.by_name["%s (minified)" % name]
             name = name.split("/")[-1]
             build_cmd = commands(plain)[0]
@@ -48,10 +48,10 @@ class PlanTests(unittest.TestCase):
             self.assertTrue(commands(minified)[0][-1].endswith("%s.min.test.html" % name))
 
     def test_other_examples_are_built_with_tests_only(self):
-        build_cmd = commands(self.by_name["examples/showcase"])[0]
+        build_cmd = commands(self.by_name["docs/examples/showcase"])[0]
         self.assertIn("--tests", build_cmd)
         self.assertNotIn("--shake", build_cmd)
-        self.assertNotIn("examples/showcase (minified)", self.by_name)
+        self.assertNotIn("docs/examples/showcase (minified)", self.by_name)
 
     def test_the_tests_guide_selects_its_own_tests(self):
         sour = commands(self.by_name["herbarium/4-tests"])[1]

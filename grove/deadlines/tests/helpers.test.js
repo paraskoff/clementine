@@ -1,5 +1,5 @@
 // The helpers in js/helpers.js are plain functions: call them directly, no app needed.
-// Run:  ./build.sh examples/deadlines --tests && ./sour/sour.sh --headless out/deadlines.test.html
+// Run:  ./build.sh grove/deadlines --tests && ./sour/sour.sh --headless out/deadlines.test.html
 
 describe("deadlines: helpers (plain functions, called directly)", () => {
   const today = Clementine.dates.today();
