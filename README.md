@@ -43,7 +43,7 @@ templates/  the app that new.sh copies (app/), and the files that --i18n lays ov
 sour/       Sour Clementine, the test framework (sour.js, sour.py and its sour.sh wrapper, runner page, self-tests)
 test/       Clementine's own tests
 nursery/    Sprouts Nursery, the sprout workbench (an app; see nursery/README.md)
-herbarium/  Clementine Herbarium, learning materials: the guides (<n>-<topic>), shared/, samples/ and bundle.json and publish.sh (refresh docs/herbarium/, including herbarium-app.html, all the guides as one app for Crate)
+herbarium/  Clementine Herbarium, learning materials: the guides (<n>-<topic>), shared/, samples/ and bundle.json (packs the guides into one app for Crate: `./bundle.sh herbarium/bundle.json --zip`) and publish.sh (refreshes docs/herbarium/)
 sprouts/    Clementine Sprouts, reusable UI components (README only for now)
 florets/    Clementine Florets, the SVG icons (the project logos for now)
 grove/      Clementine Grove, finished apps (BioMarkers, Deadlines and Sell Orders)

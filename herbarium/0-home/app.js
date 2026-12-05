@@ -54,6 +54,7 @@ const GLOSSARY = [
   ["pop-up", "A window that appears over the page. In code it is called a modal. A safe home for forms, because the artist never redraws it.", "bigger"],
   ["toast", "A little message that appears and disappears by itself.", "bigger"],
   ["confirm", "A question box. It waits for yes or no, and data-confirm on a button asks it for you.", "bigger"],
+  ["bundle", "One bigger app that holds several apps and opens one at a time, so the links between them work in Crate. A bundle.json lists them; ./bundle.sh builds it.", "bigger"],
   ["persist", "The setting that says how and where the notebook is saved: key, version, migrate and ephemeral.", "bigger"],
   ["ephemeral", "Notebook pages that stay on this device: never synced, never in backups. (They are still saved here, as plain text.)", "bigger"],
   ["manifest", "manifest.json is the app's ID card: its name, its id and the list of its files.", "bigger"],

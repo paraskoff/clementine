@@ -88,6 +88,10 @@ const TIPS = [
     text: "--zip makes a small bundle (index.html, manifest.json, icon.png) that you can import into Crate. It also makes the smaller --min file, because the bundle holds the minified one. Backups use the phone's own save window there.",
     file: "the terminal",
     good: lines('./build.sh apps/my-app --zip      # makes out/my-app.zip') },
+  { cat: "build", title: "Apps that link to each other: make a bundle",
+    text: "In Crate every app has its own address, so a link from one app to another goes nowhere. Pack the apps into one with bundle.sh. A bundle.json lists the apps, and a link such as href=\"other.html#part\" then opens that app inside the bundle. Each app keeps its own copy of Clementine, so the file is as big as all the apps together.",
+    file: "the terminal",
+    good: lines('./bundle.sh herbarium/bundle.json --zip    # makes out/herbarium.html and out/herbarium.zip') },
   { cat: "build", title: "Read the loud errors",
     text: "Clementine shouts on purpose. Open the console (F12) and read the first message. The Basics table lists the first two below. The third one appears when render names a frame that body.html does not have.",
     good: lines('Unknown action "snack.vot"   -> typo in data-action', 'state was modified during render -> move it into an action', 'render: no element with data-region="x" in body.html -> add <div data-region="x"></div> to body.html') }

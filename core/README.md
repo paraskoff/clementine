@@ -59,10 +59,11 @@ Next: [docs/DEVELOPER_GUIDE.md](../docs/DEVELOPER_GUIDE.md) (it also says what [
 | `./build.sh <app-dir> --palette mint --palettes mint,sky --only-sync github,gist` | Default palette, bundle fewer palettes or sync providers (smaller file) |
 | `./build.sh --lib` | Regenerate `dist/clementine.css` and `dist/clementine.js` (for pasting into a hand-written page) |
 | `./build.sh --kitchen-sink` | Regenerate `docs/kitchen-sink.html` |
+| `./bundle.sh <bundle.json> [--zip]` | Pack several apps that link to each other into ONE app, `out/<id>.html` (and `.zip` for Crate); see "Bundling several apps into one" in the [developer guide](../docs/DEVELOPER_GUIDE.md#bundling-several-apps-into-one) |
 | `./sour/sour.sh [--headless] <test-dir or page.html>` | Run tests ([sour/README.md](../sour/README.md)) |
 | `./test.sh [--verbose] [--grep TEXT]` | Rebuild `dist/`, then run every suite headless: the Python tests, Sour's and Clementine's own tests, every example app that has a `tests/` folder, every guide, and a freshly scaffolded app |
 
-`build.sh`, `sour/sour.sh`, `new.sh` and `test.sh` are thin wrappers: the work is done by `build.py`, `sour/sour.py`, `new.py` and
+`build.sh`, `bundle.sh`, `sour/sour.sh`, `new.sh` and `test.sh` are thin wrappers: the work is done by `build.py`, `bundle.py`, `sour/sour.py`, `new.py` and
 `test.py` (Python 3.7 or newer, standard library only; no `zip` command needed either).
 Build output is deterministic: the same sources give the same bytes.
 An app can list several JS, CSS and body files in `manifest.json`: see "Splitting an app into several files" in the
