@@ -1,11 +1,11 @@
 /* Nursery: report startup errors in the diagnostics panel. Loaded first, so it also catches mistakes in the other files.
    (Errors inside Clementine itself, which loads before the app's files, are not routed here.) */
-window.__CLEMENTINE_STUDIO_READY__ = false;
+window.__SPROUTS_NURSERY_READY__ = false;
 
-function studioBootError(message) {
-  if (window.__CLEMENTINE_STUDIO_READY__) return;
+function nurseryBootError(message) {
+  if (window.__SPROUTS_NURSERY_READY__) return;
   var status = document.querySelector('[data-region="status"]');
-  if (status) status.textContent = "Studio startup error";
+  if (status) status.textContent = "Nursery startup error";
   var box = document.querySelector("#js-diagnostics");
   if (box) {
     box.hidden = false;
@@ -14,7 +14,7 @@ function studioBootError(message) {
     item.className = "diag-item";
     var source = document.createElement("div");
     source.className = "diag-source";
-    source.textContent = "Studio / Clementine runtime";
+    source.textContent = "Nursery / Clementine runtime";
     var msg = document.createElement("div");
     msg.className = "diag-message";
     msg.textContent = message;
@@ -23,5 +23,5 @@ function studioBootError(message) {
   }
 }
 
-window.addEventListener("error", function (e) { studioBootError(e.message || "Unknown startup error"); });
-window.addEventListener("unhandledrejection", function (e) { studioBootError(String(e.reason && e.reason.message || e.reason)); });
+window.addEventListener("error", function (e) { nurseryBootError(e.message || "Unknown startup error"); });
+window.addEventListener("unhandledrejection", function (e) { nurseryBootError(String(e.reason && e.reason.message || e.reason)); });

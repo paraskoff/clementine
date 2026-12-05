@@ -1,6 +1,6 @@
-<!-- Clementine Nursery: header, five editor panels and the live preview. The logo is florets/nursery.svg, inlined. -->
-<div class="studio-shell">
-  <header class="studio-header">
+<!-- Sprouts Nursery: header, six editor panels and the live preview. The logo is florets/nursery.svg, inlined. -->
+<div class="nursery-shell">
+  <header class="nursery-header">
     <div class="brand"><div class="brand-mark">
 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
   <defs>
@@ -57,49 +57,58 @@
   <rect x="74" y="146" width="108" height="17" rx="5" fill="url(#rim-grad)" stroke="#3b2c1e" stroke-width="2.8" />
   <line x1="81" y1="150.5" x2="175" y2="150.5" stroke="#f7b797" stroke-width="1.6" stroke-linecap="round" opacity="0.65" />
 </svg>
-      </div><div>Clementine Nursery<small>Interactive Component Workbench</small></div></div>
+      </div><div>Sprouts Nursery<small>Interactive Component Workbench</small></div></div>
     <div class="header-actions">
       <span class="status" data-region="status">Starting live preview…</span>
-      <button class="studio-btn icon-action" data-action="studio.reset" aria-label="Reset example" title="Reset example"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/></svg></button>
-      <button class="studio-btn icon-action" id="export-component" aria-label="Export component" title="Export component"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></button>
-      <button class="studio-btn primary icon-action" data-action="studio.run" aria-label="Run now" title="Run now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg></button>
+      <button class="nursery-btn icon-action" data-action="nursery.reset" aria-label="Reset example" title="Reset example"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/></svg></button>
+      <button class="nursery-btn icon-action" id="export-component" aria-label="Export component" title="Export component"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></button>
+      <button class="nursery-btn primary icon-action" data-action="nursery.run" aria-label="Run now" title="Run now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg></button>
     </div>
   </header>
   <main class="workspace">
     <section class="left-stack">
       <nav class="editor-switcher" role="tablist" aria-label="Component editors">
-        <button class="editor-tab active" type="button" role="tab" aria-selected="true" data-editor-tab="js"><span class="tab-icon">JS</span><span>JavaScript</span></button>
-        <button class="editor-tab" type="button" role="tab" aria-selected="false" data-editor-tab="css"><span class="tab-icon">#</span><span>CSS</span></button>
+        <button class="editor-tab active" type="button" role="tab" aria-selected="true" data-editor-tab="props"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v16h3M16 4h3v16h-3M10 8l4 4-4 4"/></svg><span>Props</span></button>
+        <button class="editor-tab" type="button" role="tab" aria-selected="false" data-editor-tab="js"><span class="tab-icon">JS</span><span>JavaScript</span></button>
         <button class="editor-tab" type="button" role="tab" aria-selected="false" data-editor-tab="actions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><span>Actions</span></button>
-        <button class="editor-tab" type="button" role="tab" aria-selected="false" data-editor-tab="props"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v16h3M16 4h3v16h-3M10 8l4 4-4 4"/></svg><span>Props</span></button>
+        <button class="editor-tab" type="button" role="tab" aria-selected="false" data-editor-tab="tests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/></svg><span>Tests</span></button>
+        <button class="editor-tab" type="button" role="tab" aria-selected="false" data-editor-tab="css"><span class="tab-icon">#</span><span>CSS</span></button>
         <button class="editor-tab" type="button" role="tab" aria-selected="false" data-editor-tab="readme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 12h8M8 16h8"/></svg><span>README</span></button>
       </nav>
-      <section class="panel editor-panel active-editor" data-editor-panel="js">
-        <div class="panel-head"><div><div class="panel-title"><span class="step">1</span> Component JavaScript</div><div class="panel-subtitle">Pure renderComponent(props) · built-in escapeHTML(value), overridable in your source</div></div><div class="editor-tools"><span>JavaScript</span><button type="button" class="studio-btn format-btn" data-format-editor="js" title="Format editor" aria-label="Format editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/><path d="m17 10 3 2-3 2"/></svg></button></div></div>
-        <div class="editor-wrap"><div class="line-gutter" id="js-editor-gutter" aria-hidden="true">1</div><pre class="syntax-highlight" id="js-editor-highlight" aria-hidden="true"><code></code></pre><textarea class="editor" id="js-editor" spellcheck="false" aria-label="Component JavaScript"></textarea></div>
-        <div class="editor-foot"><span>Contract: renderComponent(props) → HTML string</span><span id="js-lines">—</span></div>
-        <div class="inline-diagnostics" id="js-diagnostics" aria-live="polite" hidden></div>
-      </section>
-      <section class="panel editor-panel css-panel" data-editor-panel="css">
-        <div class="panel-head"><div><div class="panel-title"><span class="step">2</span> Component CSS</div><div class="panel-subtitle">Styles are isolated to the preview document</div></div><div class="editor-tools"><span>CSS</span><button type="button" class="studio-btn format-btn" data-format-editor="css" title="Format editor" aria-label="Format editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/><path d="m17 10 3 2-3 2"/></svg></button></div></div>
-        <div class="editor-wrap"><div class="line-gutter" id="css-editor-gutter" aria-hidden="true">1</div><pre class="syntax-highlight" id="css-editor-highlight" aria-hidden="true"><code></code></pre><textarea class="editor" id="css-editor" spellcheck="false" aria-label="Component CSS"></textarea></div>
-        <div class="editor-foot"><span>Use Clementine tokens such as var(--primary), var(--surface)</span><span id="css-lines">—</span></div>
-        <div class="inline-diagnostics" id="css-diagnostics" aria-live="polite" hidden></div>
-      </section>
-      <section class="panel editor-panel actions-panel" data-editor-panel="actions">
-        <div class="panel-head"><div><div class="panel-title"><span class="step">3</span> Component actions</div><div class="panel-subtitle">Test handlers for data-action events · receives { state, data, id, value, event }</div></div><div class="editor-tools"><span>JavaScript object</span><button type="button" class="studio-btn format-btn" data-format-editor="actions" title="Format editor" aria-label="Format editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/><path d="m17 10 3 2-3 2"/></svg></button></div></div>
-        <div class="editor-wrap"><div class="line-gutter" id="actions-editor-gutter" aria-hidden="true">1</div><pre class="syntax-highlight" id="actions-editor-highlight" aria-hidden="true"><code></code></pre><textarea class="editor" id="actions-editor" spellcheck="false" aria-label="Component action handlers"></textarea></div>
-        <div class="editor-foot"><span>Handlers mutate test state; preview re-renders after each action</span><span id="actions-lines">—</span></div>
-        <div class="inline-diagnostics" id="actions-diagnostics" aria-live="polite" hidden></div>
-      </section>
-      <section class="panel instance-panel" data-editor-panel="props">
-        <div class="panel-head"><div><div class="panel-title"><span class="step">4</span> Component instance</div><div class="panel-subtitle">JSON props passed to renderComponent(props)</div></div><div class="editor-tools"><span>JSON</span><button type="button" class="studio-btn format-btn" data-format-editor="props" title="Format editor" aria-label="Format editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/><path d="m17 10 3 2-3 2"/></svg></button></div></div>
+      <section class="panel instance-panel active-editor" data-editor-panel="props">
+        <div class="panel-head"><div><div class="panel-title"><span class="step">1</span> Component data</div><div class="panel-subtitle">JSON props passed to renderComponent(props)</div></div><div class="editor-tools"><span>JSON</span><button type="button" class="nursery-btn cheat-btn" data-cheat-editor="props" title="Cheat sheet" aria-label="Cheat sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6M9 12h4"/></svg></button><button type="button" class="nursery-btn format-btn" data-format-editor="props" title="Format editor" aria-label="Format editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/><path d="m17 10 3 2-3 2"/></svg></button></div></div>
         <div class="editor-wrap"><div class="line-gutter" id="props-editor-gutter" aria-hidden="true">1</div><pre class="syntax-highlight" id="props-editor-highlight" aria-hidden="true"><code></code></pre><textarea class="editor" id="props-editor" spellcheck="false" aria-label="Component instance properties"></textarea></div>
         <div class="editor-foot"><span>Change values to test different component content</span><span id="props-lines">—</span></div>
         <div class="inline-diagnostics" id="props-diagnostics" aria-live="polite" hidden></div>
       </section>
+      <section class="panel editor-panel" data-editor-panel="js">
+        <div class="panel-head"><div><div class="panel-title"><span class="step">2</span> Component JavaScript</div><div class="panel-subtitle">Pure renderComponent(props) · built-in escapeHTML(value), overridable in your source</div></div><div class="editor-tools"><span>JavaScript</span><button type="button" class="nursery-btn cheat-btn" data-cheat-editor="js" title="Cheat sheet" aria-label="Cheat sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6M9 12h4"/></svg></button><button type="button" class="nursery-btn format-btn" data-format-editor="js" title="Format editor" aria-label="Format editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/><path d="m17 10 3 2-3 2"/></svg></button></div></div>
+        <div class="editor-wrap"><div class="line-gutter" id="js-editor-gutter" aria-hidden="true">1</div><pre class="syntax-highlight" id="js-editor-highlight" aria-hidden="true"><code></code></pre><textarea class="editor" id="js-editor" spellcheck="false" aria-label="Component JavaScript"></textarea></div>
+        <div class="editor-foot"><span>Contract: renderComponent(props) → HTML string</span><span id="js-lines">—</span></div>
+        <div class="inline-diagnostics" id="js-diagnostics" aria-live="polite" hidden></div>
+      </section>
+      <section class="panel editor-panel actions-panel" data-editor-panel="actions">
+        <div class="panel-head"><div><div class="panel-title"><span class="step">3</span> Component actions</div><div class="panel-subtitle">Handlers for data-action events · receives { state, data, id, value, event }</div></div><div class="editor-tools"><span>JavaScript object</span><button type="button" class="nursery-btn cheat-btn" data-cheat-editor="actions" title="Cheat sheet" aria-label="Cheat sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6M9 12h4"/></svg></button><button type="button" class="nursery-btn format-btn" data-format-editor="actions" title="Format editor" aria-label="Format editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/><path d="m17 10 3 2-3 2"/></svg></button></div></div>
+        <div class="editor-wrap"><div class="line-gutter" id="actions-editor-gutter" aria-hidden="true">1</div><pre class="syntax-highlight" id="actions-editor-highlight" aria-hidden="true"><code></code></pre><textarea class="editor" id="actions-editor" spellcheck="false" aria-label="Component action handlers"></textarea></div>
+        <div class="editor-foot"><span>Handlers mutate state; the preview re-renders after each action</span><span id="actions-lines">—</span></div>
+        <div class="inline-diagnostics" id="actions-diagnostics" aria-live="polite" hidden></div>
+      </section>
+      <section class="panel editor-panel tests-panel" data-editor-panel="tests">
+        <div class="panel-head"><div><div class="panel-title"><span class="step">4</span> Component tests</div><div class="panel-subtitle">Sour tests that run against your component · use component.root, click(), expect()</div></div><div class="editor-tools"><span>JavaScript</span><button type="button" class="nursery-btn run-tests-btn" id="run-tests" title="Run tests" aria-label="Run tests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/></svg></button><button type="button" class="nursery-btn cheat-btn" data-cheat-editor="tests" title="Cheat sheet" aria-label="Cheat sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6M9 12h4"/></svg></button><button type="button" class="nursery-btn format-btn" data-format-editor="tests" title="Format editor" aria-label="Format editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/><path d="m17 10 3 2-3 2"/></svg></button></div></div>
+        <div class="editor-wrap"><div class="line-gutter" id="tests-editor-gutter" aria-hidden="true">1</div><pre class="syntax-highlight" id="tests-editor-highlight" aria-hidden="true"><code></code></pre><textarea class="editor" id="tests-editor" spellcheck="false" aria-label="Component tests"></textarea></div>
+        <div class="editor-foot"><span>Run with the button or Ctrl/Cmd+Enter · tests run in an isolated frame</span><span id="tests-lines">—</span></div>
+        <div class="test-results" id="test-results" aria-live="polite" hidden></div>
+        <div class="inline-diagnostics" id="tests-diagnostics" aria-live="polite" hidden></div>
+      </section>
+      <section class="panel editor-panel css-panel" data-editor-panel="css">
+        <div class="panel-head"><div><div class="panel-title"><span class="step">5</span> Component CSS</div><div class="panel-subtitle">Styles are isolated to the preview document</div></div><div class="editor-tools"><span>CSS</span><button type="button" class="nursery-btn cheat-btn" data-cheat-editor="css" title="Cheat sheet" aria-label="Cheat sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6M9 12h4"/></svg></button><button type="button" class="nursery-btn format-btn" data-format-editor="css" title="Format editor" aria-label="Format editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/><path d="m17 10 3 2-3 2"/></svg></button></div></div>
+        <div class="paint-pots" id="paint-pots" aria-label="Paint pots: colour values of the active theme"><div class="paint-pots-head"><img class="paint-pots-art" alt="" src="inline:../florets/herbarium/looks.svg"><span>Paint pots</span><small id="paint-pots-theme"></small></div><div class="paint-pots-row" id="paint-pots-row"></div></div>
+        <div class="editor-wrap"><div class="line-gutter" id="css-editor-gutter" aria-hidden="true">1</div><pre class="syntax-highlight" id="css-editor-highlight" aria-hidden="true"><code></code></pre><textarea class="editor" id="css-editor" spellcheck="false" aria-label="Component CSS"></textarea></div>
+        <div class="editor-foot"><span>Use Clementine tokens such as var(--primary), var(--surface)</span><span id="css-lines">—</span></div>
+        <div class="inline-diagnostics" id="css-diagnostics" aria-live="polite" hidden></div>
+      </section>
       <section class="panel editor-panel readme-panel" data-editor-panel="readme">
-        <div class="panel-head"><div><div class="panel-title"><span class="step">5</span> Component README</div><div class="panel-subtitle">Document the component API, behavior, dependencies and integration</div></div><div class="editor-tools"><span>Markdown</span><button type="button" class="studio-btn format-btn" data-format-editor="readme" title="Format editor" aria-label="Format editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/><path d="m17 10 3 2-3 2"/></svg></button></div></div>
+        <div class="panel-head"><div><div class="panel-title"><span class="step">6</span> Component README</div><div class="panel-subtitle">Document the component API, behavior, dependencies and integration</div></div><div class="editor-tools"><span>Markdown</span><button type="button" class="nursery-btn cheat-btn" data-cheat-editor="readme" title="Cheat sheet" aria-label="Cheat sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6M9 12h4"/></svg></button><button type="button" class="nursery-btn format-btn" data-format-editor="readme" title="Format editor" aria-label="Format editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/><path d="m17 10 3 2-3 2"/></svg></button></div></div>
         <div class="editor-wrap"><div class="line-gutter" id="readme-editor-gutter" aria-hidden="true">1</div><pre class="syntax-highlight" id="readme-editor-highlight" aria-hidden="true"><code></code></pre><textarea class="editor" id="readme-editor" spellcheck="false" aria-label="Component README Markdown"></textarea></div>
         <div class="editor-foot"><span>Included as README.md in the component package</span><span id="readme-lines">—</span></div>
         <div class="inline-diagnostics" id="readme-diagnostics" aria-live="polite" hidden></div>
@@ -111,14 +120,14 @@
           <div><div class="panel-title">Live preview</div><div class="panel-subtitle">Live responsive preview · click, sort, select and remove to exercise actions</div></div>
           <div class="preview-toolbar">
             <div class="viewport-tools">
-              <button class="studio-btn preview-icon-btn active" data-action="studio.viewport" data-size="phone" title="Phone viewport" aria-label="Phone viewport"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10 18.5h4"/></svg></button>
-              <button class="studio-btn preview-icon-btn" data-action="studio.viewport" data-size="tablet" title="Tablet viewport" aria-label="Tablet viewport"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
-              <button class="studio-btn preview-icon-btn" data-action="studio.viewport" data-size="desktop" title="Desktop viewport" aria-label="Desktop viewport"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="1.5"/><path d="M8 21h8M12 17v4"/></svg></button>
+              <button class="nursery-btn preview-icon-btn active" data-action="nursery.viewport" data-size="phone" title="Phone viewport" aria-label="Phone viewport"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10 18.5h4"/></svg></button>
+              <button class="nursery-btn preview-icon-btn" data-action="nursery.viewport" data-size="tablet" title="Tablet viewport" aria-label="Tablet viewport"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
+              <button class="nursery-btn preview-icon-btn" data-action="nursery.viewport" data-size="desktop" title="Desktop viewport" aria-label="Desktop viewport"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="1.5"/><path d="M8 21h8M12 17v4"/></svg></button>
             </div>
             <div class="theme-tools">
-              <select id="palette" class="cl-select" data-action="studio.palette" aria-label="Palette" style="padding:6px 8px;font-size:11px"><option value="mint">Mint</option><option value="clementine" selected>Clementine</option><option value="peach">Peach</option><option value="butter">Butter</option><option value="sage">Sage</option><option value="sky">Sky</option><option value="lavender">Lavender</option><option value="rose">Rose</option></select>
-              <button class="studio-btn preview-icon-btn active" data-action="studio.mode" data-mode="light" title="Light mode" aria-label="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
-              <button class="studio-btn preview-icon-btn" data-action="studio.mode" data-mode="dark" title="Dark mode" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg></button>
+              <select id="palette" class="cl-select" data-action="nursery.palette" aria-label="Palette" style="padding:6px 8px;font-size:11px"><option value="mint">Mint</option><option value="clementine" selected>Clementine</option><option value="peach">Peach</option><option value="butter">Butter</option><option value="sage">Sage</option><option value="sky">Sky</option><option value="lavender">Lavender</option><option value="rose">Rose</option></select>
+              <button class="nursery-btn preview-icon-btn active" data-action="nursery.mode" data-mode="light" title="Light mode" aria-label="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+              <button class="nursery-btn preview-icon-btn" data-action="nursery.mode" data-mode="dark" title="Dark mode" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg></button>
             </div>
           </div>
         </div>
@@ -127,4 +136,5 @@
       </section>
     </section>
   </main>
+  <div class="cl-backdrop" id="cheat-modal"><section class="cl-modal cl-modal-lg" role="dialog" aria-modal="true" aria-labelledby="cheat-title"><div class="cl-modal-head"><img class="cheat-art" alt="" src="inline:../florets/herbarium/tips.svg"><h2 id="cheat-title">Cheat sheet</h2><button type="button" class="nursery-btn icon-action" data-cheat-close aria-label="Close cheat sheet" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="cl-modal-body"><img class="cheat-sprig" alt="" src="inline:../florets/herbarium/sprig.svg"><div id="cheat-body"></div></div></section></div>
 </div>

@@ -5,6 +5,12 @@ let activeFrame = null;
 let debounceTimer = null;
 let lastRequest = 0;
 let app = null;
+// The editors, in workflow order: data, render, interaction, tests, style, docs. Tab and panel order live in body.html.
+const EDITOR_IDS = ["props","js","actions","tests","css","readme"];
+function fillEditors() {
+  $("#props-editor").value=JSON.stringify(DEFAULTS.props,null,2);
+  ["js","actions","tests","css","readme"].forEach(id=>{ $("#"+id+"-editor").value=DEFAULTS[id]; });
+}
 
 function lines(s) { return s.split("\n").length + " lines"; }
 function syncGutter(editor) {
@@ -31,16 +37,15 @@ function activateEditor(name) {
   if(activeEditor) setTimeout(()=>activeEditor.focus(),0);
 }
 function updateLineCounts() {
-  [["js-editor","js-lines"],["css-editor","css-lines"],["actions-editor","actions-lines"],["props-editor","props-lines"],["readme-editor","readme-lines"]].forEach(([id,countId]) => {
-    const editor = $("#"+id);
-    $("#"+countId).textContent = lines(editor.value);
+  EDITOR_IDS.forEach(name => {
+    const editor = $("#"+name+"-editor");
+    $("#"+name+"-lines").textContent = lines(editor.value);
     syncGutter(editor);
     highlightSource(editor);
   });
 }
 function setDiagnostics(items, status, severity, panel="js") {
-  const targets={js:"#js-diagnostics",css:"#css-diagnostics",actions:"#actions-diagnostics",props:"#props-diagnostics",readme:"#readme-diagnostics"};
-  const target=$(targets[panel]||targets.js);
+  const target=$("#"+(EDITOR_IDS.includes(panel)?panel:"js")+"-diagnostics");
   if(target){
     target.replaceChildren();
     target.hidden=!items.length;
@@ -58,7 +63,7 @@ function setDiagnostics(items, status, severity, panel="js") {
   if(app){app.state.status=status;app.state.statusSeverity=severity||"normal";}
 }
 function clearAllDiagnostics(status="Live preview updated",severity="success") {
-  ["js","css","actions","props","readme"].forEach(panel=>setDiagnostics([],status,severity,panel));
+  EDITOR_IDS.forEach(panel=>setDiagnostics([],status,severity,panel));
 }
 function validateCSS(css) {
   let depth=0, quote="", escaped=false, comment=false, line=1, openLine=0;

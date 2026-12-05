@@ -1,8 +1,8 @@
 /* The starter component must itself be a valid component: this is what a new visitor sees first. */
 
 describe("nursery: starter component", function () {
-  it("has all five parts", function () {
-    ["js", "css", "actions", "props", "readme"].forEach(function (k) { expect(DEFAULTS[k]).toBeDefined(); });
+  it("has all six parts", function () {
+    ["props", "js", "actions", "tests", "css", "readme"].forEach(function (k) { expect(DEFAULTS[k]).toBeDefined(); });
   });
 
   it("defines renderComponent and it returns HTML for the starter props", function () {

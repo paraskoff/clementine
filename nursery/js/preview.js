@@ -26,59 +26,43 @@ function queuePreview(immediate=false) {
   app.state.statusSeverity="working";
   debounceTimer=setTimeout(buildPreview, 380);
 }
-function buildPreview() {
-  if (!$("#preview-status")) return;   // the page was torn down (timers and frames can outlive it)
-  const request=++lastRequest;
-  let props;
-  try { props=JSON.parse($("#props-editor").value); setDiagnostics([],"Checking component…","working","props"); }
-  catch(e) {
-    setDiagnostics([{level:"error",source:"Instance JSON",message:e.message}],"Invalid instance JSON · preview unchanged","error","props");
-    return;
-  }
-  const actionsSource=$("#actions-editor").value;
-  try {
-    new Function("return (" + actionsSource + ");");
-    setDiagnostics([],"Action handlers valid","success","actions");
-  } catch (error) {
-    setDiagnostics([{level:"error",source:"Component actions · Syntax",message:(error.name||"SyntaxError")+": "+(error.message||String(error))}],"Invalid action handlers · preview unchanged","error","actions");
-    $("#preview-status").textContent="Action error · last valid preview kept";
-    $("#preview-status").className="preview-error";
-    return;
-  }
-  const css=$("#css-editor").value;
-  const cssError=validateCSS(css);
-  if (!cssError) setDiagnostics([],"Checking component…","working","css");
-  if (cssError) {
-    setDiagnostics([{level:"error",source:"Component CSS",message:cssError}],"CSS validation failed · preview unchanged","error","css");
-    return;
-  }
-  const source=$("#js-editor").value;
-  setDiagnostics([],"Checking component…","working","js");
-  // Compile without executing in the Studio window. This catches syntax errors even
-  // when an embedded WebView fails to deliver iframe error messages.
-  try {
-    new Function(source + "\n;return typeof renderComponent === 'function' ? renderComponent : null;");
-  } catch (error) {
-    const detail=error.stack ? error.stack.split("\n").slice(0,4).join("\n") : "";
-    setDiagnostics([{level:"error",source:"Component JavaScript · Syntax",message:(error.name||"SyntaxError")+": "+(error.message||String(error)),detail}],"JavaScript syntax error · preview unchanged","error");
-    $("#preview-status").textContent="JavaScript error · last valid preview kept";
-    $("#preview-status").className="preview-error";
-    return;
-  }
-  updateLineCounts();
-  clearAllDiagnostics("Compiling preview…","working");
-  if (pendingFrame) { pendingFrame.remove(); pendingFrame=null; }
-  const frame=document.createElement("iframe");
-  frame.title="Component preview"; frame.setAttribute("sandbox","allow-scripts");
-  frame.style.cssText="position:absolute;visibility:hidden;left:0;top:0;width:100%;height:100%;min-height:500px;border:0;background:var(--bg)";
-  $("#device").appendChild(frame); pendingFrame=frame;
+// The page that runs a component inside a sandboxed frame. With `tests` (the text of the Tests editor) the frame also
+// loads Sour, hands the tests a `component` helper and reports the results instead of the usual "success" message.
+function frameDocument({props, css, source, actionsSource, palette, mode, tests=null}) {
   const payload=JSON.stringify(props).replace(/</g,"\\u003c");
   const cssPayload=JSON.stringify(css).replace(/</g,"\\u003c");
   const actionsPayload=JSON.stringify(actionsSource).replace(/</g,"\\u003c");
-  const palette=app.state.palette, mode=app.state.mode;
+  const testsPayload=JSON.stringify(tests||"").replace(/</g,"\\u003c");
+  const testTail=`
+        const initialState=JSON.stringify(state);
+        const component={
+          root:root,
+          actions:actionHandlers,
+          get state(){ return state; },
+          get props(){ return JSON.parse(initialState); },
+          render:function(next){ state=next===undefined ? JSON.parse(initialState) : next; renderCurrent(); return root; },
+          reset:function(){ return component.render(); },
+          confirm:function(accept){
+            const buttons=document.querySelectorAll('[role="alertdialog"] button');
+            if(!buttons.length) throw new Error("component.confirm(): no confirmation dialog is open.");
+            buttons[accept===false ? 0 : 1].click();
+            return new Promise(function(resolve){ setTimeout(resolve,0); });
+          }
+        };
+        const testsSource=${testsPayload};
+        const define=new Function("component",testsSource);
+        Sour.manual=true;
+        Sour.isolated(function(){
+          beforeEach(function(){ component.reset(); });
+          define(component);
+        }).then(function(results){
+          send("test-results",{results:results.map(function(r){ return {status:r.status,name:r.name,fullName:r.fullName,ms:r.ms,error:r.error ? String(r.error.message||r.error) : ""}; })});
+        },function(error){
+          send("test-results",{error:String(error&&error.message||error),results:[]});
+        });`;
   const bootstrap=`
     (function(){
-      const send=(kind, data={})=>{ try{ parent.postMessage(Object.assign({channel:"clementine-studio-preview",kind},data),"*"); }catch(_){} };
+      const send=(kind, data={})=>{ try{ parent.postMessage(Object.assign({channel:"sprouts-nursery-preview",kind},data),"*"); }catch(_){} };
       window.addEventListener("error",e=>send("error",{name:e.error&&e.error.name||"Error",message:e.message||"Unknown preview error",stack:e.error&&e.error.stack||""}));
       window.addEventListener("unhandledrejection",e=>send("error",{name:"UnhandledPromiseRejection",message:String(e.reason&&e.reason.message||e.reason),stack:e.reason&&e.reason.stack||""}));
       const originalError=console.error.bind(console);
@@ -204,17 +188,70 @@ function buildPreview() {
             document.addEventListener("keydown",keydown);ok.focus();
           });
         }
-        send("success",{});
+        ${tests===null ? 'send("success",{});' : testTail}
       } catch(error) { send("error",{source:String(error.message||"").startsWith("HTML markup")?"Component HTML output":"Component JavaScript / runtime",name:error.name||"Error",message:error.message||String(error),stack:error.stack||""}); }
     })();`;
-  const srcdoc='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+frameworkCss()+'</style></head><body style="margin:0;padding:20px;background:var(--bg);color:var(--text)"><main id="component-root"></main><script>window.addEventListener("error",function(e){try{parent.postMessage({channel:"clementine-studio-preview",kind:"error",source:"Preview runtime",name:"Clementine runtime",message:(e.message||"Preview runtime failed")+(e.filename?" · "+e.filename.split("/").pop():"")+(e.lineno?":"+e.lineno:"")},"*")}catch(_){}});<\/script><script>'+bootstrap.replace(/<\/script/gi,"<\\/script")+'<\/script></body></html>';
+  const sourTag=tests===null ? "" : "<script>"+SOUR_SOURCE.replace(/<\/script/gi,"<\\/script")+"<\/script>";
+  const srcdoc='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+frameworkCss()+'</style></head><body style="margin:0;padding:20px;background:var(--bg);color:var(--text)"><main id="component-root"></main><script>window.addEventListener("error",function(e){try{parent.postMessage({channel:"sprouts-nursery-preview",kind:"error",source:"Preview runtime",name:"Clementine runtime",message:(e.message||"Preview runtime failed")+(e.filename?" · "+e.filename.split("/").pop():"")+(e.lineno?":"+e.lineno:"")},"*")}catch(_){}});<\/script>'+sourTag+'<script>'+bootstrap.replace(/<\/script/gi,"<\\/script")+'<\/script></body></html>';
+  return srcdoc;
+}
+
+function buildPreview() {
+  if (!$("#preview-status")) return;   // the page was torn down (timers and frames can outlive it)
+  const request=++lastRequest;
+  let props;
+  try { props=JSON.parse($("#props-editor").value); setDiagnostics([],"Checking component…","working","props"); }
+  catch(e) {
+    setDiagnostics([{level:"error",source:"Instance JSON",message:e.message}],"Invalid instance JSON · preview unchanged","error","props");
+    return;
+  }
+  const actionsSource=$("#actions-editor").value;
+  try {
+    new Function("return (" + actionsSource + ");");
+    setDiagnostics([],"Action handlers valid","success","actions");
+  } catch (error) {
+    setDiagnostics([{level:"error",source:"Component actions · Syntax",message:(error.name||"SyntaxError")+": "+(error.message||String(error))}],"Invalid action handlers · preview unchanged","error","actions");
+    $("#preview-status").textContent="Action error · last valid preview kept";
+    $("#preview-status").className="preview-error";
+    return;
+  }
+  const css=$("#css-editor").value;
+  const cssError=validateCSS(css);
+  if (!cssError) setDiagnostics([],"Checking component…","working","css");
+  if (cssError) {
+    setDiagnostics([{level:"error",source:"Component CSS",message:cssError}],"CSS validation failed · preview unchanged","error","css");
+    return;
+  }
+  const source=$("#js-editor").value;
+  setDiagnostics([],"Checking component…","working","js");
+  // Compile without executing in the Nursery window. This catches syntax errors even
+  // when an embedded WebView fails to deliver iframe error messages.
+  try {
+    new Function(source + "\n;return typeof renderComponent === 'function' ? renderComponent : null;");
+  } catch (error) {
+    const detail=error.stack ? error.stack.split("\n").slice(0,4).join("\n") : "";
+    setDiagnostics([{level:"error",source:"Component JavaScript · Syntax",message:(error.name||"SyntaxError")+": "+(error.message||String(error)),detail}],"JavaScript syntax error · preview unchanged","error");
+    $("#preview-status").textContent="JavaScript error · last valid preview kept";
+    $("#preview-status").className="preview-error";
+    return;
+  }
+  updateLineCounts();
+  clearAllDiagnostics("Compiling preview…","working");
+  if (pendingFrame) { pendingFrame.remove(); pendingFrame=null; }
+  const frame=document.createElement("iframe");
+  frame.title="Component preview"; frame.setAttribute("sandbox","allow-scripts");
+  frame.style.cssText="position:absolute;visibility:hidden;left:0;top:0;width:100%;height:100%;min-height:500px;border:0;background:var(--bg)";
+  $("#device").appendChild(frame); pendingFrame=frame;
+  const palette=app.state.palette, mode=app.state.mode;
+  const srcdoc=frameDocument({props, css, source, actionsSource, palette, mode});
   frame.srcdoc=srcdoc;
   frame.dataset.request=String(request);
   app.state.previewStatus="Compiling";
 }
 function onPreviewMessage(event) {
-  const msg=event.data||{}; if(msg.channel!=="clementine-studio-preview") return;
+  const msg=event.data||{}; if(msg.channel!=="sprouts-nursery-preview") return;
   if(!$("#preview-status")) return;   // a late message after the page was torn down
+  if(typeof handleTestMessage==="function" && handleTestMessage(event,msg)) return;
   const isCandidate=!!pendingFrame && event.source===pendingFrame.contentWindow;
   const isActive=!!activeFrame && event.source===activeFrame.contentWindow;
   if(!isCandidate && !isActive) return;

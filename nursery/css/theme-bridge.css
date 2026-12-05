@@ -1,13 +1,13 @@
-/* Clementine Studio additions */
-.studio-shell { min-height:100vh; background:var(--bg); color:var(--text); }
-.studio-header { background:var(--surface); border-bottom:1px solid var(--border); }
-.studio-header .status { color:var(--text-2); }
-.studio-header .status.is-error { color:var(--danger); }
-.studio-header .status.is-working { color:var(--primary); }
-.studio-btn { color:var(--text); background:var(--surface); border:1px solid var(--border-strong); }
-.studio-btn:hover { background:var(--surface-2); }
-.studio-btn.primary { background:var(--primary); color:var(--primary-contrast); border-color:var(--primary); }
-.studio-btn.active { border-color:var(--primary); color:var(--primary); background:var(--primary-soft); }
+/* Sprouts Nursery: bridge to Clementine colour tokens */
+.nursery-shell { min-height:100vh; background:var(--bg); color:var(--text); }
+.nursery-header { background:var(--surface); border-bottom:1px solid var(--border); }
+.nursery-header .status { color:var(--text-2); }
+.nursery-header .status.is-error { color:var(--danger); }
+.nursery-header .status.is-working { color:var(--primary); }
+.nursery-btn { color:var(--text); background:var(--surface); border:1px solid var(--border-strong); }
+.nursery-btn:hover { background:var(--surface-2); }
+.nursery-btn.primary { background:var(--primary); color:var(--primary-contrast); border-color:var(--primary); }
+.nursery-btn.active { border-color:var(--primary); color:var(--primary); background:var(--primary-soft); }
 .panel { background:var(--surface); border-color:var(--border); }
 .panel-head,.editor-foot,.preview-meta { background:var(--surface); border-color:var(--border); color:var(--text-2); }
 .panel-subtitle,.editor-tools span { color:var(--text-2); }
