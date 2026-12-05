@@ -5,11 +5,19 @@
   .bio-two, .bio-three { grid-template-columns: 1fr; }
 }
 
-.bio-nav {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+.bio-toolbar { display: flex; flex-direction: column; gap: 10px; }
+/* Views: a tab strip with an underline, clearly different from the action buttons below it */
+.bio-nav { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
+.bio-tab {
+  display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 14px; gap: 8px;
+  background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px;
+  color: var(--muted, inherit); font: inherit; cursor: pointer; border-radius: var(--r-sm, 6px) var(--r-sm, 6px) 0 0;
 }
+.bio-tab:hover { background: var(--surface-2); }
+.bio-tab.is-active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
+.bio-tab .bio-count { background: var(--surface-2); border-radius: 999px; padding: 1px 8px; }
+/* Actions: what you can do in the current view, grouped on the right; the main one is filled */
+.bio-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 
 .bio-panel-group {
   border: 1px solid var(--border);
@@ -132,13 +140,37 @@
 }
 
 .bio-num { text-align: right !important; }
-/* Icon-only controls */
-.bio-count { margin-left: 6px; font-size: 0.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.bio-nav .cl-btn, .bio-btn-count { width: auto; min-width: var(--tap); padding: 0 12px; }
-.bio-btn-count { min-width: 38px; padding: 0 8px; }
-.cl-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; padding: 4px 10px; }
+/* Icon + text controls */
+.bio-label { white-space: nowrap; }
+.bio-count { margin-left: 2px; font-size: 0.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cl-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; padding: 4px 12px; gap: 6px; }
 .bio-zone-ok .cl-icon { color: var(--ok); }
 .bio-zone-warn .cl-icon { color: var(--warn); }
 .bio-zone-danger .cl-icon { color: var(--danger); }
 .bio-zone-high .cl-icon { stroke: var(--surface); stroke-width: 5; paint-order: stroke; }
 .cl-chip.is-active { background: var(--primary-soft); border-color: var(--primary); }
+
+/* Result row: latest measurement on the left, action buttons on the right */
+.bio-marker-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.bio-marker-latest { text-align: left; min-width: 0; }
+.bio-marker-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+
+/* Card actions (Log, History, Remove) are icon-only to save space; the name stays in the tooltip and aria-label */
+.bio-icon-only .bio-label { display: none; }
+.bio-icon-only { padding: 5px 10px; }
+
+/* Row actions (reference rules): icon-only, pinned to the right while the text stays on the left */
+.bio-item-actions { display: flex; align-items: center; gap: 6px; flex: none; margin-left: auto; }
+
+/* Phones: each table row becomes a small card, with a label in front of every value */
+@media (max-width: 640px) {
+  .bio-stack-table, .bio-stack-table tbody, .bio-stack-table tr, .bio-stack-table td { display: block; }
+  .bio-stack-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .bio-stack-table tr { padding: 8px 12px; border-bottom: 1px solid var(--border); position: relative; }
+  .bio-stack-table td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border: 0; text-align: right !important; }
+  .bio-stack-table td[data-label]::before { content: attr(data-label); color: var(--text-2); font-weight: 600; text-align: left; flex: none; }
+  .bio-stack-table td:empty { display: none; }
+  .bio-stack-table td:not([data-label]) { display: block; }
+  .bio-stack-table td[data-label=""]  { display: flex; justify-content: flex-end; }
+  .bio-stack-table td[data-label="Notes"]:empty { display: none; }
+}

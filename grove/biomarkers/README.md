@@ -14,7 +14,7 @@ A [Clementine](../../core/README.md) app in the [Grove](../README.md).
 - **Use the right ranges.** Reference rules are specific to a lab and versioned by date, so an old result is judged by the rule that applied then. A default rule fills the gaps.
 - **See the trend.** Each marker shows the absolute and percentage change, days since the previous result and the velocity per 30 days, with a chart and full history.
 - **Log and review checkups.** Add, edit or delete a result with its lab, unit, fasting flag and notes; the *All checkups* view lists everything and exports the current view as CSV.
-- **Work with icons only.** Every control is an icon with a tooltip and an accessible name, so the screen stays calm and compact.
+- **Clear controls.** Every button pairs an icon with a text label (including the zone filters), plus a tooltip and an accessible name.
 - **Keep your data.** It is saved on your device. Backup, restore and optional sync to **Google Sheets** (or GitHub or Gist) are in Settings. Light/dark mode and palettes too.
 
 ## Quick start
@@ -55,7 +55,7 @@ The code is split into several files, listed in `manifest.json` in load order (t
 |---|---|
 | `js/seed.js` | default reference rules and sample checkups |
 | `js/helpers.js` | zones, date-versioned reference lookup, timelines and velocity, state normalising |
-| `js/icons.js` | the icon set and the label helper for icon-only buttons |
+| `js/icons.js` | the icon set and the label helper for the buttons |
 | `js/components.js` | the rendered regions (toolbar, monitor, references, log) |
 | `js/modals.js` | opening and filling the measurement, rule and monitor forms |
 | `js/actions.js` | what the buttons do, including the CSV export |

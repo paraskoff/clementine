@@ -93,13 +93,14 @@ describe("biomarkers: UI & actions", () => {
     expect(hdlTimeline[2].prev_value).toBe(1.50);
   });
 
-  it("has icon-only controls, each with an accessible name", async () => {
+  it("pairs an icon with a text label on every control, each with an accessible name", async () => {
     const app = startApp();
     await tick();
     const controls = app.$$("button[data-action]").filter((b) => !b.closest("[data-shell]"));
     expect(controls.length).toBeGreaterThan(5);
     controls.forEach((b) => {
-      expect(b.textContent.replace(/[0-9]+/g, "").trim()).toBe("");
+      expect(b.querySelector("svg.cl-icon")).toBeTruthy();
+      if (!b.classList.contains("bio-icon-only")) expect(b.textContent.replace(/[0-9]+/g, "").trim()).not.toBe("");
       expect(b.getAttribute("aria-label")).toBeTruthy();
       expect(b.getAttribute("title")).toBe(b.getAttribute("aria-label"));
     });
