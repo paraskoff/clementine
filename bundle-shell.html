@@ -6,94 +6,92 @@
 <!--BUNDLE:TITLE-->
 <!--BUNDLE:STAMP-->
 <style>
-  html, body { margin: 0; height: 100%; background: #fff; }
-  iframe#bundle-frame { display: block; border: 0; width: 100%; height: 100vh; height: 100dvh; }
+  html, body { margin: 0; background: #fff; color: #444; font: 16px system-ui, sans-serif; }
+  p#bundle-note { padding: 16px; }
 </style>
 </head>
 <body>
-<iframe id="bundle-frame" title="app"></iframe>
+<p id="bundle-note">Loading…</p>
 <!-- The apps, as JSON strings (every less-than sign is written as \u003c, so the text can never end this script early). -->
 <script type="application/json" id="bundle-apps"><!--BUNDLE:APPS--></script>
 <script>
+/* The bundle shell. It picks the app named by the address (#/<app id> or #/<app id>/<anchor>) and writes that app's
+   page over this one, so the app runs as the page itself (no frame, no navigation to a non-http address, which Crate
+   blocks, and Crate's own helpers, like saving a backup, work as in any app). Moving to another app means changing the
+   address and reloading: every app starts clean, in its own page. A small "bridge" script is added to the app's page to
+   turn links between the apps into that. */
 (function () {
   "use strict";
   var config = <!--BUNDLE:CONFIG-->;
-  var apps = JSON.parse(document.getElementById("bundle-apps").textContent);
-  var frame = document.getElementById("bundle-frame");
-  var byFile = {}, byId = {};
-  config.apps.forEach(function (a) { byFile[a.file] = a; byId[a.id] = a; });
-  var current = null;
+  var byId = {};
+  config.apps.forEach(function (a) { byId[a.id] = a; });
   var lastKey = config.id + ":bundle:last";
+  var note = document.getElementById("bundle-note");
 
-  function store(value) { try { localStorage.setItem(lastKey, value); } catch (e) { /* no storage: fine */ } }
+  function fail(what) { if (note) note.textContent = "The bundle could not open: " + what; }
+  window.onerror = function (message) { fail(message); };
+
   function recall() { try { return localStorage.getItem(lastKey); } catch (e) { return null; } }
+  function store(id) { try { localStorage.setItem(lastKey, id); } catch (e) { /* no storage: fine */ } }
 
-  // "#/<app id>" or "#/<app id>/<anchor>"
-  function parseHash() {
-    var m = /^#\/([a-z0-9-]+)(?:\/(.+))?$/.exec(location.hash);
-    if (!m || !byId[m[1]]) return null;
-    return { id: m[1], anchor: m[2] ? decodeURIComponent(m[2]) : "" };
-  }
+  var m = /^#\/([a-z0-9-]+)(?:\/(.+))?$/.exec(location.hash);
+  var id = m && byId[m[1]] ? m[1] : (byId[recall()] ? recall() : config.start);
+  var anchor = m && byId[m[1]] && m[2] ? decodeURIComponent(m[2]) : "";
+  store(id);
+  history.replaceState(null, "", "#/" + id + (anchor ? "/" + encodeURIComponent(anchor) : ""));
 
-  function scrollToAnchor(doc, anchor) {
-    if (!anchor) return;
-    var el = doc.getElementById(anchor);
-    if (el) el.scrollIntoView();
-  }
-
-  // Something the user tapped inside an app. Returns true when the bundle handled it.
-  function onClick(e) {
-    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
-    if (!a || a.hasAttribute("download") || e.defaultPrevented) return;
-    var href = a.getAttribute("href");
-    var doc = a.ownerDocument;
-    if (href.charAt(0) === "#") {                       // a place in the same app
-      var id = decodeURIComponent(href.slice(1)), el = id ? doc.getElementById(id) : null;
-      e.preventDefault();
-      if (el) el.scrollIntoView();
-      return;
-    }
-    if (/^(https?:|mailto:)/i.test(href)) {             // the outside world: not inside this frame
-      e.preventDefault();
-      window.open(href, "_blank", "noopener");
-      return;
-    }
-    var m = /^(?:\.\/)?([^#?]+)(#.*)?$/.exec(href);
-    var target = m && byFile[m[1]];
-    e.preventDefault();                                 // a link to a file never stays inside the frame
-    if (target) show(target.id, m[2] ? decodeURIComponent(m[2].slice(1)) : "", true);
-    else if (window.console) console.warn("bundle: no app for the link " + href);
-  }
-
-  function show(id, anchor, push) {
-    var app = byId[id];
-    if (!app) return;
-    current = id;
-    store(id);
-    var route = "#/" + id + (anchor ? "/" + encodeURIComponent(anchor) : "");
-    if (push) history.pushState(null, "", route); else history.replaceState(null, "", route);
-    frame.onload = function () {
-      var doc = frame.contentDocument;
-      if (!doc) return;
-      doc.addEventListener("click", onClick);
-      if (doc.title) document.title = doc.title;
-      // an app draws itself when it starts; give it a moment, then go to the anchor
-      if (anchor) { scrollToAnchor(doc, anchor); setTimeout(function () { scrollToAnchor(doc, anchor); }, 150); }
+  // Runs inside the app's page, after the app.
+  function bridge(files, anchor) {
+    var rs = history.replaceState;
+    // an app that writes "#chapter" into the address must not replace the route (Back would lose the app)
+    history.replaceState = function (state, title, url) {
+      if (typeof url === "string" && url.charAt(0) === "#" && !/^#\//.test(url)) return;
+      return rs.apply(history, arguments);
     };
-    frame.srcdoc = apps[id];
+    function scrollTo(name) {
+      var el = name ? document.getElementById(name) : null;
+      if (el) el.scrollIntoView();
+    }
+    document.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (!a || a.hasAttribute("download") || e.defaultPrevented) return;
+      var href = a.getAttribute("href");
+      if (href.charAt(0) === "#") {                     // a place in the same app
+        e.preventDefault();
+        scrollTo(decodeURIComponent(href.slice(1)));
+        return;
+      }
+      if (/^(https?:|mailto:)/i.test(href)) return;     // the outside world: left to the browser or to Crate
+      e.preventDefault();                               // a link to a file is a link to another app
+      var m = /^(?:\.\/)?([^#?]+)(#.*)?$/.exec(href), target = m && files[m[1]];
+      if (!target) { if (window.console) console.warn("bundle: no app for the link " + href); return; }
+      var name = m[2] ? decodeURIComponent(m[2].slice(1)) : "";
+      if (target === config.current) { scrollTo(name); return; }
+      location.hash = "#/" + target + (name ? "/" + encodeURIComponent(name) : "");   // hashchange reloads
+    });
+    window.addEventListener("hashchange", function () { location.reload(); });
+    // an app draws itself when it starts; give it a moment, then go to the anchor
+    if (anchor) [0, 150, 500].forEach(function (ms) { setTimeout(function () { scrollTo(anchor); }, ms); });
   }
 
-  window.addEventListener("popstate", function () {
-    var h = parseHash();
-    if (h) show(h.id, h.anchor, false);
-  });
-
-  var first = parseHash();
-  if (!first) {
-    var saved = recall();
-    first = { id: byId[saved] ? saved : config.start, anchor: "" };
-  }
-  show(first.id, first.anchor, false);
+  var files = {};
+  config.apps.forEach(function (a) { files[a.file] = a.id; });
+  var page;
+  try {
+    var apps = JSON.parse(document.getElementById("bundle-apps").textContent);
+    page = apps[id];
+  } catch (err) { fail(err); return; }
+  var script = "<script>(" + bridge.toString().replace(/config\.current/g, JSON.stringify(id)) + ")(" +
+    JSON.stringify(files).replace(/</g, "\\u003c") + "," + JSON.stringify(anchor).replace(/</g, "\\u003c") + ");<\/script>";
+  // after this script has finished, so the page is not rewritten while it is still running
+  setTimeout(function () {
+    window.onerror = null;
+    try {
+      document.open();
+      document.write(page + script);
+      document.close();
+    } catch (err) { fail(err); }
+  }, 0);
 })();
 </script>
 </body>

@@ -7,8 +7,7 @@
 # (herbarium/shared/), so there is nothing to generate first. The pages are named after the app id
 # (herbarium-<n>-<topic>.html); the home page, 0-home, is published as index.html.
 # The tests guide has Sour on the page, so it is published as a test build (its own tests run with --grep guide).
-# The guides are also packed into ONE app for Crate (herbarium/bundle.json, see bundle.sh):
-# docs/herbarium/herbarium-app.html and docs/herbarium/herbarium-app.zip.
+# The pages stay separate here. For Crate, ./bundle.sh herbarium/bundle.json --zip packs them into one app (not published).
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -29,10 +28,4 @@ for d in "$ROOT"/herbarium/[0-9]*; do
   cp "$built" "$ROOT/docs/herbarium/$page"
   echo "published: docs/herbarium/$page"
 done
-if [ "$found" -eq 1 ]; then
-  "$ROOT/bundle.sh" "$ROOT/herbarium/bundle.json" --zip >/dev/null
-  cp "$ROOT/out/herbarium.html" "$ROOT/docs/herbarium/herbarium-app.html"
-  cp "$ROOT/out/herbarium.zip" "$ROOT/docs/herbarium/herbarium-app.zip"
-  echo "published: docs/herbarium/herbarium-app.html and herbarium-app.zip"
-fi
 [ "$found" -eq 1 ] || { echo "herbarium/publish.sh: no guides found in $ROOT/herbarium" >&2; exit 1; }
