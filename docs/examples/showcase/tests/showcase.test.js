@@ -1,4 +1,4 @@
-/* Tests for the Reading List showcase. They run against the built page (./build.sh examples/showcase --tests),
+/* Tests for the Reading List showcase. They run against the built page (./build.sh docs/examples/showcase --tests),
    so they exercise the real framework + app together. Good examples of how to test a Clementine app. */
 
 function startShowcase() {

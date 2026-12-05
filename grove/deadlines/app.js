@@ -6,7 +6,7 @@
 Clementine.createApp({
   id: "deadlines",
   name: "Deadlines",
-  shell: { version: "v1.3", logo: "D" },
+  shell: { version: "v1.0", logo: "D" },
 
   // the notebook: { projects, tasks, ui }
   state: { projects: [], tasks: [], ui: freshUi() },

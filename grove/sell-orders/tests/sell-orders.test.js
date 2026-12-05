@@ -1,4 +1,4 @@
-// Run:  ./build.sh examples/orders --tests && ./sour/sour.sh --headless out/orders.test.html
+// Run:  ./build.sh grove/sell-orders --tests && ./sour/sour.sh --headless out/sell-orders.test.html
 function startOrders() {
   fakeStorage();
   const app = Clementine.lastApp;

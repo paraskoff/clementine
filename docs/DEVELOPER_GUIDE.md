@@ -664,7 +664,7 @@ them. They matter if you write your own CSS or JS.
 
 **A list with a filter and search that does not lose focus.** Keep `filter` and `query` under an `ephemeral` key, render the
 search `<input value="${state.ui.query}" data-action="search">` in a region, and set `state.ui.query = value` in the action.
-The input re-renders on each keystroke and Clementine restores focus and caret. See `examples/showcase/app.js`.
+The input re-renders on each keystroke and Clementine restores focus and caret. See `docs/examples/showcase/app.js`.
 
 **Add/edit in a bottom sheet.** One static modal with a form. `book.new` calls `forms.fill(form, defaults)` and opens it;
 `book.edit` fills it from the item; `book.save` validates, then updates or adds and closes. See the showcase.
@@ -757,7 +757,8 @@ templates/app/         the app that new.sh copies (__ID__ and __NAME__ are fille
 templates/app-i18n/    the files that new.sh --i18n lays over it (locales, t() in app.js)
 sour/                  the test framework
 test/                  Clementine's own tests (Sour), and Python tests for the build, the runner and the guides' code samples
-examples/showcase/     the example app and its tests
+docs/examples/showcase/  the example app and its tests
+grove/                 finished apps (Deadlines, Sell Orders)
 docs/                  this guide, kitchen sink, Apps Script
 ```
 

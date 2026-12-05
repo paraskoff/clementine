@@ -7,7 +7,7 @@
 Clementine.createApp({
   id: "orders",
   name: "Sell Orders",
-  shell: { version: "v1.2.0", logo: "S" },
+  shell: { version: "v1.0.0", logo: "S" },
 
   state: {
     orders: [],                                                  // [{ id, symbol, sellPrice }]

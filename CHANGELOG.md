@@ -33,6 +33,9 @@ described in the [Developer Guide](docs/DEVELOPER_GUIDE.md#14-versioning-and-sta
 
 ### Changed
 
+- **Apps moved.** Deadlines and Orders are now in `grove/` (`grove/deadlines`, `grove/sell-orders`), both at version 1.0.0; the Orders app
+  id is now `sell-orders`. The showcase moved from `examples/showcase` to `docs/examples/showcase`. Links to Crate point to the
+  `crate/` folder.
 - **Sprouts Nursery drops its old names.** The app id is `sprouts-nursery` (build output `out/sprouts-nursery.*`), the actions are
   `nursery.*` and the stylesheet is `css/nursery.css`; "Studio", "Lab" and "Clementine Nursery" no longer appear in its source.
 - **Herbarium for beginners.** Basics has a new chapter on `ctx.data` and the `data-*` tags (with a live "backpack" lab, a

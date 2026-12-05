@@ -1,4 +1,4 @@
-// Run:  ./build.sh examples/deadlines --tests && ./sour/sour.sh --headless out/deadlines.test.html
+// Run:  ./build.sh grove/deadlines --tests && ./sour/sour.sh --headless out/deadlines.test.html
 const DD = Clementine.dates;
 
 function startDeadlines() {

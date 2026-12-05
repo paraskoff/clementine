@@ -10,8 +10,8 @@ What runs, in this order:
   1. the framework is rebuilt (dist/)
   2. the Python tests in test/*_test.py (build, test runner, scaffolding, guide code samples)
   3. Sour's own tests (sour/test) and Clementine's own tests (test)
-  4. every app that has a tests/ folder: examples/<name>, herbarium/<n>-<topic> (the guides) and
-     herbarium/samples/<name>. Deadlines, Chores and Orders are
+  4. every app that has a tests/ folder: grove/<name>, docs/examples/<name>, herbarium/<n>-<topic> (the guides) and
+     herbarium/samples/<name>. Deadlines, Chores and Sell Orders are
      also built shaken and minified, and the tests run against both builds.
      The scaffolds of ./new.sh (plain and --i18n) are built and tested too.
 --verbose and --grep are passed on to Sour.
@@ -30,7 +30,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
 
 # Apps that are also built with --shake and --min, and tested in both builds.
-SHAKEN_AND_MINIFIED = ("deadlines", "chores", "orders")
+SHAKEN_AND_MINIFIED = ("deadlines", "chores", "sell-orders")
 # Apps whose tests run beside the page's own content, so only the tests named like this are selected.
 GREP_FOR = {"herbarium-4-tests": "guide"}
 
@@ -102,7 +102,7 @@ def plan(root, verbose=False, grep=""):
         else:
             steps.append(Step(app, [("quiet", build_cmd(app, "--tests")),
                                     sour_cmd("out/%s.test.html" % name, verbose, grep, GREP_FOR.get(name, ""))]))
-    # The Nursery is an app too, but it lives beside examples/ and its id (sprouts-nursery) is not its folder name.
+    # The Nursery is an app too, but it lives beside grove/ and its id (sprouts-nursery) is not its folder name.
     # Its Tests editor runs Sour in a sandboxed (opaque-origin) frame. Headless Chrome's virtual time never lets such a frame
     # load unless sandboxed frames share the page's process, hence the extra browser flag for this one run.
     nursery_args = (os.environ.get("SOUR_BROWSER_ARGS", "") + " --disable-features=IsolateSandboxedIframes").strip()
@@ -113,9 +113,9 @@ def plan(root, verbose=False, grep=""):
 
 
 def app_dirs_with_tests(root):
-    """Relative paths of every app that has a tests/ folder: examples/*, herbarium/* (the guides) and herbarium/samples/*."""
+    """Relative paths of every app that has a tests/ folder: grove/*, docs/examples/*, herbarium/* (the guides) and herbarium/samples/*."""
     found = []
-    for parent in ("examples", "herbarium", os.path.join("herbarium", "samples")):
+    for parent in ("grove", os.path.join("docs", "examples"), "herbarium", os.path.join("herbarium", "samples")):
         base = os.path.join(root, parent)
         for name in sorted(os.listdir(base)):
             if os.path.isdir(os.path.join(base, name, "tests")):
