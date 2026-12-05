@@ -1,6 +1,6 @@
-/* Icons: the app has no text on its buttons, so every control is drawn from this set (24px, stroke = currentColor,
+/* Icons: every button pairs an icon from this set with a text label (24px, stroke = currentColor,
    styled by the framework's .cl-icon). It must come before the components, because they call ic() while they draw.
-   Every icon-only button also carries an aria-label and a title, so it still has a name. */
+   Buttons also carry an aria-label and a title (see lbl) for the full name. */
 
 const ICONS = {
   monitor: '<path d="M3 12h4l2.5-7 5 14 2.5-7h4"/>',
@@ -20,7 +20,7 @@ const ICONS = {
   dot: '<circle cx="12" cy="12" r="6" fill="currentColor"/>'
 };
 const ic = (name) => Clementine.html.raw(`<svg class="cl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`);
-// An icon-only button's label and tooltip, kept together so they never drift apart.
+// A button's label and tooltip, kept together so they never drift apart.
 const lbl = (text) => {
   const t = String(text).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
   return Clementine.html.raw(`aria-label="${t}" title="${t}"`);

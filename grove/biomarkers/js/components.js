@@ -73,23 +73,23 @@ function renderSparklineSvg(timeline, activeRef, html) {
 
 function renderToolbar(state, html) {
   const tab = state.ui.tab || "monitor";
-  return html`<div class="cl-between cl-wrap" style="gap:10px;">
-    <div class="bio-nav" role="tablist">
-      <button type="button" class="cl-btn ${tab === "monitor" ? "cl-btn-primary" : ""}" data-action="ui.tab" data-tab="monitor" role="tab" aria-selected="${tab === "monitor"}" ${lbl("Monitor (" + state.monitored.length + ")")}>${ic("monitor")}<span class="bio-count">${state.monitored.length}</span></button>
-      <button type="button" class="cl-btn ${tab === "refs" ? "cl-btn-primary" : ""}" data-action="ui.tab" data-tab="refs" role="tab" aria-selected="${tab === "refs"}" ${lbl("References (" + state.refs.length + ")")}>${ic("refs")}<span class="bio-count">${state.refs.length}</span></button>
-      <button type="button" class="cl-btn ${tab === "log" ? "cl-btn-primary" : ""}" data-action="ui.tab" data-tab="log" role="tab" aria-selected="${tab === "log"}" ${lbl("All checkups (" + state.metrics.length + ")")}>${ic("log")}<span class="bio-count">${state.metrics.length}</span></button>
+  return html`<div class="bio-toolbar">
+    <div class="bio-nav" role="tablist" aria-label="Views">
+      <button type="button" class="bio-tab ${tab === "monitor" ? "is-active" : ""}" data-action="ui.tab" data-tab="monitor" role="tab" aria-selected="${tab === "monitor"}" ${lbl("Monitor (" + state.monitored.length + ")")}>${ic("monitor")}<span class="bio-label">Monitor</span><span class="bio-count">${state.monitored.length}</span></button>
+      <button type="button" class="bio-tab ${tab === "refs" ? "is-active" : ""}" data-action="ui.tab" data-tab="refs" role="tab" aria-selected="${tab === "refs"}" ${lbl("References (" + state.refs.length + ")")}>${ic("refs")}<span class="bio-label">References</span><span class="bio-count">${state.refs.length}</span></button>
+      <button type="button" class="bio-tab ${tab === "log" ? "is-active" : ""}" data-action="ui.tab" data-tab="log" role="tab" aria-selected="${tab === "log"}" ${lbl("All checkups (" + state.metrics.length + ")")}>${ic("log")}<span class="bio-label">All checkups</span><span class="bio-count">${state.metrics.length}</span></button>
     </div>
-    <div class="cl-row cl-wrap">
+    <div class="bio-actions" aria-label="Actions">
       ${tab === "monitor" && html`
-        <button type="button" class="cl-btn cl-btn-icon" data-action="monitor.openAdd" ${lbl("Track biomarker")}>${ic("drop")}</button>
-        <button type="button" class="cl-btn cl-btn-primary cl-btn-icon" data-action="metric.new" ${lbl("Log result")}>${ic("plus")}</button>
+        <button type="button" class="cl-btn" data-action="monitor.openAdd" ${lbl("Track biomarker")}>${ic("drop")}<span class="bio-label">Track biomarker</span></button>
+        <button type="button" class="cl-btn cl-btn-primary" data-action="metric.new" ${lbl("Log result")}>${ic("plus")}<span class="bio-label">Log result</span></button>
       `}
       ${tab === "refs" && html`
-        <button type="button" class="cl-btn cl-btn-primary cl-btn-icon" data-action="ref.new" ${lbl("Add reference rule")}>${ic("plus")}</button>
+        <button type="button" class="cl-btn cl-btn-primary" data-action="ref.new" ${lbl("Add reference rule")}>${ic("plus")}<span class="bio-label">Add reference rule</span></button>
       `}
       ${tab === "log" && html`
-        <button type="button" class="cl-btn cl-btn-icon" data-action="export.viewCsv" ${lbl("Export view as CSV")}>${ic("download")}</button>
-        <button type="button" class="cl-btn cl-btn-primary cl-btn-icon" data-action="metric.new" ${lbl("Log result")}>${ic("plus")}</button>
+        <button type="button" class="cl-btn" data-action="export.viewCsv" ${lbl("Export view as CSV")}>${ic("download")}<span class="bio-label">Export CSV</span></button>
+        <button type="button" class="cl-btn cl-btn-primary" data-action="metric.new" ${lbl("Log result")}>${ic("plus")}<span class="bio-label">Log result</span></button>
       `}
     </div>
   </div>`;
@@ -111,19 +111,23 @@ function renderMarkerCard(card, expanded, html) {
           ${formatRangeSummary(card.activeRef)}
         </div>
       </div>
+    </div>
 
-      <div class="cl-row" style="gap:8px; align-items:center;">
+    <div class="bio-marker-result">
+      <div class="bio-marker-latest">
         ${latest ? html`
-          <div style="text-align:right;">
+          <div>
             <div class="bio-latest-val">${fmtNum(latest.value)} <span class="bio-unit">${latest.unit}</span></div>
             <div class="cl-muted" style="font-size:0.78rem;">${latest.date} · ${latest.lab}</div>
           </div>
         ` : html`<span class="cl-muted">No results</span>`}
-        <button type="button" class="cl-btn cl-btn-sm cl-btn-icon" data-action="metric.newFor" data-marker="${card.marker}" ${lbl("Log new measurement")}>${ic("plus")}</button>
-        <button type="button" class="cl-btn cl-btn-sm cl-btn-ghost bio-btn-count" data-action="monitor.toggleExpand" data-marker="${card.marker}" aria-expanded="${expanded}" ${lbl(expanded ? "Hide history" : `History (${card.timeline.length})`)}>
-          ${ic(expanded ? "up" : "history")}${!expanded && html`<span class="bio-count">${card.timeline.length}</span>`}
+      </div>
+      <div class="bio-marker-actions">
+        <button type="button" class="cl-btn cl-btn-sm bio-icon-only" data-action="metric.newFor" data-marker="${card.marker}" ${lbl("Log new measurement")}>${ic("plus")}<span class="bio-label">Log</span></button>
+        <button type="button" class="cl-btn cl-btn-sm cl-btn-ghost bio-icon-only" data-action="monitor.toggleExpand" data-marker="${card.marker}" aria-expanded="${expanded}" ${lbl(expanded ? "Hide history" : `History (${card.timeline.length})`)}>
+          ${ic(expanded ? "up" : "history")}<span class="bio-label">${expanded ? "Hide" : "History"}</span>${!expanded && html`<span class="bio-count">${card.timeline.length}</span>`}
         </button>
-        <button type="button" class="cl-btn cl-btn-sm cl-btn-ghost cl-btn-icon" data-action="monitor.remove" data-marker="${card.marker}" data-confirm="Remove ${card.marker} from monitor view? (Measurements are kept)" ${lbl("Remove from monitor")}>${ic("close")}</button>
+        <button type="button" class="cl-btn cl-btn-sm cl-btn-ghost bio-icon-only" data-action="monitor.remove" data-marker="${card.marker}" data-confirm="Remove ${card.marker} from monitor view? (Measurements are kept)" ${lbl("Remove from monitor")}>${ic("close")}<span class="bio-label">Remove</span></button>
       </div>
     </div>
 
@@ -152,7 +156,7 @@ function renderMarkerCard(card, expanded, html) {
 
     ${expanded && html`
       <div style="overflow-x:auto;">
-        <table class="bio-history-table">
+        <table class="bio-history-table bio-stack-table">
           <thead>
             <tr>
               <th>Date</th>
@@ -168,21 +172,21 @@ function renderMarkerCard(card, expanded, html) {
             </tr>
           </thead>
           <tbody>
-            ${card.timeline.slice().reverse().map((row) => {
+            ${card.timeline.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map((row) => {
               const rzm = zoneMeta(row.zone);
               return html`<tr>
-                <td>${row.date}</td>
-                <td>${row.lab}</td>
-                <td class="bio-num"><strong>${fmtNum(row.value)}</strong> ${row.unit}</td>
-                <td><span class="cl-badge ${rzm.badge}">${rzm.label}</span></td>
-                <td class="bio-num">${fmtSigned(row.delta_abs)}</td>
-                <td class="bio-num">${fmtPct(row.delta_pct)}</td>
-                <td class="bio-num">${row.days_since_prev ?? "—"}</td>
-                <td class="bio-num">${fmtSigned(row.velocity_per_30d, 3)}</td>
-                <td>${row.notes || ""}</td>
+                <td data-label="Date">${row.date}</td>
+                <td data-label="Lab">${row.lab}</td>
+                <td class="bio-num" data-label="Value"><strong>${fmtNum(row.value)}</strong> ${row.unit}</td>
+                <td data-label="Zone"><span class="cl-badge ${rzm.badge}">${rzm.label}</span></td>
+                <td class="bio-num" data-label="Δ Abs">${fmtSigned(row.delta_abs)}</td>
+                <td class="bio-num" data-label="Δ %">${fmtPct(row.delta_pct)}</td>
+                <td class="bio-num" data-label="Days">${row.days_since_prev ?? "—"}</td>
+                <td class="bio-num" data-label="Vel / 30d">${fmtSigned(row.velocity_per_30d, 3)}</td>
+                <td data-label="Notes">${row.notes || ""}</td>
                 <td class="bio-num" style="white-space:nowrap;">
-                  <button type="button" class="cl-btn cl-btn-sm cl-btn-ghost cl-btn-icon" data-action="metric.edit" data-id="${row.id}" ${lbl("Edit measurement")}>${ic("edit")}</button>
-                  <button type="button" class="cl-btn cl-btn-sm cl-btn-ghost cl-btn-icon" data-action="metric.delete" data-id="${row.id}" data-confirm="Delete this measurement?" data-danger ${lbl("Delete measurement")}>${ic("trash")}</button>
+                  <button type="button" class="cl-btn cl-btn-sm cl-btn-ghost bio-icon-only" data-action="metric.edit" data-id="${row.id}" ${lbl("Edit measurement")}>${ic("edit")}<span class="bio-label">Edit</span></button>
+                  <button type="button" class="cl-btn cl-btn-sm cl-btn-ghost bio-icon-only" data-action="metric.delete" data-id="${row.id}" data-confirm="Delete this measurement?" data-danger ${lbl("Delete measurement")}>${ic("trash")}<span class="bio-label">Delete</span></button>
                 </td>
               </tr>`;
             })}
@@ -211,14 +215,14 @@ function renderMonitorView(state, html) {
         ["low_risk", "Low risk", "dot", "bio-zone-danger"],
         ["high_risk", "High risk", "dot", "bio-zone-danger bio-zone-high"]
       ].map(([val, label, icon, tone]) => html`
-        <button type="button" class="cl-chip ${tone} ${zoneFilter === val ? "is-active" : ""}" data-action="ui.zoneFilter" data-zone="${val}" aria-pressed="${zoneFilter === val}" ${lbl(label)}>${ic(icon)}</button>
+        <button type="button" class="cl-chip ${tone} ${zoneFilter === val ? "is-active" : ""}" data-action="ui.zoneFilter" data-zone="${val}" aria-pressed="${zoneFilter === val}" ${lbl(label)}>${ic(icon)}<span class="bio-label">${label}</span></button>
       `)}
     </div>
 
     ${filteredGroups.length === 0 ? html`
       <div class="cl-empty">
         <p>No monitored biomarkers match this view.</p>
-        <button type="button" class="cl-btn cl-btn-primary cl-btn-icon" data-action="monitor.openAdd" ${lbl("Track biomarker")}>${ic("drop")}</button>
+        <button type="button" class="cl-btn cl-btn-primary" data-action="monitor.openAdd" ${lbl("Track biomarker")}>${ic("drop")}<span class="bio-label">Track biomarker</span></button>
       </div>
     ` : filteredGroups.map((g) => {
       const collapsed = Boolean(state.ui.collapsedPanels[g.panel]);
@@ -228,8 +232,8 @@ function renderMonitorView(state, html) {
             <span>${g.panel}</span>
             <span class="cl-badge">${g.items.length}</span>
           </h2>
-          <button type="button" class="cl-btn cl-btn-sm cl-btn-ghost cl-btn-icon" data-action="ui.togglePanel" data-panel="${g.panel}" aria-expanded="${!collapsed}" ${lbl(collapsed ? "Expand " + g.panel : "Collapse " + g.panel)}>
-            ${ic(collapsed ? "down" : "up")}
+          <button type="button" class="cl-btn cl-btn-sm cl-btn-ghost" data-action="ui.togglePanel" data-panel="${g.panel}" aria-expanded="${!collapsed}" ${lbl(collapsed ? "Expand " + g.panel : "Collapse " + g.panel)}>
+            ${ic(collapsed ? "down" : "up")}<span class="bio-label">${collapsed ? "Expand" : "Collapse"}</span>
           </button>
         </header>
         ${!collapsed && html`
@@ -271,10 +275,10 @@ function renderReferencesView(state, html) {
                 ${formatRangeSummary(r)} (${r.unit}) ${r.notes ? `— ${r.notes}` : ""}
               </div>
             </div>
-            <div class="cl-row" style="gap:6px;">
-              ${!isMonitored && html`<button type="button" class="cl-btn cl-btn-sm cl-btn-icon" data-action="monitor.quickAdd" data-marker="${r.marker}" ${lbl("Add to monitor")}>${ic("monitor")}</button>`}
-              <button type="button" class="cl-btn cl-btn-sm cl-btn-ghost cl-btn-icon" data-action="ref.edit" data-id="${r.id}" ${lbl("Edit reference rule")}>${ic("edit")}</button>
-              <button type="button" class="cl-btn cl-btn-sm cl-btn-ghost cl-btn-icon" data-action="ref.delete" data-id="${r.id}" data-confirm="Delete ${r.marker} (${r.lab}) reference rule?" data-danger ${lbl("Delete reference rule")}>${ic("trash")}</button>
+            <div class="bio-item-actions">
+              ${!isMonitored && html`<button type="button" class="cl-btn cl-btn-sm bio-icon-only" data-action="monitor.quickAdd" data-marker="${r.marker}" ${lbl("Add to monitor")}>${ic("monitor")}<span class="bio-label">Monitor</span></button>`}
+              <button type="button" class="cl-btn cl-btn-sm cl-btn-ghost bio-icon-only" data-action="ref.edit" data-id="${r.id}" ${lbl("Edit reference rule")}>${ic("edit")}<span class="bio-label">Edit</span></button>
+              <button type="button" class="cl-btn cl-btn-sm cl-btn-ghost bio-icon-only" data-action="ref.delete" data-id="${r.id}" data-confirm="Delete ${r.marker} (${r.lab}) reference rule?" data-danger ${lbl("Delete reference rule")}>${ic("trash")}<span class="bio-label">Delete</span></button>
             </div>
           </div>`;
         })}
@@ -295,7 +299,7 @@ function renderLogView(state, html) {
   }
 
   return html`<div style="overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg);">
-    <table class="bio-history-table">
+    <table class="bio-history-table bio-stack-table">
       <thead>
         <tr>
           <th>Date</th>
@@ -314,18 +318,18 @@ function renderLogView(state, html) {
         ${rows.map((r) => {
           const zm = zoneMeta(r.zone);
           return html`<tr>
-            <td>${r.date}</td>
-            <td><strong>${r.marker}</strong></td>
-            <td>${r.panel}</td>
-            <td>${r.lab}</td>
-            <td class="bio-num">${fmtNum(r.value)} ${r.unit}</td>
-            <td><span class="cl-badge ${zm.badge}">${zm.label}</span></td>
-            <td class="bio-num">${fmtSigned(r.delta_abs)}</td>
-            <td class="bio-num">${fmtSigned(r.velocity_per_30d, 3)}</td>
-            <td>${r.notes || ""}</td>
+            <td data-label="Date">${r.date}</td>
+            <td data-label="Biomarker"><strong>${r.marker}</strong></td>
+            <td data-label="Category">${r.panel}</td>
+            <td data-label="Lab">${r.lab}</td>
+            <td class="bio-num" data-label="Value">${fmtNum(r.value)} ${r.unit}</td>
+            <td data-label="Zone"><span class="cl-badge ${zm.badge}">${zm.label}</span></td>
+            <td class="bio-num" data-label="Δ Abs">${fmtSigned(r.delta_abs)}</td>
+            <td class="bio-num" data-label="Vel / 30d">${fmtSigned(r.velocity_per_30d, 3)}</td>
+            <td data-label="Notes">${r.notes || ""}</td>
             <td class="bio-num" style="white-space:nowrap;">
-              <button type="button" class="cl-btn cl-btn-sm cl-btn-ghost cl-btn-icon" data-action="metric.edit" data-id="${r.id}" ${lbl("Edit measurement")}>${ic("edit")}</button>
-              <button type="button" class="cl-btn cl-btn-sm cl-btn-ghost cl-btn-icon" data-action="metric.delete" data-id="${r.id}" data-confirm="Delete this measurement?" data-danger ${lbl("Delete measurement")}>${ic("trash")}</button>
+              <button type="button" class="cl-btn cl-btn-sm cl-btn-ghost bio-icon-only" data-action="metric.edit" data-id="${r.id}" ${lbl("Edit measurement")}>${ic("edit")}<span class="bio-label">Edit</span></button>
+              <button type="button" class="cl-btn cl-btn-sm cl-btn-ghost bio-icon-only" data-action="metric.delete" data-id="${r.id}" data-confirm="Delete this measurement?" data-danger ${lbl("Delete measurement")}>${ic("trash")}<span class="bio-label">Delete</span></button>
             </td>
           </tr>`;
         })}
