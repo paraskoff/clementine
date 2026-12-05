@@ -7,6 +7,8 @@ described in the [Developer Guide](docs/DEVELOPER_GUIDE.md#14-versioning-and-sta
 
 ### Added
 
+- **BioMarkers** (`grove/biomarkers`, 1.0.0): track blood biomarkers over time with lab-specific, date-versioned reference
+  ranges and trends; icon-only interface; Google Sheets sync through the framework.
 - **Multiple languages (i18n).** An app lists extra languages in an `i18n` block of `manifest.json` and keeps its text in
   `locales/<id>.json`; `t("key", { name })` gives the text in the language the user picked. Settings gets a *Language*
   selector (System default or a language) when a build has two or more; the change applies at once, without a reload, and is

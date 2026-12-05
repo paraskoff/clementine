@@ -1,0 +1,19 @@
+{
+  "id": "biomarkers",
+  "name": "BioMarkers",
+  "description": "Track blood biomarkers over time with lab-specific, date-versioned thresholds and velocity trends.",
+  "version": "1.0.0",
+  "category": "Health",
+  "palette": "sage",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "scripts": [
+    "js/seed.js",
+    "js/helpers.js",
+    "js/icons.js",
+    "js/components.js",
+    "js/modals.js",
+    "js/actions.js",
+    "app.js"
+  ]
+}
