@@ -1,2 +1,10 @@
-<div data-region="form"></div>
+<!-- The typing box lives here, outside every frame, so a redraw (for example a language change) never wipes
+     half-typed text. Only its label and its button are frames, so their words can change language. -->
+<form class="cl-row" style="align-items: flex-end" data-action="snack.add">
+  <div class="cl-field cl-grow">
+    <label for="snack-name" data-region="formlabel"></label>
+    <input id="snack-name" name="name" required autocomplete="off">
+  </div>
+  <button class="cl-btn cl-btn-primary" type="submit" data-region="formadd"></button>
+</form>
 <div data-region="main" class="cl-mt"></div>

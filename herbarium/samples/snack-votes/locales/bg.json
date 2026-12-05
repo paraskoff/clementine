@@ -3,7 +3,6 @@
   "messages": {
     "app.title": "Гласуване за снаксове",
     "form.label": "Снакс",
-    "form.placeholder": "Добави снакс...",
     "form.add": "Добави",
     "list.empty": "Още няма снаксове. Добави един!",
     "votes": { "one": "{count} глас", "other": "{count} гласа" },

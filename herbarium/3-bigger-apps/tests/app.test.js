@@ -14,19 +14,19 @@ describe("Herbarium 3: Bigger apps", () => {
     expect(app.$$("svg.dg").length).toBe(1);
     expect(app.$$("ol.journey > li").length).toBe(5);
     const h2 = app.$$("h2.kid-h2").map((h) => h.textContent);
-    expect(h2.filter((t) => /^\d+\. /.test(t)).length).toBe(7);
+    expect(h2.filter((t) => /^\d+\. /.test(t)).length).toBe(8);
     ["🆘", "🧠", "📋", "🏆"].forEach((e) => expect(h2.some((t) => t.indexOf(e) === 0)).toBe(true));
     expect(app.root.textContent).toContain("3 frames, 1 form and 7 actions");
     expect(app.$('[data-region="gwelcome"] h2').textContent).toContain("Bigger apps");
     expect(app.root.textContent).not.toMatch(/\bwe\b|repaint|token|widget/i);
   });
 
-  it("'Keeping a big app readable' sits after the Chores overview and before Tiny Chores; the closing sections stay last", () => {
+  it("'Several files' and 'More languages' sit after the Chores overview and before Tiny Chores; the closing sections stay last", () => {
     const app = start();
     const heads = app.$$("h2.kid-h2").map((h) => h.textContent);
-    expect(heads.slice(4)).toEqual(["5. The whole Chores app on one page", "6. Keeping a big app readable", "7. Try it: Tiny Chores",
+    expect(heads.slice(4)).toEqual(["5. The whole Chores app on one page", "6. Several files", "7. More languages", "8. Try it: Tiny Chores",
       "🆘 When something goes wrong", "🧠 Remember", "📋 Cheat sheet", "🏆 Challenges"]);
-    expect(heads.slice(0, 7).every((t, i) => t.indexOf((i + 1) + ". ") === 0)).toBe(true);
+    expect(heads.slice(0, 8).every((t, i) => t.indexOf((i + 1) + ". ") === 0)).toBe(true);
   });
 
   it("the new chapter shows the real Chores files and explains the order, thing.verb and the manifest", () => {
@@ -77,12 +77,36 @@ describe("Herbarium 3: Bigger apps", () => {
     expect(text).toContain("still saved on this device as plain text");
     expect(text).toContain("migrate(old, fromVersion)");
     expect(text).toContain("always return the notebook");
-    expect(text).toContain("seed(), if you write one, is used only on the very first run");
+    expect(text).toContain("whenever there is no usable saved data");
+    expect(text).toContain("Without seed(), state is used");
+    expect(text).toContain("keeps no copy");
+    expect(text).toContain("(old.snacks || [])");
     expect(text).toContain("form.reset()");
     expect(text).toContain("2.4 to 7 seconds");
     expect(text).toContain("count as no");
     const badge = app.$$("pre").map((p) => p.textContent).find((t) => t.indexOf('t("votes"') >= 0 && t.indexOf("cl-badge") >= 0);
     expect(badge).toContain("cl-badge cl-badge-primary");
+  });
+
+  it("Tiny Chores toasts when the chore has no name, like the Chores sample", async () => {
+    const app = start();
+    click(app.$('#chores-root [data-action="chore.new"]'));
+    await tick();
+    type(app.$("#chore-name"), "   ");
+    submit(app.$("#chore-form"));
+    await waitFor(() => document.body.textContent.includes("Give the chore a name"), 1000);
+    expect(app.chores.state.chores.length).toBe(2);
+  });
+
+  it("tells the languages story: label and button in frames, shell.title, tests, where-to-type links", () => {
+    const app = start();
+    const text = app.root.textContent;
+    expect(text).toContain("formlabel");
+    expect(text).toContain("shell: { title:");
+    expect(text).toContain("chore.confirmDelete");
+    expect(text).toContain("out/chores.test.html");
+    expect(app.$$('a[href="herbarium-1-basics.html#where-to-type"]').length).toBeGreaterThan(1);
+    expect(app.$("#cheat-sheet").textContent).toContain("Cheat sheet");
   });
 
   it("the printed manifest is valid JSON and lists the scripts in order", () => {

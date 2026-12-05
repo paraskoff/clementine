@@ -150,7 +150,7 @@ const SNACK_CSS = [
 
 // replaces the last return of render in apps/snack-votes/app.js. `sorted` and `html` come from Basics.
 const SNACK_JS = [
-  '    const total = sorted.reduce((n, s) => n + s.votes, 0);',
+  '    const total = sorted.reduce((n, s) => n + s.votes, 0);   // reduce adds the votes up',
   '    const leader = total > 0 ? sorted[0].id : null;   // nobody leads at 0 votes',
   '',
   '    return html`',
@@ -178,7 +178,7 @@ const LAYOUTS = [
   ["cl-row", "Side by side. They wrap to the next line when there is no more room."],
   ["cl-stack", "Piled up top to bottom, with an even gap."],
   ["cl-grid", "A grid. It fits as many columns as there is room for."],
-  ["cl-row cl-between", "Spread out: the first box goes left, the last goes right, and the rest share the space."]
+  ["cl-row cl-between", "Spread out: the first box goes left, the last goes right, and the rest share the space. (cl-grow works here too.)"]
 ];
 
 const shownCode = (demo) => demo
@@ -210,7 +210,7 @@ herbariumApp({
         </div>
         <div><button type="button" class="${cls}">Tap me</button></div>
         <pre class="kid-code">&lt;button class="${cls}"&gt;Tap me&lt;/button&gt;</pre>
-        ${colours.length > 1 ? html`<div class="cl-notice is-warn">${colours.length} colour stickers are on, and they overlap! Each sticker wins only the things it <b>sets</b>. <code>primary</code> and <code>danger</code> both set the background and the text colour, so the later one wins both. <code>ghost</code> sets only the background, border and shadow, so with <code>primary</code> you get white text on a see-through background: switch on <code>ghost</code> and <code>primary</code> and see.</div>` : ""}
+        ${colours.length > 1 ? html`<div class="cl-notice is-warn">${colours.length} colour stickers are on, and they overlap! Each sticker wins only the things it <b>sets</b>. <code>primary</code> and <code>danger</code> both set the background and the text colour, so the later one in Clementine's CSS wins both (it does not matter which you tick first or write first in class). <code>ghost</code> sets only the background, border and shadow, so with <code>primary</code> you get white text on a see-through background: switch on <code>ghost</code> and <code>primary</code> and see.</div>` : ""}
       </div>`;
     },
 
@@ -239,7 +239,7 @@ herbariumApp({
 
     layout({ state, html }) {
       const cls = state.layout, hint = LAYOUTS.filter((l) => l[0] === cls)[0][1];
-      const canGrow = cls === "cl-row", grow = canGrow && state.grow;     // cl-grow only does something inside a cl-row
+      const canGrow = cls === "cl-row" || cls === "cl-row cl-between", grow = canGrow && state.grow;     // cl-grow works in any row, but not in cl-stack or cl-grid
       const box = (txt, extra) => html`<div class="kid-box${extra ? " cl-grow" : ""}">${txt}</div>`;
       return html`<div class="cl-stack">
         <div class="cl-chips" role="group" aria-label="Layout">
@@ -247,7 +247,7 @@ herbariumApp({
         </div>
         <label class="cl-check"><input type="checkbox" data-action="kid.grow" ${grow ? "checked" : ""} ${canGrow ? "" : "disabled"}> Give box 2 the <code>cl-grow</code> sticker</label>
         <div class="kid-boxes"><div class="${cls}">${box("1")}${box("Box 2", grow)}${box("3")}${box("4")}</div></div>
-        <div class="cl-notice">${hint}${canGrow ? " With cl-grow, box 2 takes all the spare room." : " cl-grow only does something inside a plain cl-row, so pick that one to try it."}</div>
+        <div class="cl-notice">${hint}${canGrow ? " With cl-grow, box 2 takes all the spare room." : " cl-grow does nothing in a cl-stack or a cl-grid, so pick one of the rows to try it."}</div>
         <pre class="kid-code">&lt;div class="${cls}"&gt;
   &lt;div&gt;1&lt;/div&gt; &lt;div${grow ? ' class="cl-grow"' : ""}&gt;Box 2&lt;/div&gt; &lt;div&gt;3&lt;/div&gt; &lt;div&gt;4&lt;/div&gt;
 &lt;/div&gt;</pre>
@@ -269,7 +269,7 @@ herbariumApp({
       const css = ".panel {\n" + panel.join("\n") + "\n}\n.panel-head {\n" + head.join("\n") + "\n}";
       const corners = f.round && f.tint && !f.clip;
       return html`<div class="cl-stack">
-        <div class="cl-row cl-wrap">
+        <div class="cl-row">
           ${item("box", "Border")} ${item("round", "Rounded corners")} ${item("clip", "Clip (overflow: hidden)")} ${item("flex", "Row (flexbox)")} ${item("tint", "Header colour")}
         </div>
         <div class="kid-demo"><div class="${cls}">

@@ -22,7 +22,7 @@ Written so that a curious beginner can follow, and a grown-up can too.
 |---|---|
 | 1 [Basics](../docs/herbarium/herbarium-1-basics.html) | The big idea (notebook, artist, buttons), a live playground, where a button's name tags go (`ctx.data`, `data-*`), building and testing Snack Votes |
 | 2 [Looks](../docs/herbarium/herbarium-2-looks.html) | Stickers (classes), paint pots (colour variables), palettes and dark mode, layout helpers, a panel recipe with borders and flexbox |
-| 3 [Bigger apps](../docs/herbarium/herbarium-3-bigger-apps.html) | Many frames, forms in pop-ups, toasts and questions, data that stays on one device |
+| 3 [Bigger apps](../docs/herbarium/herbarium-3-bigger-apps.html) | Many frames, forms in pop-ups, toasts and questions, data that stays on one device, several files and more languages |
 | 4 [Tests](../docs/herbarium/herbarium-4-tests.html) | Testing with Sour, fakes, test-first, a playground that runs real tests, running tests like a pro |
 | 5 [Components](../docs/herbarium/herbarium-5-components.html) | Build your own components: a range meter, a smart arrow, a star rating; props, sprouts, Sprouts Nursery versus an app, and moving a sprout into your app |
 | 6 [Sync](../docs/herbarium/herbarium-6-sync.html) | Cloud sync with a Gist, a GitHub file or Google Sheets, and who wins when devices disagree |

@@ -44,33 +44,33 @@ const SAMPLE_DOC = () => JSON.stringify({
 const PROVIDERS = {
   gist: {
     emoji: "🐙", name: "GitHub Gist", badge: "easiest",
-    what: "One file (clementine-<app>.json) in a secret Gist. All you need is a GitHub token.",
+    what: "One file (clementine-<app>.json) in a secret Gist. All you need is a token (a classic one with the gist scope).",
     steps: [
-      "On github.com open Settings, then Developer settings, then Fine-grained tokens, then Generate new token.",
-      "Give the GitHub token only one permission: Gists, Read and write (an account permission).",
-      "In your app open Settings, then Sync, and choose GitHub Gist. Paste the GitHub token. Leave Gist id empty. Tap Test connection, then Connect and sync.",
+      "On github.com open Settings, then Developer settings, then Personal access tokens, then Tokens (classic), then Generate new token (classic). Give it a name and an expiry date.",
+      "Tick only one box (a scope): gist. Nothing else. Then press Generate token and copy it now, because GitHub shows it only once.",
+      "In your app open Settings, then Sync, and choose GitHub Gist. Paste the token. Leave Gist id empty. Tap Test connection, then Connect and sync.",
       "Clementine creates a secret Gist and remembers its id.",
-      "On your other devices choose GitHub Gist too. Paste the same GitHub token and fill in the Gist id. It is the last part of the Gist's web address."
+      "On your other devices choose GitHub Gist too. Paste the same token and fill in the Gist id. It is the last part of the Gist's web address."
     ],
     holds: () => SAMPLE_DOC(),
     holdsNote: "A JSON file: who wrote it, when (updatedAt) and your data (state).",
-    conflict: "Mostly noticed. A Gist keeps a version history. Just before uploading, Clementine reads the version again. If it moved, Clementine reconciles once. A Gist cannot refuse an old upload, so this is a re-read check, not an atomic lock. A tiny gap remains.",
-    watch: ["A secret Gist is unlisted, not encrypted.", "Fine-grained GitHub tokens can expire. Test connection tells you."]
+    conflict: "Mostly noticed. A Gist keeps a version history. Just before uploading, Clementine reads the version again. If it moved, Clementine reconciles once (a second clash shows as an error). A Gist cannot refuse an old upload, so this is a re-read check, not an atomic lock. A tiny gap remains.",
+    watch: ["A secret Gist is unlisted, not encrypted.", "A token with an expiry date stops working on that day. Test connection tells you.", "A classic gist token can reach all of your Gists, so use it only for this. GitHub documents the gist scope for the Gist API; its docs list only a write level for fine-grained Gists, so this guide uses the classic token."]
   },
   github: {
     emoji: "📁", name: "GitHub repository file", badge: "free history",
     what: "One JSON file inside a repository you own. Every sync is a commit, so you get a history of your data for free.",
     steps: [
       "Create a repository, ideally a private one.",
-      "Make a fine-grained GitHub token for that one repository only, with Contents: Read and write.",
+      "Make a fine-grained token (a token limited to chosen repositories): Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token. Under Repository access pick Only select repositories and choose that one. Under Repository permissions set Contents to Read and write. Add an expiry date.",
       "In your app open Settings, then Sync, and choose GitHub repository file.",
-      "Fill in the owner, the repository name and the GitHub token. You can also set the path (default clementine-<app>.json) and the branch.",
+      "Fill in the owner, the repository name and the token. You can also set the path (default clementine-<app>.json) and the branch.",
       "Tap Test connection first, then connect. The file is created on the first sync."
     ],
     holds: () => SAMPLE_DOC(),
     holdsNote: "The same JSON, saved as a commit named \"Clementine sync: <app>\".",
     conflict: "Noticed, and it is atomic. GitHub refuses an upload that is based on an old version of the file (its sha). Clementine then reads the file again and reconciles once.",
-    watch: ["A 404 error can mean a wrong repository name, or a GitHub token that cannot see it.", "Many uploads mean many commits. That is the price of the history."]
+    watch: ["A 404 error can mean a wrong repository name, or a token that cannot see it.", "Many uploads mean many commits. That is the price of the history.", "Use a private repository. In a public repository anyone on the internet can read your data."]
   },
   gsheets: {
     emoji: "📊", name: "Google Sheets", badge: "you may already have it",
@@ -78,8 +78,8 @@ const PROVIDERS = {
     steps: [
       "Create a Google Sheet. Open Extensions, then Apps Script.",
       "Paste the whole file docs/sync-gsheets-Code.gs.",
-      "Open Project Settings, then Script properties. Add TOKEN with a long random secret that you invent.",
-      "Choose Deploy, then New deployment, type Web app. Set Execute as: Me and Who has access: Anyone. Copy the address that ends in /exec.",
+      "Open Project Settings, then Script properties. Add TOKEN with a long random secret that you invent (a long random string, never your real password).",
+      "Choose Deploy, then New deployment, type Web app. Set Execute as: Me and Who has access: Anyone. Copy the address that ends in /exec. (Execute as Me means the script runs with the power of your Google account. Anyone means the address is public, so the address AND the secret are the only locks.)",
       "In your app open Settings, then Sync, and choose Google Sheets. Paste the address and the same secret."
     ],
     holds: () => [
@@ -90,10 +90,11 @@ const PROVIDERS = {
       "        each row holds up to 40,000 characters)"
     ].join("\n"),
     holdsNote: "The JSON text lives in the sheet, chopped into rows because one cell can only hold 50,000 characters.",
-    conflict: "NOT noticed. The last write wins. If that matters, use merge with item timestamps.",
+    conflict: "NOT noticed. Sheets never reports a clash: the last write wins. If that matters, use merge with item timestamps.",
     watch: [
       "After you edit the script, choose Deploy, Manage deployments, Edit, New version. Otherwise the old code keeps running.",
-      "\"Anyone\" only means anyone who knows the address AND the secret.",
+      "\"Anyone\" only means anyone who knows the address AND the secret. To change the secret, edit the TOKEN script property, deploy a new version, and paste the new secret into your apps.",
+      "Test connection may add an empty ClementineData tab to your sheet. It adds no data.",
       "Use one script (or at least one sheet) for each app.",
       "If you see \"Apps Script returned a web page\", deploy it as a Web app with access Anyone and use the /exec address."
     ],
@@ -156,6 +157,7 @@ herbariumApp({
             <p>${p.what}</p>
             <h3>Set it up</h3>
             <ol>${p.steps.map((s) => html`<li>${s}</li>`)}</ol>
+            ${key !== "gsheets" ? html`<p class="cl-muted">If GitHub's screens look different, search for "create a personal access token" or read <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens" target="_blank" rel="noopener">GitHub's own guide</a>.</p>` : ""}
             <h3>What the locker holds</h3>
             <pre class="kid-code">${p.holds()}</pre>
             <p class="cl-muted">${p.holdsNote}</p>
@@ -166,7 +168,7 @@ herbariumApp({
         <div class="kid-table"><table>
           <thead><tr><th></th><th>Gist</th><th>GitHub file</th><th>Google Sheets</th></tr></thead>
           <tbody>
-            <tr><td><b>You need</b></td><td>a GitHub token</td><td>a repository + a GitHub token</td><td>a sheet + a script + a secret</td></tr>
+            <tr><td><b>You need</b></td><td>a classic token (gist scope)</td><td>a repository + a fine-grained token</td><td>a sheet + a script + a secret</td></tr>
             <tr><td><b>Notices clashes</b></td><td>mostly</td><td>yes (atomic)</td><td>no (last write wins)</td></tr>
             <tr><td><b>Free history</b></td><td>a little (Gist versions)</td><td>yes (commits)</td><td>no</td></tr>
           </tbody>

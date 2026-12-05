@@ -7,16 +7,10 @@ Clementine.createApp({
   shell: { title: ({ t }) => t("app.title") },
 
   render: {
-    // the form is drawn here (not in body.html) so its words can change language too
-    form({ html, t }) {
-      return html`<form class="cl-row" data-action="snack.add">
-        <div class="cl-field cl-grow">
-          <label class="cl-sr-only" for="snack-name">${t("form.label")}</label>
-          <input id="snack-name" name="name" placeholder="${t("form.placeholder")}" required autocomplete="off">
-        </div>
-        <button class="cl-btn cl-btn-primary" type="submit">${t("form.add")}</button>
-      </form>`;
-    },
+    // The typing box itself is in body.html (a frame would repaint it and lose half-typed text).
+    // Only its label and its button are frames, so their words can change language.
+    formlabel({ t }) { return t("form.label"); },
+    formadd({ t }) { return t("form.add"); },
 
     main({ state, html, t }) {
       // nothing in the list? show a friendly message

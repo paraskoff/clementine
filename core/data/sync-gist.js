@@ -12,8 +12,8 @@
       return { Authorization: "Bearer " + config.token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" };
     }
     function explain(status) {
-      if (status === 401) return "GitHub rejected the token. Check that it is valid and has the gist permission.";
-      if (status === 403) return "GitHub refused access (the token needs the Gists read/write permission, or a rate limit applies).";
+      if (status === 401) return "GitHub rejected the token. Check that it is valid and is a classic token with the gist scope.";
+      if (status === 403) return "GitHub refused access (the token needs the gist scope, or a rate limit applies).";
       if (status === 404) return "Gist not found. Check the id, and that the token belongs to the gist's owner.";
       return null;
     }
@@ -28,7 +28,7 @@
       return S.http(f.raw_url, { headers: { Authorization: "Bearer " + config.token } }, explain).then(function (r) { return r.text(); });
     }
     return {
-      validate: function () { return config.token ? null : "Enter a GitHub token with the gist permission."; },
+      validate: function () { return config.token ? null : "Enter a classic GitHub token with the gist scope."; },
       test: function () {
         if (!config.gistId) {
           return S.http(API + "/gists?per_page=1", { headers: headers() }, explain).then(function () { return "Connected. A secret gist will be created on the first sync."; });
@@ -63,7 +63,7 @@
     };
   }, {
     label: "GitHub Gist",
-    help: "Stores one file in a secret gist. Create a token with only the \"Gists: read and write\" permission. Leave the gist id empty to create a new gist.",
+    help: "Stores one file in a secret gist. Create a classic personal access token with only the \"gist\" scope (GitHub, Settings, Developer settings, Tokens (classic)). Leave the gist id empty to create a new gist.",
     fields: [
       { name: "gistId", label: "Gist id", placeholder: "(created automatically)", hint: "Fill this on your other devices to share the same gist." },
       { name: "token", label: "Token", type: "password", required: true, hint: "Stored only on this device. Secret gists are unlisted, not encrypted." }
