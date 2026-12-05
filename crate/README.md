@@ -74,6 +74,7 @@ You need Android Studio, Android SDK Platform 35 and JDK 17. The Gradle project 
 
 Crate reads only the fields above and ignores any others (a Clementine manifest also has `id` and `palette`, for example).
 Anything you type in the registration dialog overrides the manifest, and an icon you pick replaces the packaged one.
+A package may hold several Clementine apps: `bundle.sh` (in the Clementine repo) packs apps that link to each other into one app, because Crate cannot follow a link from one app to another. The result is an ordinary single `index.html` or ZIP.
 Extraction rejects path traversal and stops at 2,000 entries or 100 MB of expanded data.
 
 ## Managing apps

@@ -8,7 +8,7 @@
   <!-- ============================================================ 1 -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">1. Many frames</h2>
-    <p>Snack Votes has <b>one</b> frame and no pop-ups. Real apps are bigger. In this guide you meet <b>Chores</b>, a small app that keeps a list of chores. You can play with it in chapter 8, and its files are in <code>herbarium/samples/chores/</code>.</p>
+    <p>Snack Votes has <b>one</b> frame and no pop-ups. Real apps are bigger. In this guide you meet <b>Chores</b>, a small app that keeps a list of chores. You can play with it in chapter 9, and its files are in <code>herbarium/samples/chores/</code>.</p>
     <div class="cl-notice">
       <b>Two sets of words.</b> This guide uses story words next to the real code words. The <b>notebook</b> is <code>state</code>, an <b>artist</b> is a function inside <code>render</code> (it <b>renders</b>, which means it draws), a <b>frame</b> is a <b>region</b> (<code>data-region</code>), and a <b>pop-up</b> is a <b>modal</b>. When a word puzzles you, look in the <a href="#cheat-sheet">Cheat sheet</a> at the end.
     </div>
@@ -79,7 +79,7 @@
     </figure>
 
     <p>Why more than one frame? Clementine checks each frame on its own. If the picture is the same as before, Clementine does not touch that frame at all.</p>
-    <p>Say only the list of chores changes. The artist for <code>controls</code> draws the same picture as before, so that frame stays still. You can watch this in the Tiny Chores demo (chapter 8).</p>
+    <p>Say only the list of chores changes. The artist for <code>controls</code> draws the same picture as before, so that frame stays still. You can watch this in the Tiny Chores demo (chapter 9).</p>
     <div class="cl-notice is-warn">
       <b>⚠️ Careful.</b> Every frame name in <code>render</code> needs a matching <code>data-region</code> in <code>body.html</code>. Without one, Clementine cannot hang the picture anywhere and warns you in the console: <code>render: no element with data-region="summary"</code>.
     </div>
@@ -286,7 +286,7 @@ if (await Clementine.confirm("Delete?")) { ... }   <span class="c">// this</span
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">6. Several files</h2>
     <p>Chores is small, about 100 lines of JavaScript. It follows a plan that keeps a big app readable too: split it into several files, in a good order, with good names. This chapter shows the plan, so your own app stays easy to find your way around.</p>
-    <p>The examples come from <b>Chores</b>, in <code>herbarium/samples/chores/</code>. It is Tiny Chores from chapter 8, grown a little and split into files.</p>
+    <p>The examples come from <b>Chores</b>, in <code>herbarium/samples/chores/</code>. It is Tiny Chores from chapter 9, grown a little and split into files.</p>
 
     <h3>The order of an app</h3>
     <div class="cl-notice">
@@ -518,7 +518,40 @@ render: {
 
   <!-- ============================================================ 8 -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
-    <h2 class="kid-h2">8. Try it: Tiny Chores</h2>
+    <h2 class="kid-h2">8. Several apps in one</h2>
+    <p>Sometimes apps belong together, like the guides you are reading: eight apps that link to each other. That works in a browser, where a link is just a file name. It does <b>not</b> work in <b>Crate</b>. Crate gives every app its own little address, so one app cannot open another app's page.</p>
+    <p>The fix is a <b>bundle</b>: one bigger app that holds the others. It shows one at a time, and a link such as <code>herbarium-4-tests.html</code> opens that app inside the bundle instead of leaving it. The bundle is a plain single file, so Crate takes it like any other app.</p>
+
+    <h3>The bundle's ID card</h3>
+    <p>A bundle has a small file, <code>bundle.json</code>, that lists its apps. This is a piece of the one that makes the Herbarium:</p>
+    <p class="kid-file">herbarium/bundle.json <span class="c">(a piece)</span></p>
+    <pre class="kid-code">{ "id": "herbarium", "name": "Clementine Herbarium",
+  "start": "herbarium-0-home",
+  "apps": [
+    { "dir": "0-home",   "file": "index.html" },
+    { "dir": "1-basics", "file": "herbarium-1-basics.html" },
+    { "dir": "4-tests",  "file": "herbarium-4-tests.html", "tests": true }
+  ] }</pre>
+    <ul>
+      <li><code>dir</code> is the folder of an app. <code>file</code> is the name the <b>other</b> apps use when they link to it.</li>
+      <li><code>start</code> is the app that opens first. After that, the bundle remembers the app you read last.</li>
+      <li><code>"tests": true</code> builds that app with Sour on the page, like <code>build.sh --tests</code>.</li>
+    </ul>
+
+    <h3>Building it</h3>
+    <p><code>./bundle.sh herbarium/bundle.json --zip</code> builds every app, packs them into <code>out/herbarium.html</code> and writes <code>out/herbarium.zip</code> for Crate. Your apps need no change: a link such as <code>href="herbarium-1-basics.html#where-to-type"</code> already means "that app, that place". Links that start with <code>https://</code> open outside, and the Back button goes back to the app you came from.</p>
+    <div class="cl-notice is-ok">
+      <b>🧪 Try it.</b> Run the command, open <code>out/herbarium.html</code>, and follow a link from Home to a guide and back.
+      <br>Commands go in a terminal and need Python 3. <a href="herbarium-1-basics.html#where-to-type">Where do I type this?</a>
+    </div>
+    <div class="cl-notice is-warn">
+      <b>⚠️ Careful.</b> Every app in a bundle keeps its <b>own copy</b> of Clementine, so the bundle is as big as all its apps together. Each app also keeps its own notebook and its own colours. That is fine for a few apps. A link to a file that is not in <code>bundle.json</code> does nothing, and the build warns you.
+    </div>
+  </div></section>
+
+  <!-- ============================================================ 9 -->
+  <section class="cl-card"><div class="cl-card-body kid-prose">
+    <h2 class="kid-h2">9. Try it: Tiny Chores</h2>
     <p>Tiny Chores is a real Clementine app. It runs right here. It has three frames, a pop-up form (tap <b>+ Chore</b> or <b>Edit</b>), a page that stays on this device (<b>Show finished</b>) and a red <b>Delete</b> box.</p>
     <p>Here it is all in one file. The real <b>Chores</b> app in <code>herbarium/samples/chores/</code> grows it a little and splits it into files, as chapter 6 shows.</p>
     <p>Next to every frame you see how often it was drawn. Try these two:</p>

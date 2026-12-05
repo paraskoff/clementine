@@ -36,14 +36,14 @@ components, icons and apps around it.
 ## Layout
 
 ```
-build.sh new.sh test.sh lint.sh template.html     tooling (thin wrappers; the code is build.py, new.py, test.py and lint.py)
+build.sh bundle.sh new.sh test.sh lint.sh template.html bundle-shell.html     tooling (thin wrappers; the code is build.py, bundle.py, new.py, test.py and lint.py)
 core/       Clementine, the framework: order.txt (load order), lib/, ui/, data/, css/, themes/, locales/, assets/
 dist/       clementine.css, clementine.js (generated; committed for pasting into any page)
 templates/  the app that new.sh copies (app/), and the files that --i18n lays over it (app-i18n/)
 sour/       Sour Clementine, the test framework (sour.js, sour.py and its sour.sh wrapper, runner page, self-tests)
 test/       Clementine's own tests
 nursery/    Sprouts Nursery, the sprout workbench (an app; see nursery/README.md)
-herbarium/  Clementine Herbarium, learning materials: the guides (<n>-<topic>), shared/, samples/ and publish.sh (refreshes docs/herbarium/)
+herbarium/  Clementine Herbarium, learning materials: the guides (<n>-<topic>), shared/, samples/ and bundle.json and publish.sh (refresh docs/herbarium/, including herbarium-app.html, all the guides as one app for Crate)
 sprouts/    Clementine Sprouts, reusable UI components (README only for now)
 florets/    Clementine Florets, the SVG icons (the project logos for now)
 grove/      Clementine Grove, finished apps (BioMarkers, Deadlines and Sell Orders)
@@ -56,4 +56,4 @@ out/        build output (git-ignored)
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Release notes are in the [changelog](CHANGELOG.md).
+MIT. See [LICENSE](LICENSE).
