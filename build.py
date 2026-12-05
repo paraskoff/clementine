@@ -103,6 +103,29 @@ def js_json(value):
     return text.replace("</", "<\\/").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
 
 
+def test_file_scripts(app_dir, test_files):
+    """One <script> per test file, each after a tiny script that tells Sour the file's name, so a file that does
+    not load is reported by name (and line) instead of silently registering no tests."""
+    out = []
+    for path in test_files:
+        text = read_text(path)
+        rel = os.path.relpath(path, app_dir).replace(os.sep, "/")
+        check_no_script_end(text, rel)
+        name = json.dumps(rel).replace("</", "<\\/")
+        out.append("<script>Sour.file(%s, 0)</script>\n<script data-test-file=%s>\n%s\n</script>\n" % (name, name, text))
+    return "".join(out)
+
+
+def number_test_markers(page_text):
+    """Fill in the second argument of each Sour.file(name, 0): the number of page lines above the file's first line
+    (the marker line, the <script> line, then the file), so Sour can turn a page line into a file line."""
+    lines = page_text.split("\n")
+    for i, line in enumerate(lines):
+        if line.startswith("<script>Sour.file(") and line.endswith(", 0)</script>"):
+            lines[i] = line[:-len(", 0)</script>")] + ", %d)</script>" % (i + 2)
+    return "\n".join(lines)
+
+
 def check_no_script_end(text, what):
     if "</script" in text:
         die("%s contains a literal </script sequence (write <\\/script instead)" % what)
@@ -709,13 +732,12 @@ def run(opts):
             for root, _dirs, files in os.walk(tests_dir):
                 test_files += [os.path.join(root, f) for f in files if f.endswith(".test.js")]
         test_files.sort(key=lambda p: p.encode("utf-8", "surrogateescape"))
-        tests_js = cat_files(test_files)
-        if tests_js == "":
+        if not test_files:
             die("--tests: no *.test.js files in %s" % tests_dir)
-        check_no_script_end(tests_js, "the test files")
-        tests_html = "<script>\n" + read_text(os.path.join(sour, "sour.js")) + "\n</script>\n<script>\n" + tests_js + "</script>\n"
+        tests_html = ("<script>\n" + read_text(os.path.join(sour, "sour.js")) + "\n</script>\n"
+                      + test_file_scripts(app.dir, test_files))
         test_path = os.path.join(out, app_id + ".test.html")
-        write_text(test_path, page(True, app_css + read_text(os.path.join(sour, "sour.css")), tests_html))
+        write_text(test_path, number_test_markers(page(True, app_css + read_text(os.path.join(sour, "sour.css")), tests_html)))
         print("build: wrote %s" % shown(test_path))
 
     min_path = os.path.join(out, app_id + ".min.html")
@@ -739,7 +761,7 @@ def run(opts):
         if opts.tests:  # the same tests against the minified code: proves minifying changed nothing
             sour_css_min = min_css(read_text(os.path.join(HERE, "sour", "sour.css")))
             mt_path = os.path.join(out, app_id + ".min.test.html")
-            write_text(mt_path, splice(template, {
+            write_text(mt_path, number_test_markers(splice(template, {
                 "<!--CLEMENTINE:TITLE-->": title,
                 "<!--CLEMENTINE:STAMP-->": stamp,
                 "<!--CLEMENTINE:BUILD-->": build_file(app_id, name, version, fw.build_id, palette, True, locales),
@@ -749,7 +771,7 @@ def run(opts):
                 "<!--CLEMENTINE:JS-->": fw_js_min,
                 "<!--CLEMENTINE:APPJS-->": script_min,
                 "<!--CLEMENTINE:TESTS-->": tests_html,
-            }))
+            })))
             print("build: wrote %s" % shown(mt_path))
 
     if opts.zip:

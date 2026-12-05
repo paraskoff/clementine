@@ -1,7 +1,7 @@
 {
   "id": "snack-votes",
   "name": "Snack Votes",
-  "description": "",
+  "description": "Friends add snacks and vote for their favourite. The words come in English and Bulgarian.",
   "version": "1.0.0",
   "category": "Other",
   "palette": "clementine",

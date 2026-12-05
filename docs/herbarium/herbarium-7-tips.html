@@ -6,9 +6,9 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fdf3ea">
 <title>Clementine Herbarium: Tips</title>
-<!-- Built with Clementine 1.0.0 (build 1537695878) -->
+<!-- Built with Clementine 1.0.0 (build 1582153370) -->
 <script>
-window.__CLEMENTINE_BUILD__ = {"id":"herbarium-7-tips","name":"Clementine Herbarium: Tips","version":"1.0.0","build":"1537695878","palette":"clementine","test":false};
+window.__CLEMENTINE_BUILD__ = {"id":"herbarium-7-tips","name":"Clementine Herbarium: Tips","version":"1.0.0","build":"1582153370","palette":"clementine","test":false};
 </script>
 <script>
 /* Theme boot: set data-theme / data-palette before first paint (no flash). Mirrors theme.js. */
@@ -2673,8 +2673,8 @@ body { counter-reset: plate; }
       return { Authorization: "Bearer " + config.token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" };
     }
     function explain(status) {
-      if (status === 401) return "GitHub rejected the token. Check that it is valid and has the gist permission.";
-      if (status === 403) return "GitHub refused access (the token needs the Gists read/write permission, or a rate limit applies).";
+      if (status === 401) return "GitHub rejected the token. Check that it is valid and is a classic token with the gist scope.";
+      if (status === 403) return "GitHub refused access (the token needs the gist scope, or a rate limit applies).";
       if (status === 404) return "Gist not found. Check the id, and that the token belongs to the gist's owner.";
       return null;
     }
@@ -2689,7 +2689,7 @@ body { counter-reset: plate; }
       return S.http(f.raw_url, { headers: { Authorization: "Bearer " + config.token } }, explain).then(function (r) { return r.text(); });
     }
     return {
-      validate: function () { return config.token ? null : "Enter a GitHub token with the gist permission."; },
+      validate: function () { return config.token ? null : "Enter a classic GitHub token with the gist scope."; },
       test: function () {
         if (!config.gistId) {
           return S.http(API + "/gists?per_page=1", { headers: headers() }, explain).then(function () { return "Connected. A secret gist will be created on the first sync."; });
@@ -2724,7 +2724,7 @@ body { counter-reset: plate; }
     };
   }, {
     label: "GitHub Gist",
-    help: "Stores one file in a secret gist. Create a token with only the \"Gists: read and write\" permission. Leave the gist id empty to create a new gist.",
+    help: "Stores one file in a secret gist. Create a classic personal access token with only the \"gist\" scope (GitHub, Settings, Developer settings, Tokens (classic)). Leave the gist id empty to create a new gist.",
     fields: [
       { name: "gistId", label: "Gist id", placeholder: "(created automatically)", hint: "Fill this on your other devices to share the same gist." },
       { name: "token", label: "Token", type: "password", required: true, hint: "Stored only on this device. Secret gists are unlisted, not encrypted." }
@@ -3181,7 +3181,7 @@ const HERBARIUM_GUIDES = [
     sub: "Frames, forms and pop-ups",
     pitch: "Real apps are bigger than Snack Votes. Put several frames on one page, forms in pop-ups, and notes that stay on one device.",
     need: "Basics and Looks",
-    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A tour of Chores, a small app with three frames and a pop-up form", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
+    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A tour of Chores, a small app with three frames and a pop-up form", "Several files: keeping a big app readable, and splitting it into files", "More languages: plurals, numbers and dates"],
     build: "Tiny Chores, and Chores: the same idea split into files" },
   { n: 4, id: "herbarium-4-tests", key: "tests", emoji: "🤖", title: "Tests", file: "herbarium-4-tests.html", length: "long",
     sub: "Robots that check your app",
@@ -3400,7 +3400,7 @@ const TIPS = [
   { cat: "screen", title: "The artist only looks",
     text: "Sort a copy, never the notebook itself. Basics explains why: see the Rule box in chapter 3 and the copy in step 4." },
   { cat: "screen", title: "A search box that keeps your cursor",
-    text: "Put the search text in the notebook, show it with value=\"...\", and write it back on every key. A text box sends its text on every key, so the redraw always shows what you typed. Clementine then puts your cursor back. A slider with data-on=\"input\" is different. It fires many times a second while you drag, and a redraw would interrupt the drag. That is why sliders live outside frames (Components).",
+    text: "Put the search text in the notebook, show it with value=\"...\", and write it back on every key. A text box sends its text on every key, so the redraw always shows what you typed. Clementine then puts your cursor back where it was (it finds the box again by its id, its data-key or its place). A slider with data-on=\"input\" is different. It fires many times a second while you drag, and a redraw would interrupt the drag. That is why sliders live outside frames (Components).",
     file: "app.js",
     good: lines('<input value="${state.ui.query}" data-action="search">   // inside render', '', '"search": ({ state, value }) => { state.ui.query = value; },', '', '// and list "ui" under persist: { ephemeral: ["ui"] }') },
   { cat: "screen", title: "Async actions are fine",
@@ -3431,7 +3431,7 @@ const TIPS = [
   { cat: "state", title: "Use ids, not positions",
     text: "After sorting, the second row on the screen is not the second item in the notebook. Give every item an id and put it on the button. Basics shows how, in step 5 and its grown-up note." },
   { cat: "state", title: "Name actions thing.verb",
-    text: "Name every action after the thing and the verb, with a dot between. The list then reads like a menu, and actions about the same thing sit together. Clementine owns some names, such as modal.open, lang.set and many starting with backup., sync. or settings.: reusing an exact one is an error, so never start your own with modal., theme., backup., sync., settings. or lang.",
+    text: "Name every action after the thing and the verb, with a dot between. The list then reads like a menu, and actions about the same thing sit together. Clementine owns some names, such as modal.open, lang.set and many starting with backup., sync. or settings.: reusing an exact one is an error when the page loads, and your app will not start. To be safe, never start your own names with modal., theme., backup., sync., settings. or lang.",
     file: "app.js, inside actions",
     bad: lines('"save": ...', '"del": ...', '"x2": ...'),
     good: lines('"chore.save": ...', '"chore.toggle": ...', '"chore.delete": ...') },
@@ -3456,7 +3456,7 @@ const TIPS = [
     text: "Crate is the phone app that holds your apps. When you import a file into Crate, the file name becomes the app's id, and so decides where its data lives. Rename the file and the app thinks it is brand new. Import it again with the same name to update. In a plain browser the id is the one written in createApp.",
     good: lines('out/snack-votes.html   -> data lives under "snack-votes"', 'out/snack-votes2.html  -> a different app, empty!') },
   { cat: "build", title: "Send it to the phone",
-    text: "--zip makes a small bundle (index.html, manifest.json, icon.png) that you can import into Crate. Backups use the phone's own save window there.",
+    text: "--zip makes a small bundle (index.html, manifest.json, icon.png) that you can import into Crate. It also makes the smaller --min file, because the bundle holds the minified one. Backups use the phone's own save window there.",
     file: "the terminal",
     good: lines('./build.sh apps/my-app --zip      # makes out/my-app.zip') },
   { cat: "build", title: "Read the loud errors",

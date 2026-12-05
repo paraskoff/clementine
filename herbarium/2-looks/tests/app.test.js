@@ -112,7 +112,7 @@ describe("Herbarium 2: Looks", () => {
   it("explains the extra helper classes and the readability numbers", () => {
     const app = start();
     const text = app.root.textContent;
-    ["cl-hide-sm hides a thing on small screens", "4.5 to 1", "3 to 1", "a cl-row, or a cl-item in a list"].forEach((w) => expect(text).toContain(w));
+    ["cl-hide-sm hides a thing on a phone held upright", "4.5 to 1", "3 to 1", "any row of boxes"].forEach((w) => expect(text).toContain(w));
   });
 
   it("the palette comes from Clementine's Settings and the paint pots follow", async () => {

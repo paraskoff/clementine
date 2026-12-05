@@ -15,15 +15,15 @@ A live workbench: write a component, see it on a phone-sized screen, export it.<
 </p>
 
 Sprouts Nursery is itself a Clementine app, built into **one standalone HTML file** with no external requests. Open it in a
-browser (or import the ZIP into [Crate](../crate/README.md)) and you get five editors and a live preview.
+browser (or import the ZIP into [Crate](../crate/README.md)) and you get six tabs (five code editors and a README) and a live preview.
 
 ## What you can do
 
-- **Edit** the component's JavaScript, CSS, action handlers, sample data and README, with syntax colouring and a formatter for each.
+- **Edit** the component's JavaScript, CSS, action handlers, sample data, tests and README, with syntax colouring and a formatter for each.
 - **Preview** it live, in a sandboxed frame, as a phone (375 px), tablet (768 px) or fluid desktop, in any of Clementine's
   palettes, in light or dark mode.
 - **See mistakes at once**: syntax errors, bad JSON and runtime errors appear under the editor, and the last working preview stays on screen.
-- **Export** a ready-to-use ZIP: the component, a demo app that uses it, and your README.
+- **Export** a ready-to-use ZIP: the component, a demo app that uses it, your tests and your README.
 
 ## Quick start
 
@@ -55,11 +55,16 @@ book button next to the format button: it opens a cheat sheet for that tab.
 ```
 components/<name>.js        your renderComponent, wrapped as MyComponents.<Name>.render
 components/<name>.css       your CSS
+tests/<name>.nursery-tests.js  the Tests tab (uses the Nursery's `component` helper)
 apps/<name>-demo/           manifest.json, app.js (createApp using the component), app.css, props.json
 README.md                   the README tab
 ```
 
 Drop the folders into a Clementine project and build the demo with `./build.sh apps/<name>-demo`.
+
+The tests file starts with a comment: `component` is the Nursery's test helper, not part of Sour. The file is for the Nursery's
+Tests tab. `./build.sh --tests` bundles only `*.test.js` files from an app's `tests/` folder, so it does not run this one. For
+tests that run in your app, write `tests/app.test.js` (see the [Herbarium: Tests](../docs/herbarium/herbarium-4-tests.html) guide).
 
 ## How this folder is organised
 

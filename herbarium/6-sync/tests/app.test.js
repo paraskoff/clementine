@@ -60,7 +60,7 @@ describe("Herbarium 6: Sync", () => {
 
   it("explains merge once, with the stamp and the deleted flag", () => {
     const app = start();
-    const text = app.$("details.cl-notice").textContent;
+    const text = app.$$("details.cl-notice").map((d) => d.textContent).find((t) => t.includes("deleted = true"));
     expect(text).toContain("mergeById");
     expect(text).toContain("deleted = true");
   });
@@ -68,7 +68,7 @@ describe("Herbarium 6: Sync", () => {
   it("states the exact merge rules, clock skew, and what Restore previous really does", () => {
     const app = start();
     const text = app.root.textContent;
-    ["The exact rules of a merge", "item by item", "the locker's copy wins", "all have an id", "Two different updatedAts exist", "far ahead wins every comparison",
+    ["The exact rules of a merge", "item by item", "the locker's copy wins", "every item in both copies", "Two different updatedAts exist", "far ahead wins every comparison",
       "becomes the new \"previous\" copy"].forEach((w) => expect(text).toContain(w));
   });
 
@@ -79,6 +79,27 @@ describe("Herbarium 6: Sync", () => {
     expect(text).toContain("when the locker is newer, unite two lists");
     expect(text).not.toContain("keep both edits");
     expect(text).not.toContain("Turn on mergeById, or use Restore");
+  });
+
+  it("gives the correct Gist token steps (classic, gist scope), the help link and the test example anchor", async () => {
+    const app = start();
+    const prov = app.$('[data-region="providers"]').textContent;
+    expect(prov).toContain("Tokens (classic)");
+    expect(prov).toContain("gist");
+    expect(prov).not.toContain("Fine-grained tokens, then Generate");
+    expect(app.$('[data-region="providers"] a[href*="personal-access-tokens"]')).not.toBe(null);
+    expect(prov).toContain("create a personal access token");
+    expect(app.$("#test-sync")).not.toBe(null);
+    expect(app.$("#backups")).not.toBe(null);
+    expect(app.$('a[href="herbarium-1-basics.html#where-to-type"]')).not.toBe(null);
+  });
+
+  it("explains conflicts, rate limits, unencrypted tokens and backups honestly", () => {
+    const app = start();
+    const text = app.root.textContent;
+    ["Sheets never reports one", "HTTP 429", "unencrypted", "longer than 3 characters", "If a token leaks", "never contains sync credentials",
+      "ClementineData", "sync: false", "auto: false", "Only <b>mergeById</b>".replace(/<\/?b>/g, "")].forEach((w) => expect(text).toContain(w));
+    expect(text).not.toContain("GitHub token");
   });
 
   it("shows the shared welcome box and ends with the standard closing sections in order", () => {

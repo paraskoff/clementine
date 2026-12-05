@@ -60,19 +60,19 @@
       <div class="kid-box-note family">
         <img class="family-logo" src="inline:../../florets/sprouts.svg" alt="" width="56" height="56">
         <b>Sprouts</b>
-        <p>Ready-made <b>components</b> you can plant in any app. A sprout needs only its props. <i>Coming soon.</i></p>
+        <p>Ready-made <b>components</b> you can plant in any app. A sprout needs only its props. <i>Coming soon:</i> the folder only has a readme so far. You can already grow your own in the Nursery.</p>
         <p class="cl-muted">folder <code>sprouts/</code></p>
       </div>
       <div class="kid-box-note family">
         <img class="family-logo" src="inline:../../florets/florets.svg" alt="" width="56" height="56">
         <b>Florets</b>
-        <p>Tiny <b>SVG pictures</b> you paste straight into your page. <i>Coming soon.</i></p>
+        <p>Tiny <b>SVG pictures</b> you paste straight into your page. <i>Coming soon:</i> the icon set is not ready yet. The folder holds the guides' artwork and the family logos.</p>
         <p class="cl-muted">folder <code>florets/</code></p>
       </div>
       <div class="kid-box-note family">
         <img class="family-logo" src="inline:../../florets/grove.svg" alt="" width="56" height="56">
         <b>Grove</b>
-        <p>A collection of finished <b>apps</b>, grown with all of the above. <i>Coming soon.</i></p>
+        <p>A collection of finished <b>apps</b>, grown with all of the above. Three are ready to build today: BioMarkers, Deadlines and Sell Orders.</p>
         <p class="cl-muted">folder <code>grove/</code></p>
       </div>
       <div class="kid-box-note family">
@@ -125,7 +125,8 @@
   <!-- ============================================================ quick start -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">⚡ Quick start: your first app in 5 steps</h2>
-    <p>Open a terminal (the window where you type commands) inside the <code>clementine</code> folder:</p>
+    <p>You need <b>Python 3</b> (most computers already have it, and Clementine only uses it to build) and a web browser. The tests in step 5 also need <b>Chrome or Chromium</b>. Nothing else to install.</p>
+    <p>Open a terminal (the window where you type commands) inside the <code>clementine</code> folder. <a href="herbarium-1-basics.html#where-to-type">Not sure how? Basics shows where to type.</a></p>
     <ol class="journey">
       <li><b>Make it.</b> <code>./new.sh my-app</code> creates <code>apps/my-app</code> with a working little to-do app inside.</li>
       <li><b>Change it.</b> Edit <code>app.js</code> (notebook, artist and buttons' jobs) and <code>body.html</code> (the form). Add your own looks in <code>app.css</code>.</li>
@@ -153,7 +154,7 @@
       <thead><tr><th>What is happening</th><th>Try this</th></tr></thead>
       <tbody>
         <tr><td>A red message says <code>Unknown action</code></td><td>A typo in <code>data-action</code>. It must match a name in <code>actions</code> exactly. (Basics)</td></tr>
-        <tr><td>Nothing shows on the screen</td><td>Open the console with F12. A red message tells you what went wrong, for example a typo in <code>app.js</code> or an id that differs from <code>manifest.json</code>. (Basics)</td></tr>
+        <tr><td>Nothing shows on the screen</td><td>Open the console with F12. A red message tells you what went wrong, for example a typo in <code>app.js</code>. An app id with capital letters or spaces also makes <code>createApp</code> stop with an error. (Basics)</td></tr>
         <tr><td>A word I typed vanished</td><td>The text box is inside a frame that gets redrawn. Move the form out of it. (Basics and Bigger apps)</td></tr>
         <tr><td>The colours look wrong in dark mode</td><td>You used a fixed colour. Dip into a paint pot instead, like <code>var(--primary)</code>. (Looks)</td></tr>
         <tr><td>It worked yesterday, now it is broken</td><td>Write a test, so the robot catches it next time. (Tests)</td></tr>
@@ -168,10 +169,10 @@
     <h2 class="kid-h2">🧑‍🏫 Grown-ups' corner</h2>
     <p>When you are ready for the full details:</p>
     <ul>
-      <li><a href="../DEVELOPER_GUIDE.md">Developer guide</a>: every option, helper and recipe (<code>docs/DEVELOPER_GUIDE.md</code>).</li>
+      <li><a href="https://github.com/paraskoff/clementine/blob/main/docs/DEVELOPER_GUIDE.md">Developer guide</a>: every option, helper and recipe (<code>docs/DEVELOPER_GUIDE.md</code>).</li>
       <li><a href="../kitchen-sink.html">Kitchen sink</a>: every ready-made look in every palette (<code>docs/kitchen-sink.html</code>).</li>
-      <li><a href="../../sour/README.md">Sour reference</a>: the test framework (<code>sour/README.md</code>).</li>
-      <li><a href="../../README.md">README</a>: commands and layout.</li>
+      <li><a href="https://github.com/paraskoff/clementine/blob/main/sour/README.md">Sour reference</a>: the test framework (<code>sour/README.md</code>).</li>
+      <li><a href="https://github.com/paraskoff/clementine/blob/main/README.md">README</a>: commands and layout.</li>
       <li>Examples to read: <code>docs/examples/showcase</code> (a small app using every feature) and <code>herbarium/samples/chores</code> (many frames and a pop-up form).</li>
     </ul>
     <p class="cl-muted">These guides are themselves Clementine apps. Their source is in <code>herbarium/</code> (the folders that start with a number, and <code>shared/</code>), so you can read how they are made.</p>

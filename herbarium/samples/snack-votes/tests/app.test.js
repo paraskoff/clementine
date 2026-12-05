@@ -29,7 +29,7 @@ describe("Snack Votes: languages", () => {
     const app = start();
     expect(app.i18n.locale()).toBe("en");
     expect(app.$("h1").textContent).toBe("Snack Votes");
-    expect(app.$("input").placeholder).toBe("Add a snack...");
+    expect(app.$("label[for=snack-name]").textContent).toBe("Snack");
   });
 
   it("switches to Bulgarian at once, without touching the saved data", async () => {
@@ -41,6 +41,18 @@ describe("Snack Votes: languages", () => {
     expect(app.$("h1").textContent).toBe("Гласуване за снаксове");
     expect(document.documentElement.lang).toBe("bg");
     expect(JSON.stringify(app.snapshot())).toBe(saved);
+  });
+
+  it("a language change keeps half-typed text in the box", async () => {
+    const app = start();
+    const box = app.$("#snack-name");
+    type(box, "Chocola");
+    app.i18n.setLocale("bg");
+    await tick();
+    expect(app.$("#snack-name")).toBe(box);
+    expect(app.$("#snack-name").value).toBe("Chocola");
+    expect(app.$("label[for=snack-name]").textContent).toBe("Снакс");
+    expect(app.$("[data-region=formadd]").textContent).toBe("Добави");
   });
 
   it("picks the plural form that fits the number", async () => {

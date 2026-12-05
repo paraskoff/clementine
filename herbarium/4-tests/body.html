@@ -48,7 +48,8 @@
     <p>You ran these two commands in Basics. Now you can read them:</p>
     <pre class="kid-code">./build.sh apps/snack-votes --tests                       <span class="c"># adds Sour and your tests. Makes out/snack-votes.test.html</span>
 ./sour/sour.sh --headless out/snack-votes.test.html       <span class="c"># runs it in a hidden browser. Prints only the problems</span></pre>
-    <p><b>Headless</b> means a browser with no window. It needs Chromium or Chrome on your computer.</p>
+    <p>These commands assume the app exists in <code>apps/snack-votes</code>. You made it in Basics with <code>./new.sh snack-votes --name "Snack Votes"</code>, and the <code>apps</code> folder is empty until you make one. No app yet? Use the finished copy instead: <code>./build.sh herbarium/samples/snack-votes --tests</code>. It still writes <code>out/snack-votes.test.html</code>, so the second command stays the same.</p>
+    <p><b>Headless</b> means a browser with no window. It needs <b>Chromium or Chrome</b> on your computer. The <code>.sh</code> scripts also need <b>Python 3</b> (nothing else to install). Not sure where to type these commands? See the <a href="herbarium-1-basics.html#where-to-type">Where do I type this?</a> box in Basics.</p>
     <div class="cl-notice is-ok">
       <b>Good to know.</b> Leave out <code>--headless</code> and Sour prints the page to open. It also tries to open the page for you. In your own browser you get a live report with <b>Run again</b> and <b>Re-run failed</b> buttons.
     </div>
@@ -99,7 +100,8 @@
     </div>
 
     <h3>Step 3: Be the user</h3>
-    <p>The second test uses the app the way a person does. Every good test has three parts: <b>set up</b> (make the situation), <b>do</b> (the thing you test) and <b>check</b> (was the result right?).</p>
+    <p>The second test uses the app the way a person does. Look at its first line, <code>async () =&gt; {</code>, and at the word <code>await</code>. They are a pair. <b><code>async</code> means "this test waits for things".</b> <b><code>await</code> means "pause here until the thing is done"</b>. Things that take a moment hand back a <b>promise</b>, which is a note saying "I will have an answer soon". <code>await</code> waits for that note. You can only write <code>await</code> inside an <code>async</code> function.</p>
+    <p> Every good test has three parts: <b>set up</b> (make the situation), <b>do</b> (the thing you test) and <b>check</b> (was the result right?).</p>
     <pre class="kid-code">  it("adds snacks and votes", async () =&gt; {
     const app = start();                <span class="c">// 1. set up</span>
     for (const n of ["Apple", "Cookie"]) {
@@ -122,7 +124,7 @@
         <tr><td><code>submit(form)</code></td><td>press the submit button (the form's own checks run too)</td></tr>
         <tr><td><code>press(el, "Escape")</code></td><td>press a key</td></tr>
         <tr><td><code>await tick()</code></td><td>wait for the redraw</td></tr>
-        <tr><td><code>await waitFor(() =&gt; ...)</code></td><td>try again until the check stops failing, for up to 1.5 seconds. Good for slow things</td></tr>
+        <tr><td><code>await waitFor(() =&gt; ...)</code></td><td>try again until your function stops failing, for up to 1.5 seconds. It tries again when the function returns <code>false</code> or <code>null</code>, or throws an error (a failed <code>expect</code> throws). Return a condition like <code>() =&gt; app.$(".x")</code> (a missing element is <code>null</code>), or use <code>expect</code> inside. Good for slow things</td></tr>
         <tr><td><code>snapshotHTML(el)</code></td><td>a tidy copy of an element's HTML, to compare</td></tr>
       </tbody>
     </table></div>
@@ -199,11 +201,14 @@
       <thead><tr><th>Fake</th><th>What it pretends</th><th>Try it in the playground</th></tr></thead>
       <tbody>
         <tr><td><code>spy()</code></td><td>A function that remembers how it was called</td><td>"Spies"</td></tr>
-        <tr><td><code>fakeStorage()</code></td><td>A pretend <code>localStorage</code> (the shelf for saved data). <code>.failWrites()</code> pretends the disk is full</td><td>"Tap a button" and "Restart the app"</td></tr>
+        <tr><td><code>fakeStorage()</code></td><td>A pretend <code>localStorage</code> (the shelf for saved data). <code>.failWrites()</code> pretends the disk is full. For <code>sessionStorage</code> ask by name: <code>fakeStorage({ name: "sessionStorage" })</code></td><td>"Tap a button" and "Restart the app"</td></tr>
         <tr><td><code>fakeTimers()</code></td><td>A clock you wind by hand: <code>advance(5000)</code> jumps 5 seconds at once</td><td>"Fake time"</td></tr>
         <tr><td><code>fakeFetch(routes)</code></td><td>A pretend internet. You say what each address answers. Any other address fails like a real network error</td><td>"Pretend internet"</td></tr>
       </tbody>
     </table></div>
+    <div class="cl-notice is-warn">
+      <b>Not faked.</b> Cookies and IndexedDB (a bigger browser database) have no fake. Only <code>localStorage</code> and <code>sessionStorage</code> do. If your app uses cookies or IndexedDB, a test touches the real ones.
+    </div>
     <div class="cl-notice">
       <p><b>Why fake the internet?</b> Imagine Snack Votes loaded its snack list from a website.</p>
       <p>With <code>fakeFetch</code> a test can say "the website sends two snacks" or "the website is down". It then checks how the app reacts, with no internet at all.</p>
@@ -223,7 +228,7 @@
       <div class="kid-box-note"><span class="kid-em">🖼️</span><b>What is shown</b><br>An empty list, one item, a very long name, a hundred items.</div>
       <div class="kid-box-note"><span class="kid-em">💾</span><b>Saving</b><br>Call <code>destroy()</code> then <code>start()</code> again. Is the data still there?</div>
       <div class="kid-box-note"><span class="kid-em">♿</span><b>Access</b><br>Buttons have labels (Looks). Colours are easy to read: Sour has <code>expectContrast</code>.</div>
-      <div class="kid-box-note"><span class="kid-em">☁️</span><b>Sync</b><br>Test your locker code against <code>fakeFetch</code>, with good answers and bad ones (Sync).</div>
+      <div class="kid-box-note"><span class="kid-em">☁️</span><b>Sync</b><br>Test your locker code against <code>fakeFetch</code>, with good answers and bad ones. The <a href="herbarium-6-sync.html">Sync guide</a> has a worked example of a sync test.</div>
       <div class="kid-box-note"><span class="kid-em">💥</span><b>Edge cases</b><br>Empty text, zero, negative numbers, duplicates, only spaces.</div>
     </div>
     <div class="cl-notice is-ok">
@@ -277,7 +282,7 @@ RESULT passed=1 failed=1 skipped=0 total=2 ms=412</pre>
       <tbody>
         <tr><td><b>0</b></td><td>Everything passed</td><td>Celebrate!</td></tr>
         <tr><td><b>1</b></td><td>Some tests failed</td><td>Read the messages</td></tr>
-        <tr><td><b>2</b></td><td>No result: the page crashed, timed out, or had a script error before the tests ran</td><td>Open the test page in a browser and read the console</td></tr>
+        <tr><td><b>2</b></td><td>No trustworthy result: the page crashed or timed out, a test file did not load, or no test ran at all</td><td>Read the <code>LOAD ERROR</code> line, or open the test page in a browser and read the console</td></tr>
         <tr><td><b>3</b></td><td>No Chromium or Chrome found</td><td>Install one, or set <code>SOUR_BROWSER=/path/to/chrome</code></td></tr>
       </tbody>
     </table></div>
@@ -303,6 +308,8 @@ RESULT passed=1 failed=1 skipped=0 total=2 ms=412</pre>
         <tr><td>Timeout: test did not finish within 2000ms</td><td>An <code>await</code> never finished. For example, a <code>waitFor</code> whose check never becomes true.</td></tr>
         <tr><td>The test passes alone but fails with the others</td><td>Leftovers! Check <code>fakeStorage()</code> and <code>Sour.cleanup(app.destroy)</code>.</td></tr>
         <tr><td><code>Unknown action "..."</code></td><td>A typo in <code>data-action</code>. Clementine shouts on purpose, so you notice.</td></tr>
+        <tr><td><code>LOAD ERROR tests/app.test.js:12:5</code> (exit 2)</td><td>That test file could not even be read, so <b>none of its tests ran</b>. Open the file at that line and look for a typo: a quote inside a quote (<code>"a "b" c"</code>), a missing bracket or comma. Sour still runs the other files, so the rest is not hidden.</td></tr>
+        <tr><td>"the page ran 0 tests" (exit 2)</td><td>Nothing ran. Maybe <code>--grep</code> matched no test name, or every test is skipped. Check the spelling, or add <code>--allow-empty</code> if you really want that.</td></tr>
         <tr><td>"no result from the page" (exit 2)</td><td>A script error came before the tests ran. Open the page and read the console.</td></tr>
         <tr><td>"no Chromium/Chrome found" (exit 3)</td><td>Headless needs a browser. Install Chromium or Chrome, or set <code>SOUR_BROWSER</code>.</td></tr>
       </tbody>
@@ -317,7 +324,7 @@ RESULT passed=1 failed=1 skipped=0 total=2 ms=412</pre>
       <li>The artist redraws a moment after the notebook changes. So <b>wait with <code>await tick()</code></b> before you check the screen.</li>
       <li>Pretend things (<b>fakes</b>) keep tests fast, safe and the same every time.</li>
       <li>Write the test <b>first</b>. Red means the feature is missing. Green means it works.</li>
-      <li>The exit number tells a script how it went: 0 passed, 1 failed, 2 no result, 3 no browser.</li>
+      <li>The exit number tells a script how it went: 0 passed, 1 failed, 2 no trustworthy result (a file did not load, or nothing ran), 3 no browser.</li>
     </ul>
   </div></section>
 
@@ -348,7 +355,7 @@ RESULT passed=1 failed=1 skipped=0 total=2 ms=412</pre>
       <li><b>Easy:</b> write a test that adds <i>two</i> snacks and checks that the list has two rows.</li>
       <li><b>Medium:</b> test that adding a snack with only spaces does <b>nothing</b>.</li>
       <li><b>Medium:</b> test that removing a snack makes its row disappear.</li>
-      <li><b>Hard:</b> use <code>fakeFetch</code> to test code that loads a snack list from a website. Check one run that works and one with <code>offline = true</code>.</li>
+      <li><b>Hard:</b> use <code>fakeFetch</code> to test code that loads a snack list from a website. Check one run that works and one with <code>offline = true</code>. Stuck? The <a href="herbarium-6-sync.html">Sync guide</a> shows a worked test of sync code with <code>fakeFetch</code>.</li>
       <li><b>Boss level:</b> add a test to your own app. Run the two commands from chapter 8 and watch it pass.</li>
     </ol>
     <div class="cl-notice is-ok">

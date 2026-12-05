@@ -36,7 +36,7 @@ components, icons and apps around it.
 ## Layout
 
 ```
-build.sh new.sh test.sh template.html     tooling (thin wrappers; the code is build.py, new.py and test.py)
+build.sh new.sh test.sh lint.sh template.html     tooling (thin wrappers; the code is build.py, new.py, test.py and lint.py)
 core/       Clementine, the framework: order.txt (load order), lib/, ui/, data/, css/, themes/, locales/, assets/
 dist/       clementine.css, clementine.js (generated; committed for pasting into any page)
 templates/  the app that new.sh copies (app/), and the files that --i18n lays over it (app-i18n/)

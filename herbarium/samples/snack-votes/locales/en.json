@@ -3,7 +3,6 @@
   "messages": {
     "app.title": "Snack Votes",
     "form.label": "Snack",
-    "form.placeholder": "Add a snack...",
     "form.add": "Add",
     "list.empty": "No snacks yet. Add one!",
     "votes": { "one": "{count} vote", "other": "{count} votes" },

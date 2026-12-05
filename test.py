@@ -7,7 +7,7 @@ Exit code 0 means everything passed. Needs Python 3.7+ and Chromium or Chrome (s
 (test.sh is a thin wrapper around this file. Python 3, standard library only.)
 
 What runs, in this order:
-  1. the framework is rebuilt (dist/)
+  1. the framework is rebuilt (dist/), then lint.py checks that every .js file parses (and that no test file leaves a .only)
   2. the Python tests in test/*_test.py (build, test runner, scaffolding, guide code samples)
   3. Sour's own tests (sour/test) and Clementine's own tests (test)
   4. every app that has a tests/ folder: grove/<name>, docs/examples/<name>, herbarium/<n>-<topic> (the guides) and
@@ -88,6 +88,7 @@ def plan(root, verbose=False, grep=""):
     """The list of steps to run for the repository at `root`."""
     steps = [
         Step("framework (dist/)", [("quiet", build_cmd("--lib"))]),
+        Step("lint (every .js file parses)", [[PY, os.path.join(root, "lint.py")]]),
         Step("python (build, test runner, scaffolding, guide code samples)",
              [[PY, "-m", "unittest", "discover", "-s", "test", "-p", "*_test.py"]]),
         Step("sour/test", [sour_cmd("sour/test", verbose, grep)]),

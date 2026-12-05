@@ -6,9 +6,9 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fdf3ea">
 <title>Clementine Herbarium: Components</title>
-<!-- Built with Clementine 1.0.0 (build 1537695878) -->
+<!-- Built with Clementine 1.0.0 (build 1582153370) -->
 <script>
-window.__CLEMENTINE_BUILD__ = {"id":"herbarium-5-components","name":"Clementine Herbarium: Components","version":"1.0.0","build":"1537695878","palette":"clementine","test":false};
+window.__CLEMENTINE_BUILD__ = {"id":"herbarium-5-components","name":"Clementine Herbarium: Components","version":"1.0.0","build":"1582153370","palette":"clementine","test":false};
 </script>
 <script>
 /* Theme boot: set data-theme / data-palette before first paint (no flash). Mirrors theme.js. */
@@ -1086,13 +1086,13 @@ input[type="range"] { accent-color: var(--primary); width: 100%; }
     <p>The dot shows where today's price sits between the <b>lowest</b> and the <b>highest</b> price of the last year. Clementine has no "range meter" sticker. So you <b>build your own</b>.</p>
     <div class="cl-notice">
       <p><b>A component is a function that turns data into HTML</b>, plus a little CSS.</p>
-      <p>That is all. You install nothing and register nothing.</p>
+      <p>That is all. A plain component needs no installing and no registering: you just call it. (A <b>sprout</b>, chapter 8, is a component in its own file. You add that file to the app's manifest, and it registers one global name.)</p>
     </div>
     <pre class="kid-code">data  ──▶  function  ──▶  html`...`  ──▶  looks nice on screen
 (price, low, high)   (rangeMeter)</pre>
 
     <h3>A recipe card, not a kitchen</h3>
-    <p>Think of a component as a <b>recipe card</b>. The card says how a thing is made. It does not say what goes in <i>today</i>. The app is the kitchen: it picks a card and hands over the ingredients. Those ingredients are called <b>props</b> (short for "properties").</p>
+    <p>Think of a component as a <b>recipe card</b>. The card says how a thing is made. It does not say what goes in <i>today</i>. The app is the kitchen: it picks a card and hands over the ingredients. Those ingredients are called <b>props</b> (short for "properties"): any data you pass in. A sprout bundles its props in one object, like <code>{ title, body, collapsed }</code>. Chores uses plain arguments instead, like <code>choreRow(chore, html)</code>.</p>
     <p>That is why a panel's <b>title and body come in as props</b>. The same card can then make a "Vitals" panel and a "Labs" panel. A card with its own title written into it could only ever make one.</p>
     <p>Every component keeps the same promise, its <b>contract</b>:</p>
     <ul>
@@ -1202,6 +1202,9 @@ input[type="range"] { accent-color: var(--primary); width: 100%; }
       <li><b>Name your CSS</b> so it cannot clash. Clementine uses <code>cl-</code>. Your app can use its own prefix (this guide uses <code>range-</code> and <code>trend-</code>).</li>
       <li><b>Test the function.</b> It takes plain data and gives back HTML, so it is the easiest thing in your app to test (see <a href="herbarium-4-tests.html">Tests</a>).</li>
     </ol>
+    <div class="cl-notice is-warn">
+      <b>⚠️ Never <code>html.raw</code> text a user typed.</b> <code>html.raw</code> says "put this in the page exactly as it is, tags and all". If a user types <code>&lt;script&gt;</code> tricks into a name box and you <code>html.raw</code> it, their little program runs on <b>your</b> page and can read or change the saved data on that device. That trick is called <b>cross-site scripting</b> (XSS). Plain <code>html`${...}`</code> turns the text into harmless letters. Use <code>html.raw</code> only for markup you wrote yourself.
+    </div>
     <details class="cl-notice">
       <summary><b>🧑‍🏫 Grown-up note: where does the CSS live?</b></summary>
       <p>In the app's own <code>app.css</code>. Clementine inlines it after its own styles, so you can reuse every variable (<code>--primary</code>, <code>--r-pill</code>, <code>--tap</code>...).</p>
@@ -1305,6 +1308,18 @@ const choreList = (chores, html) =&gt; chores.length
     <p>A component that is only used in one app can lean on that app: it can be handed <code>html</code>, like <code>choreRow(chore, html)</code>. But what if you want to make a component once and use it in <b>many</b> apps? Then it must not lean on anything. A component built to travel like that is called a <b>sprout</b>.</p>
     <p><b>Sprouts Nursery</b> is the workbench for growing sprouts. You write the component, see it live on a phone-sized screen, and export it. There is one thing to know before you start: the Nursery preview is <b>not</b> an app.</p>
 
+    <h3>Where do sprouts live?</h3>
+    <ul>
+      <li><b>Nursery</b> is where you make sprouts. <b>Sprouts</b> is the folder for a future library of them: today it holds only a README (coming soon).</li>
+      <li><b>Grove</b> holds finished apps (such as BioMarkers and Deadlines). <b>Florets</b> and <b>Blossoms</b> are icons and art: the project logos and the pictures in the READMEs. They are not components you call.</li>
+    </ul>
+
+    <h3>Open the Nursery</h3>
+    <div class="cl-notice is-ok">
+      <p><b>🧪 Try it.</b> In the project folder, type <code>./build.sh nursery</code>. It makes one file, <code>out/sprouts-nursery.html</code>. Open it in your browser. (Not sure where to type? See <a href="herbarium-1-basics.html#where-to-type">Where do I type this?</a> in Basics.) Keep the file name as it is: it is the app's id.</p>
+      <p>The <b>Tests</b> tab holds tests for your sprout. They get a helper called <code>component</code>, which gives them the live sprout (<code>component.render(props)</code>, <code>component.root</code>, <code>component.state</code>). Press <code>Ctrl</code> (or <code>Cmd</code>) + <code>Enter</code> to run the preview, or the tests while you are in the Tests tab.</p>
+    </div>
+
     <h3>Two places, two sets of tools</h3>
     <p>The Nursery shows your sprout in a sealed box, a page inside a page (an <code>iframe</code>, sealed so that it cannot see your page or its saved data). Only Clementine's <b>colours and stickers</b> (its CSS) are in that box. Clementine's <b>code</b> is not.</p>
     <div class="kid-table"><table>
@@ -1314,7 +1329,7 @@ const choreList = (chores, html) =&gt; chores.length
         <tr><td><b><code>Clementine</code></b></td><td>not there</td><td>there</td></tr>
         <tr><td><b>the <code>html</code> pen</b></td><td>not there</td><td>handed to every artist</td></tr>
         <tr><td><b>Keeping text safe</b></td><td>you get <code>escapeHTML(value)</code></td><td><code>html</code> does it for you, or use <code>Clementine.esc(value)</code></td></tr>
-        <tr><td><b>What your function returns</b></td><td>one plain text string of HTML</td><td>a string, or <code>html`...`</code></td></tr>
+        <tr><td><b>What your function returns</b></td><td>one plain text string of HTML</td><td>a string, or <code>html`...`</code>. A plain string returned straight from an artist is used as it is. Nested inside <code>html`...`</code> it is shown as text</td></tr>
         <tr><td><b>Where the notebook is</b></td><td>a small test notebook: the <b>Props</b> tab (the props, as JSON). The <b>Actions</b> tab changes it.</td><td>your app's real <code>state</code>, with real actions</td></tr>
         <tr><td><b>Colours and stickers</b></td><td>there (<code>cl-btn</code>, <code>var(--primary)</code>…)</td><td>there</td></tr>
       </tbody>
@@ -1346,11 +1361,11 @@ const choreList = (chores, html) =&gt; chores.length
     <p>You grew a sprout. How does it get into an app? Follow it step by step, with the collapsible panel:</p>
     <ol class="journey">
       <li><b>Grow it in Sprouts Nursery.</b> The tabs follow the natural order of the work. <b>Props</b> holds example props as JSON, the data to show (its panel is titled "Component data"). <b>JavaScript</b> holds <code>renderComponent(props)</code>. <b>Actions</b> holds the jobs the buttons name, tried on the test notebook. <b>Tests</b> holds Sour tests that run against your sprout. <b>CSS</b> holds its looks (with the paint pots of the active theme above it). <b>README</b> holds the text that is exported as the README. Every tab has a book button with a cheat sheet.</li>
-      <li><b>Export it.</b> You get a ZIP: <code>components/&lt;name&gt;.js</code> (your function, wrapped as <code>MyComponents.&lt;Name&gt;.render</code>), <code>components/&lt;name&gt;.css</code>, a small demo app in <code>apps/&lt;name&gt;-demo/</code>, your Nursery tests in <code>tests/</code> and your README.</li>
+      <li><b>Export it.</b> You get a ZIP: <code>components/&lt;name&gt;.js</code> (your function, wrapped as <code>MyComponents.&lt;Name&gt;.render</code>), <code>components/&lt;name&gt;.css</code>, a small demo app in <code>apps/&lt;name&gt;-demo/</code>, your README, and your Nursery tests in <code>tests/&lt;name&gt;.nursery-tests.js</code>. Those tests use the Nursery's own <code>component</code> helper, so they run in the Nursery's Tests tab and <b>not</b> in <code>./build.sh --tests</code>.</li>
       <li><b>Put it in your project.</b> Copy the <code>components</code> folder in, and list its two files in your app's <code>manifest.json</code>, <b>before</b> <code>app.js</code>.</li>
       <li><b>Hand it props.</b> In your app's <code>render</code>, work out the props from <code>state</code> and call the sprout.</li>
       <li><b>Give its buttons their jobs.</b> Copy the handlers from the Actions tab into your app's <code>actions</code>, and point them at <i>your</i> notebook.</li>
-      <li><b>Build and test.</b> <code>./build.sh apps/your-app</code>, and a test that taps the panel (<a href="herbarium-4-tests.html">Tests</a>). A sprout is a plain function, so you can also test it on its own: call <code>MyComponents.CollapsiblePanel.render({ ... })</code> and look at the string it gives back.</li>
+      <li><b>Build and test.</b> <code>./build.sh apps/your-app</code>. For tests, write your own <code>tests/app.test.js</code> in the app (<a href="herbarium-4-tests.html">Tests</a>), for example one that taps the panel. The exported <code>.nursery-tests.js</code> file is not picked up by <code>./build.sh --tests</code>, which bundles only <code>*.test.js</code> files. A sprout is a plain function, so you can also test it on its own: call <code>MyComponents.CollapsiblePanel.render({ ... })</code> and look at the string it gives back.</li>
     </ol>
 
     <h3>Step 3: list the files, sprout first</h3>
@@ -1390,7 +1405,7 @@ const choreList = (chores, html) =&gt; chores.length
 });</pre>
     <p>Three things are worth a second look:</p>
     <ul>
-      <li><b><code>html.raw(...)</code> around the sprout.</b> The sprout gives back a plain string, and <code>html</code> shows plain strings as text, so you would see the tags themselves. <code>html.raw</code> says "this is page markup I trust". It is safe here only because the sprout already escaped every value it was given. A sprout that forgets <code>escapeHTML</code> and then goes through <code>html.raw</code> lets HTML typed by a user into your page, so check that every <code>${...}</code> in a sprout is wrapped in <code>escapeHTML</code>. (If the artist <i>returns</i> the sprout's string directly, with no <code>html</code> around it, no <code>raw</code> is needed.)</li>
+      <li><b><code>html.raw(...)</code> around the sprout.</b> The sprout gives back a plain string. A plain string <b>nested inside</b> <code>html`...`</code> is shown as text, so you would see the tags themselves. <code>html.raw</code> says "this is page markup I trust". It is safe here only because the sprout already escaped every value it was given. A sprout that forgets <code>escapeHTML</code> and then goes through <code>html.raw</code> lets HTML typed by a user into your page, so check that every <code>${...}</code> in a sprout is wrapped in <code>escapeHTML</code>. (If the artist <i>returns</i> the sprout's string directly, with no <code>html</code> around it, Clementine uses it as page markup as it is, so no <code>raw</code> is needed.)</li>
       <li><b>The app decides where "folded" lives.</b> In the Nursery, the Props JSON <i>was</i> the whole notebook, so the Actions tab could write <code>ctx.state.collapsed</code>. In your app the flags sit in <code>state.ui.collapsed</code>, a page that stays on this device (<a href="herbarium-3-bigger-apps.html">Bigger apps</a>), so the action reads <code>data.panel</code> to know which one to flip.</li>
       <li><b>Handlers get a slightly different <code>ctx</code> in the Nursery.</b> In an app use <code>ctx.el</code> (the tapped element), not <code>ctx.target</code>. In the Nursery <code>data</code> leaves out <code>data-action</code>, <code>data-id</code>, <code>data-on</code> and <code>data-confirm</code>, and keeps dashes in names (<code>data["panel-id"]</code>). In an app <code>data</code> has everything, with <code>panelId</code>-style names. Handlers that only use <code>state</code>, <code>id</code> and plain one-word tags work in both.</li>
       <li><b>Names must match.</b> The sprout's button says <code>data-action="panel.toggle"</code> and <code>data-panel</code>. Your app registers <code>"panel.toggle"</code> and reads <code>data.panel</code>. If they differ, nothing happens, or Clementine says <code>Unknown action</code>.</li>
@@ -1421,10 +1436,10 @@ const choreList = (chores, html) =&gt; chores.length
         <tr><td>A console warning: <code>state was modified during render</code></td><td>A component (or an artist) wrote in the notebook. Move the write into an action, and let the button name it with <code>data-action</code>.</td></tr>
         <tr><td>A button inside my component does nothing</td><td>It has no <code>data-action</code>, or the name does not match an action. Add <code>data-id</code> if the action needs to know which item.</td></tr>
         <tr><td>In Sprouts Nursery: <code>html is not defined</code> or <code>Clementine is not defined</code></td><td>Your code uses a tool that exists only in an app. The preview has just <code>escapeHTML</code>. Use a plain template string and escape values with <code>escapeHTML(...)</code>.</td></tr>
-        <tr><td>I see <code>&lt;section class=…</code> as text after adding a sprout to my app</td><td>You put the sprout's string inside <code>html`...`</code>, which shows strings as text. Wrap it: <code>html.raw(MyComponents.Panel.render(props))</code>.</td></tr>
+        <tr><td>I see <code>&lt;section class=…</code> as text after adding a sprout to my app</td><td>You put the sprout's string <b>inside</b> <code>html`...`</code>, which shows nested plain strings as text. Wrap it: <code>html.raw(MyComponents.Panel.render(props))</code>.</td></tr>
         <tr><td><code>MyComponents is not defined</code></td><td>The sprout's file is missing from <code>scripts</code> in <code>manifest.json</code>, or it is listed <b>after</b> <code>app.js</code>.</td></tr>
         <tr><td>A sprout's button does nothing, or <code>Unknown action "panel.toggle"</code></td><td>Your app has no action with that exact name. Copy the handler from the Actions tab into <code>actions</code>, and read the name tags from <code>data</code> (for example <code>data.panel</code>).</td></tr>
-        <tr><td>Some of my text shows as markup</td><td>Your component returned a plain string, and <code>html</code> shows strings as text. Return <code>html`...`</code> instead.</td></tr>
+        <tr><td>Some of my text shows as markup</td><td>Your component returned a plain string and you nested it inside <code>html`...`</code>, which shows nested plain strings as text. Return <code>html`...`</code> from the component, or wrap the string in <code>html.raw(...)</code> if you wrote that markup yourself.</td></tr>
       </tbody>
     </table></div>
   </div></section>
@@ -3054,8 +3069,8 @@ const choreList = (chores, html) =&gt; chores.length
       return { Authorization: "Bearer " + config.token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" };
     }
     function explain(status) {
-      if (status === 401) return "GitHub rejected the token. Check that it is valid and has the gist permission.";
-      if (status === 403) return "GitHub refused access (the token needs the Gists read/write permission, or a rate limit applies).";
+      if (status === 401) return "GitHub rejected the token. Check that it is valid and is a classic token with the gist scope.";
+      if (status === 403) return "GitHub refused access (the token needs the gist scope, or a rate limit applies).";
       if (status === 404) return "Gist not found. Check the id, and that the token belongs to the gist's owner.";
       return null;
     }
@@ -3070,7 +3085,7 @@ const choreList = (chores, html) =&gt; chores.length
       return S.http(f.raw_url, { headers: { Authorization: "Bearer " + config.token } }, explain).then(function (r) { return r.text(); });
     }
     return {
-      validate: function () { return config.token ? null : "Enter a GitHub token with the gist permission."; },
+      validate: function () { return config.token ? null : "Enter a classic GitHub token with the gist scope."; },
       test: function () {
         if (!config.gistId) {
           return S.http(API + "/gists?per_page=1", { headers: headers() }, explain).then(function () { return "Connected. A secret gist will be created on the first sync."; });
@@ -3105,7 +3120,7 @@ const choreList = (chores, html) =&gt; chores.length
     };
   }, {
     label: "GitHub Gist",
-    help: "Stores one file in a secret gist. Create a token with only the \"Gists: read and write\" permission. Leave the gist id empty to create a new gist.",
+    help: "Stores one file in a secret gist. Create a classic personal access token with only the \"gist\" scope (GitHub, Settings, Developer settings, Tokens (classic)). Leave the gist id empty to create a new gist.",
     fields: [
       { name: "gistId", label: "Gist id", placeholder: "(created automatically)", hint: "Fill this on your other devices to share the same gist." },
       { name: "token", label: "Token", type: "password", required: true, hint: "Stored only on this device. Secret gists are unlisted, not encrypted." }
@@ -3562,7 +3577,7 @@ const HERBARIUM_GUIDES = [
     sub: "Frames, forms and pop-ups",
     pitch: "Real apps are bigger than Snack Votes. Put several frames on one page, forms in pop-ups, and notes that stay on one device.",
     need: "Basics and Looks",
-    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A tour of Chores, a small app with three frames and a pop-up form", "Keeping a big app readable, and splitting it into files", "Speaking more than one language"],
+    learn: ["Many frames, with one artist for each", "Forms in pop-ups, and why they live outside the frames", "Toasts, questions and \"are you sure?\" boxes", "Notebook pages that stay on this device", "A tour of Chores, a small app with three frames and a pop-up form", "Several files: keeping a big app readable, and splitting it into files", "More languages: plurals, numbers and dates"],
     build: "Tiny Chores, and Chores: the same idea split into files" },
   { n: 4, id: "herbarium-4-tests", key: "tests", emoji: "🤖", title: "Tests", file: "herbarium-4-tests.html", length: "long",
     sub: "Robots that check your app",

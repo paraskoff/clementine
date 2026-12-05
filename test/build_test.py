@@ -217,6 +217,31 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertIn("describe('x'", read(os.path.join(self.out, "fixture.test.html")))
 
+    def test_every_test_file_gets_its_own_script_named_before_it(self):
+        app = self.multi(files={"tests/b.test.js": "// B\nit('b', () => {});\n", "tests/a.test.js": "// A\nit('a', () => {});\n"})
+        code, _out, err = run_build(app, self.out, "--tests", "--min")
+        self.assertEqual(code, 0, err)
+        for page_name in ("fixture.test.html", "fixture.min.test.html"):
+            lines = read(os.path.join(self.out, page_name)).split("\n")
+            markers = [i for i, l in enumerate(lines) if l.startswith("<script>Sour.file(")]
+            self.assertEqual([lines[i].split('"')[1] for i in markers], ["tests/a.test.js", "tests/b.test.js"], page_name)
+            for i in markers:
+                self.assertTrue(lines[i + 1].startswith("<script data-test-file="), page_name)
+                offset = int(lines[i].rsplit(", ", 1)[1].split(")")[0])
+                self.assertEqual(offset, i + 2, page_name)     # the file starts on page line i + 3
+
+    @unittest.skipUnless(shutil.which("chromium") or shutil.which("chromium-browser") or shutil.which("google-chrome")
+                         or os.environ.get("SOUR_BROWSER"), "needs Chromium or Chrome")
+    def test_a_test_file_that_does_not_parse_fails_the_run_and_names_the_line(self):
+        app = self.multi(files={"tests/ok.test.js": "it('ok', () => {});\n",
+                                "tests/typo.test.js": "// one\nit(\"a \"b\" c\", () => {});\n"})
+        code, _out, err = run_build(app, self.out, "--tests")
+        self.assertEqual(code, 0, err)
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "sour", "sour.py"), "--headless",
+                            os.path.join(self.out, "fixture.test.html")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("LOAD ERROR tests/typo.test.js:2:", r.stdout)
+
     def test_no_id_warning_when_the_id_is_in_a_later_file(self):
         app = make_app(self.tmp.name, {"scripts": ["a.js", "b.js"]},
                        {"a.js": "var a;\n", "b.js": 'Clementine.createApp({ id: "fixture" });\n'})

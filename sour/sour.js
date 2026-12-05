@@ -16,6 +16,22 @@
   var slice = Function.prototype.call.bind(Array.prototype.slice);
   var Sour = { version: "0.1.0", timeout: 2000, manual: false };
 
+  /* ------------------------------------------------- errors while the files load
+     A test file that does not parse (or throws at the top level) never reaches `it()`, and the browser
+     reports it to window "error" while no test is running. Keep those errors, name the file, and fail
+     the run: otherwise a broken file looks like a run with fewer tests. The build puts
+     `Sour.file(name, offset)` in its own <script> before each test file; `offset` is the number of
+     page lines above the file's first line, so the line we print is the line in the file. */
+  var loadErrors = [], loading = true, loadingFile = "", loadingOffset = 0, registered = 0, fileStart = 0;
+  function closeFile() {
+    if (loadingFile && registered === fileStart && !loadErrors.some(function (e) { return e.file === loadingFile; })) {
+      loadErrors.push({ file: loadingFile, line: 0, col: 0,
+        message: "this file registered no tests (is everything in it commented out, or inside a function that never runs?)" });
+    }
+    loadingFile = "";
+  }
+  Sour.file = function (name, offset) { closeFile(); loadingFile = name; loadingOffset = offset || 0; fileStart = registered; };
+
   /* ---------------------------------------------------------------- errors */
   function SourError(message) {
     var e = new Error(message);
@@ -90,6 +106,7 @@
   describe.only = function (n, f) { describe(n, f, "only"); };
 
   function it(name, fn, flag, timeout) {
+    registered++;
     if (flag === "only") onlyMode = true;
     cur.items.push({ test: { name: name, fn: fn, suite: cur, only: flag === "only",
                              skip: flag === "skip" || !fn || cur.skip, timeout: timeout } });
@@ -184,7 +201,14 @@
     finally { root = saved.root; cur = saved.cur; onlyMode = saved.only; }
   }
 
-  global.addEventListener("error", function (e) { if (currentRun) currentRun.errors.push(e.error || SourError(e.message)); });
+  global.addEventListener("error", function (e) {
+    if (currentRun) { currentRun.errors.push(e.error || SourError(e.message)); return; }
+    if (!loading) return;
+    var line = e.lineno || 0;
+    if (loadingFile && loadingOffset && line > loadingOffset) line -= loadingOffset;
+    loadErrors.push({ file: loadingFile || String(e.filename || "").split("/").pop() || "(a script)", line: line, col: e.colno || 0,
+                      message: String(e.message || (e.error && e.error.message) || "error").replace(/^Uncaught /, "") });
+  });
   global.addEventListener("unhandledrejection", function (e) {
     if (currentRun) currentRun.errors.push(e.reason instanceof Error ? e.reason : SourError("Unhandled rejection: " + fmt(e.reason)));
   });
@@ -516,6 +540,7 @@
   }
 
   async function autorun() {
+    closeFile(); loading = false;
     var params = new URLSearchParams(global.location.search), grep = (params.get("grep") || "").toLowerCase();
     var failedOnly = params.get("failed") === "1", prevFailed = [];
     try { prevFailed = JSON.parse(global.sessionStorage.getItem("sour:failed") || "[]"); } catch (e) { /* ignore */ }
@@ -530,12 +555,7 @@
     document.body.insertBefore(box, document.body.firstChild);
 
     var lastSuite = null, started = real.Date.now(), counts = { pass: 0, fail: 0, skip: 0 }, results = [];
-    var res = await runAll({
-      filter: function (name) {
-        if (failedOnly) return prevFailed.indexOf(name) >= 0;
-        return !grep || name.toLowerCase().indexOf(grep) >= 0;
-      },
-      onResult: function (r) {
+    function show(r) {
         counts[r.status]++; results.push(r);
         var parts = r.fullName.split(" › "), suiteName = parts.slice(0, -1).join(" › ");
         if (suiteName !== lastSuite) { tree.appendChild(el("div", "sour-suite", suiteName || "(top level)")); lastSuite = suiteName; }
@@ -546,13 +566,24 @@
         if (r.error) tree.appendChild(el("pre", "sour-err", errText(r.error) + (r.error.stack && r.error.name !== "SourError" ? "\n" + r.error.stack : "")));
         sum.textContent = counts.pass + " passed, " + counts.fail + " failed, " + counts.skip + " skipped";
         box.className = "sour-report" + (counts.fail ? " sour-bad" : "");
-      }
+    }
+    loadErrors.forEach(function (le) {
+      var where = le.file + (le.line ? ":" + le.line + (le.col ? ":" + le.col : "") : "");
+      var label = "LOAD ERROR " + where;
+      show({ name: label, fullName: label, status: "fail", error: SourError(le.message), ms: 0 });
+    });
+    var res = await runAll({
+      filter: function (name) {
+        if (failedOnly) return prevFailed.indexOf(name) >= 0;
+        return !grep || name.toLowerCase().indexOf(grep) >= 0;
+      },
+      onResult: show
     });
     var ms = real.Date.now() - started, total = res.length;
     try {
       global.sessionStorage.setItem("sour:failed", JSON.stringify(res.filter(function (r) { return r.status === "fail"; }).map(function (r) { return r.fullName; })));
     } catch (e) { /* ignore */ }
-    var line = "passed=" + counts.pass + " failed=" + counts.fail + " skipped=" + counts.skip + " total=" + total + " ms=" + ms;
+    var line = "passed=" + counts.pass + " failed=" + counts.fail + " skipped=" + counts.skip + " total=" + total + " ms=" + ms + " loaderrors=" + loadErrors.length;
     sum.textContent = counts.pass + " passed, " + counts.fail + " failed, " + counts.skip + " skipped (" + ms + "ms)";
     box.className = "sour-report sour-done" + (counts.fail ? " sour-bad" : " sour-good");
     var text = [];

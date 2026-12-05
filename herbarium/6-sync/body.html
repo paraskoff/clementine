@@ -33,6 +33,19 @@
       </svg>
     </figure>
     <p>Sync is <b>optional, automatic and in the background</b>. You do not write sync code. The user sets it up once in <b>Settings → Sync</b>, and Clementine does the rest.</p>
+    <details class="cl-notice">
+      <summary><b>📖 Mini glossary: words you will meet</b></summary>
+      <ul>
+        <li><b>Repository</b> (repo): a folder on GitHub that keeps your files and their history.</li>
+        <li><b>Commit</b>: one saved step in that history, like a save point in a game.</li>
+        <li><b>Token</b>: a long password made for one app. <b>Scope</b> or <b>permission</b>: one thing the token is allowed to do.</li>
+        <li><b>Classic</b> and <b>fine-grained</b> tokens: two kinds on GitHub. A fine-grained one can be limited to chosen repositories.</li>
+        <li><b>JSON</b>: a plain-text way to write down data, with <code>{ }</code> and <code>[ ]</code>. It is what the locker stores.</li>
+        <li><b>Apps Script</b>: Google's way to run small programs next to your Sheets. <b>Deploy</b> means "publish it so it can be called". A <b>Web app</b> is a script with a web address.</li>
+        <li><b>HTTP 5xx</b>: a number starting with 5 that a server sends when <i>it</i> has a problem (not you).</li>
+        <li><b>Terminal</b>: the window where you type commands. Not sure where? See <a href="herbarium-1-basics.html#where-to-type">Where do I type this?</a> in Basics.</li>
+      </ul>
+    </details>
   </div></section>
 
   <!-- ============================================================ 2 -->
@@ -80,12 +93,15 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
       <ul>
         <li>It works <b>item by item</b>, not field by field. Two phones that both vote for the same snack still lose one vote, because the newer <i>whole item</i> wins.</li>
         <li>If both copies of an item have the same <code>updatedAt</code>, the locker's copy wins. An item with no <code>updatedAt</code> counts as time 0, so the locker's copy wins that too. Stamp every item, <b>including new ones</b> when you add them. A stamp can be a number (<code>Date.now()</code>) or a date text.</li>
-        <li>Only a list whose items <b>all have an <code>id</code></b> is merged. Anything else at the top of the notebook (a number, a text, one object) is simply replaced by the locker's value, so an edit there is lost.</li>
+        <li>A list is merged only if <b>every item in both copies</b> (yours and the locker's) has an <code>id</code>. One item without an <code>id</code> makes the <b>whole list</b> "locker wins", so the other device's edits to that list are lost.</li>
+        <li>Only the <b>top-level</b> pages of the notebook are looked at. A list tucked inside an object is replaced as a whole. Anything that is not a list of items (a number, a text, one object) is replaced by the locker's value, so an edit there is lost. A page that exists on one side only is kept.</li>
+        <li>The result keeps <b>your order</b>, with new items from the locker added at the end.</li>
         <li>Two different <code>updatedAt</code>s exist. The notebook as a whole has one that <b>Clementine</b> sets whenever real data changes. Each item's is <b>yours</b>.</li>
         <li>The stamps come from each device's own clock. A device whose clock is far ahead wins every comparison, so keep clocks on automatic time. The simulator uses a tidy <code>t=1, 2, 3</code> clock; real clocks are not so tidy.</li>
       </ul>
-      <h3>Deleting and syncing: hide, do not remove</h3>
-      <p><code>mergeById</code> drops deletions: an item removed on one device comes back from the other. Mark it deleted and hide it instead. Items marked like that stay in the notebook for ever, so they slowly pile up.</p>
+      <h3>Deleting and syncing: hide, do not remove (only with merge)</h3>
+      <p>Without <code>merge</code>, a delete simply travels along: the newest copy wins, and a copy with the item removed is a copy like any other. <b>Only <code>mergeById</code> needs the trick.</b> It joins lists, so an item removed on one device comes back from the other. Mark it deleted and hide it instead (a "tombstone"). Items marked like that stay in the notebook, so they slowly pile up.</p>
+      <p>Cleaning up is rare, manual work: first sync <b>every</b> device, then remove the old marked items on one device and sync again. If you purge before another device has synced, the item can come back.</p>
       <div class="tip-pair">
         <div><div class="kid-group-title">❌ Not this</div><pre class="kid-code">state.snacks = state.snacks.filter((s) =&gt; s.id !== id);</pre></div>
         <div><div class="kid-group-title">✅ This</div><pre class="kid-code">snack.deleted = true;  snack.updatedAt = Date.now();
@@ -110,6 +126,7 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
       <li>When you come back to the app and the last sync is over <b>a minute</b> old, it checks the locker.</li>
       <li>When the internet comes back, it syncs.</li>
     </ul>
+    <p>Do you want to sync only when the user asks? Give the app <code>sync: { auto: false }</code>. Then edits upload only when the user taps <b>Sync now</b> in Settings. (The user can also untick <b>Sync automatically after changes</b> there.) To leave sync out of an app completely, write <code>sync: false</code>.</p>
 
     <h3>If the network or server fails: retry</h3>
     <p>To <b>retry</b> is to try again. Clementine waits longer each time, so it does not nag a broken server:</p>
@@ -117,11 +134,22 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
       <div style="height:20%">5 s</div><div style="height:40%">15 s</div><div style="height:65%">1 min</div><div style="height:100%">5 min</div>
     </div>
     <p class="cl-muted">The bars are not to scale. They only show that each wait is longer than the one before.</p>
-    <p>After the 5 minute wait, it keeps trying every 5 minutes. A wrong GitHub token or wrong settings does <b>not</b> retry, because trying again cannot help. Clementine tells you what to fix instead.</p>
+    <p>After the 5 minute wait, it keeps trying every 5 minutes. A wrong token or wrong settings does <b>not</b> retry, because trying again cannot help. Clementine tells you what to fix instead.</p>
 
     <div class="cl-notice is-ok">
       <b>Good to know.</b> Before the locker's copy replaces your data, Clementine keeps the old data aside (one copy). In <b>Settings</b> you will see <b>Restore previous data</b>. One tap puts it back. The data you just replaced becomes the new "previous" copy, and the restored data counts as your newest edit, so it syncs up next.
     </div>
+    <div class="cl-notice is-warn">
+      <b>Restore previous data is not a backup.</b> It is just <b>one</b> copy, made at the moment a pull replaced your data. The next pull makes a new one and the old one is gone.
+    </div>
+
+    <h3 id="backups">Backups: your real safety net</h3>
+    <p>In <b>Settings</b> you can <b>Download backup</b> (or copy it) and later <b>Restore from file</b>. Restoring asks how to apply the file:</p>
+    <ul>
+      <li><b>Replace:</b> throws away the current data and uses the file.</li>
+      <li><b>Merge:</b> keeps what is here and adds or updates items from the file, using the same <code>id</code> rule as <code>mergeById</code> (or your own <code>merge</code> function). The file wins ties.</li>
+    </ul>
+    <p>A backup file holds your data only. It <b>never contains sync credentials</b>, and not the <code>ephemeral</code> pages. So after restoring on a new device you still connect sync by hand. Make a backup before you try something risky.</p>
   </div></section>
 
   <!-- ============================================================ 4 -->
@@ -134,13 +162,20 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
   <!-- ============================================================ 5 -->
   <section class="cl-card"><div class="cl-card-body kid-prose">
     <h2 class="kid-h2">5. Keeping secrets safe</h2>
-    <p>A <b>GitHub token</b> is a long password that lets an app use your GitHub account. Treat it like a house key.</p>
+    <p>A <b>token</b> is a long password that lets an app use your GitHub account. (For Google Sheets the same job is done by the <b>secret</b> you invent.) Treat it like a house key.</p>
     <ul>
-      <li><b>Your GitHub token stays on this device</b>, in the app's own storage. It never goes into the locker or into a backup. Clementine also hides it (<code>***</code>) if it would show up in an error message.</li>
+      <li><b>Your token stays on this device</b>, in the app's own storage (<code>localStorage</code>). It never goes into the locker or into a backup. But it is stored <b>unencrypted</b>: anyone who can open this browser or phone profile can read it. <b>Do not sync on a shared computer.</b></li>
+      <li>Clementine also tries to hide the token (<code>***</code>) in error messages. That works only when the token's exact text appears in the message, and only for tokens longer than 3 characters. It is a safety net, not a promise, so never paste an error message with secrets in it anywhere public.</li>
       <li><b>Your notebook pages marked <code>ephemeral</code> never go up either.</b> Those are the pages that stay on this device, as you learned in Bigger apps. An app can keep a secret, like an API key, on such a page. It is still saved on this device as plain text, not encrypted.</li>
-      <li><b>Make each GitHub token small.</b> A fine-grained one can allow <i>only</i> Gists, or only <i>one</i> repository. Then a lost one can do very little harm. If a phone is lost, delete the GitHub token on GitHub.</li>
-      <li><b>Press Test connection first.</b> It checks your settings without changing any data.</li>
+      <li><b>Make each token small.</b> A Gist token gets only the <code>gist</code> scope. A repository token is fine-grained and limited to <i>one</i> repository. Then a lost one can do very little harm.</li>
+      <li><b>Good habits:</b> set an <b>expiry date</b>, use <b>one token per app</b>, and never paste a token into a chat, a screenshot, <code>app.js</code> or <code>manifest.json</code>.</li>
+      <li><b>Sheets:</b> the secret is a long random <code>TOKEN</code>, never one of your passwords. To rotate it, change the <code>TOKEN</code> script property, deploy a new version, and paste the new secret into your apps. "Execute as Me, access Anyone" means the script runs with the power of <b>your</b> Google account and anyone on the internet can knock on its address, so the address <b>and</b> the secret are your only locks.</li>
+      <li><b>Prefer a private repository</b> for the GitHub file locker. A public repository lets anyone on the internet read your data.</li>
+      <li><b>Press Test connection first.</b> It checks your settings without changing any data of your app or the locker. One small exception: for Google Sheets it may add an empty <code>ClementineData</code> tab to your sheet.</li>
     </ul>
+    <div class="cl-notice is-warn">
+      <b>🔑 If a token leaks</b> (you pasted it somewhere, or a device was lost): 1. <b>Revoke</b> it (on GitHub: Settings, Developer settings, Personal access tokens, then Delete; for Sheets: change the <code>TOKEN</code> script property). 2. <b>Make a new one.</b> 3. <b>Paste it again</b> in Settings, Sync on each device.
+    </div>
     <div class="cl-notice is-warn">
       <b>⚠️ Careful.</b> A <b>secret</b> Gist is not encrypted. It is only unlisted, like a video with a link nobody knows. Never store anything you would not put behind a hidden link.
     </div>
@@ -155,6 +190,29 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
 }), { label: "My backend", fields: [{ name: "url", label: "URL", type: "url", required: true }] });</pre>
       <p>Use <code>Clementine.sync.http(url, init, explain)</code> for requests. It turns failures into the right error type. You can drop unused providers from the build with <code>--only-sync github,gist</code> (or <code>none</code>).</p>
     </details>
+
+    <h3 id="test-sync">Test your sync without the internet</h3>
+    <p>You can test sync in a real test (see <a href="herbarium-4-tests.html">Tests</a>) with <code>fakeFetch</code>. It pretends to be GitHub, so no real token or network is used. This test gives the app a locker that holds newer data and calls <code>syncNow()</code>:</p>
+    <p class="kid-file">tests/sync.test.js</p>
+    <pre class="kid-code">it("takes newer data from the Gist", async () =&gt; {
+  fakeStorage();
+  const app = Clementine.lastApp;
+  app.start(mount(""));
+  Sour.cleanup(app.destroy);
+
+  const file = "clementine-" + app.id + ".json";
+  const doc = { updatedAt: Date.now() + 60000, state: { snacks: [{ id: "snack-1", name: "Cookie", votes: 5 }] } };
+  const gist = { id: "g1", history: [{ version: "v1" }], files: { [file]: { content: JSON.stringify(doc) } } };
+  const ff = fakeFetch({ "GET https://api.github.com/gists/g1": { json: gist } });
+
+  app.sync.configure({ provider: "gist", config: { token: "test-token-123", gistId: "g1" } });
+  const result = await app.sync.syncNow();
+
+  expect(result.ok).toBe(true);
+  expect(app.state.snacks[0].votes).toBe(5);   <span class="c">// the newer locker copy was taken</span>
+  expect(ff.calls.length).toBe(1);             <span class="c">// one GET, nothing to upload</span>
+});</pre>
+    <p>Change the route to <code>{ status: 429 }</code> and check that <code>result.code</code> is <code>"config"</code>, or set <code>ff.offline = true</code> to see <code>"network"</code>. Not sure where to type the run commands? See <a href="herbarium-1-basics.html#where-to-type">Where do I type this?</a> in Basics.</p>
   </div></section>
 
   <!-- ============================================================ 🆘 -->
@@ -166,12 +224,13 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
       <tbody>
         <tr><td>Red dot, error type <code>network</code></td><td>No internet. Sync waits and tries again.</td><td>✅ yes</td></tr>
         <tr><td>Red dot, error type <code>server</code></td><td>The cloud service had a hiccup (an HTTP 5xx message).</td><td>✅ yes</td></tr>
-        <tr><td>Error type <code>auth</code></td><td>The GitHub token (or the Sheets secret) is wrong, expired or has too few permissions. Make a new one.</td><td>❌ fix the GitHub token</td></tr>
+        <tr><td>Error type <code>auth</code></td><td>The token (or the Sheets secret) is wrong, expired or has too few permissions. Make a new one.</td><td>❌ fix the token</td></tr>
         <tr><td>Error type <code>config</code></td><td>A wrong name, repository or web address.</td><td>❌ fix the settings</td></tr>
-        <tr><td>Error type <code>conflict</code></td><td>The locker's copy changed while you were uploading. Clementine reads it again once and reconciles.</td><td>🔁 once</td></tr>
-        <tr><td>An error says 404 (GitHub file)</td><td>A wrong repository name, or a GitHub token that cannot see that repository.</td><td>❌ fix the settings</td></tr>
+        <tr><td>Error type <code>conflict</code> (GitHub file and Gist only; Sheets never reports one)</td><td>The locker's copy changed while you were uploading. Clementine reads it again <b>once</b> and reconciles; a second clash is shown as an error. After a <b>merge</b> the upload has no second try, so a clash shows as an error right away. Your merged data is already saved on this device, and the next sync (about a second later, or <b>Sync now</b> if <code>auto</code> is off) tries again.</td><td>🔁 once (not after a merge)</td></tr>
+        <tr><td>Rate limit: HTTP 429, or a 403 that mentions a rate limit</td><td>GitHub is saying "too many requests". Your settings are fine. Wait a few minutes, then tap <b>Sync now</b>. (The Gist and GitHub adapters report a rate-limit 403 as <code>auth</code>; other 4xx numbers such as 429 show as <code>config</code>.)</td><td>❌ wait, then Sync now</td></tr>
+        <tr><td>An error says 404 (GitHub file)</td><td>A wrong repository name, or a token that cannot see that repository.</td><td>❌ fix the settings</td></tr>
         <tr><td>"Apps Script returned a web page"</td><td>The script is not deployed as a Web app with access <b>Anyone</b>, or the address does not end in <code>/exec</code>.</td><td>❌ fix the deployment</td></tr>
-        <tr><td>A deleted item came back</td><td>Merge drops deletions. Mark the item deleted and hide it (see the grown-up note in chapter 2).</td><td>–</td></tr>
+        <tr><td>A deleted item came back</td><td>You use <code>merge</code>, and merge drops deletions. Mark the item deleted and hide it (see the grown-up note in chapter 2). Without <code>merge</code>, deletes travel along.</td><td>–</td></tr>
         <tr><td>Your edit on one device vanished</td><td>Both devices edited offline, and the copy that reached the locker last (and is newer) won. <code>mergeById</code> saves edits to <i>different</i> items, but only when the locker is the newer copy. Or use Restore previous data.</td><td>–</td></tr>
       </tbody>
     </table></div>
@@ -183,9 +242,10 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
     <ul>
       <li>The <b>locker</b> in the sky holds a copy. Each device still works on its own copy, even offline.</li>
       <li>The <b>newer timestamp</b> (<code>updatedAt</code>) wins. Two edits at once can lose one. Merging by <code>id</code> saves edits to different items, but only when the other device uploaded first.</li>
-      <li>To merge by <code>id</code>, stamp each item. Merge <b>drops deletions</b>, so hide items instead of removing them.</li>
-      <li>When the network fails, sync <b>retries</b> with longer waits. A wrong GitHub token does not retry.</li>
-      <li>A GitHub token lives <b>only on this device</b>. Keep it small, and remember a secret Gist is not encrypted.</li>
+      <li>To merge by <code>id</code>, stamp each item. Merge <b>drops deletions</b>, so with merge hide items instead of removing them.</li>
+      <li>When the network fails, sync <b>retries</b> with longer waits. A wrong token does not retry.</li>
+      <li>A token or secret lives <b>only on this device</b>, unencrypted. Keep it small, never sync on a shared computer, and remember a secret Gist is not encrypted.</li>
+      <li>A backup file is your real safety net. <b>Restore previous data</b> is just one copy.</li>
     </ul>
   </div></section>
 
@@ -195,10 +255,11 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
     <div class="kid-table"><table>
       <thead><tr><th>Word</th><th>Plain meaning</th><th>In the code</th></tr></thead>
       <tbody>
-        <tr><td>sync</td><td>keep every device's copy the same, through the locker</td><td>Settings → Sync (no code needed)</td></tr>
+        <tr><td>sync</td><td>keep every device's copy the same, through the locker</td><td>Settings → Sync (no code needed for last-write-wins; merge needs <code>sync: { merge }</code> and an <code>updatedAt</code> on each item)</td></tr>
         <tr><td>timestamp</td><td>the time of the last change, newer wins</td><td><code>updatedAt</code></td></tr>
         <tr><td>merge</td><td>when the locker is newer, unite two lists by <code>id</code>: for each item the newer one wins</td><td><code>sync: { merge: Clementine.sync.mergeById }</code></td></tr>
-        <tr><td>hide, do not remove</td><td>a merge cannot carry a deletion</td><td><code>snack.deleted = true</code></td></tr>
+        <tr><td>hide, do not remove</td><td>only with merge: a merge cannot carry a deletion</td><td><code>snack.deleted = true</code></td></tr>
+        <tr><td>manual sync</td><td>sync only when the user taps Sync now, or not at all</td><td><code>sync: { auto: false }</code>, <code>sync: false</code></td></tr>
         <tr><td>retry</td><td>try again: 5 s, 15 s, 1 min, 5 min, then every 5 min</td><td>automatic</td></tr>
         <tr><td>ephemeral</td><td>pages that stay on this device</td><td><code>persist: { ephemeral: ["ui"] }</code></td></tr>
         <tr><td>own locker</td><td>a new kind of cloud storage</td><td><code>Clementine.sync.register(...)</code></td></tr>
@@ -213,7 +274,7 @@ Clementine.createApp({ <span class="c">/* ... */</span> sync: { merge: Clementin
       <li><b>Easy:</b> in the simulator, tap <b>Fresh install</b>, then <b>Sync</b> on the laptop. Say out loud why it takes the locker's copy.</li>
       <li><b>Medium:</b> in your own app, give <i>every</i> item an <code>updatedAt</code> and turn on <code>sync: { merge: Clementine.sync.mergeById }</code>, as in the grown-up note in chapter 2.</li>
       <li><b>Hard:</b> change your remove action so it hides items (<code>deleted = true</code>), and make <code>render</code> skip them.</li>
-      <li><b>Boss level:</b> set up a real <b>Gist</b> sync between your phone and your laptop. Edit on one, and watch the other.</li>
+      <li><b>Boss level:</b> set up a real <b>Gist</b> sync between your phone and your laptop. Edit on one, and watch the other. Use a <b>throw-away</b> token (short expiry) and a test app, not your real data. When you are done, <b>delete the token</b> on GitHub and the Gist, and tap <b>Disconnect</b> in the app.</li>
     </ol>
   </div></section>
 </div>

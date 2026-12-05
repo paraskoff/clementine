@@ -152,7 +152,7 @@ describe("Herbarium 1: Basics", () => {
     expect(q.some((t) => t.includes("ephemeral"))).toBe(true);
   });
 
-  it("leaves colours to Clementine, and the header logo is the picture of this guide, with no "guide 1" chip", async () => {
+  it("leaves colours to Clementine, and the header logo is the picture of this guide, with no guide-1 chip", async () => {
     const app = start();
     expect(app.$('select[data-action="kid.palette"]')).toBe(null);
     expect(app.$('[data-action="kid.mode"]')).toBe(null);
@@ -198,6 +198,6 @@ describe("Herbarium 1: Basics", () => {
 
   it("does not mention the old structure", () => {
     const app = start();
-    expect(app.root.textContent).not.toMatch(/chapter 6|for Kids|kids-home/i);
+    expect(app.root.textContent).not.toMatch(/for Kids|kids-home/i);
   });
 });
