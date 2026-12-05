@@ -36,7 +36,8 @@ class PlanTests(unittest.TestCase):
     def test_the_fixed_steps_come_first_and_the_scaffold_last(self):
         names = [s.name for s in self.steps]
         self.assertEqual(names[0], "framework (dist/)")
-        self.assertEqual(names[2:4], ["sour/test", "test"])
+        self.assertEqual(names[1], "lint (every .js file parses)")
+        self.assertEqual(names[3:5], ["sour/test", "test"])
         self.assertTrue(names[-1].startswith("new.sh"))
 
     def test_deadlines_chores_and_sell_orders_are_also_tested_shaken_and_minified(self):

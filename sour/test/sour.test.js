@@ -102,7 +102,7 @@ describe("runner", function () {
   it("honours it.only and describe.skip", async function () {
     var res = await Sour.isolated(function () {
       it("a", function () {});
-      it.only("b", function () {});
+      it.only("b", function () {}); // lint-allow-only
       describe.skip("skipped suite", function () { it("c", function () {}); });
     });
     var by = {}; res.forEach(function (r) { by[r.name] = r.status; });

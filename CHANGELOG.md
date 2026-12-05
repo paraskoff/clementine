@@ -7,6 +7,9 @@ described in the [Developer Guide](docs/DEVELOPER_GUIDE.md#14-versioning-and-sta
 
 ### Added
 
+- **`./lint.sh`** (`lint.py`) checks that every `.js` file of the repository parses, and that no `*.test.js` file leaves an `it.only`
+  behind. It reads each file in the headless browser Sour already uses (never runs it), so there is still no Node, and it prints
+  `file:line:column message`. `./test.sh` runs it first.
 - **BioMarkers** (`grove/biomarkers`, 1.0.0): track blood biomarkers over time with lab-specific, date-versioned reference
   ranges and trends; icon-only interface; Google Sheets sync through the framework.
 - **Multiple languages (i18n).** An app lists extra languages in an `i18n` block of `manifest.json` and keeps its text in
@@ -35,6 +38,11 @@ described in the [Developer Guide](docs/DEVELOPER_GUIDE.md#14-versioning-and-sta
 
 ### Changed
 
+- **A test file that does not load can no longer hide.** Before, a typo in a `*.test.js` file (the Basics guide had one) made Sour
+  find no tests, and the run still passed. Now Sour names the file and the line (`LOAD ERROR tests/app.test.js:155:6 ...`), shows it as
+  a failure, counts it in `loaderrors=` on the `RESULT` line and exits 2; the other files still run. Each test file is its own
+  `<script>` (in `build.py --tests` and in `sour.py`). A file that registers no test, and a run in which no test ran (for example a
+  `--grep` that matches nothing), also exit 2; `--allow-empty` accepts an empty run. Exit code 2 now means "no trustworthy result".
 - **Apps moved.** Deadlines and Orders are now in `grove/` (`grove/deadlines`, `grove/sell-orders`), both at version 1.0.0; the Orders app
   id is now `sell-orders`. The showcase moved from `examples/showcase` to `docs/examples/showcase`. Links to Crate point to the
   `crate/` folder.

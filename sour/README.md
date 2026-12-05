@@ -21,9 +21,15 @@ sour/sour.sh --headless out/app.test.html     # run a page that already includes
 sour/sour.sh --headless --verbose --grep "store" test
 ```
 
-Exit codes with `--headless`: `0` all passed, `1` failures, `2` no result (the page crashed, timed out, or a script error happened
-before the tests ran), `3` no Chromium/Chrome found (set `SOUR_BROWSER=/path/to/chrome`; `SOUR_BROWSER_ARGS="--no-sandbox"` adds browser flags, which Chrome needs when it runs as root or in a container). Without `--headless` the script prints the
+Exit codes with `--headless`: `0` all passed, `1` failures, `2` no trustworthy result (the page crashed or timed out; **a test file did
+not load**, so its tests are missing; or **no test ran at all**, which `--allow-empty` accepts), `3` no Chromium/Chrome found (set `SOUR_BROWSER=/path/to/chrome`; `SOUR_BROWSER_ARGS="--no-sandbox"` adds browser flags, which Chrome needs when it runs as root or in a container). Without `--headless` the script prints the
 path of the runner page (and opens it if you are in a terminal with `xdg-open`).
+
+A test file that does not load (a typo such as an unescaped quote, or an error thrown at the top of the file) is reported as
+`LOAD ERROR <file>:<line>:<column> <message>`, counted in `loaderrors=` on the `RESULT` line, and makes the run exit 2. The other files
+still run. So does a file that registers no test. Each file is bundled as its own `<script>` after `Sour.file(name, offset)`, which is
+how Sour knows the file's name and turns the page line into the line of the file. A run where every test was skipped (for example a
+`--grep` that matches nothing) also exits 2, unless you pass `--allow-empty`.
 
 Extra files can be bundled before the tests: put a `sour.include` next to your tests, listing paths relative to the repo root, one per
 line (`#` comments). `.css` and `.js` files are inlined. Clementine's own tests use this to load `dist/clementine.{css,js}`.

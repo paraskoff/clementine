@@ -546,8 +546,17 @@ Users set it up in **Settings → Sync**. Three backends are built in:
 - **Failures never block you.** Offline or server errors show a status in the header dot and Settings, and retry with
   growing delays (5 s, 15 s, 1 min, 5 min). Auth or configuration errors do not retry; they explain what to fix.
 - GitHub and Gist detect concurrent edits (file sha / gist version). On a conflict the engine re-reads the cloud copy once and
-  reconciles. Google Sheets has no conflict detection, so last write wins.
-- Before the cloud replaces local data, the previous local data is kept. Settings then shows **Restore previous data**.
+  reconciles; a second conflict is reported as an error (no further retry). In merge mode the upload after a merge has no retry
+  at all, so a conflict there shows as an error straight away; the merged data is already saved locally and marked changed, so the
+  next automatic sync (about 1.2 s later; with `auto: false`, tap *Sync now*) tries again. Google Sheets never raises a
+  conflict: last write wins.
+- Rate limits: the Gist and GitHub adapters report a rate-limit 403 as `auth` (their message mentions the rate limit); any other
+  4xx (for example 429) maps to `config` in `Clementine.sync.http`. Neither retries. Wait a few minutes and tap *Sync now*;
+  the settings are fine.
+- Automatic syncing can be switched off per app with `sync: { auto: false }` (the user then taps *Sync now*; the Settings
+  checkbox *Sync automatically after changes* overrides it per device), or sync can be removed entirely with `sync: false`.
+- Before the cloud replaces local data, the previous local data is kept (one copy, made at pull time). Settings then shows
+  **Restore previous data**. It is not a real backup: the next pull overwrites it. Use *Download backup* for that.
 - **Device-local state (`ephemeral` keys) and the sync credentials are never uploaded.**
 
 ### Keeping both sides' edits
@@ -563,26 +572,49 @@ Clementine.createApp({
 ```
 
 `mergeById` unites arrays by `id`, takes the item with the newer `updatedAt` (ISO string or number), and keeps items that
-exist on one side only. Know the limit: **deletions do not propagate** (an item deleted on one device comes back from the
-other). If that matters, mark items `deleted: true` and hide them instead of removing them.
+exist on one side only. Details (`core/lib/merge.js`):
+
+- A key is merged only if **every item in both copies** has an `id`. One id-less item makes that whole list "locker wins".
+- Only **top-level** keys are merged. A list nested inside an object is replaced as a whole.
+- Keys that exist on one side only are kept. Other keys take the locker's value (when it is newer).
+- The result is in local order, with new remote items appended.
+- Merge only runs when the cloud copy is newer than local; otherwise the local copy is uploaded.
+- **Deletions do not propagate** under merge (an item deleted on one device comes back from the other). Mark items
+  `deleted: true` (a tombstone) and hide them. Without `merge`, plain last-write-wins carries deletes along, so no tombstones are
+  needed. To purge tombstones, do it rarely, by hand, after every device has synced.
+
+Backups (`core/data/backup.js`) never contain sync credentials or `ephemeral` keys. Restoring offers *Replace* (discard current
+data) or *Merge* (`def.merge` or `mergeById`, backup wins ties).
 
 ### Setting up each provider
 
-**GitHub Gist** (easiest). github.com → Settings → Developer settings → Fine-grained tokens → Generate. Give it the
-account permission **Gists: Read and write**. In the app choose *GitHub Gist*, paste the token, tap *Connect and sync*; a
+**GitHub Gist** (easiest). github.com → Settings → Developer settings → Personal access tokens → **Tokens (classic)** →
+Generate new token (classic). Tick **only the `gist` scope**. (GitHub's docs list a "Gists" account permission for fine-grained
+tokens with write access only and no read level, and the gist API docs say "you need the gist OAuth scope", so the classic
+token is the documented, safe choice.) In the app choose *GitHub Gist*, paste the token, tap *Connect and sync*; a
 secret gist is created and its id is remembered. On your other devices paste the same token and the gist id. A secret gist
-is unlisted, not encrypted, so do not store things you would not put behind an unlisted link.
+is unlisted, not encrypted, so do not store things you would not put behind an unlisted link. If GitHub's screens look different,
+search for "create a personal access token" in the [GitHub docs](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
 
 **GitHub repository file.** Create a (preferably private) repository. Create a fine-grained token limited to that
 repository with **Contents: Read and write**. In the app choose *GitHub repository file*, enter owner, repository, an
-optional path (default `clementine-<app>.json`) and branch, and the token.
+optional path (default `clementine-<app>.json`) and branch, and the token. Prefer a private repository: in a public one,
+anyone on the internet can read your data.
 
 **Google Sheets.** Create a Google Sheet, open Extensions → Apps Script, paste `docs/sync-gsheets-Code.gs`, set a secret under
 Project Settings → Script properties (`TOKEN`), and deploy as a Web app (execute as you, access *Anyone*). Paste the `/exec`
 URL and your token into the app. Use one script (or at least one sheet) per app.
 
-Tokens are stored in the app's localStorage on that device only. Use narrowly scoped tokens, and revoke them on GitHub if a
-phone is lost. "Test connection" checks a token without changing any data.
+Tokens are stored **unencrypted** in the app's localStorage on that device only: anyone who can open that browser or phone
+profile can read them, so do not sync on shared computers. Use narrowly scoped tokens with an expiry, one per app, and revoke
+them on GitHub if a device is lost or a token leaks (then create a new one and paste it again). Never paste tokens into chats,
+screenshots, `app.js` or `manifest.json`. For Sheets use a long random `TOKEN`, never a password; rotate it by changing the
+script property and redeploying. "Execute as Me, access Anyone" means the script runs with your Google account's power and the
+web address plus the secret are the only protection. Clementine replaces the token with `***` in error messages only when its
+exact text appears in the message (and the token is longer than 3 characters), so it is a safety net, not a guarantee.
+
+"Test connection" checks credentials without touching your app's data or the cloud copy. One exception: for Sheets, the script
+may add an empty `ClementineData` tab (`insertSheet` in `sync-gsheets-Code.gs`) if it does not exist yet.
 
 ### Writing your own adapter
 
@@ -727,9 +759,12 @@ Run it:
 
 ```sh
 ./build.sh apps/my-app --tests                         # writes out/my-app.test.html
-./sour/sour.sh --headless out/my-app.test.html         # prints failures, exits 0/1
+./sour/sour.sh --headless out/my-app.test.html         # prints failures; exit code 0, 1, 2 or 3 (see below)
 ./sour/sour.sh out/my-app.test.html                    # (no --headless) just prints the page path to open in a browser
 ```
+
+Exit codes of `--headless`: **0** all tests passed; **1** some tests failed; **2** no trustworthy result (the page crashed or timed out, a test file did not load and shows as `LOAD ERROR file:line`, or no test ran at all);
+**3** no Chromium/Chrome found (set `SOUR_BROWSER` to its path).
 
 The page shows a live report with a "re-run failed" button and a `?grep=text` filter. To run the tests **on the phone**, import
 `out/my-app.test.html` into Crate like any app: that tests the real WebView, which is where compatibility bugs appear.
@@ -752,7 +787,7 @@ core/ui/               toast, modal, confirm, forms, theme, icons, settings, she
 core/data/             backup, sync (+ gsheets, github, gist adapters)
 core/css/              base, components, modal
 core/themes/           one file per palette (light + dark)
-build.sh  new.sh  test.sh  template.html     thin wrappers; the code is build.py, new.py and test.py
+build.sh  new.sh  test.sh  lint.sh  template.html     thin wrappers; the code is build.py, new.py, test.py and lint.py
 templates/app/         the app that new.sh copies (__ID__ and __NAME__ are filled in)
 templates/app-i18n/    the files that new.sh --i18n lays over it (locales, t() in app.js)
 sour/                  the test framework
@@ -770,7 +805,7 @@ add behaviour (if any) as a file under `core/ui/` listed in `order.txt`, and wri
 
 Adding a palette: see [Themes](#adding-your-own-palette).
 
-Before committing: `./test.sh` (builds `dist/`, then runs the Python tests and the Sour, Clementine, example and guide suites headless; any example with a `tests/` folder is picked up by itself). Regenerate the
+Before committing: `./test.sh` (builds `dist/`, checks that every `.js` file parses with `./lint.sh`, then runs the Python tests and the Sour, Clementine, example and guide suites headless; any example with a `tests/` folder is picked up by itself). Regenerate the
 gallery with `./build.sh --kitchen-sink`. Bump `core/VERSION` for a release; it is stamped into every built file together with the build id (see [Version and build id](#version-and-build-id)).
 
 ## 14. Versioning and stability

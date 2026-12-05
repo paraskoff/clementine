@@ -50,6 +50,22 @@ class PureFunctionTests(unittest.TestCase):
         self.assertEqual(sour.shown_report(lines, False), ["FAIL c", "RESULT passed=1 failed=1 skipped=1 total=3 ms=1"])
         self.assertEqual(sour.shown_report(lines, True), lines)
 
+    def test_result_fields_reads_the_numbers_of_the_result_line(self):
+        fields = sour.result_fields(["ok   a", "RESULT passed=3 failed=1 skipped=2 total=6 ms=12 loaderrors=1"])
+        self.assertEqual(fields, {"passed": 3, "failed": 1, "skipped": 2, "total": 6, "ms": 12, "loaderrors": 1})
+        self.assertEqual(sour.result_fields(["ok   a"]), {})
+
+    def test_a_file_that_did_not_load_is_never_green(self):
+        self.assertFalse(sour.all_green(["RESULT passed=3 failed=0 skipped=0 total=3 ms=4 loaderrors=1"]))
+        self.assertTrue(sour.all_green(["RESULT passed=3 failed=0 skipped=0 total=3 ms=4 loaderrors=0"]))
+
+    def test_the_marker_gets_the_number_of_page_lines_above_the_file(self):
+        page = "<html>\n<script>Sour.file(\"a.test.js\", 0)</script>\n<script data-test-file=\"a.test.js\">\nFIRST\n</script>\n"
+        numbered = sour.number_test_markers(page)
+        self.assertIn('Sour.file("a.test.js", 3)', numbered)       # the marker is page line 2; FIRST is page line 4
+        self.assertEqual(numbered.split("\n")[3 + 0], "FIRST")     # (index 3 = page line 4 = file line 1 + offset 3)
+        self.assertEqual(numbered.count("\n"), page.count("\n"))   # no line is added or removed
+
     def test_all_green_needs_failed_zero(self):
         self.assertTrue(sour.all_green(["RESULT passed=3 failed=0 skipped=0 total=3 ms=4"]))
         self.assertFalse(sour.all_green(["RESULT passed=2 failed=1 skipped=0 total=3 ms=4"]))
@@ -117,6 +133,23 @@ class RunnerTests(unittest.TestCase):
         self.assertIn("line 6", err)
         self.assertNotIn("line 5\n", err)   # only the last 15 lines
 
+    def test_a_file_that_did_not_load_exits_2_even_when_the_other_tests_pass(self):
+        dom = ("SOUR| FAIL LOAD ERROR tests/bad.test.js:155:6\nSOUR|        SyntaxError: missing ) after argument list\n"
+               "SOUR| RESULT passed=3 failed=1 skipped=0 total=3 ms=3 loaderrors=1\n")
+        code, out, err = self.run_sour("--headless", self.page, dom=dom)
+        self.assertEqual(code, 2)
+        self.assertIn("LOAD ERROR tests/bad.test.js:155:6", out)
+        self.assertIn("did not load", err)
+
+    def test_a_run_of_zero_tests_exits_2_unless_it_is_allowed(self):
+        for dom in ("SOUR| RESULT passed=0 failed=0 skipped=0 total=0 ms=1 loaderrors=0\n",
+                    "SOUR| RESULT passed=0 failed=0 skipped=4 total=4 ms=1 loaderrors=0\n"):   # a --grep that matched nothing
+            code, _out, err = self.run_sour("--headless", self.page, dom=dom)
+            self.assertEqual(code, 2, dom)
+            self.assertIn("ran 0 tests", err)
+            code, _out, _err = self.run_sour("--headless", "--allow-empty", self.page, dom=dom)
+            self.assertEqual(code, 0, dom)
+
     def test_no_browser_exits_3(self):
         empty = os.path.join(self.dir, "empty-path")
         os.makedirs(empty)
@@ -174,6 +207,19 @@ class RunnerTests(unittest.TestCase):
         self.assertNotIn("NOT-A-TEST", html)
         self.assertIn("Sour", html)                                          # sour.js itself is inlined
 
+    def test_every_test_file_is_its_own_script_and_is_named_before_it(self):
+        d = self.make_tests({"a.test.js": "// A-TEST\nit('a', () => {});\n", "b.test.js": "// B-TEST\n"})
+        _page, html = self.bundled(d)
+        lines = html.split("\n")
+        for name, first in (("tests/a.test.js", "// A-TEST"), ("tests/b.test.js", "// B-TEST")):
+            marker = [i for i, l in enumerate(lines) if l.startswith("<script>Sour.file(") and name in l]
+            self.assertEqual(len(marker), 1, name)
+            i = marker[0]
+            self.assertTrue(lines[i + 1].startswith("<script data-test-file="), name)
+            self.assertEqual(lines[i + 2], first, name)
+            offset = int(lines[i].rsplit(", ", 1)[1].split(")")[0])
+            self.assertEqual(offset, i + 2, name)       # page line of the file's first line (i + 3) minus the offset is 1
+
     def test_includes_come_before_the_tests(self):
         d = self.make_tests({"a.test.js": "// THE-TESTS\n"}, include="# a comment\n\ntest/helpers.js\nsour/sour.css\n")
         _page, html = self.bundled(d)
@@ -222,6 +268,57 @@ class RunnerTests(unittest.TestCase):
         r = subprocess.run(["sh", os.path.join(ROOT, "sour", "sour.sh"), "--help"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0)
         self.assertIn("--headless", r.stdout)
+
+
+
+@unittest.skipUnless(sour.find_browser(), "needs Chromium or Chrome")
+class RealBrowserTests(unittest.TestCase):
+    """The same questions, asked of a real headless browser: a test file that does not load must not vanish quietly."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.tests = os.path.join(self.tmp.name, "tests")
+        write(os.path.join(self.tests, "good.test.js"), "describe('good', () => { it('passes', () => expect(1).toBe(1)); });\n")
+
+    def run_sour(self, *args):
+        r = subprocess.run([sys.executable, SOUR_PY, "--headless", "--out", os.path.join(self.tmp.name, "out")] + list(args)
+                           + [self.tests], capture_output=True, text=True)
+        return r.returncode, r.stdout, r.stderr
+
+    def test_a_good_folder_passes(self):
+        code, out, err = self.run_sour()
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("passed=1 failed=0", out)
+
+    def test_a_syntax_error_names_the_file_and_the_line_and_fails_the_run(self):
+        write(os.path.join(self.tests, "bad.test.js"), "// one\n// two\nit(\"a \"b\" c\", () => {});\n")
+        code, out, err = self.run_sour()
+        self.assertEqual(code, 2, out + err)
+        self.assertIn("LOAD ERROR", out)
+        self.assertIn("tests/bad.test.js:3:", out)               # the line of the file, not of the page
+        self.assertIn("loaderrors=1", out)
+        self.assertIn("passed=1", out)                           # the good file still ran
+
+    def test_an_error_thrown_at_the_top_of_a_file_is_reported_too(self):
+        write(os.path.join(self.tests, "boom.test.js"), "// one\nundefinedThing.go();\n")
+        code, out, _err = self.run_sour()
+        self.assertEqual(code, 2)
+        self.assertIn("tests/boom.test.js:2:", out)
+
+    def test_a_file_without_any_test_is_reported(self):
+        write(os.path.join(self.tests, "empty.test.js"), "// every test is commented out\n")
+        code, out, _err = self.run_sour()
+        self.assertEqual(code, 2)
+        self.assertIn("tests/empty.test.js", out)
+        self.assertIn("registered no tests", out)
+
+    def test_a_grep_that_matches_nothing_is_an_error_unless_allowed(self):
+        code, _out, err = self.run_sour("--grep", "zzzz")
+        self.assertEqual(code, 2)
+        self.assertIn("ran 0 tests", err)
+        code, _out, _err = self.run_sour("--grep", "zzzz", "--allow-empty")
+        self.assertEqual(code, 0)
 
 
 if __name__ == "__main__":
