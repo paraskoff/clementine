@@ -1,0 +1,20 @@
+{
+  "id": "herbarium",
+  "name": "Clementine Herbarium",
+  "description": "Learn Clementine step by step: eight interactive guides in one app.",
+  "version": "1.0.0",
+  "category": "Demo",
+  "palette": "clementine",
+  "icon": "0-home/icon.png",
+  "start": "herbarium-0-home",
+  "apps": [
+    { "dir": "0-home",         "file": "index.html" },
+    { "dir": "1-basics",       "file": "herbarium-1-basics.html" },
+    { "dir": "2-looks",        "file": "herbarium-2-looks.html" },
+    { "dir": "3-bigger-apps",  "file": "herbarium-3-bigger-apps.html" },
+    { "dir": "4-tests",        "file": "herbarium-4-tests.html", "tests": true },
+    { "dir": "5-components",   "file": "herbarium-5-components.html" },
+    { "dir": "6-sync",         "file": "herbarium-6-sync.html" },
+    { "dir": "7-tips",         "file": "herbarium-7-tips.html" }
+  ]
+}

@@ -14,19 +14,19 @@ describe("Herbarium 3: Bigger apps", () => {
     expect(app.$$("svg.dg").length).toBe(1);
     expect(app.$$("ol.journey > li").length).toBe(5);
     const h2 = app.$$("h2.kid-h2").map((h) => h.textContent);
-    expect(h2.filter((t) => /^\d+\. /.test(t)).length).toBe(8);
+    expect(h2.filter((t) => /^\d+\. /.test(t)).length).toBe(9);
     ["🆘", "🧠", "📋", "🏆"].forEach((e) => expect(h2.some((t) => t.indexOf(e) === 0)).toBe(true));
     expect(app.root.textContent).toContain("3 frames, 1 form and 7 actions");
     expect(app.$('[data-region="gwelcome"] h2').textContent).toContain("Bigger apps");
     expect(app.root.textContent).not.toMatch(/\bwe\b|repaint|token|widget/i);
   });
 
-  it("'Several files' and 'More languages' sit after the Chores overview and before Tiny Chores; the closing sections stay last", () => {
+  it("'Several files', 'More languages' and 'Several apps in one' sit after the Chores overview and before Tiny Chores; the closing sections stay last", () => {
     const app = start();
     const heads = app.$$("h2.kid-h2").map((h) => h.textContent);
-    expect(heads.slice(4)).toEqual(["5. The whole Chores app on one page", "6. Several files", "7. More languages", "8. Try it: Tiny Chores",
+    expect(heads.slice(4)).toEqual(["5. The whole Chores app on one page", "6. Several files", "7. More languages", "8. Several apps in one", "9. Try it: Tiny Chores",
       "🆘 When something goes wrong", "🧠 Remember", "📋 Cheat sheet", "🏆 Challenges"]);
-    expect(heads.slice(0, 8).every((t, i) => t.indexOf((i + 1) + ". ") === 0)).toBe(true);
+    expect(heads.slice(0, 9).every((t, i) => t.indexOf((i + 1) + ". ") === 0)).toBe(true);
   });
 
   it("the new chapter shows the real Chores files and explains the order, thing.verb and the manifest", () => {

@@ -123,6 +123,36 @@ write them:
   (and the `i18n` block) out of the `manifest.json` it ships.
 - Tests are not listed: every `tests/*.test.js` is still picked up.
 
+### Bundling several apps into one
+
+Crate gives every app its own address, so a link from one app to another (`href="other.html"`) cannot work there. When
+apps belong together, pack them into one **bundle**: a single app that holds the others and shows one at a time.
+List them in a `bundle.json` next to their folders:
+
+```json
+{ "id": "herbarium", "name": "Clementine Herbarium", "description": "", "version": "1.0.0",
+  "category": "Demo", "icon": "0-home/icon.png",
+  "start": "herbarium-0-home",
+  "apps": [ { "dir": "0-home",  "file": "index.html" },
+            { "dir": "4-tests", "file": "herbarium-4-tests.html", "tests": true } ] }
+```
+
+```
+./bundle.sh herbarium/bundle.json --zip      writes out/herbarium.html and out/herbarium.zip
+```
+
+- `id`, `name`, `start` and `apps` are required. `dir` is an app folder, relative to `bundle.json`; its id comes from its own
+  `manifest.json`. `start` is the app id that opens first; later the bundle reopens the one you used last.
+- `file` is the name the other apps use in their links. A link such as `href="herbarium-4-tests.html#chapter"` opens that
+  app and scrolls to the anchor; `#anchor` links stay in the app; `https:` and `mailto:` links open outside; the Back button
+  returns to the previous app. The apps need no changes. A link to a file the bundle does not hold does nothing, and
+  `bundle.py` warns about it.
+- `"tests": true` builds that member with Sour on the page (as `build.sh --tests`).
+- Each member is built by `build.py` (minified; `--no-min` keeps it readable) and keeps **its own copy of the framework**, so
+  the bundle is as big as its members together. Every member keeps its own notebook and theme, stored under its own id.
+- Options: `--out DIR`, `--no-min`, `--zip` (an `index.html` + `manifest.json` + icon package for Crate).
+- The output is deterministic, and `bundle.py` uses only the Python standard library.
+
 ### body.html
 
 Plain HTML. Mark the parts that `render()` fills with `data-region`:
@@ -684,6 +714,8 @@ them. They matter if you write your own CSS or JS.
 
 - Import `out/<id>.html` (or `.zip`) from the Crate dashboard. The app id is derived from the **file name**. Re-importing
   the same name with "Update" keeps the app's storage.
+- Apps cannot link to each other in Crate (each has its own address). Pack apps that belong together with `bundle.sh`, see
+  [Bundling several apps into one](#bundling-several-apps-into-one).
 - A zip contains `index.html`, `manifest.json` and `icon.png`. Crate reads `name`, `description`, `version`, `category`, `icon`.
 - Inside Crate, backups use the native "save file" dialog (`AndroidHub.saveFile`). In a browser they are normal downloads.
 - When Crate offers it, the theme code calls `AndroidHub.setSystemBars(bgColor, isDark)` so the status and navigation bars match
@@ -731,6 +763,7 @@ The input re-renders on each keystroke and Clementine restores focus and caret. 
 | GitHub says "refused access" | The token lacks permission on that repository or gist, or it expired. Use *Test connection*. |
 | The page is blank | Open the console (`adb logcat` or browser dev tools). A syntax error in `app.js` or an `id` mismatch with `manifest.json`. |
 | The phone still behaves like the old build | Compare the build id in Settings, under About, with the one `./build.sh` printed. If they differ, the old file is still installed (and remember that an app's own changes do not change the build id). |
+| A link to another of my apps does nothing in Crate | Apps are separate in Crate. Pack them into one app with `./bundle.sh` and list the link's file name as `file` in `bundle.json`. |
 | Build says "contains a literal </script" | Write `<\/script>` inside inline JavaScript strings. |
 | Tests report "no result from the page" | A script error before the tests ran: open `out/sour-*.html` in a browser to see it. |
 
@@ -810,12 +843,11 @@ gallery with `./build.sh --kitchen-sink`. Bump `core/VERSION` for a release; it 
 
 ## 14. Versioning and stability
 
-Clementine uses [semantic versioning](https://semver.org): `MAJOR.MINOR.PATCH`, starting at 1.0.0. The
-[changelog](../CHANGELOG.md) lists every release.
+Clementine uses [semantic versioning](https://semver.org): `MAJOR.MINOR.PATCH`, starting at 1.0.0.
 
 - **Patch** (1.0.1): bug fixes. Nothing to change in your app.
 - **Minor** (1.1.0): new features that are backwards compatible. Your app and its saved data keep working.
-- **Major** (2.0.0): may break things. The changelog says what and how to move over.
+- **Major** (2.0.0): may break things. The release notes say what and how to move over.
 
 **What the promise covers (the public API).** Everything this guide documents:
 
@@ -838,6 +870,6 @@ Clementine uses [semantic versioning](https://semver.org): `MAJOR.MINOR.PATCH`, 
   guides are not part of the API either.
 
 **Removing something.** A documented feature is not removed in 1.x. If it has to go, it is marked deprecated in a minor release
-(in the changelog, and with a console warning where that is practical) and removed in the next major release.
+(in the release notes, and with a console warning where that is practical) and removed in the next major release.
 
 The same promise applies to the tools: `build.sh` and `sour.sh` need Python 3.7 or newer (see [Quick start](#1-quick-start)).
