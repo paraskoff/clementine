@@ -19,6 +19,9 @@ jobs:
     name: Python tools (${{ matrix.python }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
+    env:
+      # ubuntu-latest has Chrome, so the real-browser tests run there, and its runner blocks Chrome's sandbox.
+      SOUR_BROWSER_ARGS: --no-sandbox
     strategy:
       fail-fast: false
       matrix:
