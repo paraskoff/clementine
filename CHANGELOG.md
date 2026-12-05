@@ -33,6 +33,8 @@ described in the [Developer Guide](docs/DEVELOPER_GUIDE.md#14-versioning-and-sta
 
 ### Changed
 
+- **Sprouts Nursery drops its old names.** The app id is `sprouts-nursery` (build output `out/sprouts-nursery.*`), the actions are
+  `nursery.*` and the stylesheet is `css/nursery.css`; "Studio", "Lab" and "Clementine Nursery" no longer appear in its source.
 - **Herbarium for beginners.** Basics has a new chapter on `ctx.data` and the `data-*` tags (with a live "backpack" lab, a
   trace diagram, the four meanings of "data" and the tags Clementine reads); Components explains props, sprouts, Sprouts
   Nursery versus an app and how to move a sprout into an app; Looks has a panel recipe (borders, `overflow`, flexbox) with a
@@ -40,6 +42,10 @@ described in the [Developer Guide](docs/DEVELOPER_GUIDE.md#14-versioning-and-sta
   longer name the Deadlines and Orders apps. Every guide has a "Jump to"
   chapter box, and a botanical look: new guide pictures, leaf-and-stem diagrams, plate-style figures and new `icon.png`
   files (`herbarium/make_icons.py` redraws them, and exports the artwork to `florets/herbarium/`). The guides name each other by topic (Basics, Looks…), and the header logo is the picture of the guide. Clementine Nursery is called Sprouts Nursery in the docs.
+- **Sprouts Nursery has a Tests tab, cheat sheets and paint pots.** The Tests tab runs Sour tests against the live component in
+  a sandboxed frame (`component.root`, `component.render(props)`, `await component.confirm(true)`); the export includes them.
+  Every tab has a cheat-sheet button, and the CSS tab shows the colour tokens of the active palette and mode.
+- **Sprouts Nursery tabs follow the workflow:** Props, JavaScript, Actions, Tests, CSS, README.
 - **The Developer Guide lists the `data-*` attributes** Clementine reads, and says every other one is yours.
 - **One Snack Votes sample.** `herbarium/samples/snack-votes-languages` is now `herbarium/samples/snack-votes` (English and
   Bulgarian); the English-only copy is gone. Basics still teaches the English-only steps.

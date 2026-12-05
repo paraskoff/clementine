@@ -1,4 +1,4 @@
-/* Clementine Nursery editor switcher */
+/* Sprouts Nursery editor switcher */
 .editor-switcher { display:flex; gap:5px; padding:6px; background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow-x:auto; }
 .editor-tab { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:38px; padding:7px 12px; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--text-2); font:600 12px/1 var(--font); white-space:nowrap; cursor:pointer; }
 .editor-tab svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
@@ -23,3 +23,41 @@
 .format-btn svg,.preview-icon-btn svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .preview-icon-btn { width:32px; height:30px; }
 .editor-tools { display:flex; align-items:center; gap:7px; }
+
+/* Cheat-sheet button and popup */
+.cheat-btn { display:inline-flex; align-items:center; justify-content:center; width:30px; min-width:30px; height:28px; padding:4px; }
+.cheat-btn svg,.run-tests-btn svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.run-tests-btn { display:inline-flex; align-items:center; justify-content:center; width:30px; min-width:30px; height:28px; padding:4px; }
+.cl-modal-head .cheat-art { width:34px; height:34px; flex:0 0 auto; }
+.cl-modal-head h2 { flex:1; }
+.cheat-sprig { display:block; width:120px; height:14px; margin:0 auto 10px; }
+.cheat-intro { margin:0 0 12px; color:var(--text-2); line-height:1.5; }
+.cheat-item { padding:9px 0; border-top:1px solid var(--border); }
+.cheat-label { font-weight:700; font-size:13px; margin-bottom:4px; }
+.cheat-code { margin:0 0 4px; padding:8px 10px; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; font:12px/1.5 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; }
+.cheat-note { color:var(--text-2); font-size:12px; line-height:1.45; }
+
+/* Paint pots: colour tokens of the active theme, above the CSS editor */
+.paint-pots { padding:8px 12px; border-bottom:1px solid var(--border); background:var(--surface); }
+.paint-pots-head { display:flex; align-items:center; gap:8px; margin-bottom:6px; font:700 12px var(--font); color:var(--text-2); }
+.paint-pots-head small { font-weight:500; margin-left:auto; text-transform:capitalize; }
+.paint-pots-art { width:22px; height:22px; }
+.paint-pots-row { display:flex; flex-wrap:wrap; gap:6px; }
+.paint-pot { display:inline-flex; align-items:center; gap:6px; padding:4px 8px 4px 4px; border:1px solid var(--border); border-radius:999px; background:var(--surface-2); color:var(--text); font:11px var(--mono); cursor:pointer; }
+.paint-pot:hover { border-color:var(--primary); }
+.paint-swatch { width:18px; height:18px; border-radius:50%; border:1px solid var(--border-strong); flex:0 0 auto; }
+.paint-value { color:var(--text-3); }
+@media(max-width:600px) { .paint-value { display:none; } }
+
+/* Test results */
+.test-results { border-top:1px solid var(--border); background:var(--surface); max-height:34vh; overflow:auto; }
+.test-results.is-stale { opacity:.55; }
+.test-summary { padding:8px 12px; font:700 12px var(--font); }
+.test-summary.is-pass { color:var(--ok); }
+.test-summary.is-fail { color:var(--danger); }
+.test-row { display:flex; gap:8px; padding:6px 12px; border-top:1px solid var(--border); font-size:12px; }
+.test-mark { width:14px; font-weight:700; }
+.test-row.is-pass .test-mark { color:var(--ok); }
+.test-row.is-fail .test-mark { color:var(--danger); }
+.test-row.is-skip .test-mark { color:var(--text-3); }
+.test-detail { margin-top:2px; font:11px/1.4 var(--mono); color:var(--danger); white-space:pre-wrap; overflow-wrap:anywhere; }

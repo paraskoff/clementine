@@ -55,6 +55,7 @@ function exportComponentPackage() {
     ["apps/"+appId+"/app.js",appJs],
     ["apps/"+appId+"/app.css","/* App-specific styles go here. */\n"],
     ["apps/"+appId+"/props.json",JSON.stringify(props,null,2)+"\n"],
+    ["tests/"+componentName+".nursery-tests.js","// Written in Sprouts Nursery: `component` is the Nursery's test helper, not part of Sour.\n"+$("#tests-editor").value],
     ["README.md",readme]
   ];
   // Create a standards-compliant ZIP using uncompressed UTF-8 entries.

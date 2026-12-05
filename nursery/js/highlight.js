@@ -13,7 +13,7 @@ function highlightSource(editor) {
   if (!layer) return;
   const code = layer.querySelector("code");
   const source = editor.value;
-  const language = (editor.id === "js-editor" || editor.id === "actions-editor") ? "js" : editor.id === "css-editor" ? "css" : editor.id === "readme-editor" ? "text" : "json";
+  const language = (editor.id === "js-editor" || editor.id === "actions-editor" || editor.id === "tests-editor") ? "js" : editor.id === "css-editor" ? "css" : editor.id === "readme-editor" ? "text" : "json";
   let pattern;
   if (language === "text") {
     code.textContent=source;

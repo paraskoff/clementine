@@ -134,7 +134,7 @@ function formatCss(source) {
 function formatStructuredSource(source, kind) {
   if(kind==="props")return JSON.stringify(JSON.parse(source),null,2);
   if(kind==="readme")return source.replace(/\r\n?/g,"\n").trim()+"\n";
-  if(kind==="js"||kind==="actions")return formatJavaScript(source);
+  if(kind==="js"||kind==="actions"||kind==="tests")return formatJavaScript(source);
   if(kind==="css")return formatCss(source);
   return source;
 }

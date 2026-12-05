@@ -1,9 +1,9 @@
-/* Clementine Nursery: a workbench for authoring components. Read the files in the order of manifest.json; createApp comes last. */
+/* Sprouts Nursery: a workbench for authoring components. Read the files in the order of manifest.json; createApp comes last. */
 "use strict";
 
 Clementine.createApp({
-  id:"clementine-nursery",
-  name:"Clementine Nursery",
+  id:"sprouts-nursery",
+  name:"Sprouts Nursery",
   shell:false,
   sync:false,
   persist:{ephemeral:["viewport","mode","palette","status","statusSeverity","previewStatus"]},
@@ -13,15 +13,14 @@ Clementine.createApp({
     status({state,html}) { return html`<span class="status ${state.statusSeverity==='error'?'is-error':state.statusSeverity==='working'?'is-working':''}">${state.status}</span>`; },
   },
   actions:{
-    "studio.edit"(){ queuePreview(false); },
-    "studio.run"(){ queuePreview(true); },
-    "studio.reset"(){
-      $("#js-editor").value=DEFAULTS.js; $("#css-editor").value=DEFAULTS.css;
-      $("#props-editor").value=JSON.stringify(DEFAULTS.props,null,2); $("#actions-editor").value=DEFAULTS.actions; $("#readme-editor").value=DEFAULTS.readme; activateEditor("js"); updateLineCounts(); queuePreview(true);
+    "nursery.edit"(){ queuePreview(false); },
+    "nursery.run"(){ queuePreview(true); },
+    "nursery.reset"(){
+      fillEditors(); activateEditor("props"); clearTestResults(); updateLineCounts(); queuePreview(true);
     },
-    "studio.viewport"({data}){ setViewport(data.size); },
-    "studio.mode"({data,app:current}){ current.state.mode=data.mode; current.theme.set({mode:data.mode}); setThemeButtons(); queuePreview(true); },
-    "studio.palette"({value,app:current}){ current.state.palette=value; current.theme.set({palette:value}); queuePreview(true); }
+    "nursery.viewport"({data}){ setViewport(data.size); },
+    "nursery.mode"({data,app:current}){ current.state.mode=data.mode; current.theme.set({mode:data.mode}); setThemeButtons(); renderPaintPots(); queuePreview(true); },
+    "nursery.palette"({value,app:current}){ current.state.palette=value; current.theme.set({palette:value}); renderPaintPots(); queuePreview(true); }
   },
   onStart(current){
     app=current;
@@ -48,7 +47,7 @@ Clementine.createApp({
           editor.dispatchEvent(new Event("input",{bubbles:true}));
           editor.focus();
           const end=editor.value.length;editor.setSelectionRange(end,end);
-          if(kind!=="readme") queuePreview(true);
+          if(kind==="tests") markTestsStale(); else if(kind!=="readme") queuePreview(true);
           const status=document.querySelector('[data-region="status"]');
           if(status) status.textContent=before===formatted
             ? "Already formatted · "+kind.toUpperCase()
@@ -58,28 +57,30 @@ Clementine.createApp({
         }
       });
     });
+    bindCheatSheets();
+    const runTestsButton=$("#run-tests");
+    if(runTestsButton) runTestsButton.addEventListener("click",runTests);
     document.querySelectorAll("[data-editor-tab]").forEach(tab => {
       tab.addEventListener("click", () => activateEditor(tab.dataset.editorTab));
     });
-    $("#js-editor").value=DEFAULTS.js; $("#css-editor").value=DEFAULTS.css;
-    $("#props-editor").value=JSON.stringify(DEFAULTS.props,null,2);
-    $("#actions-editor").value=DEFAULTS.actions;
-    $("#readme-editor").value=DEFAULTS.readme;
-    activateEditor("js");
+    fillEditors();
+    activateEditor("props");
     const theme=current.theme.get(); current.state.mode=theme.resolved; current.state.palette=theme.palette;
-    setThemeButtons(); setViewport("phone"); updateLineCounts();
-    [$("#js-editor"),$("#css-editor"),$("#actions-editor"),$("#props-editor"),$("#readme-editor")].forEach(el=>{
+    setThemeButtons(); setViewport("phone"); updateLineCounts(); renderPaintPots();
+    EDITOR_IDS.map(id=>$("#"+id+"-editor")).forEach(el=>{
       // Listen directly on each editor. This is deliberately independent of
       // delegated data-action events, which can be inconsistent in some Android WebViews.
-      el.addEventListener("input",()=>{ updateLineCounts(); if(el.id!=="readme-editor") queuePreview(false); });
-      el.addEventListener("change",()=>{ updateLineCounts(); if(el.id!=="readme-editor") queuePreview(false); });
+      const livePreview=el.id!=="readme-editor" && el.id!=="tests-editor";
+      el.addEventListener("input",()=>{ updateLineCounts(); if(livePreview) queuePreview(false); else if(el.id==="tests-editor") markTestsStale(); });
+      el.addEventListener("change",()=>{ updateLineCounts(); if(livePreview) queuePreview(false); else if(el.id==="tests-editor") markTestsStale(); });
       el.addEventListener("scroll",()=>syncGutter(el));
       el.addEventListener("keydown",e=>{
         if(e.key==="Tab"){
           e.preventDefault(); const a=el.selectionStart,b=el.selectionEnd;
-          el.setRangeText("  ",a,b,"end"); updateLineCounts(); queuePreview(false);
+          el.setRangeText("  ",a,b,"end"); updateLineCounts();
+          if(el.id==="tests-editor") markTestsStale(); else if(el.id!=="readme-editor") queuePreview(false);
         }
-        if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){ e.preventDefault(); queuePreview(true); }
+        if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){ e.preventDefault(); if(el.id==="tests-editor") runTests(); else queuePreview(true); }
       });
     });
     queuePreview(true);
@@ -88,4 +89,4 @@ Clementine.createApp({
 
 
 
-window.__CLEMENTINE_STUDIO_READY__ = true;
+window.__SPROUTS_NURSERY_READY__ = true;

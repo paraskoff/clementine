@@ -125,11 +125,12 @@ describe("Herbarium 5: Components", () => {
     expect(app.$$("ol.journey > li").length).toBe(6);
   });
 
-  it("names the Nursery tabs as the Nursery does: JavaScript, CSS, Actions, Props, README", () => {
+  it("names the Nursery tabs as the Nursery does: Props, JavaScript, Actions, Tests, CSS, README", () => {
     const app = start();
     const text = app.root.textContent;
     expect(text).toContain("the Props tab");
-    expect(text).toContain("Component instance");
+    expect(text).toContain("Component data");
+    expect(text.indexOf("Props")).toBeLessThan(text.indexOf("JavaScript holds"));
     expect(text).not.toContain("the Instance tab");
     expect(text).toContain("In an app use ctx.el");
   });

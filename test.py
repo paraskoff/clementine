@@ -102,8 +102,12 @@ def plan(root, verbose=False, grep=""):
         else:
             steps.append(Step(app, [("quiet", build_cmd(app, "--tests")),
                                     sour_cmd("out/%s.test.html" % name, verbose, grep, GREP_FOR.get(name, ""))]))
-    # The Nursery is an app too, but it lives beside examples/ and its id (clementine-nursery) is not its folder name.
-    steps.append(Step("nursery", [("quiet", build_cmd("nursery", "--tests")), sour_cmd("out/clementine-nursery.test.html", verbose, grep)]))
+    # The Nursery is an app too, but it lives beside examples/ and its id (sprouts-nursery) is not its folder name.
+    # Its Tests editor runs Sour in a sandboxed (opaque-origin) frame. Headless Chrome's virtual time never lets such a frame
+    # load unless sandboxed frames share the page's process, hence the extra browser flag for this one run.
+    nursery_args = (os.environ.get("SOUR_BROWSER_ARGS", "") + " --disable-features=IsolateSandboxedIframes").strip()
+    steps.append(Step("nursery", [("quiet", build_cmd("nursery", "--tests")),
+                                  ["env", "SOUR_BROWSER_ARGS=" + nursery_args] + sour_cmd("out/sprouts-nursery.test.html", verbose, grep)]))
     steps.append(Step("new.sh (a new app builds and passes its own tests)", [("scaffold", verbose, grep)]))
     return steps
 
