@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../blossoms/developers-guide-web.png" alt="Clementine Developer's Guide: an open book with a laptop, clementines and blossoms" width="480">
+</p>
+
 # Clementine developer guide
 
 Clementine is a small framework for **single-file web apps** that you build on a laptop and run on a phone.

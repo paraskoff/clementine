@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../blossoms/nursery-web.png" alt="Sprouts Nursery: a greenhouse with seedlings in terracotta pots and orange trees" width="480">
+  <img src="../blossoms/sprouts-nursery-web.png" alt="Sprouts Nursery: a greenhouse with seedlings in terracotta pots and orange trees" width="480">
 </p>
 
 <h1 align="center">
