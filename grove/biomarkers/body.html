@@ -1,0 +1,147 @@
+<div class="cl-stack cl-stack-lg">
+  <div data-region="toolbar"></div>
+  <div data-region="main"></div>
+</div>
+
+<!-- Add / Remove Biomarker in Monitor View -->
+<div class="cl-backdrop" id="monitor-modal" aria-hidden="true">
+  <section class="cl-modal" role="dialog" aria-modal="true" aria-labelledby="monitor-modal-title">
+    <form id="monitor-form" data-action="monitor.add" novalidate>
+      <header class="cl-modal-head">
+        <h2 id="monitor-modal-title">Add Biomarker to Monitor</h2>
+        <button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="modal.close" aria-label="Close" title="Close"><svg class="cl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="cl-modal-body">
+        <div class="cl-field">
+          <label for="mon-marker">Biomarker <span aria-hidden="true">*</span></label>
+          <input id="mon-marker" name="marker" type="text" list="known-markers-list" required autocomplete="off" placeholder="e.g., HDL-C, ApoB, Ferritin">
+          <datalist id="known-markers-list"></datalist>
+          <span class="cl-field-hint">Pick an existing marker from Reference rules or enter a new canonical name.</span>
+        </div>
+      </div>
+      <footer class="cl-modal-foot">
+        <button type="button" class="cl-btn cl-btn-icon" data-action="modal.close" aria-label="Cancel" title="Cancel"><svg class="cl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button type="submit" class="cl-btn cl-btn-primary cl-btn-icon" aria-label="Add to Monitor" title="Add to Monitor"><svg class="cl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+      </footer>
+    </form>
+  </section>
+</div>
+
+<!-- Add / Edit Measurement -->
+<div class="cl-backdrop" id="metric-modal" aria-hidden="true">
+  <section class="cl-modal" role="dialog" aria-modal="true" aria-labelledby="metric-modal-title">
+    <form id="metric-form" data-action="metric.save" novalidate>
+      <header class="cl-modal-head">
+        <h2 id="metric-modal-title">Log Measurement</h2>
+        <button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="modal.close" aria-label="Close" title="Close"><svg class="cl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="cl-modal-body">
+        <input type="hidden" name="id">
+        <div class="cl-grid bio-two">
+          <div class="cl-field">
+            <label for="m-date">Date <span aria-hidden="true">*</span></label>
+            <input id="m-date" name="date" type="date" required>
+          </div>
+          <div class="cl-field">
+            <label for="m-lab">Lab <span aria-hidden="true">*</span></label>
+            <input id="m-lab" name="lab" type="text" list="known-labs-list" required autocomplete="off" placeholder="e.g., Synevo, Cibalab">
+            <datalist id="known-labs-list"></datalist>
+          </div>
+        </div>
+        <div class="cl-field">
+          <label for="m-marker">Biomarker <span aria-hidden="true">*</span></label>
+          <input id="m-marker" name="marker" type="text" list="known-markers-list" data-action="metric.markerChange" required autocomplete="off" placeholder="e.g., HDL-C">
+        </div>
+        <div class="cl-grid bio-two">
+          <div class="cl-field">
+            <label for="m-value">Value <span aria-hidden="true">*</span></label>
+            <input id="m-value" name="value" type="number" step="any" inputmode="decimal" required placeholder="e.g., 1.55">
+          </div>
+          <div class="cl-field">
+            <label for="m-unit">Unit <span aria-hidden="true">*</span></label>
+            <input id="m-unit" name="unit" type="text" required autocomplete="off" placeholder="e.g., mmol/L">
+          </div>
+        </div>
+        <label class="cl-check">
+          <input id="m-fasting" name="fasting" type="checkbox" checked>
+          <span>Fasting blood draw</span>
+        </label>
+        <div class="cl-field">
+          <label for="m-notes">Notes</label>
+          <input id="m-notes" name="notes" type="text" autocomplete="off" placeholder="Context, supplements, diet changes...">
+        </div>
+      </div>
+      <footer class="cl-modal-foot">
+        <button type="button" class="cl-btn cl-btn-icon" data-action="modal.close" aria-label="Cancel" title="Cancel"><svg class="cl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button type="submit" class="cl-btn cl-btn-primary cl-btn-icon" aria-label="Save Measurement" title="Save Measurement"><svg class="cl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+      </footer>
+    </form>
+  </section>
+</div>
+
+<!-- Add / Edit Reference Threshold -->
+<div class="cl-backdrop" id="ref-modal" aria-hidden="true">
+  <section class="cl-modal" role="dialog" aria-modal="true" aria-labelledby="ref-modal-title">
+    <form id="ref-form" data-action="ref.save" novalidate>
+      <header class="cl-modal-head">
+        <h2 id="ref-modal-title">Reference Threshold Rule</h2>
+        <button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="modal.close" aria-label="Close" title="Close"><svg class="cl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="cl-modal-body">
+        <input type="hidden" name="id">
+        <div class="cl-grid bio-two">
+          <div class="cl-field">
+            <label for="r-marker">Biomarker <span aria-hidden="true">*</span></label>
+            <input id="r-marker" name="marker" type="text" list="known-markers-list" required autocomplete="off" placeholder="e.g., HDL-C">
+          </div>
+          <div class="cl-field">
+            <label for="r-panel">Category / Panel <span aria-hidden="true">*</span></label>
+            <input id="r-panel" name="panel" type="text" list="known-panels-list" required autocomplete="off" placeholder="e.g., Lipids">
+            <datalist id="known-panels-list"></datalist>
+          </div>
+        </div>
+        <div class="cl-grid bio-three">
+          <div class="cl-field">
+            <label for="r-lab">Lab <span aria-hidden="true">*</span></label>
+            <input id="r-lab" name="lab" type="text" list="known-labs-list" required autocomplete="off" value="default">
+          </div>
+          <div class="cl-field">
+            <label for="r-unit">Unit <span aria-hidden="true">*</span></label>
+            <input id="r-unit" name="unit" type="text" required autocomplete="off" placeholder="mmol/L">
+          </div>
+          <div class="cl-field">
+            <label for="r-valid">Valid From <span aria-hidden="true">*</span></label>
+            <input id="r-valid" name="valid_from" type="date" required value="2020-01-01">
+          </div>
+        </div>
+        <p class="cl-field-hint">Leave open-ended bounds blank (e.g., for HDL-C fill only Risk Low &amp; Optimal Low).</p>
+        <div class="cl-grid bio-two">
+          <div class="cl-field">
+            <label for="r-rlow">Risk Low (&lt;)</label>
+            <input id="r-rlow" name="risk_low" type="number" step="any" inputmode="decimal" placeholder="Optional">
+          </div>
+          <div class="cl-field">
+            <label for="r-olow">Optimal Low (≥)</label>
+            <input id="r-olow" name="optimal_low" type="number" step="any" inputmode="decimal" placeholder="Optional">
+          </div>
+          <div class="cl-field">
+            <label for="r-ohigh">Optimal High (≤)</label>
+            <input id="r-ohigh" name="optimal_high" type="number" step="any" inputmode="decimal" placeholder="Optional">
+          </div>
+          <div class="cl-field">
+            <label for="r-rhigh">Risk High (&gt;)</label>
+            <input id="r-rhigh" name="risk_high" type="number" step="any" inputmode="decimal" placeholder="Optional">
+          </div>
+        </div>
+        <div class="cl-field">
+          <label for="r-notes">Notes</label>
+          <input id="r-notes" name="notes" type="text" autocomplete="off" placeholder="Guideline or assay notes...">
+        </div>
+      </div>
+      <footer class="cl-modal-foot">
+        <button type="button" class="cl-btn cl-btn-icon" data-action="modal.close" aria-label="Cancel" title="Cancel"><svg class="cl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button type="submit" class="cl-btn cl-btn-primary cl-btn-icon" aria-label="Save Rule" title="Save Rule"><svg class="cl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+      </footer>
+    </form>
+  </section>
+</div>

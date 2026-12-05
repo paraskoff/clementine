@@ -46,7 +46,7 @@ nursery/    Sprouts Nursery, the sprout workbench (an app; see nursery/README.md
 herbarium/  Clementine Herbarium, learning materials: the guides (<n>-<topic>), shared/, samples/ and publish.sh (refreshes docs/herbarium/)
 sprouts/    Clementine Sprouts, reusable UI components (README only for now)
 florets/    Clementine Florets, the SVG icons (the project logos for now)
-grove/      Clementine Grove, finished apps (Deadlines and Sell Orders)
+grove/      Clementine Grove, finished apps (BioMarkers, Deadlines and Sell Orders)
 crate/      Crate, the Android app that runs Clementine apps (Gradle project and source)
 blossoms/   illustrations used in the READMEs (*-web.png)
 docs/       developer guide, kitchen sink, docs/examples (the showcase Reading List app and its tests), docs/herbarium (the published guides), Apps Script for Google Sheets sync

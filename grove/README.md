@@ -15,9 +15,10 @@
 
 Complete single-file apps built with [Clementine](../core/README.md), ready to open in a browser or import into [Crate](../crate/README.md).
 
-| App | What it does |
-|---|---|
-| [Deadlines](deadlines/README.md) | Projects, recurring tasks and an overview of approaching deadlines. |
-| [Sell Orders](sell-orders/README.md) | Track how close your stocks are to their sell-at prices. |
+| &nbsp;&nbsp;&nbsp;&nbsp; | App | What it does |
+|---|---|---|
+| <img src="biomarkers/icon.png" alt="" width="48"> | [BioMarkers](biomarkers/README.md) | Track blood biomarkers over time against your lab's own reference ranges. |
+| <img src="deadlines/icon.png" alt="" width="48"> | [Deadlines](deadlines/README.md) | Projects, recurring tasks and an overview of approaching deadlines. |
+| <img src="sell-orders/icon.png" alt="" width="48"> | [Sell Orders](sell-orders/README.md) | Track how close your stocks are to their sell-at prices. |
 
-Build one with `./build.sh grove/deadlines` (or `grove/sell-orders`). To learn how to build your own, see the [Herbarium](../herbarium/README.md); the [showcase](../docs/examples/showcase) is a small app that uses every framework feature.
+Build one with `./build.sh grove/deadlines` (or `grove/biomarkers`, `grove/sell-orders`). To learn how to build your own, see the [Herbarium](../herbarium/README.md); the [showcase](../docs/examples/showcase) is a small app that uses every framework feature.
