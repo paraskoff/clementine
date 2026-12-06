@@ -1,4 +1,4 @@
-/* Quotes: getting prices from the network (Finnhub, then Yahoo Finance) and saving a file. These are the parts of
+/* Quotes: getting prices from the network (Finnhub, then Yahoo Finance). This is the parts of
    the app that touch the outside world, so they are kept apart from the pure helpers. */
 
 async function fetchFromFinnhub(symbol, apiKey) {
@@ -92,16 +92,4 @@ async function fetchQuotes(app, force) {
     else if (failed) app.toast(`Updated ${fetched}, failed ${failed}`);
     else app.toast("Quotes refreshed");
   }
-}
-
-function saveJson(name, text) {
-  if (Clementine.hub.has("saveFile")) {
-    Clementine.hub.call("saveFile", name, "application/json", Clementine.base64.encode(text));
-    return;
-  }
-  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  const a = document.createElement("a");
-  a.href = url; a.download = name; a.style.display = "none";
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
 }

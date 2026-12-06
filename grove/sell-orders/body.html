@@ -1,16 +1,14 @@
-<!-- Toolbar and table are rendered regions; the add/edit form lives in a static modal. -->
+<!-- Toolbar and table are rendered regions; the add/edit form and the detail popup live in static modals. -->
 <div class="cl-stack">
   <div data-region="toolbar"></div>
   <section>
     <div class="cl-row cl-between orders-head">
       <h2 class="cl-section-title">Sell Orders</h2>
-      <small class="cl-muted">Sorted by closest target · 24h cache</small>
+      <small class="cl-muted">Closest to target first · 24h cache</small>
     </div>
     <div data-region="list"></div>
   </section>
 </div>
-
-<input type="file" id="import-file" class="cl-sr-only" accept=".json,application/json" tabindex="-1" aria-label="Import JSON file" data-action="orders.import">
 
 <div class="cl-backdrop" id="order-modal" aria-hidden="true">
   <section class="cl-modal" role="dialog" aria-modal="true" aria-labelledby="order-modal-title">
@@ -26,8 +24,25 @@
           <input id="order-symbol" name="symbol" type="text" required maxlength="12" pattern="[A-Za-z0-9.\-^=]{1,12}"
             autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. MSFT">
         </div>
+        <div id="buy-fields">
+          <div class="cl-field">
+            <label for="order-entry" id="order-entry-label">Buy price ($) <span aria-hidden="true">*</span></label>
+            <input id="order-entry" name="entryPrice" type="number" required min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 500.00">
+          </div>
+          <div class="cl-field">
+            <label for="order-shares">Shares</label>
+            <input id="order-shares" name="shares" type="number" min="0.000001" step="any" inputmode="decimal" placeholder="e.g. 10 (optional)">
+            <div class="cl-field-hint">With shares, several buys average by weight and you see your risk and reward in dollars.</div>
+          </div>
+        </div>
+        <p class="cl-field-hint" id="buys-hint" hidden>This order has several buys. Add or remove them in the Risk &amp; reward popup.</p>
         <div class="cl-field">
-          <label for="order-sell">Sell at price ($) <span aria-hidden="true">*</span></label>
+          <label for="order-stop">Stop loss ($)</label>
+          <input id="order-stop" name="stopPrice" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 470.00 (optional)">
+          <div class="cl-field-hint">Where you cut the loss. Needed to see your risk and the risk-to-reward ratio.</div>
+        </div>
+        <div class="cl-field">
+          <label for="order-sell">Take profit ($) <span aria-hidden="true">*</span></label>
           <input id="order-sell" name="sellPrice" type="number" required min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 600.00">
         </div>
       </div>
@@ -36,5 +51,33 @@
         <button type="submit" class="cl-btn cl-btn-primary">Save</button>
       </footer>
     </form>
+  </section>
+</div>
+
+<div class="cl-backdrop" id="detail-modal" aria-hidden="true">
+  <section class="cl-modal" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <header class="cl-modal-head">
+      <h2 id="detail-modal-title">Risk &amp; reward</h2>
+      <button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="modal.close" aria-label="Close">×</button>
+    </header>
+    <div class="cl-modal-body" data-region="detail"></div>
+    <footer class="cl-modal-foot">
+      <button type="button" class="cl-btn" data-action="order.edit">Edit</button>
+      <button type="button" class="cl-btn cl-btn-primary" data-action="modal.close" autofocus>Close</button>
+    </footer>
+  </section>
+</div>
+
+<div class="cl-backdrop" id="buys-modal" aria-hidden="true">
+  <section class="cl-modal" role="dialog" aria-modal="true" aria-labelledby="buys-modal-title">
+    <header class="cl-modal-head">
+      <h2 id="buys-modal-title">Your buys</h2>
+      <button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="modal.close" aria-label="Close">×</button>
+    </header>
+    <div class="cl-modal-body" data-region="buys"></div>
+    <footer class="cl-modal-foot">
+      <button type="button" class="cl-btn" data-action="order.addBuy">Add a buy</button>
+      <button type="button" class="cl-btn cl-btn-primary" data-action="modal.close" autofocus>Close</button>
+    </footer>
   </section>
 </div>
