@@ -174,3 +174,20 @@
   .bio-stack-table td[data-label=""]  { display: flex; justify-content: flex-end; }
   .bio-stack-table td[data-label="Notes"]:empty { display: none; }
 }
+
+/* Chart caption, mode toggle, and base-unit equivalents */
+.bio-chart-caption { font-size: 0.74rem; margin-top: 4px; }
+.bio-mode-toggle { gap: 6px; margin: 6px 0 2px; }
+.bio-base-eq { font-size: 0.78rem; font-weight: 400; }
+
+/* Reference form: grouped sections and the live zone strip */
+.bio-fieldset { border: 1px solid var(--border); border-radius: var(--r-md); padding: 8px 12px 12px; margin: 10px 0 0; min-width: 0; }
+.bio-fieldset legend { padding: 0 6px; font-weight: 600; font-size: 0.82rem; color: var(--text-2); }
+.bio-shapes { gap: 6px; margin-bottom: 4px; }
+.bio-zone-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.bio-zone-svg { width: 100%; height: auto; display: block; max-height: 220px; }
+.bio-zone-preview { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 6px; }
+.bio-zone-mini { margin-top: 4px; font-size: 0.8rem; }
+.bio-zone-mini summary { cursor: pointer; color: var(--text-2); }
+.bio-zone-mini .bio-zone-svg { max-height: 150px; max-width: 360px; }
+@media (max-width: 640px) { .bio-zone-layout { grid-template-columns: 1fr; } }

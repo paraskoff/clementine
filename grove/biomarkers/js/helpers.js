@@ -9,7 +9,10 @@ const freshUi = () => ({
   collapsedPanels: {},   // { [panel]: boolean }
   panelFilter: "ALL",
   zoneFilter: "ALL",
-  refSearch: ""
+  refSearch: "",
+  monitorSearch: "",
+  logSearch: "",
+  chartMode: "abs"       // "abs" (base unit + lab bands) | "pct" (position in optimal range)
 });
 
 function numOrNull(v) {
@@ -126,10 +129,21 @@ function buildMarkerTimeline(marker, metrics, refs) {
     .slice()
     .sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
 
-  return rows.map((row, idx) => {
+  const baseUnit = markerBaseUnit(marker, refs, metrics);
+  let prev = null; // previous row that could be converted to the base unit
+
+  return rows.map((row) => {
     const { ref, source } = lookupReference(refs, row.marker, row.lab, row.unit, row.date);
     const zone = evaluateZone(row.value, ref);
-    const prev = idx > 0 ? rows[idx - 1] : null;
+    const factor = factorFor(row.marker, row.lab, row.unit, row.date, refs, metrics);
+    const converted = factor !== null;
+    const value_base = converted ? Number(row.value) * factor : null;
+
+    const oLow = ref ? numOrNull(ref.optimal_low) : null;
+    const oHigh = ref ? numOrNull(ref.optimal_high) : null;
+    const pct_in_range = (oLow !== null && oHigh !== null && oHigh > oLow)
+      ? ((Number(row.value) - oLow) / (oHigh - oLow)) * 100
+      : null;
 
     let prev_date = null;
     let prev_value = null;
@@ -138,10 +152,10 @@ function buildMarkerTimeline(marker, metrics, refs) {
     let days_since_prev = null;
     let velocity_per_30d = null;
 
-    if (prev) {
+    if (converted && prev) {
       prev_date = prev.date;
-      prev_value = Number(prev.value);
-      delta_abs = Number(row.value) - prev_value;
+      prev_value = prev.value_base;
+      delta_abs = value_base - prev_value;
       delta_pct = prev_value !== 0 ? delta_abs / prev_value : null;
       const diff = D.diffDays(prev.date, row.date);
       days_since_prev = Number.isFinite(diff) ? diff : null;
@@ -150,12 +164,18 @@ function buildMarkerTimeline(marker, metrics, refs) {
         : null;
     }
 
-    return {
+    const out = {
       ...row,
       panel: (ref && ref.panel) || "General",
       ref,
       refSource: source,
       zone,
+      factor,
+      converted,
+      unit_base: baseUnit,
+      value_base,
+      ref_base: ref && converted ? scaleThresholds(ref, factor) : null,
+      pct_in_range,
       prev_date,
       prev_value,
       delta_abs,
@@ -163,6 +183,8 @@ function buildMarkerTimeline(marker, metrics, refs) {
       days_since_prev,
       velocity_per_30d
     };
+    if (converted) prev = out;
+    return out;
   });
 }
 
@@ -175,7 +197,7 @@ function buildMonitoredGroups(state) {
     const latest = timeline.length ? timeline[timeline.length - 1] : null;
     const fallbackLookup = latest ? null : lookupReference(state.refs, marker, "default", "", D.today());
     const panel = (latest && latest.panel) || (fallbackLookup && fallbackLookup.ref && fallbackLookup.ref.panel) || "General";
-    const unit = (latest && latest.unit) || (fallbackLookup && fallbackLookup.ref && fallbackLookup.ref.unit) || "";
+    const unit = markerBaseUnit(marker, state.refs, state.metrics) || (fallbackLookup && fallbackLookup.ref && fallbackLookup.ref.unit) || "";
     const activeRef = (latest && latest.ref) || (fallbackLookup && fallbackLookup.ref) || null;
     const zone = latest ? latest.zone : "no_ref";
 
@@ -215,6 +237,9 @@ function normalizeState(raw) {
     marker: String(r.marker || "").trim(),
     lab: String(r.lab || "default").trim() || "default",
     unit: String(r.unit || "").trim(),
+    base_unit: String(r.base_unit || r.unit || "").trim(),
+    to_base: refToBase(r),
+    updatedAt: Number(r.updatedAt) || 0,
     valid_from: D.parse(r.valid_from) ? r.valid_from : "2020-01-01",
     panel: String(r.panel || "General").trim() || "General",
     risk_low: numOrNull(r.risk_low),
@@ -256,7 +281,7 @@ function toCsvRow(cells) {
 
 function exportViewCsv(state) {
   const header = [
-    "date", "lab", "marker", "value", "unit", "fasting", "notes",
+    "date", "lab", "marker", "value", "unit", "value_base", "unit_base", "factor", "fasting", "notes",
     "panel", "zone", "risk_low", "optimal_low", "optimal_high", "risk_high",
     "prev_date", "prev_value", "delta_abs", "delta_pct", "days_since_prev", "velocity_per_30d"
   ];
@@ -267,7 +292,7 @@ function exportViewCsv(state) {
     timeline.forEach((t) => {
       const r = t.ref || {};
       rows.push(toCsvRow([
-        t.date, t.lab, t.marker, t.value, t.unit, t.fasting ? "TRUE" : "FALSE", t.notes,
+        t.date, t.lab, t.marker, t.value, t.unit, t.value_base ?? "", t.unit_base, t.factor ?? "", t.fasting ? "TRUE" : "FALSE", t.notes,
         t.panel, t.zone,
         r.risk_low ?? "", r.optimal_low ?? "", r.optimal_high ?? "", r.risk_high ?? "",
         t.prev_date ?? "", t.prev_value ?? "",
