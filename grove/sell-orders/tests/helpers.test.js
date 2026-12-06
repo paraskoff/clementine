@@ -28,6 +28,91 @@ describe("Orders: helpers (plain functions, called directly)", () => {
     expect(rows[1].id).toContain("order");
   });
 
+  it("normalizeOrders keeps a positive entry and stop loss and ignores the rest", () => {
+    const [a, b] = normalizeOrders([
+      { symbol: "a", sellPrice: 130, entry: 100, stopLoss: 90 },
+      { symbol: "b", sellPrice: 130, entryPrice: -1, stopPrice: "x" }
+    ]);
+    expect([a.entryPrice, a.stopPrice]).toEqual([100, 90]);
+    expect("entryPrice" in b || "stopPrice" in b).toBe(false);
+  });
+
+  it("averageCost weights by shares, so a fixed monthly amount averages below the plain mean", () => {
+    const c = averageCost([{ price: 50, shares: 10 }, { price: 40, shares: 12.5 }, { price: 60, shares: 500 / 60 }]);
+    expect(c.avg).toBeCloseTo(48.649, 2);
+    expect(c.shares).toBeCloseTo(30.833, 2);
+    expect(c.invested).toBeCloseTo(1500, 6);
+    expect(c.hasShares).toBe(true);
+  });
+
+  it("averageCost is the plain mean, with no money totals, when a buy has no shares", () => {
+    const c = averageCost([{ price: 50, shares: 10 }, { price: 40 }]);
+    expect([c.avg, c.hasShares, c.invested]).toEqual([45, false, null]);
+    expect(averageCost([])).toBe(null);
+  });
+
+  it("lotsOf falls back to the entry price of an order saved before lots", () => {
+    expect(lotsOf({ entryPrice: 28 })).toEqual([{ price: 28 }]);
+    expect(lotsOf({ lots: [{ price: 5 }], entryPrice: 9 })).toEqual([{ price: 5 }]);
+    expect(lotsOf({})).toEqual([]);
+  });
+
+  it("normalizeOrders keeps good lots and sets the entry to their average", () => {
+    const [o] = normalizeOrders([{ symbol: "etf", sellPrice: 80, lots: [{ price: 50, shares: 10 }, { price: 70, shares: 10 }, { price: -1 }, "x"] }]);
+    expect(o.lots).toEqual([{ price: 50, shares: 10 }, { price: 70, shares: 10 }]);
+    expect(o.entryPrice).toBe(60);
+  });
+
+  it("validateLevels wants stop < entry < take profit, with the stop optional", () => {
+    expect(validateLevels(100, 90, 130)).toBe(null);
+    expect(validateLevels(100, null, 130)).toBe(null);
+    expect(validateLevels(100, NaN, 130)).toBe(null);
+    expect(validateLevels(NaN, null, 130)).toContain("entry");
+    expect(validateLevels(100, null, 100)).toContain("above the entry");
+    expect(validateLevels(100, 100, 130)).toContain("below the entry");
+  });
+
+  it("riskReward gives per-share risk, reward and ratio", () => {
+    const r = riskReward(100, 90, 130);
+    expect([r.risk, r.reward, r.ratio]).toEqual([10, 30, 3]);
+    expect(r.riskPct).toBe(10);
+    const none = riskReward(100, undefined, 130);
+    expect([none.risk, none.ratio, none.reward]).toEqual([null, null, 30]);
+    expect(riskReward(0, 90, 130)).toBe(null);
+  });
+
+  it("stopRange runs from the 52-week low (or half the entry) to a cent under the entry", () => {
+    const r = stopRange(100, 80, 90);
+    expect([r.min, r.max, r.usesLow52]).toEqual([80, 99.99, true]);
+    expect(stopRange(100, 20, 90).min).toBe(50);       // low too far down: half the entry
+    expect(stopRange(100, null, null).min).toBe(50);
+    expect(stopRange(100, 80, 70).min).toBe(70);       // a saved stop below the low stays reachable
+  });
+
+  it("stopZones gives the stops where the ratio is 1 : 1 and 1 : 2", () => {
+    expect(stopZones(28, 33)).toEqual({ tight: 23, healthy: 25.5 });
+  });
+
+  it("rrVerdict is healthy from 2, tight from 1, poor below", () => {
+    expect(rrVerdict(2).cls).toBe("is-up");
+    expect(rrVerdict(1.5).cls).toBe("is-warn");
+    expect(rrVerdict(0.5).cls).toBe("is-down");
+    expect(rrVerdict(null).label).toContain("Add a stop loss");
+  });
+
+  it("progressToTarget places the price between the stop (or entry) and the take profit", () => {
+    const order = { entryPrice: 100, stopPrice: 90, sellPrice: 130 };
+    const mid = progressToTarget(110, order);
+    expect(mid.pos).toBe(50);
+    expect(mid.side).toBe("tp");
+    expect(mid.toTp).toBeCloseTo(18.18, 1);
+    expect(progressToTarget(92, order).side).toBe("sl");
+    expect(progressToTarget(85, order).pos).toBe(0);
+    expect(progressToTarget(140, order).pos).toBe(100);
+    expect(progressToTarget(110, { sellPrice: 130 }).pos).toBe(null);
+    expect(progressToTarget(110, { entryPrice: 100, sellPrice: 130 }).side).toBe("tp");
+  });
+
   it("targetTrend says toward or away from the sell-at price", () => {
     expect(targetTrend(100.02, 100, 3).icon).toBe("reached");
     expect(targetTrend(90, 100, 0.1).label).toBe("Flat");
