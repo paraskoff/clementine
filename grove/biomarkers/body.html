@@ -92,7 +92,7 @@
         <div class="cl-grid bio-two">
           <div class="cl-field">
             <label for="r-marker">Biomarker <span aria-hidden="true">*</span></label>
-            <input id="r-marker" name="marker" type="text" list="known-markers-list" required autocomplete="off" placeholder="e.g., HDL-C">
+            <input id="r-marker" name="marker" type="text" list="known-markers-list" required autocomplete="off" placeholder="e.g., HDL-C" data-action="ref.unitChange">
           </div>
           <div class="cl-field">
             <label for="r-panel">Category / Panel <span aria-hidden="true">*</span></label>
@@ -106,33 +106,63 @@
             <input id="r-lab" name="lab" type="text" list="known-labs-list" required autocomplete="off" value="default">
           </div>
           <div class="cl-field">
-            <label for="r-unit">Unit <span aria-hidden="true">*</span></label>
-            <input id="r-unit" name="unit" type="text" required autocomplete="off" placeholder="mmol/L">
+            <label for="r-unit">Lab unit <span aria-hidden="true">*</span></label>
+            <input id="r-unit" name="unit" type="text" required autocomplete="off" placeholder="as the lab prints it" title="The unit exactly as this lab prints it" data-action="ref.unitChange">
           </div>
           <div class="cl-field">
             <label for="r-valid">Valid From <span aria-hidden="true">*</span></label>
             <input id="r-valid" name="valid_from" type="date" required value="2020-01-01">
           </div>
         </div>
-        <p class="cl-field-hint">Leave open-ended bounds blank (e.g., for HDL-C fill only Risk Low &amp; Optimal Low).</p>
-        <div class="cl-grid bio-two">
-          <div class="cl-field">
-            <label for="r-rlow">Risk Low (&lt;)</label>
-            <input id="r-rlow" name="risk_low" type="number" step="any" inputmode="decimal" placeholder="Optional">
+
+        <fieldset class="bio-fieldset">
+          <legend>Chart unit</legend>
+          <p class="cl-field-hint">The chart shows every lab in one unit. Give the ratio that turns this lab's unit into it: 1 unit of this lab = <em>factor</em> chart units. Leave the factor at 1 if both are the same.</p>
+          <div class="cl-grid bio-two">
+            <div class="cl-field">
+              <label for="r-base">Chart unit</label>
+              <input id="r-base" name="base_unit" type="text" autocomplete="off" placeholder="e.g., ng/mL" data-action="ref.unitChange">
+            </div>
+            <div class="cl-field">
+              <label for="r-factor">Factor to chart unit</label>
+              <input id="r-factor" name="to_base" type="number" step="any" min="0" inputmode="decimal" value="1" data-action="ref.factorEdit">
+            </div>
           </div>
-          <div class="cl-field">
-            <label for="r-olow">Optimal Low (≥)</label>
-            <input id="r-olow" name="optimal_low" type="number" step="any" inputmode="decimal" placeholder="Optional">
+          <p class="cl-field-hint" id="ref-conv-note" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="bio-fieldset">
+          <legend>Zones</legend>
+          <div class="cl-row cl-wrap bio-shapes" role="group" aria-label="Biomarker shape">
+            <button type="button" class="cl-chip" data-action="ref.shape" data-shape="two" aria-label="Two-sided" title="Two-sided"><svg class="cl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 18h16M12 6v12"/></svg><span class="bio-label">Two-sided</span></button>
+            <button type="button" class="cl-chip" data-action="ref.shape" data-shape="lower" aria-label="Lower is better" title="Lower is better"><svg class="cl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg><span class="bio-label">Lower is better</span></button>
+            <button type="button" class="cl-chip" data-action="ref.shape" data-shape="higher" aria-label="Higher is better" title="Higher is better"><svg class="cl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 15l6-6 6 6"/></svg><span class="bio-label">Higher is better</span></button>
           </div>
-          <div class="cl-field">
-            <label for="r-ohigh">Optimal High (≤)</label>
-            <input id="r-ohigh" name="optimal_high" type="number" step="any" inputmode="decimal" placeholder="Optional">
+          <p class="cl-field-hint" id="ref-shape-hint">Pick the shape that fits this biomarker, or fill any thresholds you need. Leave unused bounds blank.</p>
+          <div class="bio-zone-layout">
+            <div class="cl-grid bio-two">
+              <div class="cl-field">
+                <label for="r-rlow">Risk Low (&lt;)</label>
+                <input id="r-rlow" name="risk_low" type="number" step="any" inputmode="decimal" placeholder="Optional" data-action="ref.preview">
+              </div>
+              <div class="cl-field">
+                <label for="r-olow">Optimal Low (≥)</label>
+                <input id="r-olow" name="optimal_low" type="number" step="any" inputmode="decimal" placeholder="Optional" data-action="ref.preview">
+              </div>
+              <div class="cl-field">
+                <label for="r-ohigh">Optimal High (≤)</label>
+                <input id="r-ohigh" name="optimal_high" type="number" step="any" inputmode="decimal" placeholder="Optional" data-action="ref.preview">
+              </div>
+              <div class="cl-field">
+                <label for="r-rhigh">Risk High (&gt;)</label>
+                <input id="r-rhigh" name="risk_high" type="number" step="any" inputmode="decimal" placeholder="Optional" data-action="ref.preview">
+              </div>
+            </div>
+            <div id="ref-zone-preview" class="bio-zone-preview" aria-live="polite"></div>
           </div>
-          <div class="cl-field">
-            <label for="r-rhigh">Risk High (&gt;)</label>
-            <input id="r-rhigh" name="risk_high" type="number" step="any" inputmode="decimal" placeholder="Optional">
-          </div>
-        </div>
+          <p class="cl-field-hint">Outer thresholds (risk) usually follow the lab's printed range; inner ones (optimal) are your tighter target. Setting a risk bound equal to its optimal bound removes the amber band on that side.</p>
+          <p class="cl-notice is-danger" id="ref-zone-error" role="alert" hidden></p>
+        </fieldset>
         <div class="cl-field">
           <label for="r-notes">Notes</label>
           <input id="r-notes" name="notes" type="text" autocomplete="off" placeholder="Guideline or assay notes...">

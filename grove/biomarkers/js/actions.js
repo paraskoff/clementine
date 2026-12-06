@@ -3,6 +3,9 @@
 const appActions = {
   "ui.tab": ({ state, data }) => { state.ui.tab = data.tab || "monitor"; },
   "ui.zoneFilter": ({ state, data }) => { state.ui.zoneFilter = data.zone || "ALL"; },
+  "ui.chartMode": ({ state, data }) => { state.ui.chartMode = data.mode === "pct" ? "pct" : "abs"; },
+  "ui.monitorSearch": ({ state, value }) => { state.ui.monitorSearch = value; },
+  "ui.logSearch": ({ state, value }) => { state.ui.logSearch = value; },
   "ui.refSearch": ({ state, value }) => { state.ui.refSearch = value; },
   "ui.togglePanel": ({ state, data }) => {
     const p = data.panel;
@@ -102,13 +105,43 @@ const appActions = {
     const r = state.refs.find((x) => x.id === id);
     if (r) openRefModal(app, r);
   },
+  "ref.preview": ({ app }) => refreshRefPreview(app),
+  "ref.unitChange": ({ app, el, formEl }) => {
+    if (el.name === "base_unit") el.dataset.touched = el.value.trim() ? "1" : "";
+    applyPresetFactor(app, formEl);
+    refreshRefPreview(app);
+  },
+  "ref.factorEdit": ({ app, el }) => { el.dataset.touched = "1"; refreshRefPreview(app); },
+  "ref.shape": ({ app, data, formEl }) => {
+    const shape = REF_SHAPES[data.shape];
+    if (!shape) return;
+    ["risk_low", "optimal_low", "optimal_high", "risk_high"].forEach((k) => {
+      const input = formEl.querySelector(`[name="${k}"]`);
+      const used = shape.keep.includes(k);
+      if (!used) input.value = "";
+      input.disabled = !used;
+    });
+    app.$("#ref-shape-hint").textContent = shape.hint;
+    refreshRefPreview(app);
+  },
   "ref.save": ({ app, state, form, formEl, toast }) => {
     if (!Clementine.forms.validate(formEl).ok) return;
+    const problem = validateThresholds(form);
+    if (problem) { toast(problem, { tone: "danger" }); return; }
+    const k = Number(form.to_base);
+    if (form.to_base !== "" && !(Number.isFinite(k) && k > 0)) {
+      toast("The conversion factor must be a number above 0", { tone: "danger" });
+      return;
+    }
+    const unit = form.unit.trim();
     const rule = {
       marker: form.marker.trim(),
       panel: form.panel.trim() || "General",
       lab: form.lab.trim() || "default",
-      unit: form.unit.trim(),
+      unit,
+      base_unit: (form.base_unit || "").trim() || unit,
+      to_base: Number.isFinite(k) && k > 0 ? k : 1,
+      updatedAt: Date.now(),
       valid_from: form.valid_from || "2020-01-01",
       risk_low: numOrNull(form.risk_low),
       optimal_low: numOrNull(form.optimal_low),

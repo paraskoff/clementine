@@ -12,7 +12,7 @@ Clementine.createApp({
 
   persist: {
     key: "biomarkers:data",
-    version: 1,
+    version: 2,
     ephemeral: ["ui"],
     migrate: (old) => normalizeState(old)
   },

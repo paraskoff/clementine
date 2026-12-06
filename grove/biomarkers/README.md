@@ -12,8 +12,10 @@ A [Clementine](../../core/README.md) app in the [Grove](../README.md).
 
 - **Monitor the markers you care about.** Biomarkers are grouped by panel (Lipids, Metabolic, Vitamins...) and each card shows the latest result, its zone (optimal, borderline, low or high risk) and the change since the previous checkup.
 - **Use the right ranges.** Reference rules are specific to a lab and versioned by date, so an old result is judged by the rule that applied then. A default rule fills the gaps.
+- **Mix labs and units.** A rule records the unit its lab prints plus a *factor to chart unit* (Vitamin D: 1 nmol/L = 0.4006 ng/mL; common factors are pre-filled). Every reading is converted for the chart, deltas and velocity; each lab period gets its own band, and each lab its own marker shape. A toggle switches to "% of optimal range". Readings in a unit with no rule are kept but flagged *unit?* and left off the chart.
+- **Set zones visually.** The rule form has *Two-sided / Lower is better / Higher is better* presets and a live zone strip that redraws as you type, and it checks that the four thresholds are in order.
 - **See the trend.** Each marker shows the absolute and percentage change, days since the previous result and the velocity per 30 days, with a chart and full history.
-- **Log and review checkups.** Add, edit or delete a result with its lab, unit, fasting flag and notes; the *All checkups* view lists everything and exports the current view as CSV.
+- **Log and review checkups.** Add, edit or delete a result with its lab, unit, fasting flag and notes; the *Results* view lists everything and exports the current view as CSV.
 - **Clear controls.** Every button pairs an icon with a text label (including the zone filters), plus a tooltip and an accessible name.
 - **Keep your data.** It is saved on your device. Backup, restore and optional sync to **Google Sheets** (or GitHub or Gist) are in Settings. Light/dark mode and palettes too.
 
@@ -55,6 +57,7 @@ The code is split into several files, listed in `manifest.json` in load order (t
 |---|---|
 | `js/seed.js` | default reference rules and sample checkups |
 | `js/helpers.js` | zones, date-versioned reference lookup, timelines and velocity, state normalising |
+| `js/units.js` | unit conversion: chart unit per marker, factor lookup, preset factors |
 | `js/icons.js` | the icon set and the label helper for the buttons |
 | `js/components.js` | the rendered regions (toolbar, monitor, references, log) |
 | `js/modals.js` | opening and filling the measurement, rule and monitor forms |
