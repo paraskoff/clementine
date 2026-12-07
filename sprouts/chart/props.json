@@ -1,0 +1,85 @@
+{
+  "type": "line",
+  "title": "Monthly Active Users",
+  "subtitle": "Web and mobile combined (2026)",
+  "axes": {
+    "x": {
+      "label": "Month",
+      "type": "time",
+      "format": "MMM",
+      "visible": true,
+      "zones": [
+      ]
+    },
+    "y": {
+      "label": "Users",
+      "type": "linear",
+      "min": 0,
+      "max": 100000,
+      "unit": "users",
+      "visible": true,
+      "bands": [        
+        {
+            "range": [0, 1000],
+            "color": "#16A34A"
+        }, 
+        {
+            "range": [1001, "+infinity"],
+            "color": "#2563EB"
+        }
+      ],
+      "levels": [
+        {
+            "at": 15000,
+            "label": "Entry",
+            "dashStyle": "solid",
+            "color": "#16A34A",
+            "strokeWidth": 2,
+            "visible": true
+        }
+      ]
+    }
+  },
+  "series": [
+    {
+      "id": "web",
+      "name": "Web",
+      "color": "#2563EB",
+      "strokeWidth": 2,
+      "dashStyle": "solid",
+      "showPoints": true,
+      "data": [
+        { "x": "2026-01", "y": 24000 },
+        { "x": "2026-02", "y": 28500 },
+        { "x": "2026-03", "y": 31200 }
+      ]
+    },
+    {
+      "id": "mobile",
+      "name": "Mobile",
+      "color": "#16A34A",
+      "strokeWidth": 2,
+      "dashStyle": "dashed",
+      "showPoints": false,
+      "data": [
+        { "x": "2026-01", "y": 41000 },
+        { "x": "2026-02", "y": 46800 },
+        { "x": "2026-03", "y": 52400 }
+      ]
+    }
+  ],
+  "margin": {
+    "bottom": 20,
+    "left": 10,
+    "right": 10,
+    "top": 5
+  },
+  "height": 180,
+  "width": 360,
+  "options": {
+    "legend": { "visible": true, "position": "bottom" },
+    "tooltip": { "enabled": true, "mode": "index" },
+    "grid": { "x": false, "y": true },
+    "smooth": false
+  }
+}
