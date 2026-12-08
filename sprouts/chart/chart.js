@@ -1,80 +1,89 @@
-function linearScale(domain, range) {
-  const [d0, d1] = domain;
-  const [r0, r1] = range;
+class ChartSpec {
+    constructor() {
+        this.title = null;
+        this.width = 600;
+        this.height = 400;
+        this.margin = {};
+        this.type = "line";
+        this.labels = [];
+        this.series = [];
+        this.options = {};
+    }
+}
 
-  return value => r0 + (value - d0) * (r1 - r0) / (d1 - d0);
+class SVGRenderer {
+
+    render(spec) {
+        this.spec = spec;
+        const class_name = "cl-chart"
+        return `
+        <svg viewBox="0 0 ${this.spec.width} ${this.spec.height}" role="img" class=${class_name}>
+            ${this.renderBackground()}
+            ${this.renderPlot()}
+        </svg>`;
+    }
+
+    renderBackground() {
+        const class_name = "cl-chart-background";
+        const chart = this.spec;
+        return `
+            <rect class=${class_name}} width=${chart.width} height=${chart.height} x="0" y="0" />
+        `;
+    }
+
+    renderPlot() {
+        const class_name = "cl-chart-plot";
+        const margin = this.spec.margin;
+        return `
+            <rect class=${class_name} width=${this.spec.width - margin.left - margin.right} 
+                                      height=${this.spec.height - margin.top - margin.bottom} 
+                                      x=${margin.left} 
+                                      y=${margin.top} />
+        `;
+    }
+
+}
+
+class Chart {
+    constructor() {
+        this.spec = new ChartSpec();
+    }
+
+    setTitle(title) {
+        this.spec.title = title;
+        return this;
+    }
+
+    setDimensions(width, height) {
+        this.spec.height = height;
+        this.spec.width = width;
+        return this;
+    }
+
+    setMargin({left = 1, right = 1, top = 1, bottom = 1}) {
+        this.spec.margin = {
+          left: left,
+          right: right,
+          top: top,
+          bottom: bottom
+        }
+        return this;
+    }
+
+    render(renderer = new SVGRenderer()) {
+        return renderer.render(this.spec);
+    }
+
+    toJSON() {
+        return JSON.parse(JSON.stringify(this.spec));
+    }
 }
 
 function renderComponent(props) {
-    const margin = props.margin;
-
-    // First series only
-    const data = props.series[0].data;
-    const axis_x = props.axes.x;
-    const axis_y = props.axes.y;
-
-    const scaleX = linearScale(
-        [0, data.length - 1],
-        [margin.left, props.width - margin.right]
-    );
-
-    const scaleY = linearScale(
-        [axis_y.min, axis_y.max],
-        [props.height - margin.bottom, margin.top]
-    );
-
-    const points = data.map((d, i) => ({
-        x: scaleX(i),
-        y: scaleY(d.y),
-        label: d.x,
-        value: d.y
-    }));
-
-    return `
-    <ul>${points.map((p) => `<li>x: ${p.x}, y: ${p.y}</li>`).join("")}</ul>
-    <svg viewBox="0 0 ${props.width} ${props.height}" role="img" class"chart">
-        <!-- draw axes -->
-        <g>
-            <!-- draw X-axis -->
-            <line x1=${margin.left} 
-                  y1=${props.height - margin.bottom} 
-                  x2=${props.width - margin.right} 
-                  y2=${props.height - margin.bottom}
-                  stroke="black"
-                  stroke-width="1"
-                  />
-        
-            <!-- draw Y-axis -->
-            <line x1=${margin.left} 
-                  y1=${margin.top} 
-                  x2=${margin.left} 
-                  y2=${props.height - margin.bottom}
-                  stroke="black"
-                  stroke-width="1"
-                  />
-        </g>
-        <!-- draw zones -->
-        <!-- draw bands -->
-        <!-- draw levels -->
-        <g>${
-        axis_y.levels.map((l) => {
-            const y = scaleY(l.at);
-            el = [
-                `<line x1=0 y1=${y} x2=${scaleX(data.length - 1)} y2=${y} stroke="gray" stroke-dasharray="5 5"/>`
-            ];
-            return el;
-        }).join("")
-        }</g>
-
-        <!-- draw data points -->
-        <g>${
-            points.map((p) => `<circle cx=${p.x} cy=${p.y} r="2" fill="steelblue" />`).join("")
-        }</g>
-
-        <!-- draw path -->
-        <g><path d="${
-            points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ")
-        }" fill="none" stroke="steelblue" stroke-width="1.5"/></g>
-    </svg>
-    `;
+    const chart_spec = props;
+    const chart = new Chart()  
+        .setTitle(chart_spec.title)
+        .setDimensions(chart_spec.width, chart_spec.height)
+        .setMargin(chart_spec.margin);
+    return chart.render();
 }
