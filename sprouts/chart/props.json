@@ -2,29 +2,41 @@
   "type": "line",
   "title": "Monthly Active Users",
   "subtitle": "Web and mobile combined (2026)",
+  "margin": {
+    "bottom": 15,
+    "left": 32,
+    "right": 10,
+    "top": 32
+  },
+  "height": 180,
+  "width": 360,
   "axes": {
-    "x": {
+    "bottom": {
       "label": "Month",
       "type": "time",
       "format": "MMM",
-      "visible": true,
+      "visible": false,
       "zones": [
+         {
+            "range": [1, 2],
+            "color": "#16A34A"
+        }
       ]
     },
-    "y": {
+    "left": {
       "label": "Users",
       "type": "linear",
       "min": 0,
-      "max": 100000,
+      "max": 40000,
       "unit": "users",
       "visible": true,
       "bands": [        
         {
-            "range": [0, 1000],
+            "range": [5000, 7000],
             "color": "#16A34A"
         }, 
         {
-            "range": [1001, "+infinity"],
+            "range": [11000, 17000],
             "color": "#2563EB"
         }
       ],
@@ -68,14 +80,6 @@
       ]
     }
   ],
-  "margin": {
-    "bottom": 20,
-    "left": 10,
-    "right": 10,
-    "top": 5
-  },
-  "height": 180,
-  "width": 360,
   "options": {
     "legend": { "visible": true, "position": "bottom" },
     "tooltip": { "enabled": true, "mode": "index" },
