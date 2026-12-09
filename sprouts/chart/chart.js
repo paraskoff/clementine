@@ -1,49 +1,3 @@
-class ChartSpec {
-    constructor() {
-        this.title = null;
-        this.width = 600;
-        this.height = 400;
-        this.margin = {};
-        this.type = "line";
-        this.labels = [];
-        this.series = [];
-        this.options = {};
-    }
-}
-
-class SVGRenderer {
-
-    render(spec) {
-        this.spec = spec;
-        const class_name = "cl-chart"
-        return `
-        <svg viewBox="0 0 ${this.spec.width} ${this.spec.height}" role="img" class=${class_name}>
-            ${this.renderBackground()}
-            ${this.renderPlot()}
-        </svg>`;
-    }
-
-    renderBackground() {
-        const class_name = "cl-chart-background";
-        const chart = this.spec;
-        return `
-            <rect class=${class_name}} width=${chart.width} height=${chart.height} x="0" y="0" />
-        `;
-    }
-
-    renderPlot() {
-        const class_name = "cl-chart-plot";
-        const margin = this.spec.margin;
-        return `
-            <rect class=${class_name} width=${this.spec.width - margin.left - margin.right} 
-                                      height=${this.spec.height - margin.top - margin.bottom} 
-                                      x=${margin.left} 
-                                      y=${margin.top} />
-        `;
-    }
-
-}
-
 class Chart {
     constructor() {
         this.spec = new ChartSpec();
@@ -54,24 +8,16 @@ class Chart {
         return this;
     }
 
-    setDimensions(width, height) {
+    setDimensions({x = 0, y = 0, width = 360, height = 180} = {}) {
+        this.spec.x = x;
+        this.spec.y = y;
         this.spec.height = height;
         this.spec.width = width;
         return this;
     }
 
-    setMargin({left = 1, right = 1, top = 1, bottom = 1}) {
-        this.spec.margin = {
-          left: left,
-          right: right,
-          top: top,
-          bottom: bottom
-        }
-        return this;
-    }
-
-    render(renderer = new SVGRenderer()) {
-        return renderer.render(this.spec);
+    synthesize(syzr = new SvgSynthesizer()) {
+        return syzr.synthesize(this.spec);
     }
 
     toJSON() {
