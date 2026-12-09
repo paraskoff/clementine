@@ -23,7 +23,7 @@ components, icons and apps around it.
 | [`/sour`](sour/README.md) | **Sour Clementine** | Testing framework |
 | [`/herbarium`](herbarium/README.md) | **Clementine Herbarium** | Interactive learning materials: illustrated guides for beginners, with sample apps (published in [`docs/herbarium/`](docs/herbarium/index.html)) |
 | [`/nursery`](nursery/README.md) | **Sprouts Nursery** | Interactive workbench for growing sprouts: write a component, preview it, export it |
-| [`/sprouts`](sprouts/README.md) | **Clementine Sprouts** | Reusable UI components, grown in Sprouts Nursery (coming soon) |
+| [`/sprouts`](sprouts/README.md) | **Clementine Sprouts** | Reusable UI components, grown in Sprouts Nursery and assembled with `sprout-build.sh` |
 | [`/florets`](florets/README.md) | **Clementine Florets** | Inline SVG icon collection, with a clementine floret as the emblem (coming soon) |
 | [`/grove`](grove/README.md) | **Clementine Grove** | Collection of finished apps (coming soon) |
 
@@ -36,7 +36,7 @@ components, icons and apps around it.
 ## Layout
 
 ```
-build.sh bundle.sh new.sh test.sh lint.sh template.html bundle-shell.html     tooling (thin wrappers; the code is build.py, bundle.py, new.py, test.py and lint.py)
+build.sh sprout-build.sh bundle.sh new.sh test.sh lint.sh template.html bundle-shell.html     tooling (thin wrappers; the code is build.py, bundle.py, new.py, test.py and lint.py)
 core/       Clementine, the framework: order.txt (load order), lib/, ui/, data/, css/, themes/, locales/, assets/
 dist/       clementine.css, clementine.js (generated; committed for pasting into any page)
 templates/  the app that new.sh copies (app/), and the files that --i18n lays over it (app-i18n/)
@@ -44,7 +44,7 @@ sour/       Sour Clementine, the test framework (sour.js, sour.py and its sour.s
 test/       Clementine's own tests
 nursery/    Sprouts Nursery, the sprout workbench (an app; see nursery/README.md)
 herbarium/  Clementine Herbarium, learning materials: the guides (<n>-<topic>), shared/, samples/ and bundle.json (packs the guides into one app for Crate: `./bundle.sh herbarium/bundle.json --zip`) and publish.sh (refreshes docs/herbarium/)
-sprouts/    Clementine Sprouts, reusable UI components (README only for now)
+sprouts/    Clementine Sprouts, reusable UI components and Sprout project guide
 florets/    Clementine Florets, the SVG icons (the project logos for now)
 grove/      Clementine Grove, finished apps (BioMarkers, Deadlines and Sell Orders)
 crate/      Crate, the Android app that runs Clementine apps (Gradle project and source)
