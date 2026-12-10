@@ -129,6 +129,45 @@ class SproutBuilderTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("would overwrite a Sprout source file", result.stderr)
 
+    def test_class_export_registers_public_class(self):
+        write(os.path.join(self.sprout, "src", "axis.js"),
+              "class Axis { constructor(options) { this.options = options; } }\n")
+        write(os.path.join(self.sprout, "src", "render.js"),
+              "class Chart { addAxis(axis) { this.axis = axis; return this; } }\n")
+        self.manifest["scripts"] = ["src/axis.js", "src/render.js"]
+        self.manifest["export"] = {"type": "class", "name": "Chart"}
+        self.save_manifest()
+
+        result = self.run_builder()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        js = read(os.path.join(self.sprout, "dist", "component.js"))
+        self.assertIn("class Axis", js)
+        self.assertIn("class Chart", js)
+        self.assertIn("global.MyComponents.DataGrid = Chart;", js)
+        self.assertNotIn("global.MyComponents.Axis", js)
+
+    def test_class_export_must_be_declared_in_entry(self):
+        self.manifest["export"] = {"type": "class", "name": "Chart"}
+        self.save_manifest()
+        result = self.run_builder("--check")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must declare class Chart", result.stderr)
+
+    def test_explicit_function_export_is_supported(self):
+        self.manifest["export"] = {"type": "function", "name": "renderComponent"}
+        self.save_manifest()
+        result = self.run_builder()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        js = read(os.path.join(self.sprout, "dist", "component.js"))
+        self.assertIn("global.MyComponents.DataGrid = { render: renderComponent };", js)
+
+    def test_invalid_export_configuration_is_rejected(self):
+        self.manifest["export"] = {"type": "instance", "name": "Chart"}
+        self.save_manifest()
+        result = self.run_builder("--check")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('export.type must be "function" or "class"', result.stderr)
+
     def test_empty_styles_are_allowed_and_emit_empty_css(self):
         self.manifest["styles"] = []
         self.save_manifest()
