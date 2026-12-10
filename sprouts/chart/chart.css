@@ -7,6 +7,13 @@
   fill: var(--surface);
 }
 
+.cl-chart-title {
+  fill: var(--text);
+  font-size: medium;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
 .cl-chart-band {
   fill: var(--surface-2);
 }

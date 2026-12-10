@@ -16,6 +16,19 @@ class Chart {
         return this;
     }
 
+    setMargins(margins = {}) {
+        if (!margins || typeof margins !== "object") {
+            return this;
+        }
+
+        for (const key of ["left", "right", "top", "bottom"]) {
+            if (margins[key] !== undefined && margins[key] !== null) {
+                this.spec.margin[key] = margins[key];
+            }
+        }
+        return this;
+    }
+
     synthesize(syzr = new SvgSynthesizer()) {
         return syzr.synthesize(this.spec);
     }
@@ -29,7 +42,7 @@ function renderComponent(props) {
     const chart_spec = props;
     const chart = new Chart()  
         .setTitle(chart_spec.title)
-        .setDimensions(chart_spec.width, chart_spec.height)
-        .setMargin(chart_spec.margin);
-    return chart.render();
+        .setDimensions({width: chart_spec.width, height: chart_spec.height})
+        .setMargins(chart_spec.margins);
+    return chart.synthesize();
 }

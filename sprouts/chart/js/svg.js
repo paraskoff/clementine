@@ -1,0 +1,53 @@
+class SvgSynthesizer {
+    constructor() {
+        this.axisX = new Axis();
+    }
+
+    synthesize(spec) {
+        const ctx = new Context(spec, null, null);
+        
+        const class_name = "cl-chart"
+        return `
+            <svg viewBox="${ctx.spec.x} ${ctx.spec.y} ${ctx.spec.width} ${ctx.spec.height}" role="img" class=${class_name}>
+                ${this.synthesizeBackground(ctx)}
+                ${this.synthesizePlot(ctx)}
+                ${this.synthesizeTitle(ctx)}
+            </svg>
+        `;
+    }
+
+    synthesizeBackground(ctx) {
+        const class_name = "cl-chart";
+        return `
+            <rect class=${class_name} 
+                  width=${ctx.spec.width} 
+                  height=${ctx.spec.height}
+                  x=${ctx.spec.x}
+                  y=${ctx.spec.y} 
+            />
+        `;
+    }
+
+    synthesizePlot(ctx) { 
+        const class_name = "cl-chart-plot";       
+        return `
+            <rect class=${class_name} 
+                  width=${ctx.plot.width} 
+                  height=${ctx.plot.height} 
+                  x=${ctx.plot.x} 
+                  y=${ctx.plot.y} 
+            />
+        `;
+    }
+
+    synthesizeTitle(ctx) {
+        const class_name = "cl-chart-title";
+        return `
+            <text class=${class_name} 
+                  x=${ctx.spec.width / 2} 
+                  y="16">
+                ${ctx.spec.title}
+            </text>
+        `;
+    }
+}

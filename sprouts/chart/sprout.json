@@ -1,0 +1,19 @@
+{
+  "name": "chart",
+  "version": "1.0.0",
+  "entry": "chart.js",
+  "scripts": [
+    "js/spec.js",
+    "js/context.js",
+    "js/scale.js",
+    "js/axis.js",
+    "js/grid.js",
+    "js/series.js",
+    "js/svg.js",
+    "chart.js"
+  ],
+  "styles": [
+    "chart.css"
+  ],
+  "output": "dist"
+}
