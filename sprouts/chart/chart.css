@@ -1,7 +1,7 @@
 .cl-chart {
   fill: var(--surface-2);
-  stroke-width: 1;
-  stroke: var(--text-2);
+  // stroke-width: 1;
+  //stroke: var(--text-2);
 }
 .cl-chart-plot {
   fill: var(--surface);
@@ -12,6 +12,11 @@
   font-size: medium;
   text-anchor: middle;
   dominant-baseline: central;
+}
+
+.cl-chart-axis {
+  stroke-width: 1;
+  stroke: var(--text-2);
 }
 
 .cl-chart-band {
