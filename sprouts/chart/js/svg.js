@@ -1,21 +1,27 @@
 class SvgSynthesizer {
     constructor() {
-        this.axisX = new Axis();
     }
 
+    /**
+     * @param {ChartSpec} spec 
+     */
     synthesize(spec) {
         const ctx = new Context(spec, null, null);
-        
+         
         const class_name = "cl-chart"
         return `
             <svg viewBox="${ctx.spec.x} ${ctx.spec.y} ${ctx.spec.width} ${ctx.spec.height}" role="img" class=${class_name}>
                 ${this.synthesizeBackground(ctx)}
                 ${this.synthesizePlot(ctx)}
                 ${this.synthesizeTitle(ctx)}
+                ${this.synthesizeAxes(ctx)}
             </svg>
         `;
     }
 
+    /**
+     * @param {Context} ctx 
+     */
     synthesizeBackground(ctx) {
         const class_name = "cl-chart";
         return `
@@ -28,6 +34,9 @@ class SvgSynthesizer {
         `;
     }
 
+    /**
+     * @param {Context} ctx 
+     */
     synthesizePlot(ctx) { 
         const class_name = "cl-chart-plot";       
         return `
@@ -39,7 +48,10 @@ class SvgSynthesizer {
             />
         `;
     }
-
+    
+    /**
+     * @param {Context} ctx 
+     */
     synthesizeTitle(ctx) {
         const class_name = "cl-chart-title";
         return `
@@ -49,5 +61,18 @@ class SvgSynthesizer {
                 ${ctx.spec.title}
             </text>
         `;
+    }
+
+    /**
+     * @param {Context} ctx 
+     */
+    synthesizeAxes(ctx) {
+        const axis = new Axis();
+
+        let axisSvg = "";
+        for(const key of Object.keys(ctx.spec.axes)) {
+            axisSvg = `${axisSvg}${axis.synthesize(ctx, ctx.spec.axes[key])}`;
+        }
+        return axisSvg;
     }
 }

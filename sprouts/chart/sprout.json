@@ -2,8 +2,14 @@
   "name": "chart",
   "version": "1.0.0",
   "entry": "chart.js",
+  "export": { 
+    "type": "class", 
+    "name": "Chart" 
+  },
   "scripts": [
-    "js/spec.js",
+    "js/specs/helper.js",
+    "js/specs/axis.js",
+    "js/specs/chart.js",
     "js/context.js",
     "js/scale.js",
     "js/axis.js",

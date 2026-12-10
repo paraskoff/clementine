@@ -1,4 +1,4 @@
-class Chart {
+class ChartOld {
     constructor() {
     }
 
