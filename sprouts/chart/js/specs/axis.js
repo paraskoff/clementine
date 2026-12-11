@@ -30,7 +30,10 @@ class AxisSpec {
             min: -1,
             max: -1,
             visible: true,
-            ticks: true
+            ticks: true,
+            tickCount: 4,
+            labels: [],
+            labelsOffset: 0.5
         };
         this.setPosition(position);
         this.setType(type);
@@ -89,15 +92,30 @@ class AxisSpec {
     }
 
     get ticks() {
+        let count = -1;
+        let min = -1;
+        let max = -1;
+
         if (this.type === AxisType.LINEAR) {
-            return [
-                0, 
-                0.25 * this.options.max, 
-                0.5 * this.options.max, 
-                0.75 * this.options.max, 
-                this.options.max
-            ];
+            count = this.options.tickCount;
+            min = this.options.min;
+            max = this.options.max;
         }
-        return [];
+
+        if (this.type === AxisType.BAND) {
+            count = this.options.labels.length;
+            min = 0;
+            max = this.options.labels.length - 1;
+        }
+
+        if (count < 0 && max < 0 && min < 0) {
+            return [];
+        }            
+
+        const step = max / count;
+        return Array.from(
+            { length: count + 1 },
+            (_, i) => Math.round(min + i * step) + ((this.type === AxisType.BAND) ? this.options.labelsOffset : 0)
+        );
     }
 }

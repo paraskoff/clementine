@@ -43,5 +43,16 @@ class Context {
 
             return new LinearScale(domain, range)
         }
+
+        if (axis.type === AxisType.BAND) {
+            const domain = [0, axis.options.labels.length];
+            const range = orientation === AxisOrientation.X
+                ? [this.margin.left, this.spec.width - this.margin.right]
+                : [this.spec.height - this.margin.bottom, this.margin.top];
+
+            return new LinearScale(domain, range)
+        }
+        
+        return;
     }
 }
