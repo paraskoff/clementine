@@ -23,4 +23,18 @@ class ChartSpec {
 
         this.axes = {};
     }
+
+    /**
+     * @param {AxisOrientation} orientation 
+     * @returns {AxisSpec|null}
+     */
+    getAxis(orientation) {
+        // Assuming that we have up to two axes defined
+        for (let key of Object.keys(this.axes)) {
+            if (this.axes[key].orientation === orientation) {
+                return this.axes[key];
+            }
+        }
+        return null;
+    }
 }

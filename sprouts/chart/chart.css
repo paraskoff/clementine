@@ -1,8 +1,9 @@
 .cl-chart {
   fill: var(--surface-2);
-  // stroke-width: 1;
-  //stroke: var(--text-2);
+  stroke-width: 1;
+  stroke: var(--text-2);
 }
+
 .cl-chart-plot {
   fill: var(--surface);
 }
@@ -17,6 +18,17 @@
 .cl-chart-axis {
   stroke-width: 1;
   stroke: var(--text-2);
+}
+
+.cl-chart-axis-tick {
+  stroke-width: 1;
+  stroke: var(--text);
+}
+
+.cl-chart-axis-tick-label {
+  text-align: right;
+  text-anchor: middle;
+  font-size: xx-small;
 }
 
 .cl-chart-band {

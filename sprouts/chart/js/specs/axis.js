@@ -1,9 +1,16 @@
+const AxisOrientation = Object.freeze({
+    X: "x",
+    Y: "y"
+});
+
+const AXIS_ORIENTATIONS = new Set(Object.values(AxisOrientation));
+
 const AxisPosition = Object.freeze({
     LEFT: "left",
     BOTTOM: "bottom"
 });
 
-const AXIS_POSITION = new Set(Object.values(AxisPosition));
+const AXIS_POSITIONS = new Set(Object.values(AxisPosition));
 
 const AxisType = Object.freeze({
     LINEAR: "linear",
@@ -20,7 +27,10 @@ class AxisSpec {
      */
     constructor(position, type, options) {
         this.options = {
-            visible: true
+            min: -1,
+            max: -1,
+            visible: true,
+            ticks: true
         };
         this.setPosition(position);
         this.setType(type);
@@ -31,8 +41,11 @@ class AxisSpec {
      * @param {string} position 
      */
     setPosition(position) {
-        validateEnum("position", position, AXIS_POSITION);
+        validateEnum("position", position, AXIS_POSITIONS);
         this.position = position;
+        this.orientation = (position === AxisPosition.BOTTOM)
+            ? AxisOrientation.X
+            : AxisOrientation.Y;
     }
 
     /**
@@ -48,8 +61,8 @@ class AxisSpec {
      */
     setOptions(options) {
         if (this.type === AxisType.LINEAR) {
-            this.options["min"] = this.#checkRequiredNumericOptionForLinearAxis("min", options);
-            this.options["max"] = this.#checkRequiredNumericOptionForLinearAxis("max", options);
+            this.options.min = this.#checkRequiredNumericOptionForLinearAxis("min", options);
+            this.options.max = this.#checkRequiredNumericOptionForLinearAxis("max", options);
         }
         for (const key of Object.keys(options)) {
             if (key === "min" || key === "max") {
@@ -73,5 +86,18 @@ class AxisSpec {
             throw new TypeError("Option '${key}' (number) is required when type is 'linear'.");
         }
         return options[key];
+    }
+
+    get ticks() {
+        if (this.type === AxisType.LINEAR) {
+            return [
+                0, 
+                0.25 * this.options.max, 
+                0.5 * this.options.max, 
+                0.75 * this.options.max, 
+                this.options.max
+            ];
+        }
+        return [];
     }
 }

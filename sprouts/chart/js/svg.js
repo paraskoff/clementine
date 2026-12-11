@@ -6,7 +6,7 @@ class SvgSynthesizer {
      * @param {ChartSpec} spec 
      */
     synthesize(spec) {
-        const ctx = new Context(spec, null, null);
+        const ctx = new Context(spec);
          
         const class_name = "cl-chart"
         return `

@@ -1,8 +1,6 @@
 class Context {
-    constructor(spec, xScale, yScale) {
+    constructor(spec) {
         this.spec = spec;
-        this.xScale = xScale;
-        this.yScale = yScale;
 
         this.margin = {
             bottom: spec.axes?.bottom?.options?.visible === true ? 32 : spec.margin?.bottom ?? 0,
@@ -22,5 +20,28 @@ class Context {
             width: spec.width - this.margin.left - this.margin.right,
             height: spec.height - this.margin.top - this.margin.bottom
         };
+
+        this.xScale = this.configureScale(AxisOrientation.X);
+        this.yScale = this.configureScale(AxisOrientation.Y);
+    }
+
+    /**
+     * @param {string} orientation 
+     * @returns 
+     */
+    configureScale(orientation) {
+        const axis = this.spec.getAxis(orientation);
+        if (axis === null) {
+            return;
+        }
+
+        if (axis.type === AxisType.LINEAR) {
+            const domain = [axis.options.min, axis.options.max];
+            const range = orientation === AxisOrientation.X
+                ? [this.margin.left, this.spec.width - this.margin.right]
+                : [this.spec.height - this.margin.bottom, this.margin.top];
+
+            return new LinearScale(domain, range)
+        }
     }
 }
