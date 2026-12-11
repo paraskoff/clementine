@@ -20,14 +20,24 @@
   stroke: var(--text-2);
 }
 
-.cl-chart-axis-tick {
+.cl-chart-axis-tick-left {
   stroke-width: 1;
   stroke: var(--text);
 }
 
-.cl-chart-axis-tick-label {
-  text-align: right;
+.cl-chart-axis-tick-left-label {
+  text-anchor: end;
+  font-size: xx-small;
+}
+
+.cl-chart-axis-tick-bottom {
+  stroke-width: 1;
+  stroke: var(--text);
+}
+
+.cl-chart-axis-tick-bottom-label {
   text-anchor: middle;
+  dominant-baseline: hanging;
   font-size: xx-small;
 }
 
