@@ -33,7 +33,10 @@ class AxisSpec {
             ticks: true,
             tickCount: 4,
             labels: [],
-            labelsOffset: 0.5
+            labelsOffset: 0.5,
+            title: "",
+            units: "",
+            gridlines: false
         };
         this.setPosition(position);
         this.setType(type);
@@ -112,7 +115,7 @@ class AxisSpec {
             return [];
         }            
 
-        const step = max / count;
+        const step = (max - min) / count;
         return Array.from(
             { length: count + 1 },
             (_, i) => Math.round(min + i * step) + ((this.type === AxisType.BAND) ? this.options.labelsOffset : 0)
