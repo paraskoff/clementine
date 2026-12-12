@@ -62,7 +62,6 @@ class Axis {
         let svgTicks = ``;
 
         for (const t of spec.ticks) {
-            console.log(t);
             svgTicks = `${svgTicks}
                 <!-- X tick marks -->
                 <line class=${tick_class_name}
@@ -120,12 +119,113 @@ class Axis {
      * @param {Context} ctx 
      * @param {AxisSpec} spec
      */
+    synthesizeAxisXTitle(ctx, spec) {
+        let axisTitle = "";
+        if (typeof spec.options.title === "string" && spec.options.title.length > 0) {
+            axisTitle = spec.options.title;
+        }
+        if (typeof spec.options.units === "string" && spec.options.units.length > 0) {
+            axisTitle = `${axisTitle} (${spec.options.units})`;
+        }
+
+        const class_name = `cl-chart-axis-title-${spec.position}`;
+        const ticksHeight = 16;
+        return `
+            <text class=${class_name} 
+                  x=${Math.round(ctx.plot.width / 2) + ctx.margin.left} 
+                  y=${ctx.plot.height + ctx.margin.top + ticksHeight}
+            >${axisTitle}</text>
+        `;
+    }
+
+    /**
+     * @param {Context} ctx 
+     * @param {AxisSpec} spec
+     */
+    synthesizeAxisYTitle(ctx, spec) {
+        let axisTitle = "";
+        if (typeof spec.options.title === "string" && spec.options.title.length > 0) {
+            axisTitle = spec.options.title;
+        }
+        if (typeof spec.options.units === "string" && spec.options.units.length > 0) {
+            axisTitle = `${axisTitle} (${spec.options.units})`;
+        }
+
+        const class_name = `cl-chart-axis-title-${spec.position}`;
+        const ticksWidth = 2;
+        return `
+            <text class=${class_name} 
+                  x=${ticksWidth} 
+                  y=${(ctx.spec.height / 2) + ctx.margin.top}
+                  transform="rotate(-90, ${ticksWidth}, ${(ctx.spec.height / 2) + ctx.margin.top})"
+            >${axisTitle}</text>
+        `;
+    }
+
+    /**
+     * @param {Context} ctx 
+     * @param {AxisSpec} spec
+     */
+    synthesizeAxisXGrid(ctx, spec) {
+        if (spec.options?.gridlines !== true) {
+            return ``;
+        }
+
+        const class_name = `cl-chart-axis-gridline-${spec.orientation}`;
+        let gridlinesSvg = ``;
+        for (const t of spec.ticks) {
+            gridlinesSvg = `${gridlinesSvg}
+                <line class=${class_name} 
+                      x1=${ctx.xScale?.interpolate(t)} 
+                      y1=${ctx.margin.top} 
+                      x2=${ctx.xScale?.interpolate(t)} 
+                      y2=${ctx.spec.height - ctx.margin.bottom} 
+                />`;
+        }
+        return gridlinesSvg;
+    }
+    
+    /**
+     * @param {Context} ctx 
+     * @param {AxisSpec} spec
+     */
+    synthesizeAxisYGrid(ctx, spec) {
+        if (spec.options?.gridlines !== true) {
+            return ``;
+        }
+
+        const class_name = `cl-chart-axis-gridline-${spec.orientation}`;
+        let gridlinesSvg = ``;
+        for (const t of spec.ticks) {
+            gridlinesSvg = `${gridlinesSvg}
+                <line class=${class_name} 
+                      x1=${ctx.margin.left} 
+                      y1=${ctx.yScale?.interpolate(t)} 
+                      x2=${ctx.spec.width - ctx.margin.right} 
+                      y2=${ctx.yScale?.interpolate(t)} 
+                />`;
+        }
+        return gridlinesSvg;
+    }
+
+    /**
+     * @param {Context} ctx 
+     * @param {AxisSpec} spec
+     */
     synthesize(ctx, spec) {
         return `
             ${this.synthesizeAxis(ctx, spec)}
             ${spec.orientation === AxisOrientation.X 
                 ? this.synthesizeXTicks(ctx, spec)
                 : this.synthesizeYTicks(ctx, spec)
+            }
+            ${spec.orientation === AxisOrientation.X
+                ? this.synthesizeAxisXTitle(ctx, spec)
+                : this.synthesizeAxisYTitle(ctx, spec)
+            }
+            ${spec.orientation === AxisOrientation.X
+                ? this.synthesizeAxisXGrid(ctx, spec)
+                : this.synthesizeAxisYGrid(ctx, spec)
             }
         `;
     }

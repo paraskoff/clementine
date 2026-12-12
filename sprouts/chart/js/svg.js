@@ -71,7 +71,6 @@ class SvgSynthesizer {
 
         let axisSvg = "";
         for(const key of Object.keys(ctx.spec.axes)) {
-            console.log(`Synthesizing ${key}`);
             axisSvg = `${axisSvg}${axis.synthesize(ctx, ctx.spec.axes[key])}`;
         }
         return axisSvg;
