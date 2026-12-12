@@ -15,6 +15,7 @@ class SvgSynthesizer {
                 ${this.synthesizePlot(ctx)}
                 ${this.synthesizeTitle(ctx)}
                 ${this.synthesizeAxes(ctx)}
+                ${this.synthesizeLevels(ctx)}
             </svg>
         `;
     }
@@ -74,5 +75,18 @@ class SvgSynthesizer {
             axisSvg = `${axisSvg}${axis.synthesize(ctx, ctx.spec.axes[key])}`;
         }
         return axisSvg;
+    }
+
+    /**
+     * @param {Context} ctx 
+     */
+    synthesizeLevels(ctx) {
+        const level = new Level();
+
+        let levelSvg = "";
+        for(const key of Object.keys(ctx.spec.levels)) {
+            levelSvg = `${levelSvg}${level.synthesize(ctx, ctx.spec.levels[key])}`;
+        }
+        return levelSvg;
     }
 }

@@ -22,6 +22,7 @@ class ChartSpec {
         };
 
         this.axes = {};
+        this.levels = {};
     }
 
     /**

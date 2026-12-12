@@ -30,6 +30,13 @@
   font-size: xx-small;
 }
 
+.cl-chart-axis-title-left {
+  dominant-baseline: hanging;
+  font-size: small;
+  fill: var(--text-2);
+  stroke: var(--text-2);
+}
+
 .cl-chart-axis-tick-bottom {
   stroke-width: 1;
   stroke: var(--text);
@@ -41,6 +48,15 @@
   font-size: xx-small;
 }
 
+.cl-chart-axis-title-bottom {
+  text-anchor: middle;
+  dominant-baseline: hanging;
+  font-size: small;
+  stroke: var(--text-2);
+  fill: var(--text-2)
+}
+
+
 .cl-chart-band {
   fill: var(--surface-2);
 }
@@ -49,7 +65,13 @@
   fill: var(--border);
 }
 
-.cl-chart-gridline {
+.cl-chart-axis-gridline-x {
+  stroke-width: 1;
+  stroke: var(--text-2);
+  stroke-dasharray: 1 1;
+}
+
+.cl-chart-axis-gridline-y {
   stroke-width: 1;
   stroke: var(--text-2);
   stroke-dasharray: 3 3;
@@ -62,5 +84,20 @@
 .cl-chart-axis-tick-label {
   text-align: right;
   text-anchor: middle;
+  font-size: xx-small;
+}
+
+.cl-chart-level-text {
+  text-align: left;
+  text-anchor: start;
+  font-size: x-small;
+}
+
+.cl-chart-level-tick {
+    stroke-width: 1;
+}
+
+.cl-chart-level-tick-label {
+  text-anchor: end;
   font-size: xx-small;
 }

@@ -48,10 +48,28 @@ class Chart {
         return this;
     }
 
+    /**
+     * @param {string} position 
+     * @param {string} type 
+     * @param {Object} options 
+     * @returns 
+     */
     configureAxis(position, type, options) {
         this.spec.axes[position] = new AxisSpec(position, type, options);
         return this;
     }
+
+    /**
+     * @param {string} name 
+     * @param {number} value 
+     * @param {Object} options 
+     * @returns 
+     */
+    configureLevel(name, value, options) {
+        this.spec.levels[name] = new LevelSpec(name, value, options);
+        return this;
+    }
+
 
     // setTitle(t)
     // setSize(w, h)
