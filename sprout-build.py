@@ -5,8 +5,9 @@ Usage:
   ./sprout-build.sh <sprout-dir> [--out DIR] [--check]
 
 A Sprout directory contains sprout.json. JavaScript files are concatenated in manifest order inside a private IIFE.
-The manifest can register either the legacy render function or a public class
-as MyComponents.<Name>. CSS files are concatenated in order.
+The manifest's "exports" list registers any number of public classes (or
+render functions) on the global Sprouts namespace. CSS files are concatenated
+in order.
 Python 3.7+, standard library only.
 """
 import argparse
@@ -88,16 +89,9 @@ class Sprout:
         if not isinstance(self.name, str) or not re.match(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", self.name):
             raise BuildError('sprout.json: "name" must be a kebab-case name (for example "data-grid")')
         self.namespace = namespace_for(self.name)
-        self.entry = self.manifest.get("entry")
-        if not isinstance(self.entry, str) or not self.entry.strip():
-            raise BuildError('sprout.json: "entry" must name the JavaScript entry file')
         self.scripts = file_list(self.manifest, "scripts", required=True)
         self.styles = file_list(self.manifest, "styles", default=["component.css"] if os.path.isfile(os.path.join(self.directory, "component.css")) else [])
-        self.entry = os.path.normpath(self.entry)
-        if self.entry not in self.scripts:
-            raise BuildError('sprout.json: entry "%s" must also appear in "scripts"' % self.entry)
-
-        self.export = self._read_export()
+        self.exports = self._read_exports()
 
         output = self.manifest.get("output", "dist")
         if not isinstance(output, str) or not output.strip():
@@ -105,24 +99,31 @@ class Sprout:
         self.output = output
         self.script_paths = self._resolve_files(self.scripts, "JavaScript")
         self.style_paths = self._resolve_files(self.styles, "CSS")
-        self.entry_path = os.path.join(self.directory, self.entry)
 
-    def _read_export(self):
-        # Backward compatibility: omitted export means the original
-        # renderComponent(props) function contract.
-        value = self.manifest.get("export")
-        if value is None:
-            return {"type": "function", "name": "renderComponent"}
-
-        if not isinstance(value, dict):
-            raise BuildError('sprout.json: "export" must be an object')
-        export_type = value.get("type")
-        export_name = value.get("name")
-        if export_type not in ("function", "class"):
-            raise BuildError('sprout.json: export.type must be "function" or "class"')
-        if not isinstance(export_name, str) or not re.match(r"^[A-Za-z_$][A-Za-z0-9_$]*$", export_name):
-            raise BuildError('sprout.json: export.name must be a valid JavaScript identifier')
-        return {"type": export_type, "name": export_name}
+    def _read_exports(self):
+        value = self.manifest.get("exports")
+        if not isinstance(value, list) or not value:
+            raise BuildError('sprout.json: "exports" must be a non-empty list')
+        identifier = r"^[A-Za-z_$][A-Za-z0-9_$]*$"
+        result = []
+        public = set()
+        for item in value:
+            if not isinstance(item, dict):
+                raise BuildError('sprout.json: every "exports" item must be an object')
+            kind = item.get("type", "class")
+            name = item.get("name")
+            if kind not in ("function", "class"):
+                raise BuildError('sprout.json: exports type must be "function" or "class"')
+            if not isinstance(name, str) or not re.match(identifier, name):
+                raise BuildError("sprout.json: exports name must be a valid JavaScript identifier")
+            public_name = item.get("as", self.namespace if kind == "function" else name)
+            if not isinstance(public_name, str) or not re.match(identifier, public_name):
+                raise BuildError('sprout.json: exports "as" must be a valid JavaScript identifier')
+            if public_name in public:
+                raise BuildError("sprout.json: public name exported twice: %s" % public_name)
+            public.add(public_name)
+            result.append({"type": kind, "name": name, "as": public_name})
+        return result
 
     def _resolve_files(self, paths, kind):
         result = []
@@ -139,29 +140,28 @@ class Sprout:
             if re.search(r"(?m)^\s*(?:import\s|export\s)", source):
                 raise BuildError("ES module import/export is not supported; list ordinary scripts in dependency order")
 
-        export_type = self.export["type"]
-        export_name = self.export["name"]
-        entry_source = dict((relative, source) for relative, source in sources)[self.entry]
-
-        if export_type == "function":
-            declaration = r"\bfunction\s+" + re.escape(export_name) + r"\s*\("
-            if not re.search(declaration, entry_source):
-                raise BuildError('entry file "%s" must declare function %s(...)' % (self.entry, export_name))
-            registration = '  global.MyComponents.%s = { render: %s };\n' % (self.namespace, export_name)
-            validation = (
+        guards = []
+        registrations = []
+        for item in self.exports:
+            kind, name, public_name = item["type"], item["name"], item["as"]
+            if kind == "function":
+                declaration = r"\bfunction\s+" + re.escape(name) + r"\s*\("
+                value = "{ render: %s }" % name
+            else:
+                declaration = r"\bclass\s+" + re.escape(name) + r"\b"
+                value = name
+            if not any(re.search(declaration, source) for _, source in sources):
+                raise BuildError("no listed script declares %s %s" % (kind, name))
+            guards.append(
                 '  if (typeof %s !== "function") {\n'
-                '    throw new Error("Sprout %s must define function %s(...)");\n'
-                '  }\n\n' % (export_name, self.name, export_name)
+                '    throw new Error("Sprout %s must define %s %s");\n'
+                '  }\n' % (name, self.name, kind, name)
             )
-        else:
-            declaration = r"\bclass\s+" + re.escape(export_name) + r"\b"
-            if not re.search(declaration, entry_source):
-                raise BuildError('entry file "%s" must declare class %s' % (self.entry, export_name))
-            registration = '  global.MyComponents.%s = %s;\n' % (self.namespace, export_name)
-            validation = (
-                '  if (typeof %s !== "function") {\n'
-                '    throw new Error("Sprout %s must define class %s");\n'
-                '  }\n\n' % (export_name, self.name, export_name)
+            registrations.append(
+                '  if (global.Sprouts.%s) {\n'
+                '    throw new Error("Sprouts.%s is already defined");\n'
+                '  }\n'
+                '  global.Sprouts.%s = %s;\n' % (public_name, public_name, public_name, value)
             )
 
         parts = [
@@ -184,9 +184,10 @@ class Sprout:
             parts.append("\n")
 
         parts.extend([
-            validation,
-            '  global.MyComponents = global.MyComponents || {};\n',
-            registration,
+            "".join(guards),
+            "\n",
+            '  global.Sprouts = global.Sprouts || {};\n',
+            "".join(registrations),
             '})(window);\n'
         ])
         return "".join(parts)
@@ -217,7 +218,7 @@ def run(options):
     if options.check:
         print("Sprout valid: %s" % sprout.name)
         print("  JavaScript: %d file(s)" % len(sprout.scripts))
-        print("  Export:     %s %s" % (sprout.export["type"], sprout.export["name"]))
+        print("  Exports:    %s" % ", ".join(item["as"] for item in sprout.exports))
         print("  CSS:        %d file(s)" % len(sprout.styles))
         return
 
@@ -232,7 +233,7 @@ def run(options):
     write_text(css_path, css)
     print("Building sprout: %s" % sprout.name)
     print("  JavaScript: %d file(s)" % len(sprout.scripts))
-    print("  Export:     %s %s" % (sprout.export["type"], sprout.export["name"]))
+    print("  Exports:    %s" % ", ".join(item["as"] for item in sprout.exports))
     print("  CSS:        %d file(s)" % len(sprout.styles))
     print("Build successful!")
     print("  %s" % os.path.relpath(js_path, os.getcwd()))

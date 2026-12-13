@@ -34,7 +34,7 @@ class SproutBuilderTests(unittest.TestCase):
         self.manifest = {
             "name": "data-grid",
             "version": "1.0.0",
-            "entry": "src/render.js",
+            "exports": [{"type": "function", "name": "renderComponent"}],
             "scripts": ["src/helpers.js", "src/render.js"],
             "styles": ["css/base.css", "css/theme.css"],
             "output": "dist"
@@ -53,7 +53,7 @@ class SproutBuilderTests(unittest.TestCase):
         js = read(os.path.join(self.sprout, "dist", "component.js"))
         css = read(os.path.join(self.sprout, "dist", "component.css"))
         self.assertLess(js.index("function sortRows"), js.index("function renderComponent"))
-        self.assertIn("global.MyComponents.DataGrid = { render: renderComponent }", js)
+        self.assertIn("global.Sprouts.DataGrid = { render: renderComponent }", js)
         self.assertIn("function escapeHTML", js)
         self.assertLess(css.index("base.css"), css.index("theme.css"))
         self.assertIn("gap: 1rem", css)
@@ -87,18 +87,11 @@ class SproutBuilderTests(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(self.sprout, "release", "component.js")))
         self.assertFalse(os.path.exists(os.path.join(self.sprout, "dist")))
 
-    def test_missing_entry_in_script_list_is_an_error(self):
-        self.manifest["scripts"] = ["src/helpers.js"]
-        self.save_manifest()
-        result = self.run_builder("--check")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("must also appear in", result.stderr)
-
-    def test_entry_must_declare_render_component(self):
+    def test_export_must_be_declared_in_a_script(self):
         write(os.path.join(self.sprout, "src", "render.js"), "function draw(props) { return ''; }\n")
         result = self.run_builder("--check")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("must declare function renderComponent", result.stderr)
+        self.assertIn("no listed script declares function renderComponent", result.stderr)
 
     def test_missing_source_is_an_error(self):
         self.manifest["scripts"] = ["src/missing.js", "src/render.js"]
@@ -129,44 +122,70 @@ class SproutBuilderTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("would overwrite a Sprout source file", result.stderr)
 
-    def test_class_export_registers_public_class(self):
+    def use_chart_classes(self, exports):
         write(os.path.join(self.sprout, "src", "axis.js"),
-              "class Axis { constructor(options) { this.options = options; } }\n")
+              "class ChartAxis { setTitle(t) { this.title = t; return this; } }\n"
+              "class Hidden {}\n")
         write(os.path.join(self.sprout, "src", "render.js"),
-              "class Chart { addAxis(axis) { this.axis = axis; return this; } }\n")
+              "class Chart { configureAxis(axis) { this.axis = axis; return this; } }\n")
         self.manifest["scripts"] = ["src/axis.js", "src/render.js"]
-        self.manifest["export"] = {"type": "class", "name": "Chart"}
+        self.manifest["exports"] = exports
         self.save_manifest()
 
+    def test_multiple_class_exports_are_registered(self):
+        self.use_chart_classes([{"name": "Chart"}, {"type": "class", "name": "ChartAxis"}])
         result = self.run_builder()
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Exports:    Chart, ChartAxis", result.stdout)
         js = read(os.path.join(self.sprout, "dist", "component.js"))
-        self.assertIn("class Axis", js)
-        self.assertIn("class Chart", js)
-        self.assertIn("global.MyComponents.DataGrid = Chart;", js)
-        self.assertNotIn("global.MyComponents.Axis", js)
+        self.assertIn("global.Sprouts.Chart = Chart;", js)
+        self.assertIn("global.Sprouts.ChartAxis = ChartAxis;", js)
+        self.assertNotIn("global.Sprouts.Hidden", js)
+        self.assertNotIn("MyComponents", js)
 
-    def test_class_export_must_be_declared_in_entry(self):
-        self.manifest["export"] = {"type": "class", "name": "Chart"}
-        self.save_manifest()
+    def test_as_renames_public_name(self):
+        self.use_chart_classes([{"name": "Chart"}, {"name": "ChartAxis", "as": "Axis"}])
+        self.assertEqual(self.run_builder().returncode, 0)
+        js = read(os.path.join(self.sprout, "dist", "component.js"))
+        self.assertIn("global.Sprouts.Axis = ChartAxis;", js)
+
+    def test_missing_class_declaration_is_an_error(self):
+        self.use_chart_classes([{"name": "Chart"}, {"name": "ChartLevel"}])
         result = self.run_builder("--check")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("must declare class Chart", result.stderr)
+        self.assertIn("no listed script declares class ChartLevel", result.stderr)
 
-    def test_explicit_function_export_is_supported(self):
-        self.manifest["export"] = {"type": "function", "name": "renderComponent"}
-        self.save_manifest()
-        result = self.run_builder()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        js = read(os.path.join(self.sprout, "dist", "component.js"))
-        self.assertIn("global.MyComponents.DataGrid = { render: renderComponent };", js)
-
-    def test_invalid_export_configuration_is_rejected(self):
-        self.manifest["export"] = {"type": "instance", "name": "Chart"}
-        self.save_manifest()
+    def test_duplicate_public_name_is_an_error(self):
+        self.use_chart_classes([{"name": "Chart"}, {"name": "ChartAxis", "as": "Chart"}])
         result = self.run_builder("--check")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('export.type must be "function" or "class"', result.stderr)
+        self.assertIn("exported twice", result.stderr)
+
+    def test_invalid_exports_are_rejected(self):
+        cases = [
+            (None, '"exports" must be a non-empty list'),
+            ([], '"exports" must be a non-empty list'),
+            ("Chart", '"exports" must be a non-empty list'),
+            (["Chart"], "must be an object"),
+            ([{"type": "instance", "name": "Chart"}], 'type must be "function" or "class"'),
+            ([{"name": "not valid"}], "name must be a valid JavaScript identifier"),
+            ([{"name": "Chart", "as": "1x"}], '"as" must be a valid JavaScript identifier'),
+        ]
+        for exports, message in cases:
+            if exports is None:
+                self.manifest.pop("exports", None)
+            else:
+                self.manifest["exports"] = exports
+            self.save_manifest()
+            result = self.run_builder("--check")
+            self.assertNotEqual(result.returncode, 0, exports)
+            self.assertIn(message, result.stderr)
+
+    def test_registration_refuses_to_overwrite_existing_public_name(self):
+        self.use_chart_classes([{"name": "Chart"}])
+        self.assertEqual(self.run_builder().returncode, 0)
+        js = read(os.path.join(self.sprout, "dist", "component.js"))
+        self.assertIn('throw new Error("Sprouts.Chart is already defined")', js)
 
     def test_empty_styles_are_allowed_and_emit_empty_css(self):
         self.manifest["styles"] = []
