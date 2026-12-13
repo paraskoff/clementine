@@ -53,7 +53,7 @@ book button next to the format button: it opens a cheat sheet for that tab.
 ## What the export contains
 
 ```
-components/<name>.js        your renderComponent, wrapped as MyComponents.<Name>.render
+components/<name>.js        your renderComponent, wrapped as Sprouts.<Name>.render
 components/<name>.css       your CSS
 tests/<name>.nursery-tests.js  the Tests tab (uses the Nursery's `component` helper)
 apps/<name>-demo/           manifest.json, app.js (createApp using the component), app.css, props.json

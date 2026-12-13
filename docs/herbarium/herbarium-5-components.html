@@ -1361,11 +1361,11 @@ const choreList = (chores, html) =&gt; chores.length
     <p>You grew a sprout. How does it get into an app? Follow it step by step, with the collapsible panel:</p>
     <ol class="journey">
       <li><b>Grow it in Sprouts Nursery.</b> The tabs follow the natural order of the work. <b>Props</b> holds example props as JSON, the data to show (its panel is titled "Component data"). <b>JavaScript</b> holds <code>renderComponent(props)</code>. <b>Actions</b> holds the jobs the buttons name, tried on the test notebook. <b>Tests</b> holds Sour tests that run against your sprout. <b>CSS</b> holds its looks (with the paint pots of the active theme above it). <b>README</b> holds the text that is exported as the README. Every tab has a book button with a cheat sheet.</li>
-      <li><b>Export it.</b> You get a ZIP: <code>components/&lt;name&gt;.js</code> (your function, wrapped as <code>MyComponents.&lt;Name&gt;.render</code>), <code>components/&lt;name&gt;.css</code>, a small demo app in <code>apps/&lt;name&gt;-demo/</code>, your README, and your Nursery tests in <code>tests/&lt;name&gt;.nursery-tests.js</code>. Those tests use the Nursery's own <code>component</code> helper, so they run in the Nursery's Tests tab and <b>not</b> in <code>./build.sh --tests</code>.</li>
+      <li><b>Export it.</b> You get a ZIP: <code>components/&lt;name&gt;.js</code> (your function, wrapped as <code>Sprouts.&lt;Name&gt;.render</code>), <code>components/&lt;name&gt;.css</code>, a small demo app in <code>apps/&lt;name&gt;-demo/</code>, your README, and your Nursery tests in <code>tests/&lt;name&gt;.nursery-tests.js</code>. Those tests use the Nursery's own <code>component</code> helper, so they run in the Nursery's Tests tab and <b>not</b> in <code>./build.sh --tests</code>.</li>
       <li><b>Put it in your project.</b> Copy the <code>components</code> folder in, and list its two files in your app's <code>manifest.json</code>, <b>before</b> <code>app.js</code>.</li>
       <li><b>Hand it props.</b> In your app's <code>render</code>, work out the props from <code>state</code> and call the sprout.</li>
       <li><b>Give its buttons their jobs.</b> Copy the handlers from the Actions tab into your app's <code>actions</code>, and point them at <i>your</i> notebook.</li>
-      <li><b>Build and test.</b> <code>./build.sh apps/your-app</code>. For tests, write your own <code>tests/app.test.js</code> in the app (<a href="herbarium-4-tests.html">Tests</a>), for example one that taps the panel. The exported <code>.nursery-tests.js</code> file is not picked up by <code>./build.sh --tests</code>, which bundles only <code>*.test.js</code> files. A sprout is a plain function, so you can also test it on its own: call <code>MyComponents.CollapsiblePanel.render({ ... })</code> and look at the string it gives back.</li>
+      <li><b>Build and test.</b> <code>./build.sh apps/your-app</code>. For tests, write your own <code>tests/app.test.js</code> in the app (<a href="herbarium-4-tests.html">Tests</a>), for example one that taps the panel. The exported <code>.nursery-tests.js</code> file is not picked up by <code>./build.sh --tests</code>, which bundles only <code>*.test.js</code> files. A sprout is a plain function, so you can also test it on its own: call <code>Sprouts.CollapsiblePanel.render({ ... })</code> and look at the string it gives back.</li>
     </ol>
 
     <h3>Step 3: list the files, sprout first</h3>
@@ -1390,7 +1390,7 @@ const choreList = (chores, html) =&gt; chores.length
 
   render({ state, html }) {
     return html`&lt;div class="cl-stack"&gt;
-      ${state.panels.map((p) =&gt; html.raw(MyComponents.CollapsiblePanel.render({
+      ${state.panels.map((p) =&gt; html.raw(Sprouts.CollapsiblePanel.render({
         name: p.name, title: p.title, body: p.body,
         collapsed: !!state.ui.collapsed[p.name]            <span class="c">// state in, props out</span>
       })))}
@@ -1436,8 +1436,8 @@ const choreList = (chores, html) =&gt; chores.length
         <tr><td>A console warning: <code>state was modified during render</code></td><td>A component (or an artist) wrote in the notebook. Move the write into an action, and let the button name it with <code>data-action</code>.</td></tr>
         <tr><td>A button inside my component does nothing</td><td>It has no <code>data-action</code>, or the name does not match an action. Add <code>data-id</code> if the action needs to know which item.</td></tr>
         <tr><td>In Sprouts Nursery: <code>html is not defined</code> or <code>Clementine is not defined</code></td><td>Your code uses a tool that exists only in an app. The preview has just <code>escapeHTML</code>. Use a plain template string and escape values with <code>escapeHTML(...)</code>.</td></tr>
-        <tr><td>I see <code>&lt;section class=…</code> as text after adding a sprout to my app</td><td>You put the sprout's string <b>inside</b> <code>html`...`</code>, which shows nested plain strings as text. Wrap it: <code>html.raw(MyComponents.Panel.render(props))</code>.</td></tr>
-        <tr><td><code>MyComponents is not defined</code></td><td>The sprout's file is missing from <code>scripts</code> in <code>manifest.json</code>, or it is listed <b>after</b> <code>app.js</code>.</td></tr>
+        <tr><td>I see <code>&lt;section class=…</code> as text after adding a sprout to my app</td><td>You put the sprout's string <b>inside</b> <code>html`...`</code>, which shows nested plain strings as text. Wrap it: <code>html.raw(Sprouts.Panel.render(props))</code>.</td></tr>
+        <tr><td><code>Sprouts is not defined</code></td><td>The sprout's file is missing from <code>scripts</code> in <code>manifest.json</code>, or it is listed <b>after</b> <code>app.js</code>.</td></tr>
         <tr><td>A sprout's button does nothing, or <code>Unknown action "panel.toggle"</code></td><td>Your app has no action with that exact name. Copy the handler from the Actions tab into <code>actions</code>, and read the name tags from <code>data</code> (for example <code>data.panel</code>).</td></tr>
         <tr><td>Some of my text shows as markup</td><td>Your component returned a plain string and you nested it inside <code>html`...`</code>, which shows nested plain strings as text. Return <code>html`...`</code> from the component, or wrap the string in <code>html.raw(...)</code> if you wrote that markup yourself.</td></tr>
       </tbody>
@@ -1477,8 +1477,8 @@ const choreList = (chores, html) =&gt; chores.length
         <tr><td>props</td><td>the ingredients an app hands to a component</td><td><code>renderComponent({ title, body, collapsed })</code></td></tr>
         <tr><td>sprout</td><td>a component built to travel: props in, a string out</td><td><code>function renderComponent(props) { return `...`; }</code></td></tr>
         <tr><td>escapeHTML</td><td>makes a value safe inside a plain string (given in Sprouts Nursery)</td><td><code>${escapeHTML(props.title)}</code></td></tr>
-        <tr><td>html.raw</td><td>"this string is page markup I trust"</td><td><code>html.raw(MyComponents.Panel.render(props))</code></td></tr>
-        <tr><td>MyComponents.Name.render</td><td>how an exported sprout is called</td><td><code>MyComponents.CollapsiblePanel.render(props)</code></td></tr>
+        <tr><td>html.raw</td><td>"this string is page markup I trust"</td><td><code>html.raw(Sprouts.Panel.render(props))</code></td></tr>
+        <tr><td>Sprouts.Name.render</td><td>how an exported sprout is called</td><td><code>Sprouts.CollapsiblePanel.render(props)</code></td></tr>
         <tr><td>data-action, data-id</td><td>how a button inside a component reaches its action</td><td><code>data-action="chore.edit" data-id="${chore.id}"</code></td></tr>
       </tbody>
     </table></div>

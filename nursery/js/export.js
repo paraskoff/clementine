@@ -25,8 +25,8 @@ function exportComponentPackage() {
 
   const componentJs='(function (global) {\n  "use strict";\n'+
     '  function escapeHTML(value) { return String(value == null ? "" : value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\\x27/g,"&#39;"); }\n'+      jsSource.split("\n").map(line=>"  "+line).join("\n")+
-    '\n  global.MyComponents = global.MyComponents || {};\n'+
-    '  global.MyComponents.'+namespaceName+' = { render: renderComponent };\n'+
+    '\n  global.Sprouts = global.Sprouts || {};\n'+
+    '  global.Sprouts.'+namespaceName+' = { render: renderComponent };\n'+
     '})(window);\n';
   const appJs=`Clementine.createApp({
   id: "${appId}",
@@ -35,7 +35,7 @@ function exportComponentPackage() {
   // Move transient UI fields into persist.ephemeral when adapting this demo.
   persist: { ephemeral: [] },
   render: function (ctx) {
-    return MyComponents.${namespaceName}.render({
+    return Sprouts.${namespaceName}.render({
       columns: ctx.state.columns,
       rows: ctx.state.rows,
       sortCol: ctx.state.sortCol,
