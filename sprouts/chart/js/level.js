@@ -14,64 +14,70 @@ class Level {
     }
 
     /**
-     * @param {Context} ctx 
+     * @param {Context} ctx
      * @param {LevelSpec} spec
+     * @returns {Array} svgEl nodes (empty when the value is not shown)
      */
-    synthesizeLevelTick(ctx, spec) {
+    levelTickNodes(ctx, spec) {
         if (spec.options?.showValue !== true) {
-            return ``;
+            return [];
         }
 
-        const tick_class_name = `cl-chart-level-tick`;
-        const tick_label_class_name = `cl-chart-level-tick-label`;
+        const y = ctx.yScale?.interpolate(spec.value);
 
-        let svgTicks = ``;
-
-        svgTicks = `${svgTicks}
-            <!-- Y tick marks -->
-            <line class=${tick_class_name} 
-                    x1=${ctx.margin.left - 3} 
-                    y1=${ctx.yScale?.interpolate(spec.value)} 
-                    x2=${ctx.margin.left} 
-                    y2=${ctx.yScale?.interpolate(spec.value)}
-                    stroke=${spec.options.color} />
-
-            <!-- Y tick labels -->
-            <text class=${tick_label_class_name}
-                    x=${ctx.margin.left - 5} 
-                    y=${ctx.yScale?.interpolate(spec.value) + 3}
-                    stroke=${spec.options.color}
-            >${this.fitTickLabel(spec.value)}</text>
-        `;
-
-        return svgTicks;
+        return [
+            svgEl("line", {
+                class: "cl-chart-level-tick",
+                x1: ctx.margin.left - 3,
+                y1: y,
+                x2: ctx.margin.left,
+                y2: y,
+                stroke: spec.options.color
+            }),
+            svgEl("text", {
+                class: "cl-chart-level-tick-label",
+                x: ctx.margin.left - 5,
+                y: y + 3,
+                stroke: spec.options.color
+            }, [this.fitTickLabel(spec.value)])
+        ];
     }
 
     /**
      * @param {Context} ctx 
      * @param {LevelSpec} spec
+     * @returns {string} serialized SVG
+     */
+    synthesizeLevelTick(ctx, spec) {
+        return this.levelTickNodes(ctx, spec).map(serialize).join("");
+    }
+
+    /**
+     * @param {Context} ctx 
+     * @param {LevelSpec} spec
+     * @returns {string} serialized SVG
      */
     synthesize(ctx, spec) {
         const class_name = "cl-chart-level";
-        const text_class_name = `${class_name}-text`;
         const yValue = ctx.yScale?.interpolate(spec.value);
 
-        return `
-            <line class=${class_name}
-                  x1=${ctx.margin.left}
-                  y1=${yValue}
-                  x2=${ctx.spec.width - ctx.margin.right}
-                  y2=${yValue}
-                  stroke=${spec.options?.color}
-                  stroke-width=${spec.options?.strokeSize}
-                  stroke-dasharray=${spec.options?.dasharray}
-            />
-            <text class=${text_class_name}
-                  x=${ctx.margin.left + 2}
-                  y=${yValue - 2}
-                  stroke=${spec.options.color}
-            >${spec.name}</text>
-            ${spec.options.showValue ? this.synthesizeLevelTick(ctx, spec) : ""}
-        `;
+        const line = svgEl("line", {
+            class: class_name,
+            x1: ctx.margin.left,
+            y1: yValue,
+            x2: ctx.spec.width - ctx.margin.right,
+            y2: yValue,
+            stroke: spec.options?.color,
+            "stroke-width": spec.options?.strokeSize,
+            "stroke-dasharray": spec.options?.dasharray
+        });
+        const label = svgEl("text", {
+            class: `${class_name}-text`,
+            x: ctx.margin.left + 2,
+            y: yValue - 2,
+            stroke: spec.options?.color
+        }, [spec.name]);
+
+        return [line, label, ...this.levelTickNodes(ctx, spec)].map(serialize).join("");
     }
 }

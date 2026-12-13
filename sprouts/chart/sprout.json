@@ -1,18 +1,18 @@
 {
   "name": "chart",
   "version": "1.0.0",
-  "entry": "chart.js",
-  "export": { 
-    "type": "class", 
+  "exports": { 
     "name": "Chart" 
   },
   "scripts": [
+    "js/axis/enums.js",
     "js/specs/helper.js",
     "js/specs/axis.js",
     "js/specs/level.js",
     "js/specs/chart.js",
     "js/scale.js",
     "js/context.js",
+    "js/svg/svg.js",
     "js/axis.js",
     "js/level.js",
     "js/series.js",
