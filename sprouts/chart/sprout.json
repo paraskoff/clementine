@@ -6,6 +6,10 @@
   },
   "scripts": [
     "js/axis/enums.js",
+    "js/scale/enums.js",
+    "js/scale/linear.js",
+    "js/scale/band.js",
+    "js/scale/scales.js",
     "js/specs/helper.js",
     "js/specs/axis.js",
     "js/specs/level.js",
