@@ -1,3 +1,10 @@
+/* Root: text and shapes inherit from here, so nothing gets a stroke unless it asks for one */
+.cl-chart-svg {
+  fill: var(--text);
+  stroke: none;
+}
+
+/* Frame */
 .cl-chart {
   fill: var(--surface-2);
   stroke-width: 1;
@@ -15,89 +22,79 @@
   dominant-baseline: central;
 }
 
-.cl-chart-axis {
-  stroke-width: 1;
-  stroke: var(--text-2);
-}
-
-.cl-chart-axis-tick-left {
-  stroke-width: 1;
-  stroke: var(--text);
-}
-
-.cl-chart-axis-tick-left-label {
-  text-anchor: end;
-  font-size: xx-small;
-}
-
-.cl-chart-axis-title-left {
-  dominant-baseline: hanging;
-  font-size: small;
-  fill: var(--text-2);
-  stroke: var(--text-2);
-}
-
-.cl-chart-axis-tick-bottom {
-  stroke-width: 1;
-  stroke: var(--text);
-}
-
-.cl-chart-axis-tick-bottom-label {
-  text-anchor: middle;
-  dominant-baseline: hanging;
-  font-size: xx-small;
-}
-
-.cl-chart-axis-title-bottom {
-  text-anchor: middle;
-  dominant-baseline: hanging;
-  font-size: small;
-  stroke: var(--text-2);
-  fill: var(--text-2)
-}
-
-
+/* Bands, zones */
 .cl-chart-band {
-  fill: var(--surface-2);
+  fill: var(--band-color, var(--surface-2));
+  opacity: 0.35;
 }
 
 .cl-chart-zone {
-  fill: var(--border);
+  fill: var(--band-color, var(--border));
+  opacity: 0.35;
 }
 
-.cl-chart-axis-gridline-x {
+/* Grid */
+.cl-chart-grid-line {
   stroke-width: 1;
   stroke: var(--text-2);
-  stroke-dasharray: 1 1;
-}
-
-.cl-chart-axis-gridline-y {
-  stroke-width: 1;
-  stroke: var(--text-2);
+  stroke-opacity: 0.4;
   stroke-dasharray: 3 3;
 }
 
-.cl-chart-axis-tick {
-  stroke-width: 1;
-  stroke: var(--text);
-}
-.cl-chart-axis-tick-label {
-  text-align: right;
-  text-anchor: middle;
-  font-size: xx-small;
+/* Series */
+.cl-chart-series-line {
+  fill: none;
+  stroke: var(--series-color);
+  stroke-width: var(--series-width, 2);
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
+.cl-chart-series-point {
+  fill: var(--series-color);
+}
+
+.cl-chart-series--dashed .cl-chart-series-line { stroke-dasharray: 5 3; }
+.cl-chart-series--dotted .cl-chart-series-line { stroke-dasharray: 1 3; }
+
+/* Levels: lines take their color from the stroke attribute, text from fill */
 .cl-chart-level-text {
-  text-align: left;
   text-anchor: start;
   font-size: x-small;
 }
 
 .cl-chart-level-tick {
-    stroke-width: 1;
+  stroke-width: 1;
 }
 
 .cl-chart-level-tick-label {
   text-anchor: end;
   font-size: xx-small;
 }
+
+/* Axes: the functions in axis.js emit position-neutral classes, and the axes layer wraps
+   each axis in .cl-chart-axis-at-<position> for the position-specific parts */
+.cl-chart-axis-line,
+.cl-chart-axis-tick {
+  stroke-width: 1;
+  stroke: var(--text);
+}
+
+.cl-chart-axis-label,
+.cl-chart-axis-title {
+  fill: var(--text-2);
+}
+
+.cl-chart-axis-label { font-size: xx-small; }
+.cl-chart-axis-title { font-size: small; text-anchor: middle; }
+
+.cl-chart-axis-at-bottom .cl-chart-axis-label { text-anchor: middle; dominant-baseline: hanging; }
+.cl-chart-axis-at-left .cl-chart-axis-label   { text-anchor: end;    dominant-baseline: central; }
+.cl-chart-axis-at-top .cl-chart-axis-label    { text-anchor: middle; dominant-baseline: auto; }
+.cl-chart-axis-at-right .cl-chart-axis-label  { text-anchor: start;  dominant-baseline: central; }
+
+/* The title is positioned at its FAR edge (axis.md section 5), so its body grows back toward the plot */
+.cl-chart-axis-at-bottom .cl-chart-axis-title { dominant-baseline: auto; }
+.cl-chart-axis-at-left .cl-chart-axis-title   { dominant-baseline: hanging; }
+.cl-chart-axis-at-top .cl-chart-axis-title    { dominant-baseline: hanging; }
+.cl-chart-axis-at-right .cl-chart-axis-title  { dominant-baseline: auto; }

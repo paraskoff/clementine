@@ -74,23 +74,31 @@ describe("serialize", () => {
   });
 });
 
-describe("Level", () => {
-  const ctx = {
-    margin: { left: 30, right: 10 },
-    spec: { width: 200 },
-    yScale: { interpolate: v => 100 - v }
+describe("levelNodes", () => {
+  const layout = {
+    plot: { x: 30, y: 10, width: 160, height: 100 },
+    scales: { left: { type: "linear", domain: [0, 100], map: v => 100 - v } }
   };
+  const render = (spec) => levelNodes(layout, spec).map(serialize).join("");
 
-  it("synthesize returns serialized SVG with line and label", () => {
-    const out = new Level().synthesize(ctx, { name: "Max", value: 40, options: { color: "red" } });
+  it("draws the line and the name, colored by stroke and fill", () => {
+    const out = render({ name: "Max", value: 40, options: { color: "red", showValue: false } });
     expect(out).toContain('<line class="cl-chart-level" x1="30" y1="60" x2="190" y2="60" stroke="red"/>');
-    expect(out).toContain('<text class="cl-chart-level-text" x="32" y="58" stroke="red">Max</text>');
+    expect(out).toContain('<text class="cl-chart-level-text" x="32" y="58" fill="red">Max</text>');
     expect(out).not.toContain("tick");
   });
 
-  it("adds tick and label when showValue is set", () => {
-    const out = new Level().synthesize(ctx, { name: "M", value: 2000, options: { showValue: true, color: "red" } });
+  it("adds a tick and a label formatted like the axis when showValue is set", () => {
+    const out = render({ name: "M", value: 30, options: { showValue: true, color: "red" } });
     expect(out).toContain("cl-chart-level-tick-label");
-    expect(out).toContain(">2.0K</text>");
+    expect(out).toContain(">30</text>");
+    expect(levelNodes({ ...layout, scales: { left: { ...layout.scales.left, domain: [0, 5000] } } },
+      { name: "M", value: 2000, options: { showValue: true } }).map(serialize).join("")).toContain(">2K</text>");
+  });
+
+  it("draws nothing for a hidden level, a level outside the domain, or without a left axis", () => {
+    expect(render({ name: "h", value: 10, options: { visible: false } })).toBe("");
+    expect(render({ name: "o", value: 500, options: {} })).toBe("");
+    expect(levelNodes({ ...layout, scales: {} }, { name: "n", value: 10, options: {} })).toEqual([]);
   });
 });

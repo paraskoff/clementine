@@ -1,7 +1,10 @@
+/**
+ * @implements {Scale}
+ */
 class LinearScale {
     /**
-     * @param {*} domain the data interval the scale covers
-     * @param {*} range [r0, r1] in pixels; r0 > r1 is allowed (inverted Y)
+     * @param {[number, number]} domain the data interval the scale covers
+     * @param {[number, number]|null} [range] [r0, r1] in pixels; r0 > r1 is allowed (inverted Y)
      */
     constructor(domain, range = null) {
         const [d0, d1] = domain;
@@ -23,8 +26,8 @@ class LinearScale {
     /**
      * Returns a new scale with the same domain and the given range
      * 
-     * @param {*} range
-     * @returns 
+     * @param {[number, number]} range [r0, r1] in pixels
+     * @returns {LinearScale}
      */
     withRange(range) { 
         return new LinearScale(this.domain, range); 
@@ -32,8 +35,9 @@ class LinearScale {
 
     /**
      * Converts a data value to a pixel coordinate along the axis
-     * @param {*} v data value
-     * @returns
+     * @param {number} v data value
+     * @returns {number} pixel coordinate along the axis
+     * @throws {Error} when the scale has no pixel range yet
      */
     map(v) {
         if (!this.range) {
@@ -46,8 +50,8 @@ class LinearScale {
     /**
      * Returns the values worth labelling, with their positions and label text
      *  
-     * @param {*} count 
-     * @returns [{ value, position, label }, ...]
+     * @param {number} [count=5] number of ticks to aim for; the real count is rounded to nice values
+     * @returns {Tick[]} positions are undefined while the scale has no pixel range
      */
     ticks(count = 5) {
         const [lo, hi] = this.domain[0] < this.domain[1] ? this.domain : [this.domain[1], this.domain[0]];
@@ -71,7 +75,5 @@ class LinearScale {
         }
         
         return out;
-    }
-
-    
+    }   
 }

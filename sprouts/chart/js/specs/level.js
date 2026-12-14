@@ -2,9 +2,9 @@ class LevelSpec {
     /**
      * @param {string} name 
      * @param {number} value 
-     * @param {*} options
+     * @param {LevelOptions} [options={}]
      */
-    constructor(name, value, options) {
+    constructor(name, value, options = {}) {
         this.options = {
             visible: true,
             color: "gray",
@@ -18,7 +18,7 @@ class LevelSpec {
     }
 
     /**
-     * @param {*} options 
+     * @param {LevelOptions} options merged over the defaults
      */
     setOptions(options) {
         for (const key of Object.keys(options)) {

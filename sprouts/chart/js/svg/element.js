@@ -3,13 +3,6 @@ const ATTR_NAME = /^[A-Za-z_:][-A-Za-z0-9_:.]*$/;
 const UNSAFE_CSS = /[;{}<>]|url\(/i;
 
 /**
- * @typedef {Object} SvgNode
- * @property {string} tag Validated element name.
- * @property {Object<string, string>} attrs Validated attributes with string values.
- * @property {Array<SvgNode|string>} children Normalized child nodes and text.
- */
-
-/**
  * Creates a validated SVG element description (a plain object, not a DOM node).
  * Attributes whose value is `undefined`, `null` or `false` are omitted.
  * Escaping is not done here; see {@link serialize}.
@@ -17,7 +10,7 @@ const UNSAFE_CSS = /[;{}<>]|url\(/i;
  * @param {string} tag Element name, e.g. "rect". Must match {@link SVG_TAG}.
  * @param {Object<string, *>} [attrs={}] Attribute map. Values may be strings,
  *   finite numbers, an array for `class`, or an object for `style`.
- * @param {*} [children=[]] Child nodes, strings, numbers, or arbitrarily nested
+ * @param {SvgNode|string|number|null|undefined|false|Array<*>} [children=[]] Child nodes, strings, numbers, or arbitrarily nested
  *   arrays of these. Empty values (`undefined`, `null`, `false`) are dropped.
  * @returns {SvgNode} The element description.
  * @throws {TypeError} If the tag or an attribute name is invalid, or a value or
@@ -127,7 +120,7 @@ function styleString(tag, obj) {
  * converted to strings via {@link formatNumber}.
  *
  * @param {string} tag Parent element name, used in error messages.
- * @param {*} children A child or arbitrarily nested array of children.
+ * @param {SvgNode|string|number|null|undefined|false|Array<*>} children A child or arbitrarily nested array of children.
  * @returns {Array<SvgNode|string>} Flat list of element nodes and text strings.
  * @throws {TypeError} If a child is not a string, number, or {@link SvgNode}.
  */

@@ -1,26 +1,56 @@
 {
   "name": "chart",
   "version": "1.0.0",
-  "exports": { 
-    "name": "Chart" 
-  },
+  "exports": [
+    {
+      "name": "Chart"
+    },
+    {
+      "name": "ChartAxis"
+    },
+    {
+      "name": "ChartBand"
+    },
+    {
+      "name": "ChartZone"
+    },
+    {
+      "name": "ChartSeries"
+    },
+    {
+      "name": "ChartLevel"
+    }
+  ],
   "scripts": [
-    "js/axis/enums.js",
-    "js/scale/enums.js",
+    "js/types.js",
+    "js/constants.js",
+    "js/enums.js",
+    "js/scale/scale.js",
     "js/scale/linear.js",
     "js/scale/band.js",
-    "js/scale/scales.js",
-    "js/specs/helper.js",
     "js/specs/axis.js",
     "js/specs/level.js",
+    "js/specs/series.js",
     "js/specs/chart.js",
-    "js/scale.js",
-    "js/context.js",
-    "js/svg/svg.js",
+    "js/specs/validate.js",
+    "js/builders/range.js",
+    "js/builders/axis.js",
+    "js/builders/series.js",
+    "js/builders/level.js",
+    "js/svg/element.js",
+    "js/svg/path.js",
+    "js/svg/clip.js",
     "js/axis.js",
-    "js/level.js",
-    "js/series.js",
-    "js/svg.js",
+    "js/layout.js",
+    "js/layers/background.js",
+    "js/layers/plot.js",
+    "js/layers/bands.js",
+    "js/layers/grid.js",
+    "js/layers/series.js",
+    "js/layers/levels.js",
+    "js/layers/axes.js",
+    "js/layers/title.js",
+    "js/svg/synthesizer.js",
     "chart.js"
   ],
   "styles": [
