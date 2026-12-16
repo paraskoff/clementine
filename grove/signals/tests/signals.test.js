@@ -8,6 +8,7 @@ const candlesOf = (closes, volumes) => cleanCandles({
 const wiggle = (n, base) => Array.from({ length: n }, (_, i) => base + (i % 2));          // 100, 101, 100, ...
 const ramp = (from, to, n) => Array.from({ length: n }, (_, i) => from + ((to - from) * i) / (n - 1));
 const kinds = (list) => list.map((s) => s.kind);
+const match = (actual, expected) => { for (const k of Object.keys(expected)) expect(actual[k]).toEqual(expected[k]); };
 
 describe("Signals: indicators", () => {
   it("sma is the mean of the last n values, null before that", () => {
@@ -181,10 +182,40 @@ describe("Signals: detection", () => {
 
   it("ranks by importance, then recency", () => {
     const list = rankSignals([
-      { kind: "sma20_up", severity: 1, index: 9 }, { kind: "sma50_up", severity: 2, index: 5 },
-      { kind: "bb_break_up", severity: 2, index: 8 }, { kind: "golden_cross", severity: 3, index: 1 }
+      { kind: "sma20_up", severity: 1, age: 0 }, { kind: "sma50_up", severity: 2, age: 4 },
+      { kind: "bb_break_up", severity: 2, age: 1 }, { kind: "golden_cross", severity: 3, age: 9 }
     ]);
     expect(kinds(list)).toEqual(["golden_cross", "bb_break_up", "sma50_up", "sma20_up"]);
+  });
+
+  it("a signal's window depends on its importance, and an unseen one stays up to 20 sessions", () => {
+    const closes = ramp(100, 70, 200).concat(ramp(70, 130, 110));
+    const a = analyze(candlesOf(closes));
+    let at = -1;
+    for (let i = 1; i < closes.length; i++) if (crossing(a.s50, a.s200, i) === 1) { at = i; break; }
+    const golden = (age) => detectSignals(candlesOf(closes.slice(0, at + 1 + age))).find((s) => s.kind === "golden_cross");
+    expect(golden(0).age).toBe(0);
+    expect(golden(12).age).toBe(12);
+    expect(golden(20).age).toBe(20);
+    expect(golden(21)).toBe(undefined);                                // too old even if unseen
+    const sig = (age) => ({ ...golden(age) });
+    expect(isActive(sig(10), [sig(10).id])).toBe(true);                // high importance: 10 sessions
+    expect(isActive(sig(11), [sig(11).id])).toBe(false);               // seen and past its window
+    expect(isActive(sig(11), [])).toBe(true);                          // not seen yet: still listed
+    expect(isActive(sig(20), undefined)).toBe(true);
+    expect(isActive({ severity: 1, age: 3, id: "x" }, ["x"])).toBe(true);
+    expect(isActive({ severity: 1, age: 4, id: "x" }, ["x"])).toBe(false);
+    expect(isActive({ severity: 2, age: 5, id: "x" }, ["x"])).toBe(true);
+    expect(isActive({ severity: 2, age: 6, id: "x" }, ["x"])).toBe(false);
+  });
+
+  it("ageLabel says how many sessions ago", () => {
+    expect([ageLabel(0), ageLabel(1), ageLabel(7)]).toEqual(["latest session", "1 session ago", "7 sessions ago"]);
+  });
+
+  it("filterFeed narrows to new, bullish or bearish", () => {
+    const feed = [{ direction: "bull", isNew: true }, { direction: "bear", isNew: false }, { direction: "bull", isNew: false }];
+    expect([filterFeed(feed, "all").length, filterFeed(feed, "new").length, filterFeed(feed, "bull").length, filterFeed(feed, "bear").length]).toEqual([3, 1, 2, 1]);
   });
 
   it("summarize leans bullish, bearish, mixed or quiet", () => {
@@ -202,6 +233,65 @@ describe("Signals: detection", () => {
     expect(first.every((s) => s.symbol === "UP" && s.isNew && s.stockId === "a")).toBe(true);
     const seen = { UP: first.map((s) => s.id) };
     expect(portfolioFeed(portfolio, series, seen).some((s) => s.isNew)).toBe(false);
+  });
+});
+
+describe("Signals: the log", () => {
+  const rising = ramp(100, 70, 200).concat(ramp(70, 130, 110));
+  let goldenAt = -1;
+  { const a = analyze(candlesOf(rising)); for (let i = 1; i < rising.length; i++) if (crossing(a.s50, a.s200, i) === 1) { goldenAt = i; break; } }
+  const upTo = (end) => candlesOf(rising.slice(0, end));
+  const T1 = "2026-01-01T10:00:00.000Z", T2 = "2026-01-02T10:00:00.000Z";
+
+  it("the first look logs what is standing as initial, and the same history again logs nothing", () => {
+    const first = diffSignals(undefined, upTo(goldenAt + 1), "AAA", T1);
+    expect(first.entries.length).toBeGreaterThan(0);
+    expect(first.entries.every((e) => e.event === "new" && e.initial && e.symbol === "AAA" && e.loggedAt === T1)).toBe(true);
+    expect(first.entries.map((e) => e.kind)).toContain("golden_cross");
+    expect(first.snapshot.signals[first.entries[0].signalId]).toBeTruthy();
+    expect(diffSignals(first.snapshot, upTo(goldenAt + 1), "AAA", T2).entries).toEqual([]);
+  });
+
+  it("logs a signal that appears, and one that leaves its window", () => {
+    const before = diffSignals(undefined, upTo(goldenAt), "AAA", T1);                  // the bar before the cross
+    expect(before.entries.map((e) => e.kind)).not.toContain("golden_cross");
+    const fired = diffSignals(before.snapshot, upTo(goldenAt + 1), "AAA", T2);
+    const golden = fired.entries.find((e) => e.kind === "golden_cross");
+    match(golden, { event: "new", initial: false, direction: "bull", severity: 3 });
+    expect(golden.detail).toContain("50-day average");
+    expect(golden.price).toBeGreaterThan(0);
+    const later = diffSignals(fired.snapshot, upTo(goldenAt + 1 + 11), "AAA", "2026-01-20T10:00:00.000Z");   // 11 sessions on: past the 10 of a high signal
+    match(later.entries.find((e) => e.kind === "golden_cross"), { event: "expired", signalDate: golden.signalDate });
+  });
+
+  it("logs a change of the overall lean", () => {
+    const snap = { bias: "Bullish", signals: {} };
+    const e = diffSignals(snap, candlesOf(Array(60).fill(100)), "AAA", T1).entries;
+    expect(e).toHaveLength(1);
+    match(e[0], { event: "bias", biasFrom: "Bullish", biasTo: "Quiet" });
+  });
+
+  it("logToCsv writes a header, escapes commas and quotes, and puts the oldest first", () => {
+    const csv = logToCsv([
+      { loggedAt: T2, symbol: "B", event: "new", title: 'Say "hi", ok', kind: "k", direction: "bull", severity: 3, signalDate: "2026-01-02", price: 12.5, detail: "line" },
+      { loggedAt: T1, symbol: "A", event: "bias", biasFrom: "Quiet", biasTo: "Bullish", price: 10, detail: "lean" }
+    ]);
+    const lines = csv.replace("﻿", "").trim().split("\r\n");
+    expect(csv.charCodeAt(0)).toBe(0xfeff);
+    expect(lines[0]).toBe(LOG_COLUMNS.join(","));
+    expect(lines[1].startsWith(`${T1},A,bias`)).toBe(true);
+    expect(lines[2]).toContain('"Say ""hi"", ok"');
+    expect(lines[2]).toContain(",High,");
+    expect(lines).toHaveLength(3);
+  });
+
+  it("logFor picks a ticker newest first, and the file name says what it holds", () => {
+    const entries = [{ symbol: "A", loggedAt: T1 }, { symbol: "B", loggedAt: T2 }, { symbol: "A", loggedAt: T2 }];
+    expect(logFor(entries, "A").map((e) => e.loggedAt)).toEqual([T2, T1]);
+    expect(logFor(entries, "").length).toBe(3);
+    expect(logFileBase("BRK.B", T1)).toBe("signals-log-BRK.B-2026-01-01");
+    expect(logFileBase("", T1)).toBe("signals-log-all-2026-01-01");
+    match(JSON.parse(logToJson([entries[0]], "A", T1)), { app: "signals", scope: "A", count: 1 });
   });
 });
 

@@ -1,14 +1,8 @@
-<!-- Toolbar, feed and table are rendered regions; the add form and the popups live in static modals. -->
+<!-- The tab strip, and the Signals or Portfolio view (only one of feed and list draws something), are rendered regions; the add form and the popups live in static modals. -->
 <div class="cl-stack">
   <div data-region="toolbar"></div>
   <section data-region="feed"></section>
-  <section>
-    <div class="cl-row cl-between orders-head">
-      <h2 class="cl-section-title">Portfolio</h2>
-      <small class="cl-muted">Most important first · 24h cache</small>
-    </div>
-    <div data-region="list"></div>
-  </section>
+  <section data-region="list"></section>
   <p class="cl-muted disclaimer">Technical signals describe past price moves. They are not financial advice.</p>
 </div>
 
@@ -42,6 +36,20 @@
       <button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="modal.close" aria-label="Close">×</button>
     </header>
     <div class="cl-modal-body" data-region="detail"></div>
+    <footer class="cl-modal-foot">
+      <button type="button" class="cl-btn" data-action="log.openForStock">Signal log</button>
+      <button type="button" class="cl-btn cl-btn-primary" data-action="modal.close" autofocus>Close</button>
+    </footer>
+  </section>
+</div>
+
+<div class="cl-backdrop" id="log-modal" aria-hidden="true">
+  <section class="cl-modal" role="dialog" aria-modal="true" aria-labelledby="log-modal-title">
+    <header class="cl-modal-head">
+      <h2 id="log-modal-title">Signal log</h2>
+      <button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="modal.close" aria-label="Close">×</button>
+    </header>
+    <div class="cl-modal-body" data-region="log"></div>
     <footer class="cl-modal-foot">
       <button type="button" class="cl-btn cl-btn-primary" data-action="modal.close" autofocus>Close</button>
     </footer>

@@ -2,7 +2,6 @@
    a tap goes to an action, named in data-action. */
 
 const IMPORTANCE = { 3: "High", 2: "Medium", 1: "Low" };
-const FEED_SIZE = 5;
 
 /* A bull / bear arrow with its words for screen readers and the tooltip. */
 const dirArrow = (dir, label, html) =>
@@ -13,34 +12,54 @@ const dirWord = (dir) => (dir === "bull" ? "Bullish" : dir === "bear" ? "Bearish
 /* A small label for one signal: arrow and title, coloured by direction. */
 const signalChip = (sig, html) => html`<span class="sig-chip is-${sig.direction}" title="${IMPORTANCE[sig.severity]} importance">${svg(sig.direction, "trend-icon")}${sig.title}</span>`;
 
-const toolbarBar = (selectedCount, loading, html) => html`<div class="cl-row" role="toolbar" aria-label="Portfolio actions">
-  <button type="button" class="cl-btn cl-btn-icon toolbar-btn" data-action="signals.refresh" aria-label="Refresh history" title="Refresh (bypass 24h cache)"
-    ${loading ? "disabled" : ""} aria-busy="${String(loading)}">${svg("refresh", "sig-icon")}</button>
-  <button type="button" class="cl-btn cl-btn-primary cl-btn-icon toolbar-btn" data-action="stock.new" aria-label="Add ticker" title="Add ticker">${svg("plus", "sig-icon")}</button>
-  <button type="button" class="cl-btn cl-btn-icon toolbar-btn" data-action="guide.open" aria-label="Signal guide" title="What do the signals mean?">${svg("help", "sig-icon")}</button>
-  <span class="stop-spacer"></span>
-  <button type="button" class="cl-btn cl-btn-danger cl-btn-icon toolbar-btn" data-action="stocks.delete" data-confirm="Remove ${selectedCount} selected ticker${selectedCount === 1 ? "" : "s"}?" data-danger
-    aria-label="Remove selected" title="Remove selected" ${selectedCount ? "" : "disabled"}>${svg("trash", "sig-icon")}</button>
+/* The views, like BioMarkers: a tab strip with an underline, then the actions of the view you are in.
+   Signals is the first view and the default; Portfolio is where you add and remove tickers. */
+const toolbarBar = (tab, counts, selectedCount, loading, html) => html`<div class="sig-toolbar">
+  <div class="sig-nav" role="tablist" aria-label="Views">
+    <button type="button" class="sig-tab ${tab === "signals" ? "is-active" : ""}" data-action="ui.tab" data-tab="signals" role="tab" aria-selected="${String(tab === "signals")}" aria-label="Signals (${counts.signals})">${svg("pulse", "sig-icon")}<span>Signals</span><span class="sig-count">${counts.signals}</span></button>
+    <button type="button" class="sig-tab ${tab === "portfolio" ? "is-active" : ""}" data-action="ui.tab" data-tab="portfolio" role="tab" aria-selected="${String(tab === "portfolio")}" aria-label="Portfolio (${counts.portfolio})">${svg("briefcase", "sig-icon")}<span>Portfolio</span><span class="sig-count">${counts.portfolio}</span></button>
+  </div>
+  <div class="cl-row" role="toolbar" aria-label="${tab === "signals" ? "Signal" : "Portfolio"} actions">
+    ${tab === "signals" ? html`
+      <button type="button" class="cl-btn cl-btn-icon toolbar-btn" data-action="signals.refresh" aria-label="Refresh history" title="Refresh (bypass 24h cache)"
+        ${loading ? "disabled" : ""} aria-busy="${String(loading)}">${svg("refresh", "sig-icon")}</button>
+      <button type="button" class="cl-btn cl-btn-icon toolbar-btn" data-action="log.open" aria-label="Signal log" title="Signal log and export">${svg("log", "sig-icon")}</button>
+      <button type="button" class="cl-btn cl-btn-icon toolbar-btn" data-action="guide.open" aria-label="Signal guide" title="What do the signals mean?">${svg("help", "sig-icon")}</button>`
+    : html`
+      <button type="button" class="cl-btn cl-btn-primary toolbar-btn sig-add" data-action="stock.new" aria-label="Add ticker" title="Add ticker">${svg("plus", "sig-icon")}<span>Add ticker</span></button>
+      <button type="button" class="cl-btn cl-btn-icon toolbar-btn" data-action="signals.refresh" aria-label="Refresh history" title="Refresh (bypass 24h cache)"
+        ${loading ? "disabled" : ""} aria-busy="${String(loading)}">${svg("refresh", "sig-icon")}</button>
+      <span class="stop-spacer"></span>
+      <button type="button" class="cl-btn cl-btn-danger cl-btn-icon toolbar-btn" data-action="stocks.delete" data-confirm="Remove ${selectedCount} selected ticker${selectedCount === 1 ? "" : "s"}?" data-danger
+        aria-label="Remove selected" title="Remove selected" ${selectedCount ? "" : "disabled"}>${svg("trash", "sig-icon")}</button>`}
+  </div>
 </div>`;
 
-/* Top signals: the few most important events across the whole portfolio. Tap one for its explanation. */
-function feedView(feed, hasStocks, loading, html) {
-  if (!hasStocks) return "";
-  const top = feed.slice(0, FEED_SIZE), fresh = feed.filter((s) => s.isNew).length;
-  const head = html`<div class="cl-row cl-between orders-head">
-    <h2 class="cl-section-title">Top signals</h2>
-    ${fresh ? html`<button type="button" class="cl-btn cl-btn-sm cl-btn-ghost" data-action="signals.seenAll">Mark ${fresh} new as seen</button>` : html`<small class="cl-muted">Last 3 sessions</small>`}
-  </div>`;
-  if (!top.length) return html`${head}<div class="cl-card cl-empty">${loading ? "Loading history…" : "No important signals right now. Everything is quiet."}</div>`;
-  return html`${head}<ul class="feed">${top.map((s) => html`<li class="feed-card side-${s.direction}">
+const FEED_FILTERS = [["all", "All"], ["new", "New"], ["bull", "Bullish"], ["bear", "Bearish"]];
+const EMPTY_FEED = { all: "No important signals right now. Everything is quiet.", new: "Nothing new since you last looked.", bull: "No bullish signals right now.", bear: "No bearish signals right now." };
+
+/* Signals: every signal that is still active across the whole portfolio, most important first, narrowed by the chips. Tap one for its explanation.
+   `feed` is the whole list (portfolioFeed); the filter only changes what is drawn. */
+function feedView(feed, view, hasStocks, loading, html) {
+  if (!hasStocks) return html`<div class="cl-card cl-empty">Your portfolio is empty. Add tickers in the Portfolio view to see their signals.
+    <div class="cl-mt"><button type="button" class="cl-btn cl-btn-primary" data-action="ui.tab" data-tab="portfolio">Go to Portfolio</button></div></div>`;
+  const filter = view.filter || "all", shown = filterFeed(feed, filter), fresh = feed.filter((s) => s.isNew).length;
+  const head = html`${fresh ? html`<div class="cl-row sig-seen"><button type="button" class="cl-btn cl-btn-sm cl-btn-ghost" data-action="signals.seenAll">Mark ${fresh} new as seen</button></div>` : ""}
+  <div class="chips" role="group" aria-label="Filter signals">${FEED_FILTERS.map(([key, label]) => {
+    const count = filterFeed(feed, key).length;
+    return html`<button type="button" class="chip" data-action="feed.filter" data-filter="${key}" aria-pressed="${String(key === filter)}">${label}<span class="chip-n">${count}</span></button>`;
+  })}</div>`;
+  if (!shown.length) return html`${head}<div class="cl-card cl-empty">${loading ? "Loading history…" : EMPTY_FEED[filter]}</div>`;
+  return html`${head}<ul class="feed">${shown.map((s) => html`<li class="feed-card side-${s.direction}">
     <button type="button" class="feed-item" data-action="stock.detail" data-id="${s.stockId}" data-sig="${s.id}" aria-label="${s.symbol}: ${s.title}. Tap to see what it means">
       <span class="feed-top">
         <span class="feed-name">${dirArrow(s.direction, dirWord(s.direction), html)}<strong>${s.symbol}</strong><span class="feed-sig">${s.title}</span></span>
         ${importancePill(s.severity, html)}
       </span>
       ${whatLines(s.what, html)}
-      <span class="feed-meta"><span>${s.date}</span>${s.isNew ? html`<span class="new-pill">NEW</span>` : ""}<span class="feed-more">What does it mean ›</span></span>
-    </button></li>`)}</ul>`;
+      <span class="feed-meta"><span>${ageLabel(s.age)} · ${s.date}</span>${s.isNew ? html`<span class="new-pill">NEW</span>` : ""}<span class="feed-more">What does it mean ›</span></span>
+    </button></li>`)}</ul>
+  <p class="cl-muted feed-note">Big signals stay about 2 weeks, medium ones a week and small ones 3 days. A signal you have not opened stays for up to 4 weeks.</p>`;
 }
 
 /* "High" / "Medium" / "Low" as a labelled pill, so importance reads at a glance. */
@@ -72,11 +91,12 @@ function stockRow(stock, series, signals, isSelected, loading, html) {
   </tr>`;
 }
 
-const emptyPortfolio = (html) => html`<div class="cl-empty">Your portfolio is empty. Tap <strong>+</strong> above to add a ticker.</div>`;
+const emptyPortfolio = (html) => html`<div class="cl-empty">Your portfolio is empty. Tap <strong>Add ticker</strong> above to add one.</div>`;
 
 const stocksTable = (rows, selected, loading, html) => {
   const allOn = rows.every((r) => selected.has(r.stock.id));
-  return html`<div class="cl-card orders-wrap"><table class="orders-table">
+  return html`<div class="cl-row cl-between orders-head"><h2 class="cl-section-title">Portfolio</h2><small class="cl-muted">Most important first · 24h cache</small></div>
+  <div class="cl-card orders-wrap"><table class="orders-table">
     <thead><tr>
       <th class="chk"><label><input type="checkbox" data-action="stock.selectAll" aria-label="Select all" ${allOn ? "checked" : ""}></label></th>
       <th>Ticker</th><th>Price</th><th>Signals</th>
@@ -86,10 +106,10 @@ const stocksTable = (rows, selected, loading, html) => {
 };
 
 /* Portfolio rows, the ones with the most important signals first, then by symbol. */
-function portfolioRows(portfolio, series) {
+function portfolioRows(portfolio, series, seen) {
   const rows = portfolio.map((stock) => {
     const s = series[stock.symbol];
-    return { stock, series: s, signals: isValidSeries(s) ? detectSignals(s.candles) : [] };
+    return { stock, series: s, signals: isValidSeries(s) ? activeSignals(detectSignals(s.candles), seen && seen[stock.symbol]) : [] };
   });
   const top = (r) => (r.signals.length ? r.signals[0].severity * 100 + r.signals.length : 0);
   return rows.sort((a, b) => top(b) - top(a) || a.stock.symbol.localeCompare(b.stock.symbol));
@@ -129,7 +149,7 @@ function signalCard(sig, open, html) {
         ${importancePill(sig.severity, html)}
       </span>
       ${whatLines(sig.what, html)}
-      <span class="feed-meta"><span>${sig.date}</span><span class="feed-more">${open ? "Hide explanation ‹" : "What does it mean? ›"}</span></span>
+      <span class="feed-meta"><span>${ageLabel(sig.age)} · ${sig.date}</span>${sig.age > WINDOW_BY_SEVERITY[sig.severity] ? html`<span class="older-pill">Older</span>` : ""}<span class="feed-more">${open ? "Hide explanation ‹" : "What does it mean? ›"}</span></span>
     </button>
     ${open ? signalExplainer(sig, html) : ""}
   </li>`;
@@ -147,8 +167,8 @@ function stockDetail(stock, series, openSig, html) {
   if (!stock) return "";
   if (!isValidSeries(series)) return html`<p class="cl-muted">${series && series.error ? "History could not be loaded. Refresh to try again." : "Loading history…"}</p>`;
   const c = series.candles, a = analyze(c), n = c.c.length, m = lastMove(c), signals = detectSignals(c);
-  const bias = summarize(signals);
-  const r = a.rsi[n - 1];
+  const bias = summarize(signals.filter((s) => s.age <= WINDOW_BY_SEVERITY[s.severity]));   // older ones are listed but no longer count
+  const r =a.rsi[n - 1];
   const yearHi = Math.max(...c.c.slice(-252)), yearLo = Math.min(...c.c.slice(-252));
   const rsiCls = r >= 70 ? "is-bear" : r <= 30 ? "is-bull" : "";
   const rsiNote = r >= 70 ? "Overbought" : r <= 30 ? "Oversold" : "Neutral";
@@ -166,7 +186,7 @@ function stockDetail(stock, series, openSig, html) {
   <h3 class="cl-section-title sig-head">Signals</h3>
   ${signals.length
     ? html`<ul class="sig-list">${signals.map((s) => signalCard(s, s.id === openSig, html))}</ul>`
-    : html`<p class="cl-muted">No signal fired in the last ${RECENT_BARS} sessions. The app watches for crossovers of the moving averages, MACD turns, RSI extremes, 52-week breakouts, Bollinger band breaks and volume surges. Tap the <strong>?</strong> button to learn what each one means.</p>`}
+    : html`<p class="cl-muted">No signal fired in the last ${UNSEEN_WINDOW} sessions. The app watches for crossovers of the moving averages, MACD turns, RSI extremes, 52-week breakouts, Bollinger band breaks and volume surges. Tap the <strong>?</strong> button to learn what each one means.</p>`}
   <p class="cl-muted disclaimer">Signals describe what the chart did. They do not predict what comes next and are not financial advice.</p>`;
 }
 
@@ -186,6 +206,37 @@ function guideView(openKind, html) {
     })}</ul>`;
   return html`<p class="cl-muted">Signals are events on the price chart that traders watch. Tap one to see what it means. Importance (High, Medium, Low) is how much weight the app gives it. None of them is a promise.</p>
     ${group("bull", "Bullish: the chart is turning up")}${group("bear", "Bearish: the chart is turning down")}`;
+}
+
+const LOG_SHOWN = 100;
+const EVENT_LABEL = { new: "New signal", expired: "Expired", bias: "Lean changed" };
+
+/* The signal log: a stock picker, the export buttons and the latest entries, newest first. The file has all of them. */
+function logView(entries, symbol, portfolio, html) {
+  const counts = {};
+  for (const e of entries) counts[e.symbol] = (counts[e.symbol] || 0) + 1;
+  const symbols = [...new Set([...portfolio.map((o) => o.symbol), ...Object.keys(counts)])].sort();
+  const rows = logFor(entries, symbol), shown = rows.slice(0, LOG_SHOWN);
+  return html`<div class="cl-field">
+      <label for="log-scope">Stock</label>
+      <select id="log-scope" data-action="log.scope">
+        <option value="" ${symbol ? "" : "selected"}>All stocks (${entries.length})</option>
+        ${symbols.map((s) => html`<option value="${s}" ${s === symbol ? "selected" : ""}>${s} (${counts[s] || 0})</option>`)}
+      </select>
+    </div>
+    <div class="cl-row log-actions">
+      <button type="button" class="cl-btn cl-btn-primary" data-action="log.export" data-format="csv" ${rows.length ? "" : "disabled"}>${svg("download", "sig-icon")} Export CSV</button>
+      <button type="button" class="cl-btn" data-action="log.export" data-format="json" ${rows.length ? "" : "disabled"}>${svg("download", "sig-icon")} Export JSON</button>
+      <button type="button" class="cl-btn cl-btn-danger cl-btn-ghost" data-action="log.clear" data-danger ${rows.length ? "" : "disabled"}
+        data-confirm="${symbol ? `Clear the log of ${symbol}?` : "Clear the whole log?"}">Clear</button>
+    </div>
+    ${rows.length ? html`<p class="cl-muted log-note">Times are UTC. ${rows.length > LOG_SHOWN ? `Showing the latest ${LOG_SHOWN} of ${rows.length}; the export has all of them.` : `${rows.length} entr${rows.length === 1 ? "y" : "ies"}; the export has all of them.`}</p>
+      <ul class="log-list">${shown.map((e) => html`<li class="log-item side-${e.direction || "neutral"}">
+        <div class="log-top"><span class="log-when">${e.loggedAt.slice(0, 16).replace("T", " ")}</span><strong>${e.symbol}</strong><span class="log-event ev-${e.event}">${EVENT_LABEL[e.event] || e.event}</span></div>
+        <div class="log-title">${e.event === "bias" ? `${e.biasFrom} → ${e.biasTo}` : e.title}${e.severity ? html` <span class="imp imp-${e.severity}">${IMPORTANCE[e.severity]}</span>` : ""}</div>
+        <small class="cl-muted">${e.detail}${e.initial ? " (already active when the stock was added)" : ""} · price ${money(e.price)}</small>
+      </li>`)}</ul>`
+    : html`<div class="cl-empty">The log is empty. Every time a signal appears or expires for a stock, it is recorded here when its history refreshes.</div>`}`;
 }
 
 function keySettings(device, html) {
