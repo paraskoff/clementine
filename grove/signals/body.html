@@ -1,0 +1,62 @@
+<!-- Toolbar, feed and table are rendered regions; the add form and the popups live in static modals. -->
+<div class="cl-stack">
+  <div data-region="toolbar"></div>
+  <section data-region="feed"></section>
+  <section>
+    <div class="cl-row cl-between orders-head">
+      <h2 class="cl-section-title">Portfolio</h2>
+      <small class="cl-muted">Most important first · 24h cache</small>
+    </div>
+    <div data-region="list"></div>
+  </section>
+  <p class="cl-muted disclaimer">Technical signals describe past price moves. They are not financial advice.</p>
+</div>
+
+<div class="cl-backdrop" id="stock-modal" aria-hidden="true">
+  <section class="cl-modal" role="dialog" aria-modal="true" aria-labelledby="stock-modal-title">
+    <form id="stock-form" data-action="stock.add" novalidate>
+      <header class="cl-modal-head">
+        <h2 id="stock-modal-title">Add ticker</h2>
+        <button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="modal.close" aria-label="Close">×</button>
+      </header>
+      <div class="cl-modal-body">
+        <div class="cl-field">
+          <label for="stock-symbol">Ticker symbol <span aria-hidden="true">*</span></label>
+          <input id="stock-symbol" name="symbol" type="text" required maxlength="12" pattern="[A-Za-z0-9.\-^=]{1,12}"
+            autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. MSFT">
+          <div class="cl-field-hint">A year of daily prices is fetched once and kept for 24 hours.</div>
+        </div>
+      </div>
+      <footer class="cl-modal-foot">
+        <button type="button" class="cl-btn" data-action="modal.close">Cancel</button>
+        <button type="submit" class="cl-btn cl-btn-primary">Add</button>
+      </footer>
+    </form>
+  </section>
+</div>
+
+<div class="cl-backdrop" id="detail-modal" aria-hidden="true">
+  <section class="cl-modal" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <header class="cl-modal-head">
+      <h2 id="detail-modal-title">Signals</h2>
+      <button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="modal.close" aria-label="Close">×</button>
+    </header>
+    <div class="cl-modal-body" data-region="detail"></div>
+    <footer class="cl-modal-foot">
+      <button type="button" class="cl-btn cl-btn-primary" data-action="modal.close" autofocus>Close</button>
+    </footer>
+  </section>
+</div>
+
+<div class="cl-backdrop" id="guide-modal" aria-hidden="true">
+  <section class="cl-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+    <header class="cl-modal-head">
+      <h2 id="guide-modal-title">Signal guide</h2>
+      <button type="button" class="cl-btn cl-btn-ghost cl-btn-icon" data-action="modal.close" aria-label="Close">×</button>
+    </header>
+    <div class="cl-modal-body" data-region="guide"></div>
+    <footer class="cl-modal-foot">
+      <button type="button" class="cl-btn cl-btn-primary" data-action="modal.close" autofocus>Close</button>
+    </footer>
+  </section>
+</div>

@@ -1,0 +1,11 @@
+{
+  "id": "signals",
+  "name": "Signals",
+  "description": "Technical-analysis signals for the stocks in your portfolio, each explained in plain words.",
+  "version": "1.0.0",
+  "category": "Finance",
+  "palette": "clementine",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "scripts": ["js/helpers.js", "js/indicators.js", "js/signals.js", "js/icons.js", "js/quotes.js", "js/components.js", "js/actions.js", "app.js"]
+}
