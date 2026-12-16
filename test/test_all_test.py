@@ -41,7 +41,7 @@ class PlanTests(unittest.TestCase):
         self.assertTrue(names[-1].startswith("new.sh"))
 
     def test_deadlines_chores_and_sell_orders_are_also_tested_shaken_and_minified(self):
-        for name in ("grove/deadlines", "herbarium/samples/chores", "grove/sell-orders"):
+        for name in ("grove/deadlines", "herbarium/samples/chores", "grove/sell-orders", "grove/signals"):
             plain, minified = self.by_name[name], self.by_name["%s (minified)" % name]
             name = name.split("/")[-1]
             build_cmd = commands(plain)[0]

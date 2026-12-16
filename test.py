@@ -30,7 +30,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
 
 # Apps that are also built with --shake and --min, and tested in both builds.
-SHAKEN_AND_MINIFIED = ("deadlines", "chores", "sell-orders")
+SHAKEN_AND_MINIFIED = ("deadlines", "chores", "sell-orders", "signals")
 # Apps whose tests run beside the page's own content, so only the tests named like this are selected.
 GREP_FOR = {"herbarium-4-tests": "guide"}
 
