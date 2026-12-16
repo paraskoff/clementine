@@ -81,6 +81,7 @@ async function fetchSeries(app, force) {
       if (!force && isFresh(cached, now)) continue;
       try {
         state.series[symbol] = await loadSeries(symbol, keysOf(state.device));
+        logSignals(state, symbol);
         fetched++;
       } catch (err) {
         console.error(`All sources failed for ${symbol}:`, err);
@@ -100,3 +101,18 @@ async function fetchSeries(app, force) {
 
 /* The message for a failed fetch: without a Twelve Data key the likely cause is that a browser cannot reach Yahoo. */
 const noSourceHint = (device, lead) => (device.twelveKey || device.apiKey ? `${lead} Check the symbol and the API keys in Settings.` : `${lead} Add a free Twelve Data API key in Settings (twelvedata.com).`);
+
+/* Saves text as a file: a normal download in a browser, the native "save file" dialog inside Crate.
+   Returns "hub" or "download". */
+function saveTextFile(name, mime, text) {
+  if (Clementine.hub.has("saveFile")) {
+    Clementine.hub.call("saveFile", name, mime, Clementine.base64.encode(text));
+    return "hub";
+  }
+  const url = URL.createObjectURL(new Blob([text], { type: `${mime};charset=utf-8` }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name; a.style.display = "none";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);              // some WebViews read the blob lazily
+  return "download";
+}

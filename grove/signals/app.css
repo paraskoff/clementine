@@ -95,3 +95,38 @@
 .imp-2 { background: var(--primary-soft); border-color: var(--primary-soft-b); color: var(--primary); }
 .sig-card .explain { margin: 0 12px 12px; }
 .sig-card { padding: 0; }
+
+/* Filter chips, "show all" and the older-signal label */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font: inherit; font-size: 0.85rem; font-weight: 600; }
+.chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--surface); }
+.chip-n { font-size: 0.72rem; font-weight: 800; padding: 0 6px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); }
+.chip[aria-pressed="true"] .chip-n { background: rgba(255, 255, 255, 0.25); color: inherit; }
+.feed-note { font-size: 0.75rem; margin: 8px 0 0; }
+.older-pill { font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--text-2); }
+
+/* Signal log */
+.log-actions { flex-wrap: wrap; gap: 8px; }
+.log-actions .cl-btn { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+.log-note { font-size: 0.75rem; margin: 10px 0 6px; }
+.log-list { list-style: none; margin: 0; padding: 0; }
+.log-item { border: 1px solid var(--border); border-left-width: 4px; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; background: var(--surface); display: flex; flex-direction: column; gap: 3px; }
+.log-item.side-bull { border-left-color: var(--ok); }
+.log-item.side-bear { border-left-color: var(--danger); }
+.log-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; font-size: 0.85rem; }
+.log-when { font-size: 0.72rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.log-event { margin-left: auto; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); }
+.ev-new { color: var(--primary); }
+.log-title { font-weight: 600; font-size: 0.92rem; }
+.log-item small { white-space: normal; }
+#log-scope { width: 100%; min-height: 44px; }
+
+/* Views: a tab strip with an underline (like BioMarkers), then the actions of the current view */
+.sig-toolbar { display: flex; flex-direction: column; gap: 10px; }
+.sig-nav { display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+.sig-tab { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 12px; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; color: var(--text-2); font: inherit; font-weight: 600; border-radius: 8px 8px 0 0; }
+.sig-tab:hover { background: var(--surface-2); }
+.sig-tab.is-active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
+.sig-count { font-size: 0.78rem; font-weight: 800; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); font-variant-numeric: tabular-nums; }
+.sig-add { display: inline-flex; align-items: center; gap: 6px; width: auto; padding: 0 14px; }
+.sig-seen { justify-content: flex-end; margin-bottom: 6px; }

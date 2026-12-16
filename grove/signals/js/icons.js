@@ -8,6 +8,10 @@ const ICONS = {
   help: "M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9.1 9a3 3 0 015.8 1c0 2-3 2.5-3 4M12 17h.01",
   bull: "M12 19V5M5 12l7-7 7 7",
   bear: "M12 5v14M5 12l7 7 7-7",
-  neutral: "M5 12h14"
+  neutral: "M5 12h14",
+  pulse: "M3 12h4l3-8 4 16 3-8h4",
+  briefcase: "M4 7h16v12H4zM9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M4 13h16",
+  log: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+  download: "M12 4v11M7 11l5 5 5-5M5 20h14"
 };
 const svg = (name, cls) => Clementine.html.raw(`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`);

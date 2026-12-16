@@ -7,7 +7,11 @@
      caveat  when it misleads
    detectSignals then adds the instance: what happened this time, with the real numbers, the date and the values. */
 
-const RECENT_BARS = 3;                                           // a signal is news for this many sessions
+/* How long a signal stays in the lists, in trading sessions after it fired. Slow, big signals (a golden cross, a new
+   52-week high) stay relevant for weeks; fast, small ones (a MACD turn, a price crossing the 20-day average) go stale in days.
+   A signal you have not looked at yet stays up to UNSEEN_WINDOW sessions, so a week away hides nothing. */
+const WINDOW_BY_SEVERITY = { 3: 10, 2: 5, 1: 3 };
+const UNSEEN_WINDOW = 20;
 const MIN_BARS = { sma200: 200, high52: 120 };
 
 const SIGNAL_INFO = {
@@ -205,14 +209,14 @@ const DETECTORS = [
 function detectSignals(candles) {
   if (!candles || !candles.c || candles.c.length < MIN_CANDLES) return [];
   const a = analyze(candles), n = a.c.length, found = new Map();
-  for (let i = n - 1; i >= Math.max(1, n - RECENT_BARS); i--) {
+  for (let i = n - 1; i >= Math.max(1, n - 1 - UNSEEN_WINDOW); i--) {
     for (const detect of DETECTORS) {
       const hit = detect(a, i);
       if (!hit || found.has(hit.kind)) continue;
       const info = SIGNAL_INFO[hit.kind], date = isoDate(a.t[i]);
       found.set(hit.kind, {
         id: `${hit.kind}@${date}`, kind: hit.kind, direction: info.direction, severity: hit.severity || info.severity,
-        date, index: i, title: info.title, what: hit.what, about: info.about, meaning: info.meaning, action: info.action, caveat: info.caveat
+        date, index: i, age: n - 1 - i, title: info.title, what: hit.what, about: info.about, meaning: info.meaning, action: info.action, caveat: info.caveat
       });
     }
   }
@@ -220,7 +224,7 @@ function detectSignals(candles) {
 }
 
 /* Most important first: higher severity, then more recent, then the catalogue order. */
-const rankSignals = (list) => [...list].sort((x, y) => y.severity - x.severity || y.index - x.index || KIND_ORDER.indexOf(x.kind) - KIND_ORDER.indexOf(y.kind));
+const rankSignals = (list) => [...list].sort((x, y) => y.severity - x.severity || x.age - y.age || KIND_ORDER.indexOf(x.kind) - KIND_ORDER.indexOf(y.kind));
 
 /* The overall lean of a list of signals: bull signals add their severity, bear signals subtract it. */
 function summarize(signals) {
@@ -230,13 +234,26 @@ function summarize(signals) {
   return { bias: "neutral", label: signals.length ? "Mixed" : "Quiet", score };
 }
 
-/* Signals of the whole portfolio, flat and ranked, each with its symbol. `seen` is { SYMBOL: [ids] }: a signal not in it is new. */
+/* "today" (the last session of the history), "1 session ago", "5 sessions ago". */
+const ageLabel = (age) => (age <= 0 ? "latest session" : age === 1 ? "1 session ago" : `${age} sessions ago`);
+
+/* Is this signal still worth listing? Within its window, or not seen yet and within UNSEEN_WINDOW.
+   `seenIds` is the list of signal ids you have already looked at for this ticker. */
+const isActive = (sig, seenIds) => sig.age <= WINDOW_BY_SEVERITY[sig.severity] || (!(seenIds || []).includes(sig.id) && sig.age <= UNSEEN_WINDOW);
+const activeSignals = (list, seenIds) => list.filter((s) => isActive(s, seenIds));
+
+/* Signals of the whole portfolio that are still worth listing, flat and ranked, each with its symbol.
+   `seen` is { SYMBOL: [ids] }: a signal not in it is new. */
 function portfolioFeed(portfolio, series, seen) {
   const feed = [];
   for (const o of portfolio) {
     const s = series[o.symbol];
     if (!isValidSeries(s)) continue;
-    for (const sig of detectSignals(s.candles)) feed.push({ ...sig, symbol: o.symbol, stockId: o.id, isNew: !((seen && seen[o.symbol]) || []).includes(sig.id) });
+    const ids = (seen && seen[o.symbol]) || [];
+    for (const sig of activeSignals(detectSignals(s.candles), ids)) feed.push({ ...sig, symbol: o.symbol, stockId: o.id, isNew: !ids.includes(sig.id) });
   }
   return rankSignals(feed);
 }
+
+/* Narrow a feed: "all", "new" (not seen yet), "bull" or "bear". */
+const filterFeed = (feed, filter) => feed.filter((s) => filter === "new" ? s.isNew : filter === "bull" || filter === "bear" ? s.direction === filter : true);

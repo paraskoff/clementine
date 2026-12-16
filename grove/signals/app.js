@@ -12,8 +12,9 @@ Clementine.createApp({
 
   state: {
     portfolio: [],                                               // [{ id, symbol }]
+    log: { entries: [], snapshots: {} },                         // how the signals changed, per ticker (synced and backed up; see js/log.js)
     series: {},                                                  // symbol -> { candles, fetchedAt, source } (device-local cache)
-    device: { apiKey: "", twelveKey: "", keyEditing: false, selected: [], loading: false, adding: false, detailId: "", openSig: "", guideKind: "", seen: {} }
+    device: { tab: "signals", apiKey: "", twelveKey: "", keyEditing: false, selected: [], loading: false, adding: false, detailId: "", openSig: "", guideKind: "", feedFilter: "all", logSymbol: "", seen: {} }
   },
 
   // "series" and "device" stay on this device: never synced, never in backups (the API key is a secret).
@@ -31,20 +32,25 @@ Clementine.createApp({
 
   render: {
     toolbar({ state, html }) {
-      const n = state.device.selected.filter((id) => state.portfolio.some((o) => o.id === id)).length;
-      return toolbarBar(n, state.device.loading, html);
+      const d = state.device, n = d.selected.filter((id) => state.portfolio.some((o) => o.id === id)).length;
+      const counts = { signals: portfolioFeed(state.portfolio, state.series, d.seen).length, portfolio: state.portfolio.length };
+      return toolbarBar(d.tab || "signals", counts, n, d.loading, html);
     },
     feed({ state, html }) {
-      return feedView(portfolioFeed(state.portfolio, state.series, state.device.seen), state.portfolio.length > 0, state.device.loading, html);
+      const d = state.device;
+      if ((d.tab || "signals") !== "signals") return "";
+      return feedView(portfolioFeed(state.portfolio, state.series, d.seen), { filter: d.feedFilter }, state.portfolio.length > 0, d.loading, html);
     },
     list({ state, html }) {
+      if (state.device.tab !== "portfolio") return "";
       if (!state.portfolio.length) return emptyPortfolio(html);
-      return stocksTable(portfolioRows(state.portfolio, state.series), new Set(state.device.selected), state.device.loading, html);
+      return stocksTable(portfolioRows(state.portfolio, state.series, state.device.seen), new Set(state.device.selected), state.device.loading, html);
     },
     detail({ state, html }) {
       const stock = findStock(state, state.device.detailId);
       return stockDetail(stock, stock && state.series[stock.symbol], state.device.openSig, html);
     },
+    log({ state, html }) { return logView((state.log && state.log.entries) || [], state.device.logSymbol, state.portfolio, html); },
     guide({ state, html }) { return guideView(state.device.guideKind, html); }
   },
 
