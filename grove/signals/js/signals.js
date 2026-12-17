@@ -223,8 +223,20 @@ function detectSignals(candles) {
   return rankSignals([...found.values()]);
 }
 
-/* Most important first: higher severity, then more recent, then the catalogue order. */
-const rankSignals = (list) => [...list].sort((x, y) => y.severity - x.severity || x.age - y.age || KIND_ORDER.indexOf(x.kind) - KIND_ORDER.indexOf(y.kind));
+/* Orders for a list of signals. Dates are ISO strings, so comparing them as text compares them as dates. Age is counted in
+   sessions of each ticker's own history, so it cannot order signals of different tickers: the date does. */
+const newerFirst = (x, y) => (x.date === y.date ? 0 : x.date < y.date ? 1 : -1);
+const bySymbol = (x, y) => String(x.symbol || "").localeCompare(String(y.symbol || ""));
+const byKind = (x, y) => KIND_ORDER.indexOf(x.kind) - KIND_ORDER.indexOf(y.kind);
+
+/* Most important first: higher severity, then the newer date, then ticker, then the catalogue order. */
+const rankSignals = (list) => [...list].sort((x, y) => y.severity - x.severity || newerFirst(x, y) || bySymbol(x, y) || byKind(x, y));
+
+/* Newest on top: the newer date, then more important, then ticker, then the catalogue order. */
+const sortNewest = (list) => [...list].sort((x, y) => newerFirst(x, y) || y.severity - x.severity || bySymbol(x, y) || byKind(x, y));
+
+/* The feed in the order you picked: "importance" (the default) or "newest". */
+const sortFeed = (list, mode) => (mode === "newest" ? sortNewest(list) : rankSignals(list));
 
 /* The overall lean of a list of signals: bull signals add their severity, bear signals subtract it. */
 function summarize(signals) {
@@ -255,5 +267,10 @@ function portfolioFeed(portfolio, series, seen) {
   return rankSignals(feed);
 }
 
-/* Narrow a feed: "all", "new" (not seen yet), "bull" or "bear". */
-const filterFeed = (feed, filter) => feed.filter((s) => filter === "new" ? s.isNew : filter === "bull" || filter === "bear" ? s.direction === filter : true);
+/* Narrow a feed: "all", "bull" or "bear". Anything else (such as a filter saved by an older version) means all. */
+const filterFeed = (feed, filter) => feed.filter((s) => filter === "bull" || filter === "bear" ? s.direction === filter : true);
+
+/* The stock picker above the feed only shows with FEED_STOCK_MIN tickers or more: with fewer there is nothing to pick.
+   The stock you picked counts only while the picker is there and the ticker is still in the portfolio. */
+const FEED_STOCK_MIN = 4;
+const activeStock = (device, portfolio) => (portfolio.length >= FEED_STOCK_MIN && portfolio.some((o) => o.symbol === device.feedStock) ? device.feedStock : "");

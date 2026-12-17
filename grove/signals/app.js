@@ -14,7 +14,7 @@ Clementine.createApp({
     portfolio: [],                                               // [{ id, symbol }]
     log: { entries: [], snapshots: {} },                         // how the signals changed, per ticker (synced and backed up; see js/log.js)
     series: {},                                                  // symbol -> { candles, fetchedAt, source } (device-local cache)
-    device: { tab: "signals", apiKey: "", twelveKey: "", keyEditing: false, selected: [], loading: false, adding: false, detailId: "", openSig: "", guideKind: "", feedFilter: "all", logSymbol: "", seen: {} }
+    device: { tab: "signals", apiKey: "", twelveKey: "", keyEditing: false, selected: [], loading: false, adding: false, detailId: "", openSig: "", guideKind: "", feedFilter: "all", feedSort: "importance", feedStock: "", logSymbol: "", seen: {} }
   },
 
   // "series" and "device" stay on this device: never synced, never in backups (the API key is a secret).
@@ -39,7 +39,7 @@ Clementine.createApp({
     feed({ state, html }) {
       const d = state.device;
       if ((d.tab || "signals") !== "signals") return "";
-      return feedView(portfolioFeed(state.portfolio, state.series, d.seen), { filter: d.feedFilter }, state.portfolio.length > 0, d.loading, html);
+      return feedView(portfolioFeed(state.portfolio, state.series, d.seen), { filter: d.feedFilter, sort: d.feedSort, stock: activeStock(d, state.portfolio), symbols: state.portfolio.map((o) => o.symbol).sort() }, state.portfolio.length > 0, d.loading, html);
     },
     list({ state, html }) {
       if (state.device.tab !== "portfolio") return "";
@@ -48,7 +48,7 @@ Clementine.createApp({
     },
     detail({ state, html }) {
       const stock = findStock(state, state.device.detailId);
-      return stockDetail(stock, stock && state.series[stock.symbol], state.device.openSig, html);
+      return stockDetail(stock, stock && state.series[stock.symbol], state.device.openSig, stock && state.device.seen[stock.symbol], html);
     },
     log({ state, html }) { return logView((state.log && state.log.entries) || [], state.device.logSymbol, state.portfolio, html); },
     guide({ state, html }) { return guideView(state.device.guideKind, html); }

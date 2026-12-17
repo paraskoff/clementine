@@ -35,32 +35,48 @@ const toolbarBar = (tab, counts, selectedCount, loading, html) => html`<div clas
   </div>
 </div>`;
 
-const FEED_FILTERS = [["all", "All"], ["new", "New"], ["bull", "Bullish"], ["bear", "Bearish"]];
-const EMPTY_FEED = { all: "No important signals right now. Everything is quiet.", new: "Nothing new since you last looked.", bull: "No bullish signals right now.", bear: "No bearish signals right now." };
+const FEED_SORTS = [["importance", "Importance"], ["newest", "Newest"]];
+const FEED_FILTERS = [["all", "All"], ["bull", "Bullish"], ["bear", "Bearish"]];
+const EMPTY_FEED = { all: "No important signals right now. Everything is quiet.", bull: "No bullish signals right now.", bear: "No bearish signals right now." };
 
 /* Signals: every signal that is still active across the whole portfolio, most important first, narrowed by the chips. Tap one for its explanation.
    `feed` is the whole list (portfolioFeed); the filter only changes what is drawn. */
 function feedView(feed, view, hasStocks, loading, html) {
   if (!hasStocks) return html`<div class="cl-card cl-empty">Your portfolio is empty. Add tickers in the Portfolio view to see their signals.
     <div class="cl-mt"><button type="button" class="cl-btn cl-btn-primary" data-action="ui.tab" data-tab="portfolio">Go to Portfolio</button></div></div>`;
-  const filter = view.filter || "all", shown = filterFeed(feed, filter), fresh = feed.filter((s) => s.isNew).length;
-  const head = html`${fresh ? html`<div class="cl-row sig-seen"><button type="button" class="cl-btn cl-btn-sm cl-btn-ghost" data-action="signals.seenAll">Mark ${fresh} new as seen</button></div>` : ""}
+  const symbols = view.symbols || [], stock = view.stock || "";
+  const scoped = stock ? feed.filter((s) => s.symbol === stock) : feed;                  // the picked stock only; chips count within it
+  const filter = FEED_FILTERS.some(([key]) => key === view.filter) ? view.filter : "all", sort = view.sort === "newest" ? "newest" : "importance";
+  const shown = sortFeed(filterFeed(scoped, filter), sort);
+  const head = html`${symbols.length >= FEED_STOCK_MIN ? html`<div class="stockbar"><label for="feed-stock" class="cl-muted">Stock</label>
+    <select id="feed-stock" data-action="feed.stock">
+      <option value="" ${stock ? "" : "selected"}>All stocks (${feed.length})</option>
+      ${symbols.map((sym) => html`<option value="${sym}" ${sym === stock ? "selected" : ""}>${sym} (${feed.filter((s) => s.symbol === sym).length})</option>`)}
+    </select></div>` : ""}
   <div class="chips" role="group" aria-label="Filter signals">${FEED_FILTERS.map(([key, label]) => {
-    const count = filterFeed(feed, key).length;
+    const count = filterFeed(scoped, key).length;
     return html`<button type="button" class="chip" data-action="feed.filter" data-filter="${key}" aria-pressed="${String(key === filter)}">${label}<span class="chip-n">${count}</span></button>`;
-  })}</div>`;
-  if (!shown.length) return html`${head}<div class="cl-card cl-empty">${loading ? "Loading history…" : EMPTY_FEED[filter]}</div>`;
-  return html`${head}<ul class="feed">${shown.map((s) => html`<li class="feed-card side-${s.direction}">
+  })}</div>
+  <div class="sortbar" role="group" aria-label="Sort signals"><span class="cl-muted">Sort by</span>${FEED_SORTS.map(([key, label]) =>
+    html`<button type="button" class="chip chip-sm" data-action="feed.sort" data-sort="${key}" aria-pressed="${String(key === sort)}">${label}</button>`)}</div>`;
+  if (!shown.length) return html`${head}<div class="cl-card cl-empty">${loading ? "Loading history…" : EMPTY_FEED[filter] + (stock ? ` (${stock})` : "")}</div>`;
+  return html`${head}<ul class="feed">${shown.map((s) => html`<li class="feed-card side-${s.direction} ${s.isNew ? "is-new" : "is-reviewed"}">
     <button type="button" class="feed-item" data-action="stock.detail" data-id="${s.stockId}" data-sig="${s.id}" aria-label="${s.symbol}: ${s.title}. Tap to see what it means">
       <span class="feed-top">
-        <span class="feed-name">${dirArrow(s.direction, dirWord(s.direction), html)}<strong>${s.symbol}</strong><span class="feed-sig">${s.title}</span></span>
+        <span class="feed-name">${dirArrow(s.direction, dirWord(s.direction), html)}<strong>${s.symbol}</strong><span class="feed-sig">${s.title}</span>${statusPill(!s.isNew, html)}</span>
         ${importancePill(s.severity, html)}
       </span>
       ${whatLines(s.what, html)}
-      <span class="feed-meta"><span>${ageLabel(s.age)} · ${s.date}</span>${s.isNew ? html`<span class="new-pill">NEW</span>` : ""}<span class="feed-more">What does it mean ›</span></span>
-    </button></li>`)}</ul>
-  <p class="cl-muted feed-note">Big signals stay about 2 weeks, medium ones a week and small ones 3 days. A signal you have not opened stays for up to 4 weeks.</p>`;
+      <span class="feed-more">What does it mean? ›</span>
+    </button>
+    <div class="feed-foot"><span class="feed-when">${ageLabel(s.age)} · ${s.date}</span></div></li>`)}</ul>
+  <p class="cl-muted feed-note">NEW means you have not seen it yet; a green Seen tick appears once you have opened its explanation. Big signals stay about 2 weeks, medium ones a week and small ones 3 days; one you have not seen stays up to 4 weeks.</p>`;
 }
+
+/* The status of a signal, in the same spot on every card: NEW until you open its explanation, then a green Seen tick. */
+const statusPill = (seen, html) => seen
+  ? html`<span class="seen-pill" title="You have seen this signal">${svg("checked", "rev-icon")}Seen</span>`
+  : html`<span class="new-pill" title="Not seen yet. Open its explanation to mark it as seen.">NEW</span>`;
 
 /* "High" / "Medium" / "Low" as a labelled pill, so importance reads at a glance. */
 const importancePill = (severity, html) => html`<span class="imp imp-${severity}" title="${IMPORTANCE[severity]} importance">${IMPORTANCE[severity]}</span>`;
@@ -140,17 +156,20 @@ function chartSvg(candles, signals, html) {
 
 const statPill = (label, value, sub, cls, html) => html`<div class="stat-pill"><small>${label}</small><strong class="${cls}">${value}</strong><small>${sub || " "}</small></div>`;
 
-/* One signal in the popup: title, date, what happened, and the four plain-language answers when it is open. */
-function signalCard(sig, open, html) {
-  return html`<li class="sig-card side-${sig.direction}">
+/* One signal in the popup: title, what happened, a review button, and the four plain-language answers when it is open. */
+function signalCard(sig, symbol, open, reviewed, html) {
+  return html`<li class="sig-card side-${sig.direction} ${reviewed ? "is-reviewed" : "is-new"}">
     <button type="button" class="feed-item" data-action="signal.toggle" data-sig="${sig.id}" aria-expanded="${String(open)}">
       <span class="feed-top">
-        <span class="feed-name">${dirArrow(sig.direction, dirWord(sig.direction), html)}<strong>${sig.title}</strong></span>
+        <span class="feed-name">${dirArrow(sig.direction, dirWord(sig.direction), html)}<strong>${sig.title}</strong>${statusPill(reviewed, html)}</span>
         ${importancePill(sig.severity, html)}
       </span>
       ${whatLines(sig.what, html)}
-      <span class="feed-meta"><span>${ageLabel(sig.age)} · ${sig.date}</span>${sig.age > WINDOW_BY_SEVERITY[sig.severity] ? html`<span class="older-pill">Older</span>` : ""}<span class="feed-more">${open ? "Hide explanation ‹" : "What does it mean? ›"}</span></span>
+      <span class="feed-more">${open ? "Hide explanation ‹" : "What does it mean? ›"}</span>
     </button>
+    <div class="feed-foot">
+      <span class="feed-when">${ageLabel(sig.age)} · ${sig.date}${sig.age > WINDOW_BY_SEVERITY[sig.severity] ? html` <span class="older-pill">Older</span>` : ""}</span>
+    </div>
     ${open ? signalExplainer(sig, html) : ""}
   </li>`;
 }
@@ -163,7 +182,7 @@ const signalExplainer = (info, html) => html`<dl class="explain">
 </dl>`;
 
 /* The popup for one ticker. */
-function stockDetail(stock, series, openSig, html) {
+function stockDetail(stock, series, openSig, seenIds, html) {
   if (!stock) return "";
   if (!isValidSeries(series)) return html`<p class="cl-muted">${series && series.error ? "History could not be loaded. Refresh to try again." : "Loading history…"}</p>`;
   const c = series.candles, a = analyze(c), n = c.c.length, m = lastMove(c), signals = detectSignals(c);
@@ -184,8 +203,9 @@ function stockDetail(stock, series, openSig, html) {
     ${statPill("Year range", `${money(yearLo)}`, `to ${money(yearHi)}`, "", html)}
   </div>
   <h3 class="cl-section-title sig-head">Signals</h3>
+  ${signals.some((s) => !(seenIds || []).includes(s.id)) ? html`<p class="cl-muted sig-hint">A signal counts as seen once you open its explanation.</p>` : ""}
   ${signals.length
-    ? html`<ul class="sig-list">${signals.map((s) => signalCard(s, s.id === openSig, html))}</ul>`
+    ? html`<ul class="sig-list">${signals.map((s) => signalCard(s, stock.symbol, s.id === openSig, (seenIds || []).includes(s.id), html))}</ul>`
     : html`<p class="cl-muted">No signal fired in the last ${UNSEEN_WINDOW} sessions. The app watches for crossovers of the moving averages, MACD turns, RSI extremes, 52-week breakouts, Bollinger band breaks and volume surges. Tap the <strong>?</strong> button to learn what each one means.</p>`}
   <p class="cl-muted disclaimer">Signals describe what the chart did. They do not predict what comes next and are not financial advice.</p>`;
 }

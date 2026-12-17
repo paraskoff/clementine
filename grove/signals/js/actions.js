@@ -1,12 +1,13 @@
 /* Actions: a button's job. Only actions write to the notebook. Three groups, merged in app.js:
-   stockActions (add, remove, details, select), signalActions (refresh, explain, mark as seen) and keyActions (the API key). */
+   stockActions (add, remove, details, select), signalActions (views, refresh, explain) and keyActions (the API key). */
 
 const findStock = (state, id) => state.portfolio.find((x) => x.id === id);
 
-/* Remember that you have seen the signals of a ticker as they are now, so the feed stops calling them new. */
-function markSeen(state, stock) {
-  const s = state.series[stock.symbol];
-  if (isValidSeries(s)) state.device.seen[stock.symbol] = detectSignals(s.candles).map((x) => x.id);
+/* "Seen" is per signal: you opened its explanation. Opening a ticker marks nothing.
+   device.seen is { SYMBOL: [signal ids] }. */
+function setReviewed(state, symbol, sigId, reviewed) {
+  const ids = (state.device.seen[symbol] || []).filter((x) => x !== sigId);
+  state.device.seen[symbol] = reviewed ? [...ids, sigId] : ids;
 }
 
 /* The log is user data (backed up and synced). Old saved data has none, so make it when it is first needed. */
@@ -48,7 +49,6 @@ const stockActions = {
       const stock = { id: Clementine.uid("stock"), symbol };
       state.portfolio.push(stock);
       logSignals(state, symbol);
-      markSeen(state, stock);                                // what is already on the chart is not news
       app.modal.close("stock-modal");
       toast(`Added ${symbol}`);
     } catch (err) {
@@ -63,7 +63,7 @@ const stockActions = {
     if (!stock) return;
     state.device.detailId = id;
     state.device.openSig = (data && data.sig) || "";
-    markSeen(state, stock);
+    if (state.device.openSig) setReviewed(state, stock.symbol, state.device.openSig, true);   // its explanation is open: you are reading it
     app.$("#detail-modal-title").textContent = `${stock.symbol}: signals`;
     app.modal.open("detail-modal");
   },
@@ -80,6 +80,7 @@ const stockActions = {
     state.portfolio = state.portfolio.filter((o) => !ids.has(o.id));
     for (const o of gone) { delete state.series[o.symbol]; delete state.device.seen[o.symbol]; if (state.log) delete state.log.snapshots[o.symbol]; }   // the log's history stays
     state.device.selected = [];
+    if (gone.some((o) => o.symbol === state.device.feedStock)) state.device.feedStock = "";
     toast(`Removed ${gone.length} ticker${gone.length > 1 ? "s" : ""}`);
   }
 };
@@ -87,13 +88,18 @@ const stockActions = {
 const signalActions = {
   "ui.tab": ({ state, data }) => { state.device.tab = data.tab === "portfolio" ? "portfolio" : "signals"; },
   "signals.refresh": ({ app }) => fetchSeries(app, true),
-  "signals.seenAll": ({ state }) => { for (const o of state.portfolio) markSeen(state, o); },
-  "signal.toggle": ({ state, data }) => { state.device.openSig = state.device.openSig === data.sig ? "" : data.sig; },
+  "feed.stock": ({ state, el }) => { state.device.feedStock = el.value || ""; },
+  "signal.toggle": ({ state, data }) => {                      // expand or collapse a signal in the popup; expanding it counts as reading it
+    const opening = state.device.openSig !== data.sig, stock = findStock(state, state.device.detailId);
+    state.device.openSig = opening ? data.sig : "";
+    if (opening && stock) setReviewed(state, stock.symbol, data.sig, true);
+  },
+  "feed.sort": ({ state, data }) => { state.device.feedSort = data.sort === "newest" ? "newest" : "importance"; },
   "feed.filter": ({ state, data }) => {
-    if (FEED_FILTERS.some(([key]) => key === data.filter)) { state.device.feedFilter = data.filter; state.device.feedAll = false; }
+    if (FEED_FILTERS.some(([key]) => key === data.filter)) { state.device.feedFilter = data.filter; }
   },
   "log.open": ({ app, state, data }) => {                      // from the toolbar (all tickers) or a ticker's popup (that ticker)
-    state.device.logSymbol = (data && data.symbol) || "";
+    state.device.logSymbol = (data && data.symbol) || activeStock(state.device, state.portfolio);   // the stock picked in the feed, if any
     app.modal.close("detail-modal");
     app.modal.open("log-modal");
   },
