@@ -14,6 +14,10 @@ const ICONS = {
   log: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
   circle: "M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
   checked: "M21 12a9 9 0 11-18 0 9 9 0 0118 0zM8 12.5l3 3 5-6",
+  book: "M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5v14zM4 19.5A2.5 2.5 0 006.5 22H20v-5",
+  star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z",
+  upload: "M12 20V9M7 13l5-5 5 5M5 4h14",
+  layers: "M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5",
   download: "M12 4v11M7 11l5 5 5-5M5 20h14"
 };
 const svg = (name, cls) => Clementine.html.raw(`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`);
