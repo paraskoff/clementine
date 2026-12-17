@@ -145,27 +145,61 @@ const SIGNAL_INFO = {
 
 const KIND_ORDER = Object.keys(SIGNAL_INFO);
 
-/* All the indicators the detectors and the chart use, computed once per series. */
-function analyze(candles) {
-  const c = candles.c;
-  return { c, h: candles.h, v: candles.v, t: candles.t, s20: sma(c, 20), s50: sma(c, 50), s200: sma(c, 200), rsi: rsi(c, 14), macd: macd(c), bb: bollinger(c, 20, 2) };
+/* ---- Analysis, remembered ---------------------------------------------------------------------------------------
+   The screen asks for the same indicators and the same scan many times per render (feed, table, popup, log), so both
+   are kept, keyed by what the series contains. Callers must treat what they get back as read-only. */
+const memoMap = new Map();
+function memo(key, make) {
+  if (memoMap.has(key)) return memoMap.get(key);
+  const value = make();
+  memoMap.set(key, value);
+  if (memoMap.size > 120) memoMap.delete(memoMap.keys().next().value);
+  return value;
+}
+const sum = (arr) => { let s = 0; for (const x of arr) s += x; return s; };
+function seriesKey(c) {
+  const n = c.c.length, m = n >> 1;
+  return `${n}|${c.t[0]}|${c.t[n - 1]}|${c.c[0]}|${c.c[m]}|${c.c[n - 1]}|${sum(c.c)}|${sum(c.v)}`;
 }
 
-/* Every detector looks at bar i (against the bar before it) and returns { kind, what, severity? } or null. */
+/* All the indicators the detectors and the chart use, computed once per series.
+   The candles come out of the app's state, which wraps every array in a proxy, and reading through a proxy is many times
+   slower than reading a plain array. The detectors read these arrays tens of thousands of times, so they get plain copies. */
+function analyze(candles) {
+  return memo(`a|${seriesKey(candles)}`, () => {
+    const c = Array.from(candles.c), h = Array.from(candles.h), v = Array.from(candles.v), t = Array.from(candles.t);
+    return { c, h, v, t, s20: sma(c, 20), s50: sma(c, 50), s200: sma(c, 200), rsi: rsi(c, 14), macd: macd(c), bb: bollinger(c, 20, 2) };
+  });
+}
+
+/* A close above (or below) a line for the second session in a row: the price crossed on the bar before, and is still across.
+   It fires one session later than a plain crossing, and weeds out a close that pokes through and falls back. */
+function confirmedCross(price, line, i) {
+  if (i < 2) return 0;
+  const x = crossing(price, line, i - 1);
+  if (!x) return 0;
+  return (x > 0 ? price[i] > line[i] : price[i] < line[i]) ? x : 0;
+}
+
+/* Every detector looks at bar i (against the bar before it) and returns { kind, what, severity? } or null.
+   `o` holds the rules you can change: { confirmSma } asks for a second close on the 20- and 50-day average crosses. */
 const DETECTORS = [
   (a, i) => {                                                     // golden and death cross
     const x = crossing(a.s50, a.s200, i);
     if (!x) return null;
     return { kind: x > 0 ? "golden_cross" : "death_cross", what: `The 50-day average (${money(a.s50[i])}) crossed ${x > 0 ? "above" : "below"} the 200-day average (${money(a.s200[i])}).` };
   },
-  (a, i) => {                                                     // 52-week breakout
+  (a, i) => {                                                     // 52-week breakout (or as far back as the history goes)
     if (i < MIN_BARS.high52) return null;
     const from = Math.max(0, i - 252);
-    const prior = a.c.slice(from, i);
-    const hi = Math.max(...prior), lo = Math.min(...prior), vr = volumeRatio(a.v, i);
+    let hi = -Infinity, lo = Infinity;
+    for (let k = from; k < i; k++) { const v = a.c[k]; if (v > hi) hi = v; if (v < lo) lo = v; }   // a plain loop: this runs for every bar of every ticker
+    if (!(a.c[i] > hi || a.c[i] < lo)) return null;
+    const vr = volumeRatio(a.v, i);
+    const span = i - from >= 240 ? "52-week" : `${i - from}-session`;                    // be honest when the history is shorter than a year
     const vol = vr && vr >= 1.5 ? ` Volume was ${vr.toFixed(1)}× the usual, which backs the move.` : "";
-    if (a.c[i] > hi) return { kind: "high_52w", what: `Closed at ${money(a.c[i])}, above the previous 52-week high of ${money(hi)}.${vol}` };
-    if (a.c[i] < lo) return { kind: "low_52w", what: `Closed at ${money(a.c[i])}, below the previous 52-week low of ${money(lo)}.${vol}` };
+    if (a.c[i] > hi) return { kind: "high_52w", what: `Closed at ${money(a.c[i])}, above the previous ${span} high of ${money(hi)}.${vol}` };
+    if (a.c[i] < lo) return { kind: "low_52w", what: `Closed at ${money(a.c[i])}, below the previous ${span} low of ${money(lo)}.${vol}` };
     return null;
   },
   (a, i) => {                                                     // MACD cross; more important when it agrees with the trend
@@ -184,10 +218,11 @@ const DETECTORS = [
     if (r[i - 1] > 70 && r[i] <= 70) return { kind: "rsi_overbought_exit", what: `The RSI fell from ${r[i - 1].toFixed(0)} to ${r[i].toFixed(0)}, back below 70.` };
     return null;
   },
-  ...[["sma200", 2], ["sma50", 2], ["sma20", 1]].map(([key]) => (a, i) => {      // price crosses a moving average
-    const days = key.slice(3), x = crossing(a.c, a[`s${days}`], i);
+  ...["200", "50", "20"].map((days) => (a, i, o) => {            // price crosses a moving average
+    const line = a[`s${days}`], confirm = o && o.confirmSma && days !== "200";
+    const x = confirm ? confirmedCross(a.c, line, i) : crossing(a.c, line, i);
     if (!x) return null;
-    return { kind: `${key}_${x > 0 ? "up" : "down"}`, what: `Closed at ${money(a.c[i])}, ${x > 0 ? "above" : "below"} the ${days}-day average (${money(a[`s${days}`][i])}).` };
+    return { kind: `sma${days}_${x > 0 ? "up" : "down"}`, what: `Closed at ${money(a.c[i])}, ${x > 0 ? "above" : "below"} the ${days}-day average (${money(line[i])})${confirm ? " for the second close in a row" : ""}.` };
   }),
   (a, i) => {                                                     // Bollinger band breakout
     if (a.bb.upper[i] == null || i < 1) return null;
@@ -204,23 +239,51 @@ const DETECTORS = [
   }
 ];
 
-/* The signals of a series that are still news: the newest of each kind within the last RECENT_BARS sessions.
-   Each is { id, kind, direction, severity, date, title, what, about, meaning, action, caveat }. Most important first. */
-function detectSignals(candles) {
+function makeSignal(a, n, i, hit) {
+  const info = SIGNAL_INFO[hit.kind], date = isoDate(a.t[i]);
+  return {
+    id: `${hit.kind}@${date}`, kind: hit.kind, direction: info.direction, severity: hit.severity || info.severity,
+    date, index: i, age: n - 1 - i, title: info.title, what: hit.what, about: info.about, meaning: info.meaning, action: info.action, caveat: info.caveat
+  };
+}
+
+/* Every signal the whole saved history fired, oldest first (each instance, not only the newest of a kind).
+   This is the engine under everything else: the feed and the rows look at the last sessions of it, the popup shows
+   all of it, the scorecard measures what the price did after each, and the log replays it session by session. */
+function scanHistory(candles, opts) {
   if (!candles || !candles.c || candles.c.length < MIN_CANDLES) return [];
-  const a = analyze(candles), n = a.c.length, found = new Map();
-  for (let i = n - 1; i >= Math.max(1, n - 1 - UNSEEN_WINDOW); i--) {
-    for (const detect of DETECTORS) {
-      const hit = detect(a, i);
-      if (!hit || found.has(hit.kind)) continue;
-      const info = SIGNAL_INFO[hit.kind], date = isoDate(a.t[i]);
-      found.set(hit.kind, {
-        id: `${hit.kind}@${date}`, kind: hit.kind, direction: info.direction, severity: hit.severity || info.severity,
-        date, index: i, age: n - 1 - i, title: info.title, what: hit.what, about: info.about, meaning: info.meaning, action: info.action, caveat: info.caveat
-      });
+  const o = { confirmSma: !!(opts && opts.confirmSma) };
+  return memo(`h|${seriesKey(candles)}|${o.confirmSma ? 1 : 0}`, () => {
+    const a = analyze(candles), n = a.c.length, out = [];
+    for (let i = 1; i < n; i++) for (const detect of DETECTORS) {
+      const hit = detect(a, i, o);
+      if (hit) out.push(makeSignal(a, n, i, hit));
     }
+    return out;
+  });
+}
+
+/* The signals of a series that are still news: the newest of each kind within the last UNSEEN_WINDOW sessions.
+   Each is { id, kind, direction, severity, date, index, age, title, what, about, meaning, action, caveat }. Most important first. */
+function detectSignals(candles, opts) {
+  const found = new Map(), hist = scanHistory(candles, opts);
+  for (let k = hist.length - 1; k >= 0; k--) {
+    if (hist[k].age > UNSEEN_WINDOW) break;                       // oldest first, so everything before this is older still
+    if (!found.has(hist[k].kind)) found.set(hist[k].kind, hist[k]);
   }
   return rankSignals([...found.values()]);
+}
+
+/* What was standing on bar j: the newest of each kind within its window, as seen from that session.
+   Replaying this over the sessions gives the signal log and the Portfolio strip their history. */
+function standingAt(hist, j) {
+  const best = new Map();
+  for (const h of hist) {
+    if (h.index > j) break;
+    const age = j - h.index;
+    if (age <= UNSEEN_WINDOW) best.set(h.kind, age === h.age ? h : { ...h, age });
+  }
+  return rankSignals([...best.values()].filter((s) => s.age <= WINDOW_BY_SEVERITY[s.severity]));
 }
 
 /* Orders for a list of signals. Dates are ISO strings, so comparing them as text compares them as dates. Age is counted in
@@ -238,12 +301,50 @@ const sortNewest = (list) => [...list].sort((x, y) => newerFirst(x, y) || y.seve
 /* The feed in the order you picked: "importance" (the default) or "newest". */
 const sortFeed = (list, mode) => (mode === "newest" ? sortNewest(list) : rankSignals(list));
 
-/* The overall lean of a list of signals: bull signals add their severity, bear signals subtract it. */
+/* Confluence: signals of ONE ticker that point the same way within CONFLUENCE_SPAN sessions of each other. One signal
+   is noise; several in a row is the confirmation traders look for. A cluster counts only when its importance adds up
+   (CONFLUENCE_MIN_SCORE), so two Low signals do not make a conviction. Needs `age` on each signal.
+   Returns [{ direction, count, score, ids }]. */
+const CONFLUENCE_SPAN = 5;
+const CONFLUENCE_MIN_SCORE = 4;
+function confluenceClusters(signals) {
+  const out = [];
+  for (const direction of ["bull", "bear"]) {
+    const list = signals.filter((s) => s.direction === direction && typeof s.age === "number").sort((x, y) => x.age - y.age);
+    let group = [];
+    const flush = () => {
+      const score = group.reduce((t, s) => t + s.severity, 0);
+      if (group.length >= 2 && score >= CONFLUENCE_MIN_SCORE) out.push({ direction, count: group.length, score, ids: group.map((s) => s.id) });
+      group = [];
+    };
+    for (const s of list) {
+      if (group.length && s.age - group[group.length - 1].age > CONFLUENCE_SPAN) flush();
+      group.push(s);
+    }
+    flush();
+  }
+  return out;
+}
+
+/* The overall lean of a list of signals of one ticker: bull signals add their severity, bear signals subtract it, and each
+   confluence cluster adds one more point its way. */
 function summarize(signals) {
-  const score = signals.reduce((s, x) => s + (x.direction === "bull" ? x.severity : -x.severity), 0);
+  let score = signals.reduce((s, x) => s + (x.direction === "bull" ? x.severity : -x.severity), 0);
+  for (const c of confluenceClusters(signals)) score += c.direction === "bull" ? 1 : -1;
   if (score >= 2) return { bias: "bull", label: "Bullish", score };
   if (score <= -2) return { bias: "bear", label: "Bearish", score };
   return { bias: "neutral", label: signals.length ? "Mixed" : "Quiet", score };
+}
+
+/* The lean of a ticker on each of its last `sessions` sessions, as it stood then: the strip in each Portfolio row. */
+function recentScores(candles, opts, sessions) {
+  const hist = scanHistory(candles, opts), n = candles && candles.c ? candles.c.length : 0, out = [];
+  if (n < MIN_CANDLES) return out;
+  for (let j = Math.max(1, n - (sessions || 10)); j < n; j++) {
+    const standing = standingAt(hist, j), s = summarize(standing);
+    out.push({ date: isoDate(candles.t[j]), score: s.score, bias: s.bias, count: standing.length });
+  }
+  return out;
 }
 
 /* "today" (the last session of the history), "1 session ago", "5 sessions ago". */
@@ -255,22 +356,28 @@ const isActive = (sig, seenIds) => sig.age <= WINDOW_BY_SEVERITY[sig.severity] |
 const activeSignals = (list, seenIds) => list.filter((s) => isActive(s, seenIds));
 
 /* Signals of the whole portfolio that are still worth listing, flat and ranked, each with its symbol.
-   `seen` is { SYMBOL: [ids] }: a signal not in it is new. */
-function portfolioFeed(portfolio, series, seen) {
+   `seen` is { SYMBOL: [ids] }: a signal not in it is new. A signal in a confluence cluster carries { count, score }. */
+function portfolioFeed(portfolio, series, seen, opts) {
   const feed = [];
   for (const o of portfolio) {
     const s = series[o.symbol];
     if (!isValidSeries(s)) continue;
-    const ids = (seen && seen[o.symbol]) || [];
-    for (const sig of activeSignals(detectSignals(s.candles), ids)) feed.push({ ...sig, symbol: o.symbol, stockId: o.id, isNew: !ids.includes(sig.id) });
+    const ids = (seen && seen[o.symbol]) || [], active = activeSignals(detectSignals(s.candles, opts), ids), clusters = confluenceClusters(active);
+    for (const sig of active) {
+      const cl = clusters.find((c) => c.ids.includes(sig.id));
+      feed.push({ ...sig, symbol: o.symbol, stockId: o.id, isNew: !ids.includes(sig.id), confluence: cl ? { count: cl.count, score: cl.score } : null });
+    }
   }
   return rankSignals(feed);
 }
 
-/* Narrow a feed: "all", "bull" or "bear". Anything else (such as a filter saved by an older version) means all. */
-const filterFeed = (feed, filter) => feed.filter((s) => filter === "bull" || filter === "bear" ? s.direction === filter : true);
+/* Narrow a feed: "all", "bull", "bear" or "conf" (part of a confluence cluster). Anything else means all. */
+const filterFeed = (feed, filter) => feed.filter((s) => filter === "bull" || filter === "bear" ? s.direction === filter : filter === "conf" ? !!s.confluence : true);
 
 /* The stock picker above the feed only shows with FEED_STOCK_MIN tickers or more: with fewer there is nothing to pick.
    The stock you picked counts only while the picker is there and the ticker is still in the portfolio. */
 const FEED_STOCK_MIN = 4;
 const activeStock = (device, portfolio) => (portfolio.length >= FEED_STOCK_MIN && portfolio.some((o) => o.symbol === device.feedStock) ? device.feedStock : "");
+
+/* The rules you can change (Settings), as the options the detectors take. */
+const signalOpts = (state) => ({ confirmSma: !!(state && state.prefs && state.prefs.confirmSma) });

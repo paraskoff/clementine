@@ -10,6 +10,7 @@ const MIN_CANDLES = 30;                                         // fewer than th
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const isValidSeries = (s) => !!s && !s.error && !!s.candles && Array.isArray(s.candles.c) && s.candles.c.length >= MIN_CANDLES;
 const isFresh = (s, now) => isValidSeries(s) && now - s.fetchedAt < CACHE_TTL_MS;
+const isStale = (s, now) => isValidSeries(s) && now - s.fetchedAt >= CACHE_TTL_MS;   // good history that could not be refreshed
 
 /* The portfolio is [{ id, symbol }]. Keeps good rows, upper-cases symbols and drops duplicates. */
 function normalizePortfolio(raw) {

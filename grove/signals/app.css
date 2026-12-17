@@ -1,16 +1,6 @@
 /* App-specific styles. Colours come from palette variables so every theme works. */
 .orders-head { align-items: baseline; margin-bottom: 8px; }
 .orders-head .cl-section-title { margin: 0; }
-.orders-wrap { overflow-x: auto; padding: 0; }
-.orders-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
-.orders-table th, .orders-table td { padding: 8px 8px; text-align: left; white-space: nowrap; vertical-align: middle; }
-.orders-table th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-2); background: var(--surface-2); font-weight: 700; }
-.orders-table tbody tr + tr td { border-top: 1px solid var(--border); }
-.orders-table .r { text-align: right; }
-.orders-table .chk { width: 40px; text-align: center; padding: 0 4px; }
-.orders-table .chk input { width: 18px; height: 18px; margin: 0; }
-.orders-table .chk label { display: flex; align-items: center; justify-content: center; min-height: 40px; min-width: 32px; }
-.orders-table .loading-row td { text-align: center; }
 
 .ticker { display: inline-flex; align-items: center; gap: 4px; }
 .ticker-link { font-weight: 700; color: var(--primary); background: none; border: 0; padding: 8px 2px; min-height: 40px; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; }
@@ -119,13 +109,6 @@
 .log-item small { white-space: normal; }
 #log-scope { width: 100%; min-height: 44px; }
 
-/* Views: a tab strip with an underline (like BioMarkers), then the actions of the current view */
-.sig-toolbar { display: flex; flex-direction: column; gap: 10px; }
-.sig-nav { display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
-.sig-tab { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 12px; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; color: var(--text-2); font: inherit; font-weight: 600; border-radius: 8px 8px 0 0; }
-.sig-tab:hover { background: var(--surface-2); }
-.sig-tab.is-active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
-.sig-count { font-size: 0.78rem; font-weight: 800; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); font-variant-numeric: tabular-nums; }
 .sig-add { display: inline-flex; align-items: center; gap: 6px; width: auto; padding: 0 14px; }
 
 /* Signal cards: the card button, then a foot with the date, the review check and the explanation link */
@@ -137,11 +120,180 @@
 .is-reviewed .what, .is-reviewed .feed-sig { color: var(--text-2); }
 .is-new .feed-name strong { color: var(--text); }
 .feed-name .new-pill { margin-left: 2px; }
-.sortbar { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 0.8rem; }
 .chip-sm { min-height: 34px; padding: 0 10px; font-size: 0.8rem; }
 .sig-hint { font-size: 0.78rem; margin: 0 0 8px; }
 .seen-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 1px 7px 1px 4px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); white-space: nowrap; }
 .seen-pill .rev-icon { width: 0.85rem; height: 0.85rem; stroke-width: 2.4; }
-.stockbar { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 0.85rem; }
-.stockbar select { flex: 1; min-height: 44px; min-width: 0; }
 .chips .chip { flex: 1 1 auto; justify-content: center; }
+
+/* Confluence, track record, digest and stale labels */
+.conf-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.7rem; font-weight: 800; padding: 1px 8px 1px 5px; border-radius: 999px; white-space: nowrap; }
+.conf-badge.side-bull { background: var(--ok-soft); color: var(--ok); }
+.conf-badge.side-bear { background: var(--danger-soft); color: var(--danger); }
+.track { flex-basis: 100%; font-size: 0.74rem; color: var(--text-2); }
+.feed-card.digest.side-neutral { border-left-color: var(--border-strong); }
+.stale-tag { display: block; font-size: 0.68rem; color: var(--warn); font-weight: 700; margin-top: 2px; }
+.stale-note { display: block; color: var(--warn); font-weight: 600; font-size: 0.8rem; }
+.track-note { display: block; margin-top: 4px; font-size: 0.72rem; }
+
+.heat-cell { display: flex; align-items: center; justify-content: center; height: 26px; border-radius: 4px; font-size: 0.62rem; font-weight: 800; font-variant-numeric: tabular-nums; background: var(--surface-2); color: var(--text-2); }
+.heat-b1 { background: var(--ok-soft); color: var(--ok); }
+.heat-b2 { background: var(--ok); color: var(--surface); }
+.heat-r1 { background: var(--danger-soft); color: var(--danger); }
+.heat-r2 { background: var(--danger); color: var(--surface); }
+
+/* Chart: controls, bands, volume, dots */
+.chart-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 8px 0 0; }
+.chips-inline { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 0.78rem; }
+.band { fill: var(--primary); fill-opacity: 0.1; stroke: none; }
+.vol-up { fill: var(--ok); fill-opacity: 0.55; }
+.vol-down { fill: var(--danger); fill-opacity: 0.55; }
+.dot-old { opacity: 0.55; }
+.key-band { display: inline-block; width: 14px; height: 8px; background: var(--primary); opacity: 0.2; vertical-align: middle; margin-right: 3px; border-radius: 2px; }
+.dot-bull-key, .dot-bear-key { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: middle; margin-right: 3px; }
+.dot-bull-key { background: var(--ok); }
+.dot-bear-key { background: var(--danger); }
+.dot-key { margin-top: 2px; }
+
+/* History */
+.hist-toggle { width: 100%; min-height: 44px; }
+.hist-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.hist-row { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px; border-left: 3px solid var(--border-strong); background: var(--surface); border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+.hist-row.side-bull { border-left-color: var(--ok); }
+.hist-row.side-bear { border-left-color: var(--danger); }
+.hist-date { font-size: 0.74rem; color: var(--text-2); font-variant-numeric: tabular-nums; width: 5.6rem; flex: none; }
+.hist-title { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+
+/* Log: filters, summary, import */
+.log-filter-toggle { width: 100%; min-height: 44px; margin-bottom: 8px; justify-content: space-between; display: flex; align-items: center; }
+.log-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; padding: 10px; background: var(--surface-2); border-radius: 10px; }
+.log-filters label { display: flex; flex-direction: column; gap: 3px; font-size: 0.72rem; font-weight: 700; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.03em; min-width: 0; }
+.log-filters select, .log-filters input { min-height: 40px; min-width: 0; width: 100%; font-size: 0.9rem; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.log-filters .cl-btn { grid-column: 1 / -1; min-height: 40px; }
+.log-summary { margin: 10px 0 0; font-weight: 700; font-size: 0.85rem; }
+.log-import { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; }
+.log-more { width: 100%; min-height: 44px; margin-top: 4px; }
+
+/* Four chips when there is confluence: tighter on phones so they still share one row */
+@media (max-width: 430px) {
+  .chips { gap: 5px; }
+  .chips .chip { padding: 0 8px; gap: 4px; font-size: 0.82rem; }
+  .chips .chip-n { padding: 0 5px; }
+  .chips .chip-long { display: none; }                       /* the icon is the one on the cards' Confluence badge */
+}
+.chip-conf { gap: 5px; }
+.chip-conf .rev-icon { width: 1rem; height: 1rem; }
+.chips .chip-conf { flex: 0 0 auto; }
+@media (max-width: 345px) {
+  .chips { gap: 4px; }
+  .chips .chip { padding: 0 5px; font-size: 0.78rem; gap: 3px; }
+  .chips .chip-n { padding: 0 4px; font-size: 0.68rem; }
+}
+
+/* Card header on one row (arrow, ticker, status, importance), then the signal's name, the text, one meta row */
+.feed-name { flex-wrap: nowrap; }
+.feed-sig { display: block; font-weight: 700; font-size: 0.98rem; color: var(--text); }
+.is-reviewed .feed-sig { color: var(--text-2); }
+.feed-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.78rem; color: var(--text-2); }
+.feed-item .feed-when { margin-right: 0; }
+.feed-meta .feed-more { white-space: nowrap; }
+.feed-item { gap: 4px; }
+.feed-foot { padding-top: 0; padding-bottom: 10px; }
+
+/* Link from an explanation to the guide */
+.explain .guide-link { margin: 10px 0 0; }
+.guide-link .cl-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; text-align: left; }
+
+/* Guide: the long version of a signal */
+.guide-more { margin: 4px 12px 12px; padding: 4px 12px 8px; border-top: 1px solid var(--border); font-size: 0.88rem; line-height: 1.5; }
+.guide-more h4 { margin: 14px 0 4px; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); }
+.guide-more p { margin: 0 0 8px; }
+.guide-list { margin: 0; padding-left: 1.1rem; }
+.guide-list li { margin-bottom: 4px; }
+.feed-sigrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.feed-sigrow .conf-badge { flex: none; }
+.track { flex-basis: auto; }
+
+/* Dictionary: links inside texts, the list of cards, and one card */
+.term-link { display: inline; background: var(--primary-soft); color: var(--primary); border: 0; border-bottom: 1.5px dashed var(--primary); border-radius: 5px; padding: 0 4px; margin: 0; font: inherit; font-weight: 700; line-height: 1.45; cursor: pointer; text-align: left; }
+.term-link:hover { background: var(--primary); color: var(--surface); }
+.guide-dict-link { width: 100%; min-height: 44px; margin: 6px 0 4px; display: flex; align-items: center; gap: 8px; justify-content: flex-start; }
+.search-input { width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 16px; }
+.dict-filters { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 4px; }
+.dict-count { font-size: 0.78rem; margin: 6px 0; }
+.dict-list { list-style: none; margin: 0; padding: 0; }
+.dict-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+.dict-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.dict-term { font-size: 1rem; }
+.dict-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.badge { display: inline-block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
+.badge-role { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.dict-summary { margin: 8px 0; font-size: 0.88rem; line-height: 1.45; }
+.dict-save.is-saved { color: var(--primary); border-color: var(--primary); }
+.term-diagram { margin: 10px 0; padding: 6px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; }
+.term-diagram svg { display: block; width: 100%; height: auto; }
+.term-meaning { margin: 0 0 10px; font-size: 0.92rem; line-height: 1.5; }
+.callout { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--primary-soft); border: 1px solid var(--primary-soft-b); font-size: 0.88rem; line-height: 1.45; }
+.callout.is-warn { background: var(--warn-soft); border-color: var(--warn-b, var(--border)); }
+.callout p { margin: 4px 0 0; }
+.callout-title { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); }
+.term-sub { margin: 14px 0 6px; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); }
+.term-signals, .term-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.term-actions { margin-top: 12px; }
+
+/* ---- The sections: a strip of four tabs at the top. Phone: icon over label. Wide screen: icon beside the label. ---- */
+.sig-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; position: sticky; top: 0; z-index: 4; margin: 0 0 12px; background: var(--bg, var(--surface)); border-bottom: 1px solid var(--border); }
+.sig-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 4px 2px; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; color: var(--text-2); font: inherit; font-size: 0.78rem; font-weight: 600; border-radius: 8px 8px 0 0; }
+.sig-tab:hover { background: var(--surface-2); }
+.sig-tab.is-active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
+.sig-count { position: absolute; top: 3px; left: 50%; margin-left: 4px; min-width: 1.15rem; padding: 0 5px; border-radius: 999px; background: var(--primary); color: var(--surface); font-size: 0.62rem; font-weight: 800; line-height: 1.15rem; text-align: center; font-variant-numeric: tabular-nums; }
+.pop-tab .sig-count { position: static; margin-left: 6px; background: var(--surface-2); color: var(--text-2); }
+@media (min-width: 640px) {
+  .sig-tab { flex-direction: row; gap: 8px; font-size: 0.95rem; min-height: 48px; }
+  .sig-count { position: static; margin: 0; background: var(--surface-2); color: var(--text-2); font-size: 0.74rem; }
+}
+
+/* ---- Signals page: status line, chips, the two pickers ---- */
+.sig-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; font-size: 0.82rem; color: var(--text-2); }
+.sig-status strong { color: var(--text); }
+.pickers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 10px; }
+.pickers.is-one { grid-template-columns: 1fr; }
+.pickers label { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-2); }
+.pickers select { min-height: 44px; min-width: 0; width: 100%; font-size: 0.9rem; text-transform: none; letter-spacing: 0; font-weight: 400; }
+
+/* ---- Portfolio page: add / refresh / remove, then one row per stock with its 10-session strip ---- */
+.pf-actions { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.pf-head { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 0.78rem; }
+.pf-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pf-row { display: flex; align-items: stretch; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px 8px 4px; }
+.pf-check { display: flex; align-items: center; justify-content: center; min-width: 36px; min-height: 40px; }
+.pf-check input { width: 18px; height: 18px; margin: 0; }
+.pf-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.pf-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.pf-top .ticker-link { padding: 4px 2px; min-height: 36px; font-size: 1rem; }
+.pf-px { font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-top .bias { margin-left: auto; }
+.pf-strip { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; }
+.pf-strip .heat-cell { height: 20px; font-size: 0.58rem; }
+.pf-sig { font-size: 0.78rem; color: var(--text-2); display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+
+/* ---- Stock popup: a fixed header and three tabs ---- */
+.pop-head { position: sticky; top: -1px; z-index: 3; margin: -2px -2px 10px; padding: 2px 2px 0; background: var(--surface); }
+.pop-head .detail-price { margin-bottom: 4px; }
+.pop-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; border-bottom: 1px solid var(--border); }
+.pop-tab { display: flex; align-items: center; justify-content: center; min-height: 44px; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; color: var(--text-2); font: inherit; font-weight: 700; }
+.pop-tab.is-active { color: var(--primary); border-bottom-color: var(--primary); }
+.log-link { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+
+/* ---- Learn: Guide and Dictionary as two sub-tabs ---- */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface-2); border-radius: 10px; padding: 3px; margin: 0 0 12px; }
+.seg-btn { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; border: 0; border-radius: 8px; background: none; font: inherit; font-weight: 700; color: var(--text-2); }
+.seg-btn.is-active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+
+/* ---- A wide screen: the same pages, in a centred column, with the cards in two columns ---- */
+@media (min-width: 900px) {
+  .sig-nav, .sig-status, .chips, .pickers, .pf-actions, .pf-head, #log-page, #learn-page { max-width: 1100px; margin-left: auto; margin-right: auto; }
+  .feed, .pf-list, .dict-list { max-width: 1100px; margin-left: auto; margin-right: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  .feed .feed-card, .dict-card, .pf-row { margin-bottom: 0; }
+  .pickers, .pickers.is-one { grid-template-columns: minmax(180px, 280px) minmax(180px, 280px); }
+}

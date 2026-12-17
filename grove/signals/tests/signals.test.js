@@ -135,7 +135,7 @@ describe("Signals: detection", () => {
     const volumes = Array(200).fill(1000).concat([2000]);
     const s = detectSignals(candlesOf(closes, volumes)).find((x) => x.kind === "high_52w");
     expect(s.severity).toBe(3);
-    expect(s.what).toContain("previous 52-week high of $101.00");
+    expect(s.what).toContain("previous 200-session high of $101.00");        // honest about a history shorter than a year
     expect(s.what).toContain("2.0× the usual");
   });
 
@@ -301,7 +301,7 @@ describe("Signals: the log", () => {
     const lines = csv.replace("﻿", "").trim().split("\r\n");
     expect(csv.charCodeAt(0)).toBe(0xfeff);
     expect(lines[0]).toBe(LOG_COLUMNS.join(","));
-    expect(lines[1].startsWith(`${T1},A,bias`)).toBe(true);
+    expect(lines[1].startsWith(`${T1},,A,bias`)).toBe(true);                   // logged_at, then the (here empty) session_date
     expect(lines[2]).toContain('"Say ""hi"", ok"');
     expect(lines[2]).toContain(",High,");
     expect(lines).toHaveLength(3);
@@ -317,7 +317,321 @@ describe("Signals: the log", () => {
   });
 });
 
+describe("Signals: history, confluence and the rules", () => {
+  const rising = ramp(100, 70, 200).concat(ramp(70, 130, 110));
+  const flatThen = (tail) => Array(40).fill(100).concat(tail);             // 40 quiet sessions, then the story
+
+  it("scans the whole saved history, oldest first, remembered, and the feed is its recent end", () => {
+    const c = candlesOf(rising), hist = scanHistory(c), n = rising.length, recent = detectSignals(c);
+    expect(hist.length).toBeGreaterThan(recent.length);
+    expect(hist.every((h, k) => k === 0 || hist[k - 1].index <= h.index)).toBe(true);
+    expect(hist.every((h) => h.age === n - 1 - h.index && h.id === `${h.kind}@${h.date}`)).toBe(true);
+    expect(hist.some((h) => h.age > UNSEEN_WINDOW)).toBe(true);        // the months the feed no longer shows
+    expect(recent.every((s) => s.age <= UNSEEN_WINDOW)).toBe(true);
+    expect(scanHistory(c)).toBe(scanHistory(c));                       // the same series is scanned once
+    expect(scanHistory(candlesOf([1, 2, 3]))).toEqual([]);
+    expect(scanHistory(null)).toEqual([]);
+  });
+
+  it("standingAt replays what was standing on any session", () => {
+    const hist = scanHistory(candlesOf(rising)), g = hist.find((h) => h.kind === "golden_cross");
+    expect(kinds(standingAt(hist, g.index - 1))).not.toContain("golden_cross");
+    expect(standingAt(hist, g.index).find((s) => s.kind === "golden_cross").age).toBe(0);
+    expect(kinds(standingAt(hist, g.index + 10))).toContain("golden_cross");         // a High signal lasts 10 sessions
+    expect(kinds(standingAt(hist, g.index + 11))).not.toContain("golden_cross");
+  });
+
+  it("the 52-week label says how many sessions it really looked back", () => {
+    const short = detectSignals(candlesOf(wiggle(200, 100).concat([150]))).find((s) => s.kind === "high_52w");
+    expect(short.what).toContain("200-session high");
+    const full = detectSignals(candlesOf(wiggle(300, 100).concat([150]))).find((s) => s.kind === "high_52w");
+    expect(full.what).toContain("previous 52-week high");
+  });
+
+  it("confluence: several signals one way within five sessions, adding up to enough importance", () => {
+    const s = (id, direction, severity, age) => ({ id, direction, severity, age });
+    const one = confluenceClusters([s("a", "bull", 3, 1), s("b", "bull", 1, 3), s("c", "bear", 3, 2)]);
+    expect(one).toHaveLength(1);
+    match(one[0], { direction: "bull", count: 2, score: 4 });
+    expect(one[0].ids).toEqual(["a", "b"]);
+    expect(confluenceClusters([s("a", "bull", 1, 0), s("b", "bull", 1, 2)])).toEqual([]);        // two Low signals are not a conviction
+    expect(confluenceClusters([s("a", "bull", 3, 0), s("b", "bull", 3, 7)])).toEqual([]);        // too far apart
+    expect(confluenceClusters([s("a", "bull", 3, 0), s("b", "bull", 2, 4), s("c", "bull", 2, 8)])[0].count).toBe(3);   // chains: 0-4-8
+    expect(confluenceClusters([{ id: "x", direction: "bull", severity: 3 }, { id: "y", direction: "bull", severity: 3 }])).toEqual([]);   // no ages, no clusters
+  });
+
+  it("a confluence cluster adds a point to the lean", () => {
+    const base = [{ id: "a", direction: "bull", severity: 2, age: 0 }, { id: "b", direction: "bull", severity: 2, age: 9 }];   // far apart: 4 points
+    expect(summarize(base).score).toBe(4);
+    const near = [{ id: "a", direction: "bull", severity: 2, age: 0 }, { id: "b", direction: "bull", severity: 2, age: 2 }];
+    expect(summarize(near).score).toBe(5);
+    expect(summarize([{ id: "a", direction: "bear", severity: 2, age: 0 }, { id: "b", direction: "bear", severity: 2, age: 1 }]).score).toBe(-5);
+  });
+
+  it("portfolioFeed marks signals in a cluster, and filterFeed can pick just those", () => {
+    const series = { UP: { candles: candlesOf(wiggle(200, 100).concat([150])), fetchedAt: 1, source: "t" } };
+    const feed = portfolioFeed([{ id: "a", symbol: "UP" }], series, {});
+    const inCluster = feed.filter((s) => s.confluence);
+    expect(inCluster.length).toBeGreaterThan(1);
+    expect(inCluster.every((s) => s.confluence.count >= 2 && s.confluence.score >= CONFLUENCE_MIN_SCORE)).toBe(true);
+    expect(filterFeed(feed, "conf").length).toBe(inCluster.length);
+  });
+
+  it("the confirmation rule waits for a second close across the 20-day average", () => {
+    const fake = flatThen([103, 99, 99, 99, 99]);                       // pokes through and falls back
+    const real = flatThen([103, 104, 104, 104, 104]);                   // goes through and stays
+    const has = (c, opts) => scanHistory(candlesOf(c), opts).filter((h) => h.kind === "sma20_up");
+    expect(has(fake).length).toBe(1);                                   // the plain rule fires on the poke
+    expect(has(fake, { confirmSma: true })).toEqual([]);                // the careful one does not
+    expect(has(real).map((h) => h.index)).toEqual([40]);
+    const confirmed = has(real, { confirmSma: true });
+    expect(confirmed.map((h) => h.index)).toEqual([41]);                // one session later
+    expect(confirmed[0].what).toContain("second close in a row");
+    expect(scanHistory(candlesOf(real)) === scanHistory(candlesOf(real), { confirmSma: true })).toBe(false);   // not mixed up in the memory
+    expect(signalOpts({ prefs: { confirmSma: true } })).toEqual({ confirmSma: true });
+    expect(signalOpts({})).toEqual({ confirmSma: false });
+  });
+
+  it("digestFeed folds the Low signals of a stock when there are two or more", () => {
+    const low = (symbol, kind) => ({ symbol, stockId: symbol.toLowerCase(), kind, severity: 1 });
+    const out = digestFeed([{ symbol: "A", severity: 3, kind: "x" }, low("A", "sma20_up"), low("B", "sma20_up"), low("A", "macd_bear")]);
+    expect(out.map((x) => (x.digest ? `digest:${x.symbol}:${x.signals.length}` : `${x.symbol}${x.severity}`))).toEqual(["A3", "digest:A:2", "B1"]);
+    expect(out[1].stockId).toBe("a");
+  });
+
+  it("recentScores gives the lean of each of the last sessions, as it stood then", () => {
+    const c = candlesOf(rising), cells = recentScores(c, undefined, 10), hist = scanHistory(c), n = rising.length;
+    expect(cells).toHaveLength(10);
+    expect(cells[9].date).toBe(isoDate(c.t[n - 1]));
+    cells.forEach((cell, k) => { const j = n - 10 + k; expect(cell.score).toBe(summarize(standingAt(hist, j)).score); });
+    expect(recentScores(candlesOf([1, 2, 3]), undefined, 10)).toEqual([]);
+  });
+});
+
+describe("Signals: the scorecard", () => {
+  const up = Array(40).fill(100).concat([103], ramp(104, 112, 10));    // a bullish poke through at bar 40, then it keeps going
+  const down = Array(40).fill(100).concat([97], ramp(96, 88, 10));
+
+  it("measures what the price did HORIZON sessions after each signal", () => {
+    const bull = scoreHistory(candlesOf(up)).kinds.sma20_up;
+    expect([bull.n, bull.wins]).toEqual([1, 1]);
+    expect(bull.rets[0]).toBeCloseTo(((up[40 + SCORE_HORIZON] - 103) / 103) * 100, 2);
+    const bear = scoreHistory(candlesOf(down)).kinds.sma20_down;
+    expect([bear.n, bear.wins]).toEqual([1, 1]);                       // lower after a bearish signal is a win
+    expect(bear.rets[0]).toBeLessThan(0);
+  });
+
+  it("a signal too recent to judge is pending, not counted", () => {
+    const recent = scoreHistory(candlesOf(Array(40).fill(100).concat([103, 104, 104]))).kinds.sma20_up;
+    expect([recent.n, recent.pending]).toEqual([0, 1]);
+  });
+
+  it("a signal that did the opposite is a case without a win", () => {
+    const fail = scoreHistory(candlesOf(Array(40).fill(100).concat([103], ramp(102, 92, 10)))).kinds.sma20_up;
+    expect([fail.n, fail.wins]).toEqual([1, 0]);
+  });
+
+  it("merges scores, trims what is saved, and falls back to the saved copy when the history is gone", () => {
+    const a = scoreHistory(candlesOf(up)), b = scoreHistory(candlesOf(up));
+    const both = mergeScores([a, b, null, {}]);
+    expect([both.kinds.sma20_up.n, both.kinds.sma20_up.wins, both.kinds.sma20_up.rets.length]).toEqual([2, 2, 2]);
+    const big = { kinds: { k: { n: 100, wins: 50, pending: 0, rets: Array.from({ length: 100 }, (_, i) => i) } } };
+    expect(trimScore(big).kinds.k.rets).toHaveLength(SCORE_KEEP);
+    expect(trimScore(big).kinds.k.rets[SCORE_KEEP - 1]).toBe(99);       // the newest are kept
+    const portfolio = [{ symbol: "LIVE" }, { symbol: "GONE" }];
+    const series = { LIVE: { candles: candlesOf(up), fetchedAt: 1 } };
+    const all = portfolioScore(portfolio, series, { GONE: { asOf: "2026-01-01", ...trimScore(a) } });
+    expect(all.kinds.sma20_up.n).toBe(2);                              // one live, one from the saved copy
+    expect(portfolioScore(portfolio, series, undefined).kinds.sma20_up.n).toBe(1);
+  });
+
+  it("says it in plain words, with the number of cases, and warns about few", () => {
+    const entry = { n: 12, wins: 8, pending: 0, rets: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] };
+    const text = scoreText(entry, "bull", "All your stocks");
+    expect(text).toContain("12 past cases");
+    expect(text).toContain("higher 10 sessions later 8 of 12 times (67%)");
+    expect(text).toContain("median move +6.5%");
+    expect(text).not.toContain("Only a few");
+    expect(scoreText({ n: 3, wins: 1, pending: 0, rets: [-2, 1, 4] }, "bear", "AAA")).toContain("Only a few cases");
+    expect(scoreText({ n: 3, wins: 1, pending: 0, rets: [-2, 1, 4] }, "bear", "AAA")).toContain("lower 10 sessions later");
+    expect(scoreText({ n: 0, pending: 2, rets: [], wins: 0 }, "bull", "AAA")).toContain("2 too recent");
+    expect(scoreText(undefined, "bull", "AAA")).toContain("no past cases");
+    expect(scoreBrief(entry, "bull")).toBe("Your stocks: 8 of 12 higher after 10 sessions");
+    expect(scoreBrief({ n: 2, wins: 1, pending: 0, rets: [1, 2] }, "bear")).toContain("(few cases)");
+    expect(scoreBrief({ n: 0 }, "bull")).toBe("");
+    expect(median([3, 1, 2])).toBe(2);
+    expect(median([4, 1, 2, 3])).toBe(2.5);
+    expect(median([])).toBe(null);
+  });
+});
+
+describe("Signals: the log, session by session", () => {
+  const rising = ramp(100, 70, 200).concat(ramp(70, 130, 110));
+  const hist = scanHistory(candlesOf(rising)), g = hist.find((h) => h.kind === "golden_cross").index;
+  const upTo = (end) => candlesOf(rising.slice(0, end));
+  const dateOf = (i) => isoDate(upTo(rising.length).t[i]);
+  const NOW = "2026-03-01T09:00:00.000Z";
+
+  it("after a gap, every session is logged under its own date, with that day's price", () => {
+    const before = diffSignals(undefined, upTo(g), "AAA", "2026-01-01T09:00:00.000Z");                   // last looked at the session before the cross
+    expect(before.snapshot.lastSession).toBe(dateOf(g - 1));
+    const gap = diffSignals(before.snapshot, upTo(g + 12), "AAA", NOW);                                  // away for 12 sessions
+    const golden = gap.entries.filter((e) => e.kind === "golden_cross");
+    expect(golden.map((e) => [e.event, e.sessionDate])).toEqual([["new", dateOf(g)], ["expired", dateOf(g + 11)]]);   // High: expires after 10 sessions
+    expect(gap.entries.every((e) => e.loggedAt === NOW)).toBe(true);                                      // noticed now, happened on different days
+    expect(new Set(gap.entries.map((e) => e.sessionDate)).size).toBeGreaterThan(2);
+    const c = upTo(g + 12);
+    for (const e of gap.entries) expect(e.price).toBeCloseTo(c.c[c.t.map(isoDate).indexOf(e.sessionDate)], 2);
+    expect(gap.snapshot.lastSession).toBe(dateOf(g + 11));
+  });
+
+  it("looking again at the same history logs nothing, and an old snapshot without lastSession still works", () => {
+    const first = diffSignals(undefined, upTo(g + 1), "AAA", NOW);
+    expect(first.snapshot.lastSession).toBe(dateOf(g));
+    expect(diffSignals(first.snapshot, upTo(g + 1), "AAA", NOW).entries).toEqual([]);
+    const old = { bias: first.snapshot.bias, signals: first.snapshot.signals };                          // saved by an older version
+    expect(diffSignals(old, upTo(g + 1), "AAA", NOW).entries).toEqual([]);
+    const later = diffSignals(old, upTo(g + 2), "AAA", NOW);
+    expect(later.snapshot.lastSession).toBe(dateOf(g + 1));
+  });
+
+  it("replays at most LOG_BACKFILL_MAX sessions after a very long gap", () => {
+    const first = diffSignals(undefined, upTo(80), "AAA", NOW);
+    const gap = diffSignals(first.snapshot, upTo(80 + LOG_BACKFILL_MAX + 40), "AAA", NOW);
+    const days = new Set(gap.entries.map((e) => e.sessionDate));
+    expect(days.size <= LOG_BACKFILL_MAX).toBe(true);
+    expect(gap.snapshot.lastSession).toBe(isoDate(candlesOf(rising.slice(0, 80 + LOG_BACKFILL_MAX + 40)).t[80 + LOG_BACKFILL_MAX + 39]));
+  });
+
+  const E = (over) => ({ id: "x", loggedAt: "2026-02-10T10:00:00.000Z", sessionDate: "2026-02-09", symbol: "AAA", event: "new", kind: "golden_cross", title: "Golden cross", direction: "bull", severity: 3, price: 10, detail: "d", ...over });
+
+  it("filters the log by stock, event, importance, signal and dates", () => {
+    const all = [E({ id: "1" }), E({ id: "2", event: "expired", symbol: "BBB", severity: 2, kind: "bb_break_up", sessionDate: "2026-02-20" }),
+      E({ id: "3", event: "bias", symbol: "AAA", kind: undefined, severity: undefined, direction: undefined, sessionDate: "2026-03-01", biasFrom: "Quiet", biasTo: "Bullish" }), E({ id: "4", sessionDate: undefined, loggedAt: "2026-02-15T10:00:00.000Z" })];
+    const ids = (f) => filterLog(all, f).map((e) => e.id);
+    expect(ids({})).toEqual(["1", "2", "3", "4"]);
+    expect(ids({ symbol: "AAA" })).toEqual(["1", "3", "4"]);
+    expect(ids({ event: "expired" })).toEqual(["2"]);
+    expect(ids({ severity: 3 })).toEqual(["1", "4"]);
+    expect(ids({ kind: "bb_break_up" })).toEqual(["2"]);
+    expect(ids({ from: "2026-02-15" })).toEqual(["2", "3", "4"]);       // an entry without a session date counts on the day it was logged
+    expect(ids({ to: "2026-02-14" })).toEqual(["1"]);
+    expect(ids({ from: "2026-02-10", to: "2026-02-20", symbol: "AAA" })).toEqual(["4"]);
+    expect(logFilterOf({ logSymbol: "A", logEvent: "new", logImportance: "2", logKind: "k", logFrom: "f", logTo: "t" })).toEqual({ symbol: "A", event: "new", severity: 2, kind: "k", from: "f", to: "t" });
+    expect(logFilterOf({})).toEqual({ symbol: "", event: "", severity: 0, kind: "", from: "", to: "" });
+    expect(logIsFiltered({ symbol: "AAA", event: "", severity: 0, kind: "", from: "", to: "" })).toBe(false);   // the stock is the scope, not a filter
+    expect(logIsFiltered({ symbol: "", event: "", severity: 0, kind: "", from: "", to: "2026-01-01" })).toBe(true);
+  });
+
+  it("sorts newest or oldest first by the day it happened, and summarises in one line", () => {
+    const rows = [E({ id: "a", sessionDate: "2026-02-01" }), E({ id: "b", sessionDate: "2026-02-03" }), E({ id: "c", sessionDate: "2026-02-02", loggedAt: "2026-02-09T00:00:00.000Z" })];
+    expect(sortLog(rows, true).map((e) => e.id)).toEqual(["b", "c", "a"]);
+    expect(sortLog(rows, false).map((e) => e.id)).toEqual(["a", "c", "b"]);
+    expect(logFor(rows, "").map((e) => e.id)).toEqual(["b", "c", "a"]);
+    const text = logSummary([E({ direction: "bull" }), E({ direction: "bull" }), E({ direction: "bear" }), E({ event: "expired" }), E({ event: "bias" }), E({ event: "bias" })]);
+    expect(text).toBe("3 new, 1 expired, 2 lean changes · 67% of new signals bullish");
+    expect(logSummary([E({ event: "expired" })])).toBe("0 new, 1 expired, 0 lean changes");
+  });
+
+  it("an export carries the session date, the portfolio when asked, and says when it is filtered", () => {
+    const csv = logToCsv([E({ id: "a" })]).replace("﻿", "").trim().split("\r\n");
+    expect(csv[0]).toBe(LOG_COLUMNS.join(","));
+    expect(LOG_COLUMNS[1]).toBe("session_date");
+    expect(csv[1].split(",")[1]).toBe("2026-02-09");
+    expect(JSON.parse(logToJson([E()], "all", NOW, ["AAA", "BBB"])).portfolio).toEqual(["AAA", "BBB"]);
+    expect("portfolio" in JSON.parse(logToJson([E()], "AAA", NOW))).toBe(false);
+    expect(logFileBase("AAA", NOW, true)).toBe("signals-log-AAA-filtered-2026-03-01");
+    expect(logFileBase("", NOW, false)).toBe("signals-log-all-2026-03-01");
+  });
+
+  it("reads an exported file back: whole export or bare list, bad rows skipped, duplicates ignored", () => {
+    const exported = logToJson([E({ id: "a" }), E({ id: "b", event: "expired", signalId: "golden_cross@2026-02-09" })], "all", NOW, ["AAA", "msft", "bad symbol!"]);
+    const back = parseLogJson(exported);
+    expect(back.entries).toHaveLength(2);
+    expect(back.symbols).toEqual(["AAA", "MSFT"]);
+    expect(back.skipped).toBe(0);
+    expect(back.entries[0]).toEqual(E({ id: "a", initial: false }));
+    const bare = parseLogJson(JSON.stringify([E({ id: "a" }), { nonsense: true }, E({ symbol: "no way", id: "z" }), E({ event: "weird", id: "w" }), E({ loggedAt: "not a date", id: "d" })]));
+    expect(bare.entries.map((e) => e.id)).toEqual(["a"]);
+    expect(bare.skipped).toBe(4);
+    expect(parseLogJson("{nope").error).toContain("not valid JSON");
+    expect(parseLogJson(JSON.stringify({ hello: 1 })).error).toContain("No log entries");
+    const have = [back.entries[0]];
+    expect(newLogEntries(have, back.entries).map((e) => e.id)).toEqual(["b"]);                          // the one it has is not added again
+    expect(newLogEntries([], [back.entries[0], back.entries[0]])).toHaveLength(1);
+    const clean = cleanEntry({ loggedAt: NOW, symbol: "aaa", event: "new", severity: 9, direction: "sideways", price: "12", evil: "<script>" });
+    expect(clean.symbol).toBe("AAA");
+    expect("severity" in clean || "direction" in clean || "price" in clean || "evil" in clean).toBe(false);   // only known, valid fields survive
+    expect(clean.id).toContain("log");
+  });
+});
+
+describe("Signals: small helpers", () => {
+  it("isStale is good history that is a day old or more", () => {
+    const s = { candles: candlesOf(wiggle(40, 100)), fetchedAt: 1000 };
+    expect(isStale(s, 1000 + CACHE_TTL_MS - 1)).toBe(false);
+    expect(isStale(s, 1000 + CACHE_TTL_MS)).toBe(true);
+    expect(isStale({ error: true, fetchedAt: 1 }, 1e12)).toBe(false);       // an error is not stale history, it is none
+    expect(isStale(undefined, 1e12)).toBe(false);
+  });
+});
+
 describe("Signals: every signal is explained", () => {
+  it("every signal has the long guide: an indicator, an example, how it is used, what to check, the usual mistakes", () => {
+    for (const kind of KIND_ORDER) {
+      const g = GUIDE[kind];
+      expect(!!g).toBe(true);
+      expect(!!INDICATORS[g.indicator]).toBe(true);
+      expect(g.example.length > 80).toBe(true);
+      for (const part of ["use", "check", "mistakes"]) {
+        expect(Array.isArray(g[part]) && g[part].every((t) => typeof t === "string" && t.length > 20)).toBe(true);
+        expect(g[part].length >= (part === "mistakes" ? 2 : 3)).toBe(true);
+      }
+    }
+    expect(Object.keys(GUIDE).sort()).toEqual([...KIND_ORDER].sort());                            // nothing missing, nothing left over
+    for (const id of Object.keys(INDICATORS)) expect(INDICATORS[id].name.length > 3 && INDICATORS[id].plain.length >= 1 && INDICATORS[id].plain.every((t) => t.length > 60)).toBe(true);
+  });
+
+  it("the dictionary is complete: every card has its meaning, analogy and trap, and links only to real signals", () => {
+    expect(DICTIONARY.length >= 25).toBe(true);
+    expect(new Set(DICTIONARY.map((e) => e.id)).size).toBe(DICTIONARY.length);                  // ids are unique
+    for (const e of DICTIONARY) {
+      expect(DICT_CATEGORIES).toContain(e.cat);
+      expect(e.term.length > 2 && e.role.length > 3).toBe(true);
+      for (const part of ["summary", "analogy", "trap"]) expect(e[part].length > 30).toBe(true);
+      for (const k of e.signals || []) expect(!!SIGNAL_INFO[k]).toBe(true);
+      if (e.diagram) expect(e.diagram.startsWith("<svg") && e.diagram.endsWith("</svg>") && e.diagram.includes("aria-label")).toBe(true);
+    }
+    for (const c of DICT_CATEGORIES) expect(DICTIONARY.some((e) => e.cat === c)).toBe(true);     // no empty category
+    expect(DICTIONARY.map((e) => e.term)).toContain("Moving average");
+    // every signal of the app is reachable from at least one card, and every indicator word has a card
+    for (const k of KIND_ORDER) expect(DICTIONARY.some((e) => (e.signals || []).includes(k))).toBe(true);
+  });
+
+  it("splitTerms turns the words that have a card into links, once each, and leaves the rest alone", () => {
+    const seen = new Set();
+    const parts = splitTerms("The RSI shows overbought markets; a moving average lags, and the RSI again.", seen);
+    expect(parts.filter((p) => typeof p !== "string").map((p) => [p.id, p.text])).toEqual([["rsi", "RSI"], ["overbought", "overbought"], ["moving_average", "moving average"]]);
+    expect(parts.map((p) => (typeof p === "string" ? p : p.text)).join("")).toBe("The RSI shows overbought markets; a moving average lags, and the RSI again.");   // nothing lost, nothing added
+    expect(splitTerms("RSI again", seen).filter((p) => typeof p !== "string")).toEqual([]);      // already linked in this block
+    const longer = splitTerms("A volume surge, then volume.", new Set()).filter((p) => typeof p !== "string").map((p) => p.id);
+    expect(longer).toEqual(["volume_surge", "volume"]);                                          // the longer word wins
+    expect(splitTerms("downtrend and uptrends", new Set()).filter((p) => typeof p !== "string").map((p) => p.id)).toEqual(["trend"]);   // "downtrend" is a word of its own; "uptrends" is not listed
+    expect(splitTerms("the 50-day average and a 200-day average", new Set()).filter((p) => typeof p !== "string").map((p) => p.id)).toEqual(["avg50", "avg200"]);
+    expect(splitTerms("nothing here", new Set())).toEqual(["nothing here"]);
+    expect(splitTerms("<b>RSI</b>", new Set())[0]).toBe("<b>");                                  // markup stays text: it is escaped when drawn
+    expect(splitTerms("", new Set())).toEqual([]);
+  });
+
+  it("the dictionary search needs every word of the query to appear somewhere in the card", () => {
+    const rsi = DICTIONARY.find((e) => e.id === "rsi");
+    expect(dictMatches(rsi, "rsi")).toBe(true);
+    expect(dictMatches(rsi, "RSI gauge")).toBe(true);
+    expect(dictMatches(rsi, "momentum 70")).toBe(true);
+    expect(dictMatches(rsi, "bollinger")).toBe(false);
+    expect(dictMatches(rsi, "")).toBe(true);
+  });
+
   const fields = ["title", "about", "meaning", "action", "caveat"];
 
   it("every kind in the catalogue has a direction, an importance and all four explanations", () => {

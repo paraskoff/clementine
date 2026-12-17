@@ -7,5 +7,5 @@
   "palette": "clementine",
   "entry": "index.html",
   "icon": "icon.png",
-  "scripts": ["js/helpers.js", "js/indicators.js", "js/signals.js", "js/log.js", "js/icons.js", "js/quotes.js", "js/components.js", "js/actions.js", "app.js"]
+  "scripts": ["js/helpers.js", "js/indicators.js", "js/signals.js", "js/guide.js", "js/dictionary.js", "js/scorecard.js", "js/log.js", "js/icons.js", "js/quotes.js", "js/components.js", "js/actions.js", "app.js"]
 }

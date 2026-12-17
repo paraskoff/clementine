@@ -24,7 +24,21 @@ async function fetchFinnhubCandles(symbol, apiKey) {
   return candles;
 }
 
+/* The free Twelve Data plan allows 8 calls a minute. Every call waits here until it would stay under that, whoever makes it
+   (a refresh of many tickers, or a ticker being added in the middle of one). */
+const TWELVE_PER_MINUTE = 8;
+let twelveCalls = [];
+async function waitForTwelveSlot() {
+  for (;;) {
+    const now = Date.now();
+    twelveCalls = twelveCalls.filter((t) => now - t < 60000);
+    if (twelveCalls.length < TWELVE_PER_MINUTE) { twelveCalls.push(now); return; }
+    await new Promise((resolve) => setTimeout(resolve, twelveCalls[0] + 60000 - now + 50));
+  }
+}
+
 async function fetchTwelveDataCandles(symbol, apiKey) {
+  await waitForTwelveSlot();
   const json = await fetchJsonWithin(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=1day&outputsize=260&order=ASC&apikey=${encodeURIComponent(apiKey)}`, 10000);
   if (json && json.status === "error") throw new Error(`Twelve Data: ${json.message || json.code}`);
   const candles = parseTwelveData(json);
