@@ -182,10 +182,23 @@ describe("Signals: detection", () => {
 
   it("ranks by importance, then recency", () => {
     const list = rankSignals([
-      { kind: "sma20_up", severity: 1, age: 0 }, { kind: "sma50_up", severity: 2, age: 4 },
-      { kind: "bb_break_up", severity: 2, age: 1 }, { kind: "golden_cross", severity: 3, age: 9 }
+      { kind: "sma20_up", severity: 1, date: "2026-02-10" }, { kind: "sma50_up", severity: 2, date: "2026-02-06" },
+      { kind: "bb_break_up", severity: 2, date: "2026-02-09" }, { kind: "golden_cross", severity: 3, date: "2026-02-01" }
     ]);
     expect(kinds(list)).toEqual(["golden_cross", "bb_break_up", "sma50_up", "sma20_up"]);
+  });
+
+  it("orders signals of different tickers by their real date, not by how many sessions ago", () => {
+    const a = { symbol: "AAA", kind: "sma50_up", severity: 2, date: "2026-02-09", age: 1 };
+    const b = { symbol: "BBB", kind: "sma50_up", severity: 2, date: "2026-02-10", age: 1 };   // same age, newer date (its history ends later)
+    expect(rankSignals([a, b]).map((s) => s.symbol)).toEqual(["BBB", "AAA"]);
+    const c = { symbol: "CCC", kind: "golden_cross", severity: 3, date: "2026-01-30", age: 9 };
+    expect(rankSignals([b, c]).map((s) => s.symbol)).toEqual(["CCC", "BBB"]);                  // importance first
+    expect(sortNewest([c, a, b]).map((s) => s.symbol)).toEqual(["BBB", "AAA", "CCC"]);          // newest first, whatever the importance
+    expect(sortNewest([{ ...a, symbol: "ZZZ", severity: 1 }, a]).map((s) => s.symbol)).toEqual(["AAA", "ZZZ"]);   // same date: more important first
+    expect(sortFeed([c, b], "newest")[0].symbol).toBe("BBB");
+    expect(sortFeed([c, b], "importance")[0].symbol).toBe("CCC");
+    expect(sortFeed([c, b])[0].symbol).toBe("CCC");
   });
 
   it("a signal's window depends on its importance, and an unseen one stays up to 20 sessions", () => {
@@ -209,13 +222,22 @@ describe("Signals: detection", () => {
     expect(isActive({ severity: 2, age: 6, id: "x" }, ["x"])).toBe(false);
   });
 
+  it("the picked stock counts only while the picker is shown and the ticker is still in the portfolio", () => {
+    const folio = (n) => Array.from({ length: n }, (_, i) => ({ symbol: "S" + i }));
+    expect(activeStock({ feedStock: "S1" }, folio(FEED_STOCK_MIN))).toBe("S1");
+    expect(activeStock({ feedStock: "S1" }, folio(FEED_STOCK_MIN - 1))).toBe("");     // picker hidden: no stale filter
+    expect(activeStock({ feedStock: "GONE" }, folio(FEED_STOCK_MIN + 2))).toBe("");   // removed ticker
+    expect(activeStock({ feedStock: "" }, folio(6))).toBe("");
+    expect(activeStock({}, folio(6))).toBe("");
+  });
+
   it("ageLabel says how many sessions ago", () => {
     expect([ageLabel(0), ageLabel(1), ageLabel(7)]).toEqual(["latest session", "1 session ago", "7 sessions ago"]);
   });
 
-  it("filterFeed narrows to new, bullish or bearish", () => {
+  it("filterFeed narrows to bullish or bearish, and anything else means all", () => {
     const feed = [{ direction: "bull", isNew: true }, { direction: "bear", isNew: false }, { direction: "bull", isNew: false }];
-    expect([filterFeed(feed, "all").length, filterFeed(feed, "new").length, filterFeed(feed, "bull").length, filterFeed(feed, "bear").length]).toEqual([3, 1, 2, 1]);
+    expect([filterFeed(feed, "all").length, filterFeed(feed, "bull").length, filterFeed(feed, "bear").length, filterFeed(feed, "new").length]).toEqual([3, 2, 1, 3]);
   });
 
   it("summarize leans bullish, bearish, mixed or quiet", () => {

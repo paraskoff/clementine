@@ -12,6 +12,8 @@ const ICONS = {
   pulse: "M3 12h4l3-8 4 16 3-8h4",
   briefcase: "M4 7h16v12H4zM9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M4 13h16",
   log: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+  circle: "M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
+  checked: "M21 12a9 9 0 11-18 0 9 9 0 0118 0zM8 12.5l3 3 5-6",
   download: "M12 4v11M7 11l5 5 5-5M5 20h14"
 };
 const svg = (name, cls) => Clementine.html.raw(`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`);

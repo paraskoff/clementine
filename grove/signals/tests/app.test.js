@@ -63,8 +63,8 @@ describe("signals app", () => {
     await showTab(app, "signals");
     expect(app.$$(".feed-item").length).toBeGreaterThan(0);
     expect(app.$(".feed").textContent).toContain("52-week high");
-    expect(app.state.device.seen.MSFT.length).toBeGreaterThan(0);     // what is already on the chart is not news
-    expect(app.$(".new-pill")).toBe(null);
+    expect(app.state.device.seen.MSFT).toBe(undefined);               // nothing is reviewed just because it was added
+    expect(app.$(".new-pill")).toBeTruthy();
   });
 
   it("does not keep a ticker whose history cannot be found", async () => {
@@ -158,21 +158,93 @@ describe("signals app", () => {
     expect(ff.calls.some((c) => c.url.includes("finnhub.io"))).toBe(false);
   });
 
-  it("opens a signal's explanation from the feed, and marks the ticker's signals as seen", async () => {
+  it("reading a signal's explanation marks that signal, and only that one, as reviewed", async () => {
     fakeFetch({});
     const app = startSignals();
     app.state.portfolio.push({ id: "a", symbol: "AAA" });
     app.state.series.AAA = goodSeries();
     await tick();
-    expect(app.$(".new-pill")).toBeTruthy();
-    click(app.$(".feed-item"));
+    const all = portfolioFeed(app.state.portfolio, app.state.series, {}).length;
+    expect(all).toBeGreaterThan(1);
+    expect(app.$$(".feed-card.is-new").length).toBe(all);
+    const first = app.$(".feed-card .feed-item").dataset.sig;
+    click(app.$(".feed-card .feed-item"));                            // a card: opens the popup with its explanation
     await tick();
     expect(app.$("#detail-modal-title").textContent).toBe("AAA: signals");
     expect(app.$("#detail-modal .explain").textContent).toContain("When can it mislead?");
-    expect(app.$(".new-pill")).toBe(null);
-    click(app.$('#detail-modal [data-action="signal.toggle"]'));
+    expect(app.state.device.seen.AAA).toEqual([first]);
+    expect(app.$$("#detail-modal .sig-card.is-new").length).toBe(all - 1);
+    expect(app.$$("#detail-modal .sig-card.is-reviewed").length).toBe(1);
+    click(app.$('#detail-modal [data-action="signal.toggle"][aria-expanded="true"]'));
     await tick();
     expect(app.$("#detail-modal .explain")).toBe(null);               // the same tap closes it
+    expect(app.state.device.seen.AAA).toEqual([first]);               // and it stays reviewed
+    const second = app.$$("#detail-modal .sig-card.is-new [data-action=\"signal.toggle\"]")[0].dataset.sig;
+    click(app.$$('#detail-modal .sig-card.is-new .feed-item')[0]);    // expanding another one reviews it too
+    await tick();
+    expect(app.state.device.seen.AAA).toEqual([first, second]);
+    expect(app.$$("#detail-modal .seen-pill").length).toBe(2);        // a green Seen pill on what you have read
+    expect(app.$$("#detail-modal .new-pill").length).toBe(all - 2);   // NEW on the rest
+    expect(app.$("#detail-modal .rev")).toBe(null);                   // no buttons for it: reading is what counts
+  });
+
+  it("opening a ticker from the portfolio table reviews nothing", async () => {
+    fakeFetch({});
+    const app = startSignals("portfolio");
+    await tick();
+    app.state.portfolio.push({ id: "a", symbol: "AAA" });
+    app.state.series.AAA = goodSeries();
+    await tick();
+    click(app.$(".ticker-link"));
+    await tick();
+    expect(app.state.device.seen.AAA).toBe(undefined);
+    expect(app.$$("#detail-modal .sig-card.is-reviewed").length).toBe(0);
+    expect(app.$("#detail-modal .sig-hint")).toBeTruthy();            // says how a signal gets reviewed
+  });
+
+  it("the Signals page shows each signal's status, NEW or a green Seen", async () => {
+    fakeFetch({});
+    const app = startSignals();
+    app.state.portfolio.push({ id: "a", symbol: "AAA" });
+    app.state.series.AAA = goodSeries();
+    await tick();
+    const all = portfolioFeed(app.state.portfolio, app.state.series, {}).length;
+    const card = () => app.$$(".feed-card")[0];
+    expect(app.$(".feed-card button.rev")).toBe(null);                // a status only: nothing to tap but the card
+    expect(app.$$(".feed-card .new-pill").length).toBe(all);
+    expect(app.$$(".feed-card .seen-pill").length).toBe(0);
+    app.state.device.seen.AAA = [card().querySelector(".feed-item").dataset.sig];   // as if its explanation had been opened
+    await tick();
+    expect(card().classList.contains("is-reviewed")).toBe(true);
+    expect(card().querySelector(".seen-pill").textContent).toContain("Seen");
+    expect(card().querySelector(".new-pill")).toBe(null);
+    expect(app.$$(".feed-card .new-pill").length).toBe(all - 1);
+    expect(app.$('[data-action="signals.seenAll"]')).toBe(null);      // no bulk button: reading is what counts
+  });
+
+  it("sorts by importance by default and by newest date on request", async () => {
+    fakeFetch({});
+    const app = startSignals();
+    // BBB's history ends one session after AAA's, so its signals are a day newer.
+    app.state.portfolio.push({ id: "a", symbol: "AAA" }, { id: "b", symbol: "BBB" });
+    app.state.series.AAA = goodSeries();
+    app.state.series.BBB = { candles: candlesOf(wiggle(220, 100).concat([150, 150])), fetchedAt: Date.now(), source: "test" };
+    await tick();
+    const dates = () => app.$$(".feed-card .feed-when").map((n) => n.textContent.split(" · ")[1]);
+    const sevs = () => app.$$(".feed-card .imp").map((n) => ({ High: 3, Medium: 2, Low: 1 })[n.textContent]);
+    expect(app.$('[data-sort="importance"]').getAttribute("aria-pressed")).toBe("true");
+    const bySeverity = sevs();
+    expect(bySeverity).toEqual([...bySeverity].sort((a, b) => b - a));
+    click(app.$('[data-sort="newest"]'));
+    await tick();
+    expect(app.$('[data-sort="newest"]').getAttribute("aria-pressed")).toBe("true");
+    const d = dates();
+    expect(d.length).toBeGreaterThan(1);
+    expect(d).toEqual([...d].sort().reverse());                       // newest on top
+    expect(new Set(d).size).toBeGreaterThan(1);                       // and the data really has different dates
+    click(app.$('[data-sort="importance"]'));
+    await tick();
+    expect(sevs()).toEqual(bySeverity);
   });
 
   it("logs the signals of an added stock, logs the change when they go away, and exports the log", async () => {
@@ -258,10 +330,12 @@ describe("signals app", () => {
     expect(total).toBeGreaterThan(5);
     expect(app.$$(".feed-card").length).toBe(total);                  // no cap: every active signal is listed
     expect(app.$(".feed-all")).toBe(null);
-    click(app.$('[data-filter="new"]'));
+    expect(app.$$("[data-filter]").map((b) => b.dataset.filter)).toEqual(["all", "bull", "bear"]);   // no "New" chip: every card carries its own status
+    expect(app.$$(".feed-card .new-pill").length).toBeGreaterThan(0);
+    expect(app.$$(".feed-card .seen-pill").length).toBeGreaterThan(0);                             // AAA's signals show as seen
+    app.state.device.feedFilter = "new";                                                           // a filter saved by an older version means all
     await tick();
-    expect(app.$$(".feed-card").every((c) => c.textContent.includes("NEW"))).toBe(true);
-    expect(app.$$(".feed-card").some((c) => c.textContent.includes("AAA"))).toBe(false);
+    expect(app.$$(".feed-card").length).toBe(total);
     click(app.$('[data-filter="bear"]'));
     await tick();
     expect(app.$$(".feed-card").length).toBeGreaterThan(0);
@@ -295,6 +369,60 @@ describe("signals app", () => {
 
     await showTab(app, "signals");
     expect(app.$$(".feed-card").length).toBeGreaterThan(0);
+  });
+
+  it("a stock picker narrows the feed to one ticker once there are four or more", async () => {
+    fakeFetch({});
+    const app = startSignals();
+    const names = ["AAA", "BBB", "CCC"];
+    for (const s of names) { app.state.portfolio.push({ id: s, symbol: s }); app.state.series[s] = goodSeries(); }
+    await tick();
+    expect(app.$("#feed-stock")).toBe(null);                          // three tickers: nothing to pick
+    app.state.portfolio.push({ id: "DDD", symbol: "DDD" });
+    app.state.series.DDD = goodSeries();
+    await tick();
+    const select = app.$("#feed-stock");
+    expect(select).toBeTruthy();
+    expect([...select.options].map((o) => o.value)).toEqual(["", "AAA", "BBB", "CCC", "DDD"]);
+    const feed = () => portfolioFeed(app.state.portfolio, app.state.series, app.state.device.seen);
+    const forStock = (s) => feed().filter((x) => x.symbol === s).length;
+    expect(select.options[0].textContent).toContain(`All stocks (${feed().length})`);
+    expect(select.options[2].textContent).toContain(`BBB (${forStock("BBB")})`);
+    expect(app.$$(".feed-card").length).toBe(feed().length);
+
+    change(select, "BBB");
+    await tick();
+    expect(app.state.device.feedStock).toBe("BBB");
+    expect(app.$$(".feed-card").length).toBe(forStock("BBB"));
+    expect(app.$$(".feed-card").every((c) => c.textContent.includes("BBB"))).toBe(true);
+    expect(app.$('[data-filter="all"] .chip-n').textContent).toBe(String(forStock("BBB")));   // the chips count within the stock
+    expect(app.$('[role="tab"][data-tab="signals"] .sig-count').textContent).toBe(String(feed().length));   // the tab counts everything
+
+    click(app.$('[data-action="log.open"]'));                         // the log opens on the same stock
+    await tick();
+    expect(app.$("#log-scope").value).toBe("BBB");
+    app.modal.close("log-modal");
+
+    app.state.portfolio.pop();                                        // down to three: the picker goes and so does the filter
+    await tick();
+    expect(app.$("#feed-stock")).toBe(null);
+    expect(app.$$(".feed-card").length).toBe(feed().length);
+  });
+
+  it("removing the picked stock puts the picker back on all stocks", async () => {
+    fakeFetch({});
+    const app = startSignals("portfolio");
+    await tick();
+    for (const s of ["AAA", "BBB", "CCC", "DDD", "EEE"]) { app.state.portfolio.push({ id: s, symbol: s }); app.state.series[s] = goodSeries(); }
+    app.state.device.feedStock = "EEE";
+    app.state.device.selected = ["EEE"];
+    await tick();
+    click(app.$('[data-action="stocks.delete"]'));
+    await tick();
+    click(Sour.$$("button").filter((b) => /^(delete|remove)$/i.test(b.textContent.trim())).pop());
+    await tick();
+    expect(app.state.portfolio.length).toBe(4);
+    expect(app.state.device.feedStock).toBe("");
   });
 
   it("removes the selected tickers and their saved history", async () => {
